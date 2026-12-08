@@ -3,28 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>学习 · DADA.YOU 创意台</title>
 <meta name="description" content="学习笔记与知识整理。">
-<meta name="theme-color" content="#0A0F1C">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/site.css">
 </head>
 <body data-root="../" data-page="study">
 <main class="wrap c-yellow">
   <section class="page-h">
-    <div class="crumb"><a href="../">首页</a> / 学习</div>
-    <span class="kicker" style="display:block;margin-top:18px">STUDY</span>
-    <h1>学习</h1>
-    <p>学习笔记与知识整理。</p>
+    <div class="crumb reveal"><a href="../">首页</a> › 学习</div>
+    <h1 class="reveal">学习</h1>
+    <p class="reveal">学习笔记与知识整理。</p>
   </section>
-  <div class="tools" id="tools">
-    <input class="search" id="q" type="search" placeholder="搜索标题、描述、标签…" autocomplete="off">
-    <div class="tools" id="tagbar" style="margin:0"></div>
+  <div class="tools reveal" id="tools">
+    <input class="search" id="q" type="search" placeholder="搜索标题、描述、标签" autocomplete="off">
+    <div class="tagbar" id="tagbar"></div>
   </div>
   <div class="grid" id="list"></div>
   <div class="empty" id="none" style="display:none"><b>没有匹配的内容</b>换个关键词或标签试试。</div>
 </main>
 <script src="../data/content.js"></script>
 <script src="../assets/site.js"></script>
+<script src="../assets/field.js"></script>
 </body>
 </html>

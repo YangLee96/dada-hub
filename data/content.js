@@ -12,7 +12,7 @@ window.DADA = {
       desc: '纯前端网页游戏，打开即玩。'
     },
     research: {
-      name: '研究', en: 'RESEARCH', color: 'cyan', href: 'research/',
+      name: '研究', en: 'RESEARCH', color: 'cyan', href: 'research/', cover: 'research/subway/figures/cover.jpg',
       desc: '把一个问题拆到底：形态分类、真实数据、可视化。'
     },
     study: {

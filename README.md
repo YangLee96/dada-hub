@@ -10,7 +10,7 @@ game/ research/ study/  三个分类页（搜索 + 标签筛选）
 research/subway/        专题：地铁形态图谱（图解 + 真实线路规划）
   figures/              5 张图解：自包含 HTML（页内播放）+ 4K GIF（下载）
 data/content.js         内容登记表：新增内容只改这里
-assets/                 公共样式、脚本、图标
+assets/                 公共样式（site.css）、页面脚本（site.js）、磁力波纹背景（field.js）、图标
 404.html                GitHub Pages 的 404 页
 ```
 
@@ -59,3 +59,9 @@ game.dada.you 在 GitHub 账号 `yanglee96` 下，DNS 托管在 Cloudflare，创
 5. 几分钟后证书签发完成，回到 Pages 勾选 Enforce HTTPS。
 
 game.dada.you 是另一个仓库，不受影响。
+
+## 安全
+
+- 每个页面都带 Content-Security-Policy：只允许加载本站自己的脚本、样式、图片和 iframe，禁止内联脚本、外部脚本和表单提交。新增页面时沿用 `index.html` 的 `<head>`；需要的脚本放成独立 .js 文件，不要写内联 `<script>`。
+- 站点是纯静态文件，没有后端、数据库和登录，不存任何用户数据。
+- 仓库里不要提交密钥、token 或 .env 文件：仓库是公开的。
