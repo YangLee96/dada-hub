@@ -1,0 +1,434 @@
+{
+  "countries": {
+    "cn": { "name": "中国", "flag": "🇨🇳" },
+    "jp": { "name": "日本", "flag": "🇯🇵" },
+    "us": { "name": "美国", "flag": "🇺🇸" },
+    "uk": { "name": "英国", "flag": "🇬🇧" }
+  },
+  "layers": [
+    { "id": "topo", "name": "线路拓扑", "color": "cyan", "breaks": "候选集", "q": "下一站有几个合法候选？" },
+    { "id": "interval", "name": "区间", "color": "orange", "breaks": "启停检测 / 最小运行时间", "q": "停一次车，是否等于到了一个站？" },
+    { "id": "station", "name": "车站与信号", "color": "pink", "breaks": "小区归属", "q": "连上的小区，能否唯一对应这个站？" }
+  ],
+  "forms": [
+    {
+      "id": "T1", "layer": "topo", "name": "线性链", "alias": "双向直线",
+      "summary": "一条线、两个终点、站站停，没有分叉也没有环。",
+      "what": "最基础的形态：车站按顺序排成一条链，上行和下行各一条轨道。除了两端终点，每个站的下一站只有一个（取决于方向）。",
+      "impact": [
+        "在中间站上车时方向未知：下一站有两个候选，必须等第二个站出现才能确定方向。",
+        "到终点后列车折返，容易把折返重新出发误判为又到了一个新站，或者重复报站。"
+      ],
+      "strategy": [
+        "首站方向用「连续两站」收敛：第二站确认后，候选立刻变为唯一。",
+        "终点站加折返规则：到终点后下一站必然是反方向的第一个站。",
+        "方向一旦确定，T_min 可以直接用来提前报站。"
+      ],
+      "cases": [
+        { "country": "cn", "city": "深圳", "title": "深圳地铁 1 号线", "lines": ["cn-sz-1"], "focus": ["罗湖", "机场东"], "mark": ["罗湖", "机场东"],
+          "text": "罗湖—机场东，全线没有支线和环线，是典型的线性链。" },
+        { "country": "jp", "city": "東京", "title": "東京メトロ銀座線", "lines": ["jp-tk-ginza"], "focus": ["浅草", "渋谷"], "mark": ["浅草", "渋谷"],
+          "text": "浅草—渋谷，东京最早的地铁线，不与其他公司直通运转，形态单纯。" },
+        { "country": "us", "city": "Los Angeles", "title": "LA Metro B Line", "lines": ["us-la-b"], "focus": ["Union Station", "North Hollywood"], "mark": ["Union Station", "North Hollywood"],
+          "text": "Union Station—North Hollywood，洛杉矶的重轨地铁，单线两终点。" },
+        { "country": "uk", "city": "London", "title": "Victoria line", "lines": ["uk-ln-victoria"], "focus": ["Walthamstow Central", "Brixton"], "mark": ["Walthamstow Central", "Brixton"],
+          "text": "Walthamstow Central—Brixton，伦敦地铁里少数没有任何支线的线路。" }
+      ]
+    },
+    {
+      "id": "T2", "layer": "topo", "name": "双向环线", "alias": "内环 / 外环",
+      "summary": "线路首尾相接成环，两个方向都在跑，没有终点站。",
+      "what": "环线没有起点和终点，列车分「内环」「外环」两个方向绕圈运行。另有变体：环加一条尾巴（6 字形），或者原本的环被拆成不闭合的「茶壶形」。",
+      "impact": [
+        "没有终点可以用来剪枝，任何一站上车，下一站都是两个候选。",
+        "环向（顺时针 / 逆时针）只能靠连续两站来判断。",
+        "6 字形线路还要额外判断：现在是在环上，还是在尾巴上。"
+      ],
+      "strategy": [
+        "环向判定前不提前报站；连续两站确认环向后再启用 T_min。",
+        "站点图里把环线建成两条有向环（内环、外环），不要建成无向图。",
+        "6 字形把「尾巴」和「环」分开建模，尾巴上的站只有一个方向会进入环。"
+      ],
+      "cases": [
+        { "country": "cn", "city": "北京", "title": "北京地铁 2 号线", "lines": ["cn-bj-2"], "focus": ["西直门", "东直门", "北京站", "复兴门"], "mark": ["西直门", "东直门", "北京站", "复兴门"],
+          "text": "沿北京老城墙走向的闭合环线，分内环、外环两个方向运行。" },
+        { "country": "jp", "city": "東京", "title": "JR 山手線", "lines": ["jp-tk-yamanote"], "focus": ["東京", "新宿", "池袋", "品川"], "mark": ["東京", "新宿", "池袋", "品川"],
+          "text": "东京最有名的环线，「内回り」「外回り」两个方向。它属于 JR 而不是地铁，但对到站识别来说是同一种形态。" },
+        { "country": "jp", "city": "東京", "title": "都営大江戸線（6 字形）", "lines": ["jp-tk-oedo"], "focus": ["光が丘", "都庁前", "両国", "六本木"], "mark": ["光が丘", "都庁前"],
+          "text": "从光が丘出发的尾巴在都庁前接入环，列车绕环一圈后回到都庁前。是「环 + 尾巴」的 6 字形。" },
+        { "country": "us", "none": true,
+          "text": "美国地铁没有闭合运行的双向环线。最接近的芝加哥 Loop 是多条线进来绕一圈再折回，属于 T3 单向环。" },
+        { "country": "uk", "city": "Glasgow", "title": "Glasgow Subway", "lines": ["uk-gl-subway"], "focus": ["Buchanan Street", "Govan", "Hillhead", "St Enoch"], "mark": ["Buchanan Street", "Govan"],
+          "text": "世界上最早的地铁之一，单一环线，分 Inner Circle（逆时针）和 Outer Circle（顺时针）。" },
+        { "country": "uk", "city": "London", "title": "Circle line（茶壶形）", "lines": ["uk-ln-circle"], "focus": ["Hammersmith", "Edgware Road", "Liverpool Street", "Tower Hill"], "mark": ["Hammersmith", "Edgware Road"],
+          "text": "2009 年起不再闭合绕圈：从 Hammersmith 出发，绕完一圈后在 Edgware Road 结束，形状像茶壶。名字叫环线，实际是「环 + 尾巴」。" }
+      ]
+    },
+    {
+      "id": "T3", "layer": "topo", "name": "单向环", "alias": "灯泡线 / 回环",
+      "summary": "线路末端是一个只按一个方向绕行的环。",
+      "what": "列车开到线路末端后进入一个环，按固定方向绕一圈再原路返回，像灯泡的形状。环内的轨道是单向的。",
+      "impact": [
+        "环内只有一个方向是合法的，如果图里补了反向边，会凭空多出一个假候选。",
+        "同一个站在进环和出环时都会经过（或不经过），容易被当成重复到站。"
+      ],
+      "strategy": [
+        "环内的边必须标注为单向，绝对不能自动补反向边。",
+        "进环之后下一站是唯一的，可以放心用 T_min 提前报站。"
+      ],
+      "cases": [
+        { "country": "cn", "city": "北京", "title": "北京地铁首都机场线", "lines": ["cn-bj-air"], "focus": ["首都机场3号航站楼", "首都机场2号航站楼"], "mark": ["首都机场3号航站楼", "首都机场2号航站楼"],
+          "text": "从东直门、三元桥出来，先到 3 号航站楼，再到 2 号航站楼，然后返回三元桥。机场端是单向的回环。（2021 年线路向西延伸到北新桥。）" },
+        { "country": "jp", "city": "神戸", "title": "ポートライナー（港岛环线）", "lines": ["jp-kb-port"], "focus": ["中公園", "市民広場", "北埠頭", "中埠頭"], "mark": ["中公園"],
+          "text": "神户港岛上的新交通系统。列车从三宫过来，在港岛内按 中公園 → みなとじま → 市民広場 → 南公園 → 中埠頭 → 北埠頭 → 中公園 单向绕一圈后返回（OSM 线路顺序也只有这一个方向）。" },
+        { "country": "us", "city": "Chicago", "title": "CTA The Loop（Orange Line 等）", "lines": ["us-chi-orange", "us-chi-brown"], "focus": ["Clark/Lake", "Washington/Wells", "Adams/Wabash", "Harold Washington Library-State/Van Buren"], "mark": ["Clark/Lake", "Adams/Wabash"],
+          "text": "芝加哥市中心的高架环。Orange、Brown、Pink、Purple 等线从各自方向进来，沿 Loop 绕一圈再开回去，是典型的灯泡线。以 Orange 线为例：从 Midway 来，到 Harold Washington Library 进环，经 Washington/Wells、Clark/Lake、Adams/Wabash 绕一圈后从 Roosevelt 出去。" },
+        { "country": "uk", "city": "London", "title": "Piccadilly line · Heathrow 回环", "lines": ["uk-ln-piccadilly"], "focus": ["Hatton Cross", "Heathrow Terminal 4", "Heathrow Terminals 2 & 3"], "mark": ["Heathrow Terminal 4"],
+          "text": "开往 Terminal 4 的列车从 Hatton Cross 进入单向回环，经 Terminal 4、Terminals 2 & 3 后再回到 Hatton Cross。" }
+      ]
+    },
+    {
+      "id": "T4", "layer": "topo", "name": "分叉", "alias": "Y 型 / 支线 / 共线 / 直通",
+      "summary": "一条线在某个站分成两支（或两条线合并共用一段轨道）。",
+      "what": "包括三种情况：Y 型分叉（一条线在分叉站分成两条支线）；共线（两条线共用一段轨道和车站）；直通运转（列车从一条线直接开进另一条线，甚至另一家公司的线）。",
+      "impact": [
+        "分叉站之前，下一站不唯一，最小运行时间无法用来提前报站。",
+        "共线段上，同一个站同时属于两条线，线路 ID 本身就有歧义。",
+        "直通运转时，线路 ID 和运营商会在途中变化。"
+      ],
+      "strategy": [
+        "站点图按「站点 + 物理轨道」建，而不是按线路名建；分叉站显式标出两条出边。",
+        "过分叉站后，用下一站的小区或下一段运行时间区分支线。",
+        "共线段把线路作为可选属性，到分叉站再收敛。"
+      ],
+      "cases": [
+        { "country": "cn", "city": "广州", "title": "广州地铁 3 号线 · 体育西路", "lines": ["cn-gz-3"], "focus": ["体育西路", "林和西", "石牌桥", "珠江新城"], "mark": ["体育西路"],
+          "text": "3 号线在体育西路分成两支：一支往北经林和西去机场北（北延段），一支往东经石牌桥去天河客运站。" },
+        { "country": "cn", "city": "上海", "title": "上海地铁 10 号线 · 龙溪路", "lines": ["cn-sh-10"], "focus": ["龙溪路", "龙柏新村", "上海动物园", "水城路"], "mark": ["龙溪路"],
+          "text": "10 号线在龙溪路分叉：主线往上海动物园、虹桥火车站方向，支线经龙柏新村去航中路。" },
+        { "country": "cn", "city": "上海", "title": "上海地铁 3 / 4 号线共线", "lines": ["cn-sh-3", "cn-sh-4"], "focus": ["宝山路", "虹桥路", "上海火车站", "中山公园"], "mark": ["宝山路", "虹桥路"],
+          "text": "3 号线和 4 号线在宝山路到虹桥路之间共用轨道和车站。共线段上，同一站同时属于两条线。" },
+        { "country": "jp", "city": "東京", "title": "東京メトロ丸ノ内線 · 中野坂上", "lines": ["jp-tk-maru"], "focus": ["中野坂上", "中野新橋", "新中野", "方南町"], "mark": ["中野坂上"],
+          "text": "丸ノ内线在中野坂上分出支线：本线往新中野、荻窪，支线经中野新桥去方南町。" },
+        { "country": "jp", "city": "東京", "title": "直通运转：東急東横線 ⇄ 副都心線 ⇄ 東武東上線", "lines": ["jp-tk-toyoko", "jp-tk-fuku", "jp-tk-tojo"], "focus": ["渋谷", "新宿三丁目", "池袋", "和光市"], "mark": ["渋谷", "和光市"],
+          "text": "同一趟车在渋谷从东急线进入东京 Metro 副都心线，在和光市再进入东武东上线，跨三家公司不换乘。线路 ID 在途中变化两次。" },
+        { "country": "us", "city": "Washington", "title": "WMATA Silver / Orange · East Falls Church", "lines": ["us-dc-silver", "us-dc-orange"], "focus": ["East Falls Church", "McLean", "Ballston-MU"], "mark": ["East Falls Church"],
+          "text": "Silver 线和 Orange 线在市区共线，到 East Falls Church 分开：Orange 往 West Falls Church、Vienna，Silver 往 McLean、Dulles 机场。" },
+        { "country": "us", "city": "New York", "title": "NYC Subway A · Rockaway Boulevard", "lines": ["us-ny-a"], "focus": ["Rockaway Boulevard", "104th Street", "Aqueduct Racetrack", "Ozone Park–Lefferts Boulevard"], "mark": ["Rockaway Boulevard"],
+          "text": "A 线在 Rockaway Boulevard 分成两支：一支往 Ozone Park–Lefferts Boulevard，一支往南去 Far Rockaway / Rockaway Park。同一线路字母，终点不同。" },
+        { "country": "uk", "city": "London", "title": "Northern line · Camden Town", "lines": ["uk-ln-northern"], "focus": ["Camden Town", "Chalk Farm", "Kentish Town", "Mornington Crescent", "Euston"], "mark": ["Camden Town"],
+          "text": "北线在 Camden Town 形成 X 型：北边分 Edgware 支线（Chalk Farm）和 High Barnet 支线（Kentish Town），南边分 Charing Cross 支线（Mornington Crescent）和 Bank 支线（Euston）。" }
+      ]
+    },
+    {
+      "id": "T5", "layer": "topo", "name": "快慢车", "alias": "跨站边",
+      "summary": "同一条线上有快车和慢车，快车跳过部分车站。",
+      "what": "快车（急行、快速、大站车、express）只停部分车站，慢车站站停。站点图里因此出现「跨站边」：从 A 直接到 D，中间的 B、C 不停。",
+      "impact": [
+        "只按「相邻站」建图，快车的下一站会落在图外，识别直接失败。",
+        "快慢车的 A→D 运行时间完全不同，T_min 要按车种分别统计。"
+      ],
+      "strategy": [
+        "补上 A→D 这样的跨站边，并为每条跨站边单独记录最小运行时间。",
+        "用连续两三站的停站模式反推当前是快车还是慢车。",
+        "有逐车次时刻表的地方（如日本），直接用当前时刻反推车次和车种。"
+      ],
+      "cases": [
+        { "country": "cn", "city": "广州", "title": "广州地铁 14 号线", "lines": ["cn-gz-14"], "focus": ["嘉禾望岗", "东风"], "mark": ["嘉禾望岗", "东风"],
+          "text": "嘉禾望岗—东风，开行快车和慢车，快车只停部分车站，是国内较早常态开行快慢车的地铁线。" },
+        { "country": "jp", "city": "東京", "title": "東京メトロ東西線 · 快速", "lines": ["jp-tk-tozai"], "focus": ["東陽町", "西葛西", "浦安", "西船橋"], "mark": ["東陽町", "西船橋"],
+          "text": "東西线在東陽町—西船橋之间开行「快速」「通勤快速」，跳过沿途多个车站。" },
+        { "country": "us", "city": "New York", "title": "NYC Subway 1（慢车）/ 2（快车）", "lines": ["us-ny-1", "us-ny-2"], "focus": ["96th Street", "86th Street", "79th Street", "72nd Street"], "mark": ["96th Street", "72nd Street"],
+          "text": "Broadway—Seventh Avenue 线是四线轨道：1 号线走外侧慢车道站站停，2、3 号线走中间快车道，96 St 之后下一站就是 72 St。" },
+        { "country": "uk", "city": "London", "title": "Metropolitan line · Wembley Park ⇄ Finchley Road", "lines": ["uk-ln-metro", "uk-ln-jubilee"], "focus": ["Wembley Park", "Finchley Road", "Willesden Green", "West Hampstead"], "mark": ["Wembley Park", "Finchley Road"],
+          "text": "大都会线和 Jubilee 线并行，Jubilee 线站站停；大都会线从 Wembley Park 直接开到 Finchley Road，中间 6 个站不停。" }
+      ]
+    },
+    {
+      "id": "T6", "layer": "topo", "name": "大小交路", "alias": "中途折返",
+      "summary": "部分列车不开到终点，在中途某站折返。",
+      "what": "为了匹配客流，线路上同时运行「大交路」（全程）和「小交路」（只跑一段）。小交路列车到中途站后清客折返。",
+      "impact": [
+        "在小交路折返站，下一站可能是「反方向」，也可能是「没有下一站」（清客）。",
+        "乘客在折返站换车，容易被误判成又到了一个新站。"
+      ],
+      "strategy": [
+        "折返站的候选集要包含反方向和「列车结束运行」两种情况。",
+        "用列车停站时长异常（清客）作为辅助信号。"
+      ],
+      "cases": [
+        { "country": "cn", "city": "上海", "title": "上海地铁 2 号线 · 广兰路", "lines": ["cn-sh-2"], "focus": ["广兰路", "唐镇", "张江高科"], "mark": ["广兰路"],
+          "text": "2 号线东段以广兰路为界：大部分列车在广兰路折返，往浦东国际机场方向的区段运行组织不同。",
+          "caveat": "交路安排会随运营调整变化，以上海地铁官方公告为准。" },
+        { "country": "jp", "city": "東京", "title": "都営新宿線 · 大島", "lines": ["jp-tk-shinjuku"], "focus": ["大島", "住吉", "船堀", "本八幡"], "mark": ["大島"],
+          "text": "新宿线有相当一部分列车只开到大島（附近有车辆基地），不去终点本八幡。" },
+        { "country": "us", "none": true,
+          "text": "暂未收录美国地铁的固定小交路案例。美国线路更多用支线分流（见 T4）。" },
+        { "country": "uk", "city": "London", "title": "Piccadilly line · Arnos Grove", "lines": ["uk-ln-piccadilly"], "focus": ["Arnos Grove", "Bounds Green", "Southgate", "Cockfosters"], "mark": ["Arnos Grove"],
+          "text": "Piccadilly 线北段，部分列车在 Arnos Grove 折返，不开到终点 Cockfosters。",
+          "caveat": "折返安排随时刻表变化。" }
+      ]
+    },
+    {
+      "id": "J4", "layer": "topo", "name": "列车分割 / 并合", "alias": "日本独有 · 全新形态",
+      "summary": "一列车在途中拆成两段，前后车厢开往不同方向（或在途中加挂、摘挂）。",
+      "what": "这是唯一在中国地铁里没有的形态。列车在分割站把前后车厢分开，各自开往不同终点；或者在途中摘下后几节车厢。",
+      "impact": [
+        "下一站取决于乘客坐在哪节车厢，单靠线路图无法确定。",
+        "同一车次在分割站后变成两个车次。"
+      ],
+      "strategy": [
+        "分割站的候选集按车厢位置分支：前部车厢、后部车厢各一套。",
+        "分割站之后用下一站小区收敛，不在分割站前提前报站。"
+      ],
+      "cases": [
+        { "country": "jp", "city": "神奈川", "title": "小田急 · 相模大野", "lines": ["jp-tk-odawara", "jp-tk-enoshima"], "focus": ["相模大野", "小田急相模原", "東林間"], "mark": ["相模大野"],
+          "text": "小田原线和江ノ岛线在相模大野分开。历史上大量列车在这里分割：前部往小田原方向，后部往片瀬江ノ島方向。",
+          "caveat": "近年分割运行的班次已明显减少，以小田急官方时刻表为准。" },
+        { "country": "jp", "city": "横浜", "title": "京急本線 · 金沢文庫", "lines": ["jp-tk-keikyu"], "focus": ["金沢文庫", "金沢八景", "能見台"], "mark": ["金沢文庫"],
+          "text": "京急在金沢文庫常态进行增结 / 解结：长编组列车在这里加挂或摘下几节车厢。坐在被摘下车厢里的乘客，行程在这里结束。" },
+        { "country": "cn", "none": true, "text": "中国地铁没有常态的分割并合运行。" },
+        { "country": "us", "none": true, "text": "美国地铁没有常态的分割并合运行。" },
+        { "country": "uk", "none": true, "text": "伦敦地铁没有分割并合；英国国铁有部分列车分节运行，但不属于地铁范畴。" }
+      ]
+    },
+
+    {
+      "id": "S1", "layer": "interval", "name": "超短区间", "alias": "站间距 < 800 m",
+      "summary": "两站离得很近，列车刚加速就要减速。",
+      "what": "站间距很短时，列车的速度曲线变成「三角形」：没有匀速段，加速完立刻减速。整个区间可能只有几十秒。",
+      "impact": [
+        "启停特征不完整，容易漏检一次停车。",
+        "T_min 很小，刚出站不久就满足了提前报站的时间条件，容易抢报。"
+      ],
+      "strategy": [
+        "超短区间单独标记，提前报站的时间阈值留出余量。",
+        "停车检测在超短区间放宽窗口，避免把两次停车合并成一次。"
+      ],
+      "computed": "short",
+      "cases": [
+        { "country": "uk", "city": "London", "title": "Leicester Square ⇄ Covent Garden", "lines": ["uk-ln-piccadilly"], "focus": ["Leicester Square", "Covent Garden"], "mark": ["Leicester Square", "Covent Garden"],
+          "text": "伦敦地铁最短的站间距之一，两站之间只有约 260 米，步行比坐车还快。" }
+      ]
+    },
+    {
+      "id": "S2", "layer": "interval", "name": "超长区间", "alias": "站间距 > 4 km",
+      "summary": "两站离得很远，中途很久没有信号或没有小区切换。",
+      "what": "机场线、过江过海段、郊区段常出现几公里甚至十几公里的长区间。列车会长时间匀速运行，中途可能穿过隧道盲区。",
+      "impact": [
+        "到站时间波动大，T_min 只能取保守值，提前报站的价值下降。",
+        "中途长时间无信号，恢复信号时可能已经到站。"
+      ],
+      "strategy": [
+        "长区间记录 T_min 的同时记录波动范围（如 P90）。",
+        "提前报站改为依赖减速特征，而不是只看已过时间。"
+      ],
+      "computed": "long",
+      "cases": [
+        { "country": "us", "city": "San Francisco", "title": "BART Transbay Tube · West Oakland ⇄ Embarcadero", "lines": ["us-sf-yellow"], "focus": ["West Oakland", "Embarcadero"], "mark": ["West Oakland", "Embarcadero"],
+          "text": "穿越旧金山湾的海底隧道（约 5.8 公里）。两站直线距离约 9 公里，中间没有车站。" },
+        { "country": "uk", "city": "London", "title": "Metropolitan line · Chalfont & Latimer ⇄ Chesham", "lines": ["uk-ln-metro"], "focus": ["Chalfont & Latimer", "Chesham"], "mark": ["Chalfont & Latimer", "Chesham"],
+          "text": "伦敦地铁最长的站间距：直线约 5.4 公里，沿轨道约 6 公里。Chesham 支线只有这一个区间。" },
+        { "country": "cn", "city": "北京", "title": "首都机场线 · 三元桥 ⇄ 3号航站楼", "lines": ["cn-bj-air"], "focus": ["三元桥", "首都机场3号航站楼"], "mark": ["三元桥", "首都机场3号航站楼"],
+          "text": "从市区直达机场，两站之间十几公里没有车站。" }
+      ]
+    },
+    {
+      "id": "S3", "layer": "interval", "name": "有站不停", "alias": "越站 / 通过",
+      "summary": "列车物理上经过一个车站，但没有停车。",
+      "what": "快车通过慢车站、列车通过临时封闭的车站、或者本线列车通过他线的站台。手机在经过车站时会连上这个站的小区，但列车并没有停。",
+      "impact": [
+        "小区命中了车站 B，但没有减速停车，此时如果报站就是错报。"
+      ],
+      "strategy": [
+        "报站必须同时满足「小区命中」和「真停车」，只命中小区不报。",
+        "通过站记为「已经过」，用来更新位置，但不触发到站提醒。"
+      ],
+      "cases": [
+        { "country": "cn", "city": "上海", "title": "上海地铁 16 号线 · 大站车", "lines": ["cn-sh-16"], "focus": ["龙阳路", "罗山路", "新场", "滴水湖"], "mark": ["龙阳路", "滴水湖"],
+          "text": "16 号线开行大站车，大站车通过沿途多个车站不停，与站站停列车混跑。" },
+        { "country": "jp", "city": "東京", "title": "東京メトロ副都心線 · 急行", "lines": ["jp-tk-fuku"], "focus": ["池袋", "新宿三丁目", "渋谷", "明治神宮前〈原宿〉"], "mark": ["池袋", "新宿三丁目", "渋谷"],
+          "text": "副都心线的急行在池袋—渋谷之间只停新宿三丁目，其余车站通过不停。" },
+        { "country": "us", "city": "New York", "title": "NYC Subway 2 / 3 通过 86 St、79 St", "lines": ["us-ny-1", "us-ny-2"], "focus": ["96th Street", "86th Street", "79th Street", "72nd Street"], "mark": ["86th Street", "79th Street"],
+          "text": "快车在中间轨道通过 86 St、79 St 等慢车站，手机能连上站内信号，但列车不停。" },
+        { "country": "uk", "city": "London", "title": "Piccadilly line 通过 District line 车站", "lines": ["uk-ln-piccadilly", "uk-ln-district"], "focus": ["Hammersmith", "Ravenscourt Park", "Stamford Brook", "Turnham Green", "Acton Town"], "mark": ["Ravenscourt Park", "Stamford Brook", "Turnham Green"],
+          "text": "Hammersmith—Acton Town 之间，Piccadilly 线走中间轨道，通过 District 线的几个车站（Turnham Green 仅清晨和深夜停）。" }
+      ]
+    },
+    {
+      "id": "S4", "layer": "interval", "name": "有停无站", "alias": "区间临停",
+      "summary": "列车在两站之间停车，但这里没有车站。",
+      "what": "前车占用、信号限速、调度扣车等原因，列车会在隧道或区间里停下来等待。这是运营现象，任何线路都可能发生，高峰期高密度线路最常见。",
+      "impact": [
+        "停车特征和到站几乎一样，如果此时已经超过 T_min，会直接误报下一站。",
+        "这是提前报站里最危险的一种误报来源。"
+      ],
+      "strategy": [
+        "停车时同时检查小区：没有命中下一站的小区，就不报站。",
+        "停车时长异常（太短或太长）时降低置信度。",
+        "对已知容易临停的区间（如进站前的扣车点）建立黑名单。"
+      ],
+      "cases": [],
+      "noCases": "这是运营现象而不是线路几何，没有固定地点，所以不放地图案例。高峰期发车间隔很短的线路（如北京、上海、东京、纽约、伦敦的骨干线）最常见。"
+    },
+    {
+      "id": "S5", "layer": "interval", "name": "制式差异", "alias": "钢轮 / 磁浮 / 胶轮 / 单轨",
+      "summary": "不同制式的列车，加速度和振动特征完全不同。",
+      "what": "普通钢轮钢轨地铁、磁浮、胶轮新交通、跨座式单轨、直线电机线路，加减速曲线和振动频谱都不一样。",
+      "impact": [
+        "用钢轮地铁调好的启停检测阈值，放到磁浮或单轨上会漏检或误检。"
+      ],
+      "strategy": [
+        "按制式分别标定启停检测阈值。",
+        "站点图里给每条线路标注制式，切换线路时切换检测参数。"
+      ],
+      "cases": [
+        { "country": "cn", "city": "上海", "title": "上海磁浮示范运营线（高速磁浮）", "lines": ["cn-sh-mag"], "focus": ["龙阳路", "浦东1号2号航站楼"], "mark": ["龙阳路", "浦东1号2号航站楼"],
+          "text": "龙阳路—浦东国际机场，高速磁浮，没有轮轨振动，加速度曲线与普通地铁完全不同。" },
+        { "country": "cn", "city": "重庆", "title": "重庆轨道交通 2 号线（跨座式单轨）", "lines": ["cn-cq-2"], "focus": ["李子坝", "佛图关", "牛角沱"], "mark": ["李子坝"],
+          "text": "胶轮跨座式单轨，李子坝站从居民楼中穿过。振动特征接近胶轮车辆。" },
+        { "country": "jp", "city": "東京", "title": "ゆりかもめ（胶轮新交通）", "lines": ["jp-tk-yurika"], "focus": ["新橋", "お台場海浜公園", "豊洲"], "mark": ["新橋", "豊洲"],
+          "text": "新桥—丰洲，胶轮导轨式新交通系统，无人驾驶。" },
+        { "country": "us", "city": "New York", "title": "AirTrain JFK（直线电机）", "lines": ["us-ny-airtrain"], "focus": [], "mark": [],
+          "text": "连接 JFK 机场各航站楼与 Jamaica、Howard Beach，直线电机驱动的无人驾驶系统。" },
+        { "country": "uk", "city": "London", "title": "Docklands Light Railway（无人驾驶轻轨）", "lines": ["uk-ln-dlr"], "focus": ["Bank", "Canary Wharf", "Stratford", "Lewisham"], "mark": ["Canary Wharf"],
+          "text": "伦敦东部的无人驾驶轻轨，编组短、站间距短，启停特征与深层地铁不同。" }
+      ]
+    },
+
+    {
+      "id": "C1", "layer": "station", "name": "宏站覆盖", "alias": "高架 / 平行线",
+      "summary": "地面或高架线路用的是大范围的宏基站，一个小区覆盖好几个站。",
+      "what": "地下车站一般有专门的室内小区；高架和地面线路则常由周边的宏基站覆盖，一个小区能同时覆盖相邻几个站，甚至旁边平行的另一条线。",
+      "impact": [
+        "一个小区对应多个站，单靠小区无法确定在哪一站。",
+        "平行线路共用小区，可能识别成隔壁那条线。"
+      ],
+      "strategy": [
+        "小区归属存成「小区 → 候选站集合」，再用线路拓扑过滤。",
+        "平行线用停站模式和运行时间区分。"
+      ],
+      "cases": [
+        { "country": "cn", "city": "北京", "title": "北京地铁 13 号线（高架段）", "lines": ["cn-bj-13"], "focus": ["上地", "西二旗", "龙泽", "回龙观"], "mark": ["西二旗"],
+          "text": "13 号线大段为地面和高架线路，与铁路并行，站间覆盖依赖周边宏基站。" },
+        { "country": "jp", "city": "東京", "title": "JR 山手線 ‖ 京浜東北線 并行", "lines": ["jp-tk-yamanote", "jp-tk-keihin"], "focus": ["田端", "上野", "秋葉原", "東京"], "mark": ["上野", "秋葉原"],
+          "text": "田端—田町之间两条线并排运行，很多站台面对面。两条线的小区几乎完全相同，只能靠停站模式区分。" },
+        { "country": "us", "city": "New York", "title": "NYC Subway 7 · Queens 高架段", "lines": ["us-ny-7"], "focus": ["61st Street–Woodside", "52nd Street–Lincoln Avenue", "69th Street", "46th Street–Bliss Street"], "mark": ["61st Street–Woodside"],
+          "text": "7 号线在皇后区沿 Roosevelt Avenue 高架运行，Woodside 站下方就是长岛铁路车站。" },
+        { "country": "uk", "city": "London", "title": "DLR 高架段 · Canary Wharf", "lines": ["uk-ln-dlr", "uk-ln-jubilee"], "focus": ["Canary Wharf", "West India Quay", "Poplar", "Heron Quays"], "mark": ["Canary Wharf"],
+          "text": "DLR 在金丝雀码头一带高架运行，下方是 Jubilee 线的地下站。同一片区域，高架与地下两套信号叠加。" }
+      ]
+    },
+    {
+      "id": "C2", "layer": "station", "name": "切换迟缓", "alias": "隧道盲区 / 过江段",
+      "summary": "列车已经停稳，手机却还连着上一站的小区。",
+      "what": "长隧道、过江过海段信号弱，小区切换滞后。列车到站后，手机可能要十几秒才切换到本站小区。",
+      "impact": [
+        "只靠小区切换来报站，会晚报 10—20 秒。"
+      ],
+      "strategy": [
+        "这正是「T_min + 减速特征」提前报站要解决的问题：不等小区切换，按时间和减速先报。"
+      ],
+      "cases": [
+        { "country": "cn", "city": "武汉", "title": "武汉地铁 2 号线 · 过江隧道", "lines": ["cn-wh-2"], "focus": ["江汉路", "积玉桥"], "mark": ["江汉路", "积玉桥"],
+          "text": "江汉路—积玉桥之间从长江底下穿过，是中国第一条穿越长江的地铁隧道。" },
+        { "country": "jp", "city": "東京", "title": "東京メトロ有楽町線 · 隅田川下", "lines": ["jp-tk-yuraku"], "focus": ["新富町", "月島"], "mark": ["新富町", "月島"],
+          "text": "新富町—月島之间从隅田川底下穿过。" },
+        { "country": "us", "city": "San Francisco", "title": "BART Transbay Tube", "lines": ["us-sf-yellow"], "focus": ["Embarcadero", "West Oakland"], "mark": ["Embarcadero", "West Oakland"],
+          "text": "海底隧道约 5.8 公里，进出隧道时信号变化剧烈。" },
+        { "country": "uk", "city": "London", "title": "Jubilee line · 泰晤士河下", "lines": ["uk-ln-jubilee"], "focus": ["Canada Water", "Canary Wharf", "North Greenwich"], "mark": ["Canary Wharf", "North Greenwich"],
+          "text": "Jubilee 线在 Canary Wharf 两侧两次穿越泰晤士河。" }
+      ]
+    },
+    {
+      "id": "C3", "layer": "station", "name": "枢纽多站", "alias": "多线 / 国铁同站",
+      "summary": "多条线路、甚至国铁共用一个车站，同一小区对应好几条线。",
+      "what": "大型换乘枢纽里，多条线的站台挤在同一片区域，室内小区常被多个站台共享；换乘通道很长，步行时也会触发小区变化。",
+      "impact": [
+        "同一小区对应多条线、多个站台，归属不唯一。",
+        "乘客在换乘通道里步行，容易被误判为乘车经过了一站。"
+      ],
+      "strategy": [
+        "枢纽用「物理站 ID」统一，线路作为属性；换乘后用下一站收敛到具体线路。",
+        "步行速度和乘车速度分开判断，换乘过程不触发报站。"
+      ],
+      "cases": [
+        { "country": "cn", "city": "北京", "title": "北京 · 西直门（2 / 4 / 13 号线）", "lines": ["cn-bj-2", "cn-bj-4", "cn-bj-13"], "focus": ["西直门", "车公庄", "动物园", "大钟寺"], "mark": ["西直门"],
+          "text": "三条地铁线在西直门交汇，旁边就是国铁北京北站。" },
+        { "country": "jp", "city": "東京", "title": "新宿", "lines": ["jp-tk-maru", "jp-tk-shinjuku", "jp-tk-oedo", "jp-tk-yamanote", "jp-tk-fuku"], "focus": ["新宿", "新宿三丁目", "新宿西口", "都庁前"], "mark": ["新宿"],
+          "text": "世界上客流最大的车站。JR、小田急、京王和多条地铁线集中在一起，同名或相近名字的站很多。" },
+        { "country": "us", "city": "New York", "title": "Times Square–42nd Street", "lines": ["us-ny-1", "us-ny-2", "us-ny-7"], "focus": ["Times Square–42nd Street", "34th Street–Penn Station", "Grand Central–42nd Street"], "mark": ["Times Square–42nd Street"],
+          "text": "1、2、3、7、N、Q、R、W 和 42 街穿梭线在这里交汇，地下通道连接多个站台层。" },
+        { "country": "uk", "city": "London", "title": "King's Cross St. Pancras", "lines": ["uk-ln-victoria", "uk-ln-piccadilly", "uk-ln-northern", "uk-ln-metro", "uk-ln-circle"], "focus": ["King's Cross St Pancras", "Euston", "Angel"], "mark": ["King's Cross St Pancras"],
+          "text": "6 条地铁线交汇，地面上是 King's Cross 和 St Pancras 两座国铁大站。" }
+      ]
+    },
+    {
+      "id": "C4", "layer": "station", "name": "同站分层", "alias": "叠落 / 超深站",
+      "summary": "同一个站，不同站台在不同深度；或者车站埋得特别深。",
+      "what": "叠落式车站把上下行站台上下摞在一起；超深车站离地面几十米，出入站要很长的扶梯。",
+      "impact": [
+        "上下行站台在不同楼层，小区可能不同，平面位置却几乎一样。",
+        "超深站出入站时间长，到站后要很久才出站。"
+      ],
+      "strategy": [
+        "用气压计判断楼层，区分上下层站台，也就区分了方向。",
+        "超深站把出站时间单独建模。"
+      ],
+      "cases": [
+        { "country": "cn", "city": "重庆", "title": "重庆 · 红土地站（6 / 10 号线）", "lines": ["cn-cq-6", "cn-cq-10"], "focus": ["红土地"], "mark": ["红土地"],
+          "text": "10 号线站台埋深约 94 米，常被称为全国最深的地铁站。" },
+        { "country": "jp", "city": "東京", "title": "都営大江戸線 · 六本木", "lines": ["jp-tk-oedo"], "focus": ["六本木", "麻布十番", "青山一丁目"], "mark": ["六本木"],
+          "text": "东京地铁最深的站之一，站台约在地下 42 米，两个方向的站台上下分层。" },
+        { "country": "us", "city": "Washington", "title": "WMATA Red Line · Forest Glen", "lines": ["us-dc-red"], "focus": ["Forest Glen", "Wheaton", "Silver Spring"], "mark": ["Forest Glen"],
+          "text": "华盛顿地铁最深的站，约 60 米（196 英尺），只能坐电梯进出。" },
+        { "country": "uk", "city": "London", "title": "Northern line · Hampstead", "lines": ["uk-ln-northern"], "focus": ["Hampstead", "Golders Green", "Belsize Park"], "mark": ["Hampstead"],
+          "text": "伦敦地铁离地面最深的站，站台约在地下 58 米。" }
+      ]
+    },
+    {
+      "id": "C5", "layer": "station", "name": "归属缺失", "alias": "新站 / 新频点",
+      "summary": "新开的车站或新增的基站，还不在小区归属库里。",
+      "what": "新线、新站开通，或运营商新增、调整小区频点后，归属库没有及时更新，这些小区「查无此站」。",
+      "impact": [
+        "在新站停车时，小区查不到归属，可能被错归到相邻站，或整站漏报。"
+      ],
+      "strategy": [
+        "查不到归属时平滑降级：按拓扑和时间推断，而不是直接放弃。",
+        "端侧上报未知小区与当时推断的站，云端补库。"
+      ],
+      "cases": [
+        { "country": "cn", "city": "上海", "title": "上海地铁 14 号线（2021 年底开通）", "lines": ["cn-sh-14"], "focus": ["豫园", "陆家嘴", "静安寺"], "mark": ["豫园", "陆家嘴"],
+          "text": "穿过市中心的新线，开通初期归属库需要补录整条线的小区。" },
+        { "country": "jp", "city": "東京", "title": "日比谷線 · 虎ノ門ヒルズ（2020 年开业）", "lines": ["jp-tk-hibiya"], "focus": ["虎ノ門ヒルズ", "霞ケ関", "神谷町"], "mark": ["虎ノ門ヒルズ"],
+          "text": "在已有线路的两站之间新增的车站：旧数据里霞ケ関的下一站是神谷町，开业后中间多了一站。" },
+        { "country": "us", "city": "New York", "title": "NYC Subway 7 · 34th Street–Hudson Yards（2015 年开通）", "lines": ["us-ny-7"], "focus": ["34th Street–Hudson Yards", "Times Square–42nd Street"], "mark": ["34th Street–Hudson Yards"],
+          "text": "7 号线向西延伸后的新终点站。" },
+        { "country": "uk", "city": "London", "title": "Northern line · Battersea 延伸（2021 年开通）", "lines": ["uk-ln-northern"], "focus": ["Kennington", "Nine Elms", "Battersea Power Station"], "mark": ["Nine Elms", "Battersea Power Station"],
+          "text": "北线从 Kennington 延伸出的新支线，新增 Nine Elms 和 Battersea Power Station 两站。" }
+      ]
+    },
+    {
+      "id": "C6", "layer": "station", "name": "站名歧义", "alias": "同名 / 后缀 / 别名",
+      "summary": "名字相同的不是同一个站，名字不同的却是同一个站。",
+      "what": "同名不同址（两个叫「浅草」的站相隔几百米）、同址不同名（同一个枢纽各线叫法不同）、带不带「站」字、繁简体和英文名，都会让站名匹配出错。",
+      "impact": [
+        "按名字匹配会把乘客定位到错误的站，甚至错误的城市。"
+      ],
+      "strategy": [
+        "全部使用「城市 + 物理站 ID」，站名只用于展示。",
+        "维护别名表，把各种写法归一到同一个 ID。"
+      ],
+      "cases": [
+        { "country": "cn", "city": "上海", "title": "上海 · 虹桥火车站 / 虹桥2号航站楼", "lines": ["cn-sh-2", "cn-sh-10"], "focus": ["虹桥火车站", "虹桥2号航站楼", "虹桥1号航站楼"], "mark": ["虹桥火车站", "虹桥2号航站楼", "虹桥1号航站楼"],
+          "text": "三个都带「虹桥」的站挨在一起；国铁站叫「上海虹桥站」，对应的地铁站却叫「虹桥火车站」。" },
+        { "country": "jp", "city": "東京", "title": "两个「浅草」", "lines": ["jp-tk-ginza", "jp-tk-asakusa", "jp-tk-tx"], "focus": ["浅草"], "mark": ["浅草"],
+          "text": "銀座線 / 浅草線的浅草站，和つくばエクスプレス的浅草站，名字完全相同，却相隔约 600 米，不能站内换乘。" },
+        { "country": "us", "city": "New York", "title": "好几个「86th Street」", "lines": ["us-ny-1", "us-ny-4"], "focus": ["86th Street"], "mark": ["86th Street"],
+          "text": "纽约很多站用街道号命名：1 号线和 4/5/6 号线各有一个 86th Street，相隔一公里多，完全不是同一个站。" },
+        { "country": "uk", "city": "London", "title": "两个「Edgware Road」", "lines": ["uk-ln-bakerloo", "uk-ln-circle"], "focus": ["Edgware Road"], "mark": ["Edgware Road"],
+          "text": "Bakerloo 线和 Circle / District / H&C 线各有一个 Edgware Road 站，隔着一条马路，是两个独立的车站。" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+/* ===== 地铁形态研究 · 专题样式（在 assets/site.css 之上） ===== */
+
+/* 形态目录 */
+.layer-block { margin-bottom: 44px; }
+.layer-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+.layer-head h3 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+.layer-head .q { color: var(--mute); font-size: 15px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.fcard {
+  position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; gap: 8px;
+  border-radius: 22px; padding: 18px 20px 18px; background: var(--surface); border: 1px solid var(--hair);
+  transition: transform .5s var(--ease), border-color .3s;
+}
+.fcard:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--c) 45%, transparent); }
+.fcard::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .06), transparent 60%);
+}
+.fcard:hover::after { opacity: 1; }
+.fcard .schem { height: 92px; margin: 2px -4px 4px; }
+.fcard .top-row { display: flex; align-items: baseline; gap: 10px; }
+.fcard .fid { font-weight: 700; color: var(--c); font-size: 15px; }
+.fcard h4 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -.02em; }
+.fcard .al { color: var(--mute); font-size: 13px; }
+.fcard p { margin: 0; color: var(--sub); font-size: 14.5px; line-height: 1.5; }
+.flags { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; flex-wrap: wrap; }
+.flag { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .06); color: #d2d2d7; }
+.flag.off { color: var(--mute); background: transparent; border: 1px dashed var(--hair-2); }
+.fcard.new { border-color: color-mix(in srgb, var(--pink) 40%, transparent); }
+.badge-new { white-space: nowrap; font-size: 11px; font-weight: 700; color: var(--pink); background: rgba(255, 55, 95, .14); padding: 2px 8px; border-radius: 999px; }
+
+/* 国家 × 形态 矩阵 */
+.matrix { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 22px; overflow: hidden; background: var(--surface); border: 1px solid var(--hair); font-size: 15px; }
+.matrix th, .matrix td { padding: 12px 16px; border-bottom: 1px solid var(--hair); text-align: center; }
+.matrix th { color: var(--mute); font-weight: 600; font-size: 13px; }
+.matrix td:first-child, .matrix th:first-child { text-align: left; }
+.matrix tr:last-child td { border-bottom: 0; }
+.matrix td a { display: inline-flex; min-width: 34px; justify-content: center; padding: 3px 10px; border-radius: 999px; background: rgba(41, 151, 255, .14); color: var(--link); font-weight: 600; }
+.matrix td a:hover { background: rgba(41, 151, 255, .26); }
+.matrix td .no { color: #3a3a3c; }
+.matrix tr:hover td { background: rgba(255, 255, 255, .02); }
+.matrix .fn { color: var(--text); }
+.matrix .fn b { color: var(--c); margin-right: 8px; }
+
+/* 形态详情 */
+.fhero { padding: 80px 0 28px; }
+.fhero .crumb { margin-bottom: 18px; }
+.fhero .kicker { display: block; margin-bottom: 10px; }
+.fhero h1 { font-size: clamp(46px, 7vw, 84px); line-height: 1.02; margin: 0; font-weight: 700; letter-spacing: -.035em; }
+.fhero h1 .fid { color: var(--c); margin-right: .2em; }
+.fhero .alias { color: var(--sub); font-size: 20px; margin-top: 10px; font-weight: 500; }
+.fhero .lede { margin-top: 18px; }
+.explain { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; margin-top: 8px; }
+.panel { border-radius: 24px; padding: 28px 30px; background: var(--surface); border: 1px solid var(--hair); }
+.panel h3 { margin: 0 0 12px; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.panel p { margin: 0; color: var(--sub); font-size: 16.5px; line-height: 1.65; }
+.panel .schem-lg { height: 200px; }
+.bul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.bul li { position: relative; padding-left: 22px; color: var(--sub); font-size: 16px; line-height: 1.6; }
+.bul li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 8px; height: 8px; border-radius: 50%; background: var(--dot, var(--sub)); }
+.bul.bad { --dot: var(--pink); }
+.bul.good { --dot: var(--green); }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+
+.seg { display: inline-flex; gap: 2px; padding: 4px; background: var(--surface-2); border-radius: 999px; flex-wrap: wrap; margin-bottom: 22px; }
+.seg button { background: transparent; border: 0; color: var(--sub); border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 14.5px; cursor: pointer; transition: .25s var(--ease); }
+.seg button:hover { color: var(--text); }
+.seg button.on { color: #000; background: var(--text); font-weight: 600; }
+.seg button .n { opacity: .6; margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+.cases { display: grid; gap: 22px; }
+.case { border-radius: 26px; overflow: hidden; background: var(--surface); border: 1px solid var(--hair); display: grid; grid-template-columns: minmax(280px, .8fr) 1.4fr; }
+.case .info { padding: 26px 28px; display: flex; flex-direction: column; gap: 12px; }
+.case .where { color: var(--mute); font-size: 13.5px; font-weight: 600; }
+.case h3 { margin: 0; font-size: 22px; line-height: 1.3; font-weight: 700; letter-spacing: -.02em; }
+.case p { margin: 0; color: var(--sub); font-size: 15.5px; line-height: 1.65; }
+.case .caveat { font-size: 13.5px; color: var(--yellow); background: rgba(255, 214, 10, .08); border-radius: 12px; padding: 8px 12px; }
+.case .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.case .chip { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, .06); color: #d2d2d7; }
+.case .chip.k { background: rgba(255, 255, 255, .92); color: #000; font-weight: 600; }
+.case .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--sub); margin-top: auto; }
+.case .legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.case .src { font-size: 12px; color: var(--mute); }
+.case .links { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; }
+.case .links a { color: var(--link); }
+.case .links a:hover { text-decoration: underline; }
+.case.none { grid-template-columns: 1fr; background: transparent; border-style: dashed; }
+.case.none .info { padding: 20px 26px; }
+.case.computed .where::after { content: " · OSM 数据计算"; color: var(--cyan); }
+
+.mapbox { position: relative; min-height: 380px; background: #0b0b0d; border-left: 1px solid var(--hair); display: flex; flex-direction: column; }
+.maptabs { position: absolute; z-index: 500; top: 12px; left: 12px; display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(0, 0, 0, .66); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--hair); }
+.maptabs button { background: transparent; border: 0; color: var(--sub); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 12.5px; cursor: pointer; }
+.maptabs button.on { background: var(--text); color: #000; font-weight: 600; }
+.mapview { flex: 1; min-height: 380px; }
+.mapview.gm iframe { width: 100%; height: 100%; min-height: 380px; border: 0; display: block; filter: none; }
+.maphint { position: absolute; z-index: 500; bottom: 10px; left: 12px; font-size: 11.5px; color: var(--mute); background: rgba(0, 0, 0, .55); padding: 3px 9px; border-radius: 999px; pointer-events: none; }
+.maploading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--mute); font-size: 14px; }
+
+/* Leaflet 深色微调 */
+.tiles-dark { filter: invert(100%) hue-rotate(180deg) brightness(88%) contrast(92%) saturate(55%); }
+.leaflet-container { background: #0b0b0d; font-family: var(--font); }
+.leaflet-control-attribution { background: rgba(0, 0, 0, .6) !important; color: #8e8e93 !important; font-size: 10px !important; }
+.leaflet-control-attribution a { color: #a1a1a6 !important; }
+.leaflet-bar a { background: rgba(28, 28, 30, .9) !important; color: #f5f5f7 !important; border-color: rgba(255, 255, 255, .1) !important; }
+.leaflet-tooltip.st-label {
+  background: rgba(0, 0, 0, .78); color: #f5f5f7; border: 1px solid rgba(255, 255, 255, .14); border-radius: 8px;
+  padding: 2px 7px; font-size: 12px; font-weight: 600; box-shadow: none;
+}
+.leaflet-tooltip.st-label.k { background: #f5f5f7; color: #000; border-color: #f5f5f7; font-size: 13px; }
+.leaflet-tooltip.st-label::before { display: none; }
+
+.fnav { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 40px; }
+.fnav a { border-radius: 22px; padding: 22px 26px; background: var(--surface); border: 1px solid var(--hair); transition: border-color .3s; }
+.fnav a:hover { border-color: var(--hair-2); }
+.fnav small { display: block; color: var(--mute); font-size: 13px; margin-bottom: 4px; }
+.fnav b { font-size: 20px; letter-spacing: -.02em; }
+.fnav .r { text-align: right; }
+
+.method { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.method .panel p + p { margin-top: 10px; }
+
+@media (max-width: 960px) {
+  .case { grid-template-columns: 1fr; }
+  .mapbox { border-left: 0; border-top: 1px solid var(--hair); }
+  .explain, .duo, .method, .fnav { grid-template-columns: 1fr; }
+  .matrix { display: block; overflow-x: auto; }
+}
+
+/* 示意图配色 */
+.sch { width: 100%; height: 100%; display: block; overflow: visible; }
+.sch .a { stroke: var(--c); stroke-width: 4; stroke-linecap: round; }
+.sch .a2 { stroke: color-mix(in srgb, var(--c) 45%, #000); stroke-width: 4; stroke-linecap: round; }
+.sch .y { stroke: var(--yellow); stroke-width: 3.5; stroke-linecap: round; }
+.sch .g { stroke: #48484a; stroke-width: 3; stroke-linecap: round; fill: none; }
+.sch .w { stroke: #f5f5f7; stroke-width: 2.5; stroke-linecap: round; }
+.sch .d { stroke: var(--c); stroke-width: 2; stroke-dasharray: 5 5; }
+.sch .af { fill: var(--c); }
+.sch .st { fill: #000; stroke: #f5f5f7; stroke-width: 2.5; }
+.sch .stk { fill: #f5f5f7; stroke: #f5f5f7; stroke-width: 2.5; }
+.sch .dash { fill: #000; stroke: var(--c); stroke-width: 2.5; stroke-dasharray: 4 3; }
+.sch .tr { fill: #f5f5f7; }
+.sch .tr2 { fill: var(--c); }
+.sch .t { fill: #8e8e93; font-size: 11px; font-family: var(--font); }
+.sch .cov { fill: color-mix(in srgb, var(--c) 12%, transparent); stroke: var(--c); stroke-dasharray: 6 5; stroke-width: 1.5; }
+.sch .dark { fill: #1c1c1e; }
+.sch .hub { fill: #000; stroke: #f5f5f7; stroke-width: 3; }

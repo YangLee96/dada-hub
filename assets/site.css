@@ -136,6 +136,9 @@ main, .foot-bar { position: relative; z-index: 1; }
 .item p { margin: 0; color: var(--sub); font-size: 15.5px; }
 .item .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 10px; }
 .item .ext { color: var(--link); font-size: 13px; margin-left: auto; }
+.item-cover { margin: -26px -28px 8px; aspect-ratio: 16 / 9; overflow: hidden; border-bottom: 1px solid var(--hair); }
+.item-cover img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s var(--ease); }
+.item:hover .item-cover img { transform: scale(1.03); }
 .item.is-planned { background: rgba(13, 13, 15, .6); border-style: dashed; }
 
 .pill { color: var(--c); font-weight: 600; font-size: 13px; }

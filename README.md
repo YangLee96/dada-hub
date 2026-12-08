@@ -7,8 +7,14 @@
 ```
 index.html              首页：分类 + 最近更新
 game/ research/ study/  三个分类页（搜索 + 标签筛选）
-research/subway/        专题：地铁形态图谱（图解 + 真实线路规划）
+research/subway/        专题：地铁形态研究
+  index.html            专题首页：形态目录、国家 × 形态矩阵、动态图解、数据与方法
+  form.html?id=T4       形态详情页（一个模板渲染全部形态）：讲解 + 各国真实案例 + 地图
+  data/forms.json       形态讲解与案例（改内容只改这里）
+  data/computed.json    由脚本算出的最短 / 最长站间距案例
+  geo/<线路>.json       OSM 线路走向与车站（脚本生成）
   figures/              5 张图解：自包含 HTML（页内播放）+ 4K GIF（下载）
+tools/                  数据脚本：lines.json（线路 → OSM 编号）、osm_fetch.py、build_subway.py
 data/content.js         内容登记表：新增内容只改这里
 assets/                 公共样式（site.css）、页面脚本（site.js）、磁力波纹背景（field.js）、图标
 404.html                GitHub Pages 的 404 页
@@ -65,3 +71,11 @@ game.dada.you 是另一个仓库，不受影响。
 - 每个页面都带 Content-Security-Policy：只允许加载本站自己的脚本、样式、图片和 iframe，禁止内联脚本、外部脚本和表单提交。新增页面时沿用 `index.html` 的 `<head>`；需要的脚本放成独立 .js 文件，不要写内联 `<script>`。
 - 站点是纯静态文件，没有后端、数据库和登录，不存任何用户数据。
 - 仓库里不要提交密钥、token 或 .env 文件：仓库是公开的。
+
+## 地铁形态研究：怎么加一个案例
+
+1. 线路还没有数据：在 `tools/lines.json` 里加一行 `"key": [OSM relation 编号, 显示名, 城市, 国家]`，
+   编号可在 Wikidata 线路条目的 P402 属性里找到，然后运行 `python3 tools/osm_fetch.py key`。
+2. 在 `research/subway/data/forms.json` 对应形态的 `cases` 里加一条：
+   `lines`（要画的线路 key）、`focus`（地图要框住的站名，用 OSM 里的本地站名）、`mark`（高亮的站）、`text`。
+3. 运行 `python3 tools/build_subway.py`：它会列出找不到的站名，并重算最短 / 最长站间距。

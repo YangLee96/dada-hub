@@ -13,7 +13,7 @@ window.DADA = {
     },
     research: {
       name: '研究', en: 'RESEARCH', color: 'cyan', href: 'research/', cover: 'research/subway/figures/cover.jpg',
-      desc: '把一个问题拆到底：形态分类、真实数据、可视化。'
+      desc: '以专题的形式，把一个问题拆到底：形态分类、真实数据、可视化。'
     },
     study: {
       name: '学习', en: 'STUDY', color: 'yellow', href: 'study/',
@@ -30,17 +30,11 @@ window.DADA = {
     },
     {
       id: 'subway-forms', cat: 'research', status: 'live', date: '2026-12-08',
-      title: '地铁形态图谱', sub: '面向到站识别',
-      desc: '按「破坏了识别方案的哪个假设」分层：拓扑 6 种、区间 5 种、车站与信号 6 种，另有中日对比与日本独有特点。5 张 4K 动态图解。',
-      tags: ['地铁', '到站识别', '中国', '日本'],
+      title: '地铁形态研究', sub: '专题 · 面向到站识别',
+      desc: '18 种会让到站识别出错的地铁形态，逐一讲解，并配上中国、日本、美国、英国的真实线路与地图。',
+      tags: ['地铁', '到站识别', 'OpenStreetMap', '中国', '日本', '美国', '英国'],
+      cover: 'research/subway/figures/cover.jpg',
       href: 'research/subway/'
-    },
-    {
-      id: 'subway-cities', cat: 'research', status: 'planned', date: '2026-12-08',
-      title: '全球地铁真实线路', sub: '形态 × 城市',
-      desc: '采集各国地铁的真实线路与车站，逐城市标注命中的形态。首批 10 个代表城市。',
-      tags: ['地铁', '开放数据', 'OpenStreetMap', 'GTFS'],
-      href: 'research/subway/#cities'
     }
   ]
 };

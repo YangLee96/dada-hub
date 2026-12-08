@@ -1,0 +1,210 @@
+{
+ "S1": [
+  {
+   "country": "cn",
+   "city": "北京",
+   "title": "复兴门 ⇄ 南礼士路",
+   "lines": [
+    "cn-bj-1"
+   ],
+   "focus": [
+    "复兴门",
+    "南礼士路"
+   ],
+   "mark": [
+    "复兴门",
+    "南礼士路"
+   ],
+   "text": "北京地铁 1 号线八通线。两站直线距离约 410 米，是本专题已采集的中国线路里最短的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
+  },
+  {
+   "country": "cn",
+   "city": "重庆",
+   "title": "临江门 ⇄ 较场口",
+   "lines": [
+    "cn-cq-2"
+   ],
+   "focus": [
+    "临江门",
+    "较场口"
+   ],
+   "mark": [
+    "临江门",
+    "较场口"
+   ],
+   "text": "重庆轨道交通 2 号线。两站直线距离约 480 米，是本专题已采集的中国线路里最短的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
+  },
+  {
+   "country": "jp",
+   "city": "東京",
+   "title": "新橋 ⇄ 汐留",
+   "lines": [
+    "jp-tk-yurika"
+   ],
+   "focus": [
+    "新橋",
+    "汐留"
+   ],
+   "mark": [
+    "新橋",
+    "汐留"
+   ],
+   "text": "ゆりかもめ。两站直线距离约 280 米，是本专题已采集的日本线路里最短的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
+  },
+  {
+   "country": "jp",
+   "city": "東京",
+   "title": "新宿 ⇄ 新宿三丁目",
+   "lines": [
+    "jp-tk-maru"
+   ],
+   "focus": [
+    "新宿",
+    "新宿三丁目"
+   ],
+   "mark": [
+    "新宿",
+    "新宿三丁目"
+   ],
+   "text": "東京メトロ丸ノ内線。两站直线距离约 340 米，是本专题已采集的日本线路里最短的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
+  },
+  {
+   "country": "us",
+   "city": "Chicago",
+   "title": "Harold Washington Library-State/Van Buren ⇄ LaSalle/Van Buren",
+   "lines": [
+    "us-chi-orange"
+   ],
+   "focus": [
+    "Harold Washington Library-State/Van Buren",
+    "LaSalle/Van Buren"
+   ],
+   "mark": [
+    "Harold Washington Library-State/Van Buren",
+    "LaSalle/Van Buren"
+   ],
+   "text": "CTA Orange Line。两站直线距离约 200 米，是本专题已采集的美国线路里最短的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
+  },
+  {
+   "country": "us",
+   "city": "New York",
+   "title": "Chambers Street ⇄ Park Place",
+   "lines": [
+    "us-ny-2"
+   ],
+   "focus": [
+    "Chambers Street",
+    "Park Place"
+   ],
+   "mark": [
+    "Chambers Street",
+    "Park Place"
+   ],
+   "text": "NYC Subway 2。两站直线距离约 290 米，是本专题已采集的美国线路里最短的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
+  },
+  {
+   "country": "uk",
+   "city": "London",
+   "title": "Canary Wharf ⇄ West India Quay",
+   "lines": [
+    "uk-ln-dlr"
+   ],
+   "focus": [
+    "Canary Wharf",
+    "West India Quay"
+   ],
+   "mark": [
+    "Canary Wharf",
+    "West India Quay"
+   ],
+   "text": "Docklands Light Railway。两站直线距离约 180 米，是本专题已采集的英国线路里最短的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
+  },
+  {
+   "country": "uk",
+   "city": "London",
+   "title": "Heron Quays ⇄ Canary Wharf",
+   "lines": [
+    "uk-ln-dlr"
+   ],
+   "focus": [
+    "Heron Quays",
+    "Canary Wharf"
+   ],
+   "mark": [
+    "Heron Quays",
+    "Canary Wharf"
+   ],
+   "text": "Docklands Light Railway。两站直线距离约 260 米，是本专题已采集的英国线路里最短的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
+  }
+ ],
+ "S2": [
+  {
+   "country": "cn",
+   "city": "上海",
+   "title": "书院 ⇄ 惠南东",
+   "lines": [
+    "cn-sh-16"
+   ],
+   "focus": [
+    "书院",
+    "惠南东"
+   ],
+   "mark": [
+    "书院",
+    "惠南东"
+   ],
+   "text": "上海地铁 16 号线。两站直线距离约 9.2 公里，是本专题已采集的中国线路里最长的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
+  },
+  {
+   "country": "jp",
+   "city": "東京",
+   "title": "本八幡 ⇄ 篠崎",
+   "lines": [
+    "jp-tk-shinjuku"
+   ],
+   "focus": [
+    "本八幡",
+    "篠崎"
+   ],
+   "mark": [
+    "本八幡",
+    "篠崎"
+   ],
+   "text": "都営新宿線。两站直线距离约 2.9 公里，是本专题已采集的日本线路里最长的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
+  },
+  {
+   "country": "us",
+   "city": "Washington",
+   "title": "Spring Hill ⇄ Wiehle–Reston East",
+   "lines": [
+    "us-dc-silver"
+   ],
+   "focus": [
+    "Spring Hill",
+    "Wiehle–Reston East"
+   ],
+   "mark": [
+    "Spring Hill",
+    "Wiehle–Reston East"
+   ],
+   "text": "WMATA Silver Line。两站直线距离约 8.8 公里，是本专题已采集的美国线路里最长的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
+  },
+  {
+   "country": "uk",
+   "city": "London",
+   "title": "Finchley Road ⇄ Wembley Park",
+   "lines": [
+    "uk-ln-metro"
+   ],
+   "focus": [
+    "Finchley Road",
+    "Wembley Park"
+   ],
+   "mark": [
+    "Finchley Road",
+    "Wembley Park"
+   ],
+   "text": "Metropolitan line。两站直线距离约 7.1 公里，是本专题已采集的英国线路里最长的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
+  }
+ ]
+}

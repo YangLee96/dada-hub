@@ -5,76 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>地铁形态图谱 · 研究 · DADA.YOU 创意台</title>
-<meta name="description" content="面向地铁到站识别的形态分类：拓扑 6 种、区间 5 种、车站与信号 6 种，另有中日对比与日本独有特点。">
+<title>地铁形态研究 · 研究专题 · DADA.YOU 创意台</title>
+<meta name="description" content="面向地铁到站识别的形态研究：18 种形态的讲解，以及中国、日本、美国、英国的真实线路案例与地图。">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="subway.css">
 </head>
 <body data-root="../../" data-page="subway-forms">
 <main class="wrap c-cyan">
   <section class="page-h">
-    <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › 地铁形态图谱</div>
-    <h1 class="reveal">地铁形态<span class="grad">图谱</span></h1>
-    <p class="reveal">手机怎么知道自己在哪一站？地铁千奇百怪，先把会让识别出错的形态全部列清楚。</p>
-    <div class="stats reveal">
-      <div class="stat c-cyan"><b>17</b><span>种中国适用形态</span></div>
-      <div class="stat c-pink"><b>+1</b><span>种日本全新形态</span></div>
-      <div class="stat c-yellow"><b>3</b><span>层分类</span></div>
-      <div class="stat c-green"><b>5</b><span>张动态图解</span></div>
-    </div>
+    <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › 地铁形态研究</div>
+    <h1 class="reveal">地铁形态<span class="grad">研究</span></h1>
+    <p class="reveal">手机怎么知道自己在哪一站？地铁千奇百怪。这个专题把会让到站识别出错的形态逐一拆开，每一种都配上中国、日本、美国、英国的真实线路和地图。</p>
+    <div class="stats reveal" id="hubstats"></div>
   </section>
 
   <section class="sec">
     <div class="lead-box reveal">
       识别方案由四部分组成：<b>线路拓扑</b>（A 的下一站只有固定几个候选）、<b>列车启停检测</b>、<b>服务小区 → 车站归属</b>（容易漏报、错报、晚报），以及 <b>A→B 最小运行时间 T_min</b>（用来提前报站、防晚报）。<br>
-      提前报站要三个条件同时成立：<b>候选唯一 + 真停车 + 已过 T_min</b>。下面的每一种形态，都是至少破坏了其中一个假设。
+      提前报站要三个条件同时成立：<b>候选唯一 + 真停车 + 已过 T_min</b>。下面的每一种形态，都至少破坏了其中一个假设。
     </div>
   </section>
 
-  <section class="sec" id="layers">
-    <div class="sec-h reveal"><h2>分类框架。</h2><span class="crumb">按「破坏了哪个假设」分层</span></div>
-    <div class="layers">
-      <div class="layer c-cyan reveal">
-        <span class="kicker">拓扑 · 6 种</span>
-        <h3>线路拓扑形态</h3>
-        <p class="q">破坏「候选集」：下一站有几个合法候选？</p>
-        <ul>
-          <li><code>T1</code>线性链 <span>双向直线</span></li>
-          <li><code>T2</code>双向环线 <span>内环 / 外环</span></li>
-          <li><code>T3</code>单向环 <span>灯泡线</span></li>
-          <li><code>T4</code>分叉 <span>支线 / 共线 / 贯通</span></li>
-          <li><code>T5</code>快慢车 <span>跨站边</span></li>
-          <li><code>T6</code>大小交路 <span>中途折返</span></li>
-        </ul>
-      </div>
-      <div class="layer c-orange reveal">
-        <span class="kicker">区间 · 5 种</span>
-        <h3>区间形态</h3>
-        <p class="q">破坏「启停检测」与「T_min」：停一次车是否等于到一个站？</p>
-        <ul>
-          <li><code>S1</code>超短区间 <span>&lt; 800 m</span></li>
-          <li><code>S2</code>超长区间 <span>&gt; 4 km</span></li>
-          <li><code>S3</code>有站不停 <span>越站 / 越行</span></li>
-          <li><code>S4</code>有停无站 <span>区间临停</span></li>
-          <li><code>S5</code>制式差异 <span>钢轮 / 磁浮 / 胶轮</span></li>
-        </ul>
-      </div>
-      <div class="layer c-pink reveal">
-        <span class="kicker">车站与信号 · 6 种</span>
-        <h3>车站与信号形态</h3>
-        <p class="q">破坏「小区归属」：连上的小区能否唯一对应这个站？</p>
-        <ul>
-          <li><code>C1</code>宏站覆盖 <span>高架 / 平行线</span></li>
-          <li><code>C2</code>切换迟缓 <span>隧道盲区</span></li>
-          <li><code>C3</code>枢纽多站 <span>多线 / 国铁同站</span></li>
-          <li><code>C4</code>同站分层 <span>叠落 / 超深站</span></li>
-          <li><code>C5</code>归属缺失 <span>新站 / 新频点</span></li>
-          <li><code>C6</code>站名歧义 <span>同名 / 后缀 / 别名</span></li>
-        </ul>
-      </div>
-    </div>
-    <p class="note">日本在此基础上只多出 1 种全新形态：J4 列车分割 / 并合（前后车厢开往不同方向）；其余 9 项都是已有形态的放大版，见第 5 张图。</p>
+  <section class="sec" id="catalog">
+    <div class="sec-h reveal"><h2>形态目录。</h2><span class="crumb">点开任一形态，看讲解和各国真实线路</span></div>
+    <div id="layers"></div>
+  </section>
+
+  <section class="sec" id="matrix">
+    <div class="sec-h reveal"><h2>按国家看。</h2><span class="crumb">数字是收录的真实案例数，点击直接跳到该国案例</span></div>
+    <div id="matrixbox" class="reveal"></div>
   </section>
 
   <section class="sec" id="figures">
@@ -88,30 +49,26 @@
     </div>
   </section>
 
-  <section class="sec" id="cities">
-    <div class="sec-h reveal"><h2>真实线路。</h2><span class="status planned">规划中</span></div>
-    <p class="sec-note">首批 10 个代表城市：采集真实线路与车站，逐城市标注命中的形态。「预计命中」一栏是采集前的判断，采集后以数据为准。</p>
-    <table class="tbl reveal">
-      <thead><tr><th>城市</th><th>预计命中的形态</th><th>主要数据来源</th><th>状态</th></tr></thead>
-      <tbody>
-        <tr><td>北京</td><td><div class="fl"><span class="tag">T2 环线</span><span class="tag">T3 首都机场线</span><span class="tag">T4 4 号线 + 大兴线</span><span class="tag">C3 西直门</span></div></td><td class="muted">OpenStreetMap</td><td><span class="status planned">待采集</span></td></tr>
-        <tr><td>上海</td><td><div class="fl"><span class="tag">T2 4 号线</span><span class="tag">T4 3/4 号线共线</span><span class="tag">T5 16 号线</span></div></td><td class="muted">OpenStreetMap</td><td><span class="status planned">待采集</span></td></tr>
-        <tr><td>广州</td><td><div class="fl"><span class="tag">T4 3 号线</span><span class="tag">S2 长区间</span></div></td><td class="muted">OpenStreetMap</td><td><span class="status planned">待采集</span></td></tr>
-        <tr><td>香港</td><td><div class="fl"><span class="tag">T4 支线</span><span class="tag">C1 平行线</span></div></td><td class="muted">香港政府开放数据 · OpenStreetMap</td><td><span class="status planned">待采集</span></td></tr>
-        <tr><td>东京</td><td><div class="fl"><span class="tag">J1 直通运转</span><span class="tag">J2 多种别</span><span class="tag">J5 6 字形</span></div></td><td class="muted">ODPT · 国土数値情報</td><td><span class="status planned">待采集</span></td></tr>
-        <tr><td>大阪</td><td><div class="fl"><span class="tag">J1 私铁直通</span><span class="tag">T4 分叉</span></div></td><td class="muted">国土数値情報 · OpenStreetMap</td><td><span class="status planned">待采集</span></td></tr>
-        <tr><td>首尔</td><td><div class="fl"><span class="tag">T4 支线</span><span class="tag">J1 与国铁直通</span></div></td><td class="muted">OpenStreetMap · 韩国公共数据门户</td><td><span class="status planned">待采集</span></td></tr>
-        <tr><td>纽约</td><td><div class="fl"><span class="tag">T5 四线快慢车</span><span class="tag">T4 多线共轨</span></div></td><td class="muted">MTA GTFS</td><td><span class="status planned">待采集</span></td></tr>
-        <tr><td>伦敦</td><td><div class="fl"><span class="tag">T4 北线 / 区域线分支</span><span class="tag">J5 环状线（茶壶形）</span></div></td><td class="muted">TfL 开放数据</td><td><span class="status planned">待采集</span></td></tr>
-        <tr><td>巴黎</td><td><div class="fl"><span class="tag">T4 RER 分支</span><span class="tag">J1 穿城直通</span></div></td><td class="muted">IDFM 开放数据（GTFS）</td><td><span class="status planned">待采集</span></td></tr>
-      </tbody>
-    </table>
-    <p class="note">数据许可：OpenStreetMap 数据为 ODbL 协议，展示需署名「© OpenStreetMap contributors」，再发布的数据库需保持同协议；高德、百度等商业地图的条款不允许抓取，不作为数据源。</p>
+  <section class="sec" id="method">
+    <div class="sec-h reveal"><h2>数据与方法。</h2></div>
+    <div class="method">
+      <div class="panel reveal"><h3>线路数据</h3>
+        <p>每条线路的轨道走向和车站来自 OpenStreetMap。先用 Wikidata 找到线路对应的 OSM 编号，再从 OSM 官方 API 拉取该线路全部运行变体（含支线），简化后存成站内的 JSON。</p>
+        <p id="geocount"></p></div>
+      <div class="panel reveal"><h3>案例怎么选</h3>
+        <p>每种形态在四个国家各挑最典型的线路；没有这种形态的国家明确写出「无」。站间距类形态（S1、S2）除人工案例外，还按已采集线路自动算出最短、最长区间。</p>
+        <p>运营类信息（交路、快慢车班次、分割并合）会随时刻表调整，标了提示的以官方为准。</p></div>
+      <div class="panel reveal"><h3>许可与署名</h3>
+        <p>线路数据 © OpenStreetMap contributors，按 ODbL 1.0 提供；底图 © CARTO。Google 地图仅作为对照视图嵌入。</p>
+        <p>重新抓取数据：<code>python3 tools/osm_fetch.py</code>，再运行 <code>python3 tools/build_subway.py</code>。</p></div>
+    </div>
   </section>
 </main>
 <script src="../../data/content.js"></script>
 <script src="../../assets/site.js"></script>
 <script src="../../assets/field.js"></script>
+<script src="schematics.js"></script>
+<script src="hub.js"></script>
 <script src="subway.js"></script>
 </body>
 </html>

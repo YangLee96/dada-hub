@@ -34,6 +34,7 @@
     const ext = isExt(it.href);
     return `<a class="item c-${c.color} ${it.status === 'planned' ? 'is-planned' : ''} reveal" href="${esc(url(it.href))}" ${ext ? 'target="_blank" rel="noopener noreferrer"' : ''}
         data-search="${esc((it.title + ' ' + (it.sub || '') + ' ' + it.desc + ' ' + it.tags.join(' ')).toLowerCase())}" data-tags="${esc(it.tags.join('|'))}">
+      ${it.cover ? `<div class="item-cover"><img src="${ROOT}${it.cover}" alt="" loading="lazy"></div>` : ''}
       <div class="row"><span class="pill">${c.name}</span><span class="status ${it.status}">${STATUS[it.status]}</span><span class="date">${esc(it.date)}</span></div>
       <h3>${esc(it.title)}${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</h3>
       <p>${esc(it.desc)}</p>
