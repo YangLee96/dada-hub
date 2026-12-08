@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>地铁形态图谱 · 第 1 层 线路拓扑形态</title>
+<style>
+  /* 集成说明：整张图是一个 3840×2160（16:9）的 SVG，放进任意容器都会等比缩放；动画 8 秒循环。
+     所有 id 都带 mt1- 前缀，脚本包在独立作用域里，不会和宿主页面冲突。 */
+  html, body { margin: 0; background: #0A0F1C; }
+  .mt-stage { width: 100%; max-width: 3840px; margin: 0 auto; aspect-ratio: 16 / 9; }
+  .mt-stage svg { display: block; width: 100%; height: 100%; }
+  body.mt-capture .mt-stage { width: 3840px; height: 2160px; max-width: none; }
+</style>
+</head>
+<body>
+<script>if (/[?&]capture/.test(location.search)) document.body.classList.add('mt-capture');</script>
+<div class="mt1-stage mt-stage">
+  <svg id="mt1-svg" viewBox="0 0 3840 2160" xmlns="http://www.w3.org/2000/svg" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',system-ui,sans-serif" role="img" aria-label="地铁线路拓扑形态 6 种：线性链、双向环线、单向环、分叉、快慢车、大小交路"></svg>
+</div>
+<script>
+(function () {
+  'use strict';
+// ===== 公共渲染引擎（深色卡片风格）=====
+function createKit(svg, id) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const PERIOD = 8;
+  const C = {
+    bg: '#0A0F1C', dotGrid: '#141C2F', card: '#0F1729', cardStroke: '#1D2942', text: '#F3F6FB', sub: '#97A3BA', mute: '#66738E',
+    label: '#C3CCDC', chip: '#172238', chipStroke: '#24324F', chipText: '#D8DFEB', warn: '#FF6B6B', warnText: '#FF8A8A', warnBg: '#33202D',
+    goodBg: '#1D3022', navy: '#EEF2F8', onAccent: '#0A0F1C', ghost: '#4A5675', faint: '#26324D', soft: '#131D33',
+    line: '#3A4763', fill2: '#1C2742', gray: '#7F8BA5', gray2: '#8C98B0'
+  };
+  const A = {
+    blue: '#3D8BFF', orange: '#FF9A3D', purple: '#B49CFF', teal: '#2FD3C2', red: '#FF5A5F', green: '#7ED957',
+    amber: '#FFC14D', yellow: '#FFD166', pink: '#FF6FB1', sky: '#4CC3FF', indigo: '#8D95FF', brown: '#D69B62', navy: '#DCE3EE'
+  };
+  const mod = (a, n) => ((a % n) + n) % n;
+  const r2 = v => Math.round(v * 100) / 100;
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  function el(tag, attrs, parent, text) {
+    const e = document.createElementNS(NS, tag);
+    if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    (parent || svg).appendChild(e);
+    return e;
+  }
+  function setA(e, attrs) { for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+  function txt(parent, x, y, s, size, fill, o) {
+    o = o || {};
+    return el('text', Object.assign({ x, y, 'font-size': size, fill, 'font-weight': o.w || 400, 'text-anchor': o.a || 'start', 'letter-spacing': o.ls || 0 }, o.attrs || {}), parent, s);
+  }
+  // 富文本：segs = [[文字, 是否加粗, 颜色?], ...]
+  function rich(parent, x, y, segs, size, fill, boldFill) {
+    const t = el('text', { x, y, 'font-size': size, fill }, parent);
+    segs.forEach(s => { const sp = el('tspan', s[1] ? { 'font-weight': 700, fill: s[2] || boldFill || C.text } : (s[2] ? { fill: s[2] } : {}), t, s[0]); });
+    return t;
+  }
+  function arrowHead(parent, x, y, h, size, fill) {
+    const c = Math.cos(h), s = Math.sin(h);
+    const bx = x - size * 0.55 * c, by = y - size * 0.55 * s, w = size * 0.75;
+    return el('polygon', { points: `${r2(x + size * c)},${r2(y + size * s)} ${r2(bx - w * s)},${r2(by + w * c)} ${r2(bx + w * s)},${r2(by - w * c)}`, fill }, parent);
+  }
+
+  class Path {
+    constructor(x, y, h) { this.x0 = x; this.y0 = y; this.x = x; this.y = y; this.h = h || 0; this.segs = []; this.len = 0; }
+    lineTo(x, y) {
+      const dx = x - this.x, dy = y - this.y, L = Math.hypot(dx, dy);
+      if (L < 1e-6) return this;
+      const h = Math.atan2(dy, dx);
+      this.segs.push({ t: 'L', x0: this.x, y0: this.y, x1: x, y1: y, h, L, s0: this.len });
+      this.len += L; this.x = x; this.y = y; this.h = h; return this;
+    }
+    fwd(L) { return this.lineTo(this.x + L * Math.cos(this.h), this.y + L * Math.sin(this.h)); }
+    turn(R, da) {
+      const sg = da > 0 ? 1 : -1;
+      const cx = this.x + R * Math.cos(this.h + sg * Math.PI / 2), cy = this.y + R * Math.sin(this.h + sg * Math.PI / 2);
+      const a0 = Math.atan2(this.y - cy, this.x - cx), a1 = a0 + da, L = R * Math.abs(da);
+      this.segs.push({ t: 'A', cx, cy, R, a0, a1, sg, L, s0: this.len });
+      this.len += L; this.x = cx + R * Math.cos(a1); this.y = cy + R * Math.sin(a1); this.h += da; return this;
+    }
+    at(s) {
+      s = Math.max(0, Math.min(this.len, s));
+      let g = this.segs[this.segs.length - 1];
+      for (const q of this.segs) { if (s <= q.s0 + q.L) { g = q; break; } }
+      const u = s - g.s0;
+      if (g.t === 'L') { const k = u / g.L; return { x: g.x0 + (g.x1 - g.x0) * k, y: g.y0 + (g.y1 - g.y0) * k, h: g.h }; }
+      const a = g.a0 + (g.a1 - g.a0) * (u / g.L);
+      return { x: g.cx + g.R * Math.cos(a), y: g.cy + g.R * Math.sin(a), h: a + g.sg * Math.PI / 2 };
+    }
+    d() {
+      let s = `M${r2(this.x0)} ${r2(this.y0)}`;
+      for (const g of this.segs) {
+        if (g.t === 'L') { s += ` L${r2(g.x1)} ${r2(g.y1)}`; continue; }
+        const da = g.a1 - g.a0, n = Math.max(1, Math.ceil(Math.abs(da) / (Math.PI * 0.9)));
+        for (let k = 1; k <= n; k++) { const a = g.a0 + da * k / n; s += ` A${r2(g.R)} ${r2(g.R)} 0 0 ${da > 0 ? 1 : 0} ${r2(g.cx + g.R * Math.cos(a))} ${r2(g.cy + g.R * Math.sin(a))}`; }
+      }
+      return s;
+    }
+    nearest(x, y) {
+      let best = 0, bd = Infinity;
+      for (let s = 0; s <= this.len; s += 0.5) { const p = this.at(s); const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; best = s; } }
+      return best;
+    }
+  }
+
+  // 运行图：stops=[{s,d}]，在各站停 d 秒，站间按距离分配时间并加减速
+  function makeTrip(path, stops, T, closed) {
+    const n = stops.length, runs = [];
+    for (let i = 0; i < (closed ? n : n - 1); i++) {
+      const a = stops[i].s; let b = closed && i === n - 1 ? stops[0].s + path.len : stops[i + 1].s;
+      if (closed && b < a) b += path.len;
+      runs.push({ a, b });
+    }
+    const dwell = stops.reduce((acc, st) => acc + st.d, 0);
+    const w = runs.map(r => Math.pow(Math.abs(r.b - r.a), 0.6)), W = w.reduce((a, b) => a + b, 0);
+    const legs = []; let t = 0;
+    for (let i = 0; i < n; i++) {
+      legs.push({ k: 'd', s: stops[i].s, t0: t, dur: stops[i].d }); t += stops[i].d;
+      if (i < runs.length) { const dur = (T - dwell) * w[i] / W; legs.push({ k: 'r', a: runs[i].a, b: runs[i].b, t0: t, dur }); t += dur; }
+    }
+    return { T, legs };
+  }
+  // 显式腿：legs=[['d', s, dur] | ['r', a, b, dur]]
+  function legsTrip(list) {
+    const legs = []; let t = 0;
+    list.forEach(l => { if (l[0] === 'd') { legs.push({ k: 'd', s: l[1], t0: t, dur: l[2] }); t += l[2]; } else { legs.push({ k: 'r', a: l[1], b: l[2], t0: t, dur: l[3] }); t += l[3]; } });
+    return { T: t, legs };
+  }
+  function evalTrip(tr, tau) {
+    for (const g of tr.legs) {
+      if (tau < g.t0 + g.dur) {
+        if (g.k === 'd') return { s: g.s, v: 0 };
+        const u = (tau - g.t0) / g.dur;
+        return { s: g.a + (g.b - g.a) * (1 - Math.cos(Math.PI * u)) / 2, v: Math.sin(Math.PI * u) };
+      }
+    }
+    const g = tr.legs[tr.legs.length - 1];
+    return { s: g.k === 'd' ? g.s : g.b, v: 0 };
+  }
+  const tripOpacity = (tau, T) => Math.max(0, Math.min(1, tau / 0.4, (T - tau) / 0.4));
+
+  // 列车：深色胶囊 + 彩色窗带 + 拖尾
+  function Train(parent, band, body, opt) {
+    opt = opt || {};
+    body = body || C.navy;
+    const len = opt.len || 84;
+    const g = el('g', {}, parent);
+    const trail = [9, 7, 5].map(r => el('circle', { r, fill: opt.trail || body, opacity: 0 }, g));
+    const b = el('g', {}, g);
+    el('rect', { x: -len / 2, y: -16, width: len, height: 32, rx: 16, fill: body, stroke: C.card, 'stroke-width': 6, 'paint-order': 'stroke' }, b);
+    const bandEl = el('rect', { x: -len / 2 + 16, y: -5, width: len - 44, height: 10, rx: 5, fill: band }, b);
+    el('circle', { cx: len / 2 - 13, cy: 0, r: 5, fill: opt.light || band }, b);
+    const OP = [0.55, 0.34, 0.16];
+    return {
+      g, band: bandEl,
+      update(path, s, v, op, closed) {
+        op = op == null ? 1 : op;
+        const L = path.len, p = path.at(closed ? mod(s, L) : s);
+        b.setAttribute('transform', `translate(${r2(p.x)},${r2(p.y)}) rotate(${r2(p.h * 180 / Math.PI)})`);
+        trail.forEach((c, i) => {
+          const q = s - len / 2 - 10 - i * 24;
+          if (!closed && q < 0) { c.setAttribute('opacity', 0); return; }
+          const pp = path.at(closed ? mod(q, L) : q);
+          c.setAttribute('cx', r2(pp.x)); c.setAttribute('cy', r2(pp.y)); c.setAttribute('opacity', r2(v * OP[i]));
+        });
+        g.setAttribute('opacity', r2(op));
+      }
+    };
+  }
+
+  function pill(parent, x, y, o, terminal, strokeCol) {
+    return el('rect', { x: x - 13, y: y - o - 22, width: 26, height: 2 * o + 44, rx: 13, fill: terminal ? C.navy : C.card, stroke: strokeCol || C.navy, 'stroke-width': 6 }, parent);
+  }
+  function dot(parent, x, y, terminal, r, strokeCol) {
+    return el('circle', { cx: x, cy: y, r: r || 17, fill: terminal ? C.navy : C.card, stroke: strokeCol || C.navy, 'stroke-width': 6 }, parent);
+  }
+  function ghostDot(parent, x, y, r) {
+    return el('circle', { cx: x, cy: y, r: r || 12, fill: C.card, stroke: C.ghost, 'stroke-width': 5 }, parent);
+  }
+  function bubble(parent, x, tipY, s, col, size) {
+    size = size || 30;
+    const g = el('g', {}, parent);
+    const r = el('rect', {}, g);
+    const t = txt(g, x, tipY - 46, s, size, col, { a: 'middle', w: 600 });
+    const w = t.getComputedTextLength() + 44;
+    setA(r, { x: x - w / 2, y: tipY - 86, width: w, height: 56, rx: 16, fill: C.card, stroke: col, 'stroke-width': 3 });
+    el('polygon', { points: `${x - 12},${tipY - 31} ${x + 12},${tipY - 31} ${x},${tipY - 12}`, fill: col }, g);
+    return g;
+  }
+  // 基站图标
+  function tower(parent, x, y, col, s) {
+    s = s || 1;
+    const g = el('g', { transform: `translate(${x},${y}) scale(${s})` }, parent);
+    el('path', { d: 'M0 -34 L-16 26 M0 -34 L16 26 M-10 4 L10 4', stroke: col, 'stroke-width': 6, 'stroke-linecap': 'round', fill: 'none' }, g);
+    el('circle', { cx: 0, cy: -38, r: 7, fill: col }, g);
+    el('path', { d: 'M-18 -52 A24 24 0 0 0 -18 -24 M18 -52 A24 24 0 0 1 18 -24', stroke: col, 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }, g);
+    return g;
+  }
+
+  // ---------- 页面骨架 ----------
+  const defs = el('defs');
+  const sh = el('filter', { id: id + '-sh', x: '-10%', y: '-10%', width: '120%', height: '130%' }, defs);
+  el('feDropShadow', { dx: 0, dy: 8, stdDeviation: 14, 'flood-color': '#000000', 'flood-opacity': 0.35 }, sh);
+  const pat = el('pattern', { id: id + '-dots', width: 48, height: 48, patternUnits: 'userSpaceOnUse' }, defs);
+  el('circle', { cx: 24, cy: 24, r: 2.4, fill: C.dotGrid }, pat);
+  el('rect', { x: 0, y: 0, width: 3840, height: 2160, fill: C.bg });
+  el('rect', { x: 0, y: 0, width: 3840, height: 2160, fill: `url(#${id}-dots)` });
+
+  function tagPill(x, y, s, col, bg, border, size) {
+    const r = el('rect', {});
+    const t = txt(svg, x + 28, y + 40, s, size || 32, col, { w: 600 });
+    const w = t.getComputedTextLength() + 56;
+    setA(r, { x, y, width: w, height: 58, rx: 29, fill: bg, 'fill-opacity': border ? 1 : 0.14, stroke: border || col, 'stroke-opacity': border ? 1 : 0.5, 'stroke-width': 2 });
+    return w;
+  }
+  function header(cfg) {
+    const col = cfg.color || A.blue;
+    const w1 = tagPill(120, 70, cfg.tag, col, col, null);
+    tagPill(120 + w1 + 18, 70, cfg.meta, C.sub, C.chip, C.chipStroke, 30);
+    const h1 = txt(svg, 120, 240, cfg.title, 92, C.text, { w: 700 });
+    if (cfg.titleNum) txt(svg, 120 + h1.getComputedTextLength() + 30, 240, cfg.titleNum, 92, C.mute, { w: 300 });
+    txt(svg, 120, 302, cfg.subtitle, 38, C.sub);
+    // KPI
+    const tiles = cfg.kpis.map(k => {
+      const g = el('g');
+      const r = el('rect', {}, g);
+      const n = txt(g, 0, 92, k.n, 72, k.dark ? C.onAccent : (k.color || C.text), { w: 700, a: 'middle' });
+      const l = txt(g, 0, 150, k.label, 30, k.dark ? C.onAccent : C.sub, { a: 'middle', w: k.dark ? 600 : 400 });
+      const w = Math.max(250, Math.max(n.getComputedTextLength(), l.getComputedTextLength()) + 72);
+      setA(r, { x: -w / 2, y: 0, width: w, height: 190, rx: 26, fill: k.dark ? col : C.card, stroke: k.dark ? col : C.cardStroke, 'stroke-width': 2 });
+      return { g, w };
+    });
+    let x = 3720 - tiles.reduce((a, t) => a + t.w + 22, -22);
+    tiles.forEach(t => { t.g.setAttribute('transform', `translate(${r2(x + t.w / 2)},102)`); x += t.w + 22; });
+  }
+  function card(x, y, w, h) {
+    const g = el('g', { transform: `translate(${x},${y})` });
+    el('rect', { x: 0, y: 0, width: w, height: h, rx: 32, fill: C.card, stroke: C.cardStroke, 'stroke-width': 2, filter: `url(#${id}-sh)` }, g);
+    return g;
+  }
+  // 卡片：标题行 + 示意图区 + 例子 + 难点
+  function panel(cfg) {
+    const W = cfg.w, g = card(cfg.x, cfg.y, W, cfg.h);
+    const bt = txt(g, 0, 98, cfg.id, 38, C.onAccent, { w: 700, a: 'middle' });
+    const bw = Math.max(92, bt.getComputedTextLength() + 40);
+    const br = el('rect', { x: 64, y: 52, width: bw, height: 62, rx: 18, fill: cfg.color }, g); g.insertBefore(br, bt);
+    bt.setAttribute('x', 64 + bw / 2);
+    const tt = txt(g, 64 + bw + 26, 103, cfg.title, 54, C.text, { w: 700 });
+    if (cfg.sub) txt(g, 64 + bw + 26 + tt.getComputedTextLength() + 18, 101, cfg.sub, 33, C.sub);
+    if (cfg.pill) {
+      const pr = el('rect', {}, g);
+      const pt = txt(g, W - 64 - 26, 95, cfg.pill, 30, cfg.pillColor || cfg.color, { w: 600, a: 'end' });
+      const pw = pt.getComputedTextLength();
+      setA(pr, { x: W - 64 - pw - 52, y: 54, width: pw + 52, height: 58, rx: 29, fill: cfg.pillColor || cfg.color, 'fill-opacity': 0.13, stroke: cfg.pillColor || cfg.color, 'stroke-opacity': 0.5, 'stroke-width': 2 });
+    }
+    const d = el('g', cfg.dTransform ? { transform: cfg.dTransform } : {}, g);
+    if (cfg.examples) {
+      const cy = cfg.chipsY;
+      let fs = 30, pad = 24; const gap = 12;
+      const lab = txt(g, 64, cy + 10, cfg.exLabel || '经典例子', 28, C.mute);
+      const sx = 64 + lab.getComputedTextLength() + 20;
+      const chips = cfg.examples.map(s => ({ r: el('rect', {}, g), t: txt(g, 0, cy + 10, s, fs, C.chipText) }));
+      const fits = () => sx + chips.reduce((a, c) => a + c.t.getComputedTextLength() + pad * 2 + gap, -gap) <= W - 64;
+      while (!fits() && fs > 22) { fs -= 2; pad = Math.max(14, pad - 3); chips.forEach(c => c.t.setAttribute('font-size', fs)); }
+      let x = sx;
+      chips.forEach(c => {
+        const w = c.t.getComputedTextLength() + pad * 2;
+        setA(c.r, { x, y: cy - 27, width: w, height: 54, rx: 27, fill: C.chip, stroke: C.chipStroke, 'stroke-width': 2 });
+        setA(c.t, { x: x + pad, y: cy + 10 - (30 - fs) / 2 });
+        x += w + gap;
+      });
+    }
+    if (cfg.pain) {
+      const py = cfg.painY, good = cfg.painGood;
+      const tag = cfg.painTag || '难点';
+      const tg = txt(g, 0, py + 10, tag, 26, good ? A.green : C.warnText, { w: 700, a: 'middle' });
+      const tw = tg.getComputedTextLength() + 32;
+      const tr = el('rect', { x: 64, y: py - 23, width: tw, height: 46, rx: 12, fill: good ? C.goodBg : C.warnBg }, g); g.insertBefore(tr, tg);
+      tg.setAttribute('x', 64 + tw / 2);
+      const pt = txt(g, 64 + tw + 18, py + 11, cfg.pain, 31, C.label);
+      let fs = 31; while (64 + tw + 18 + pt.getComputedTextLength() > W - 50 && fs > 24) { fs -= 1; pt.setAttribute('font-size', fs); }
+    }
+    return d;
+  }
+  function conclusion(cfg) {
+    const g = el('g', { transform: `translate(${cfg.x},${cfg.y})` });
+    const cid = id + '-cl' + Math.round(cfg.x);
+    const cp = el('clipPath', { id: cid }, defs); el('rect', { x: 0, y: 0, width: cfg.w, height: cfg.h, rx: 24 }, cp);
+    el('rect', { x: 0, y: 0, width: cfg.w, height: cfg.h, rx: 24, fill: C.card, stroke: C.cardStroke, 'stroke-width': 2, filter: `url(#${id}-sh)` }, g);
+    el('rect', { x: 0, y: 0, width: 9, height: cfg.h, fill: cfg.color, 'clip-path': `url(#${cid})` }, g);
+    const lh = cfg.lineH || 50, n = cfg.lines.length;
+    const y0 = cfg.h / 2 - (n - 1) * lh / 2 + 13;
+    cfg.lines.forEach((segs, i) => {
+      const t = rich(g, 56, y0 + i * lh, segs, cfg.size || 35, '#AAB5C8', C.text);
+      let fs = cfg.size || 35; while (t.getComputedTextLength() > cfg.w - 100 && fs > 26) { fs -= 1; t.setAttribute('font-size', fs); }
+    });
+    return g;
+  }
+  function legend(cfg) {
+    const g = card(cfg.x, cfg.y, cfg.w, cfg.h);
+    const cols = cfg.cols || 2, cw = (cfg.w - 80) / cols, rows = Math.ceil(cfg.items.length / cols), rh = (cfg.h - 30) / rows;
+    cfg.items.forEach((it, i) => {
+      const gx = 44 + (i % cols) * cw, gy = 15 + rh * (Math.floor(i / cols) + 0.5);
+      const ig = el('g', { transform: `translate(${gx},${r2(gy)})` }, g);
+      const w = it.draw(ig);
+      txt(ig, w + 16, 11, it.label, 30, C.sub);
+    });
+    return g;
+  }
+  const LEG = {
+    track(g, col) { col = col || C.gray2; el('line', { x1: 0, y1: -8, x2: 64, y2: -8, stroke: col, 'stroke-width': 6 }, g); el('line', { x1: 0, y1: 8, x2: 64, y2: 8, stroke: col, 'stroke-width': 6 }, g); return 64; },
+    station(g) { el('rect', { x: 4, y: -22, width: 22, height: 44, rx: 11, fill: C.card, stroke: C.navy, 'stroke-width': 5 }, g); return 30; },
+    terminal(g) { el('rect', { x: 4, y: -22, width: 22, height: 44, rx: 11, fill: C.navy, stroke: C.navy, 'stroke-width': 5 }, g); return 30; },
+    train(g, band) {
+      [[6, 0.16, 5], [26, 0.34, 7], [48, 0.55, 9]].forEach(([x, op, r]) => el('circle', { cx: x, cy: 0, r, fill: C.navy, opacity: op }, g));
+      el('rect', { x: 64, y: -15, width: 76, height: 30, rx: 15, fill: C.navy }, g);
+      el('rect', { x: 78, y: -5, width: 34, height: 10, rx: 5, fill: band || A.blue }, g);
+      return 140;
+    },
+    ghost(g) { el('circle', { cx: 16, cy: 0, r: 12, fill: C.card, stroke: C.ghost, 'stroke-width': 5 }, g); return 32; },
+    cell(g, col) { tower(g, 16, 6, col || A.blue, 0.6); return 34; }
+  };
+
+  function run(updaters) {
+    const capture = /[?&]capture/.test(location.search);
+    window.__render = t => updaters.forEach(u => u(t));
+    window.__render(0);
+    if (!capture) {
+      const t0 = performance.now();
+      const loop = now => { window.__render(((now - t0) / 1000) % PERIOD); requestAnimationFrame(loop); };
+      requestAnimationFrame(loop);
+    }
+  }
+
+  return { NS, PERIOD, C, A, mod, r2, clamp01, el, setA, txt, rich, arrowHead, Path, makeTrip, legsTrip, evalTrip, tripOpacity,
+    Train, pill, dot, ghostDot, bubble, tower, header, card, panel, conclusion, legend, LEG, run, svg };
+}
+
+// ===== 第 1 层：线路拓扑形态 =====
+function build(K) {
+  const { C, A, el, txt, Path, makeTrip, evalTrip, tripOpacity, Train, pill, dot, ghostDot, bubble, arrowHead, mod, r2, PERIOD } = K;
+
+  K.header({
+    tag: '地铁形态图谱 · 第 1 层 / 共 3 层', meta: '决定「下一站候选集」 · 示意图非实际比例',
+    title: '线路拓扑形态', titleNum: '6 种',
+    subtitle: '当前站的下一站有几个合法候选？候选越唯一，越能结合 A→B 最小运行时间提前报站',
+    kpis: [
+      { n: '6 种', label: '拓扑形态', dark: true },
+      { n: '4 种', label: '候选可能 > 1', color: A.orange },
+      { n: '1 种', label: '需标注单向边', color: A.purple },
+      { n: '1 种', label: '需补跨站边', color: A.teal }
+    ]
+  });
+
+  const PW = 1160, PH = 770;
+  const k = 0.92, DT = `translate(${r2(580 * (1 - k))},${r2(356 - 395 * k)}) scale(${k})`;
+  const P = (i, cfg) => K.panel(Object.assign({ x: 120 + (i % 3) * (PW + 60), y: 340 + Math.floor(i / 3) * (PH + 40), w: PW, h: PH, chipsY: 605, painY: 690, dTransform: DT }, cfg));
+
+  // T1 线性链
+  function T1(d, col) {
+    const yc = 390, o = 17, xs = [150, 322, 494, 666, 838, 1010];
+    const p = new Path(150, yc - o, 0).lineTo(1010, yc - o).turn(o, Math.PI).lineTo(150, yc + o).turn(o, Math.PI);
+    el('path', { d: p.d(), fill: 'none', stroke: col, 'stroke-width': 10, 'stroke-linejoin': 'round' }, d);
+    xs.forEach((x, i) => pill(d, x, yc, o, i === 0 || i === xs.length - 1));
+    txt(d, 150, 490, '古城', 36, C.label, { a: 'middle' });
+    txt(d, 1010, 490, '环球度假区', 36, C.label, { a: 'middle' });
+    txt(d, 752, 336, '上行  →', 32, col, { a: 'middle', w: 600 });
+    txt(d, 752, 470, '←  下行', 32, col, { a: 'middle', w: 600 });
+    bubble(d, 322, yc - o - 22, '在此上车：方向 2 选 1', col);
+    const stops = [
+      ...xs.map(x => ({ s: p.nearest(x, yc - o), d: x === 1010 ? 0.2 : 0.26 })),
+      ...xs.slice().reverse().map(x => ({ s: p.nearest(x, yc + o), d: x === 150 ? 0.2 : (x === 1010 ? 0.4 : 0.26) }))
+    ];
+    stops[0].d = 0.4;
+    const tr = makeTrip(p, stops, PERIOD, true);
+    const trains = [Train(d, col), Train(d, col)];
+    return t => trains.forEach((tn, i) => { const r = evalTrip(tr, mod(t + i * PERIOD / 2, PERIOD)); tn.update(p, r.s, r.v, 1, true); });
+  }
+
+  // T2 双向环线
+  function T2(d, col) {
+    const cx = 580, cy = 395, Ro = 200, Ri = 166, Rm = 183;
+    const outer = new Path(cx, cy - Ro, Math.PI).turn(Ro, -2 * Math.PI);
+    const inner = new Path(cx, cy - Ri, 0).turn(Ri, 2 * Math.PI);
+    el('circle', { cx, cy, r: Ro, fill: 'none', stroke: col, 'stroke-width': 10 }, d);
+    el('circle', { cx, cy, r: Ri, fill: 'none', stroke: col, 'stroke-width': 10 }, d);
+    txt(d, cx, cy + 4, '无终点', 50, C.gray, { a: 'middle', w: 700 });
+    txt(d, cx, cy + 50, '环向需 2 站确认', 28, C.mute, { a: 'middle' });
+    const names = { 45: '北京站', 180: '复兴门', 225: '西直门', 315: '东直门' };
+    const angs = [0, 45, 90, 135, 180, 225, 270, 315];
+    angs.forEach(a => {
+      const th = a * Math.PI / 180;
+      el('rect', { x: -37, y: -13, width: 74, height: 26, rx: 13, fill: C.card, stroke: C.navy, 'stroke-width': 6,
+        transform: `translate(${r2(cx + Rm * Math.cos(th))},${r2(cy + Rm * Math.sin(th))}) rotate(${a})` }, d);
+      if (names[a]) {
+        const c = Math.cos(th);
+        txt(d, cx + 248 * c, cy + 248 * Math.sin(th) + 12, names[a], 34, C.label, { a: c > 0.3 ? 'start' : (c < -0.3 ? 'end' : 'middle') });
+      }
+    });
+    function ringIcon(x, y, cw) {
+      const r = 20, a0 = cw ? -Math.PI * 0.95 : -Math.PI * 0.05, a1 = a0 + Math.PI * 1.55 * (cw ? 1 : -1);
+      el('path', { d: `M${r2(x + r * Math.cos(a0))} ${r2(y + r * Math.sin(a0))} A${r} ${r} 0 1 ${cw ? 1 : 0} ${r2(x + r * Math.cos(a1))} ${r2(y + r * Math.sin(a1))}`,
+        fill: 'none', stroke: col, 'stroke-width': 6, 'stroke-linecap': 'round' }, d);
+      arrowHead(d, x + r * Math.cos(a1), y + r * Math.sin(a1), a1 + (cw ? 1 : -1) * Math.PI / 2, 11, col);
+    }
+    ringIcon(96, 520, false); txt(d, 132, 532, '外环', 32, C.label);
+    ringIcon(96, 580, true); txt(d, 132, 592, '内环', 32, C.label);
+    const mk = (path, isOuter) => angs.map(a => {
+      const th = a * Math.PI / 180, R = isOuter ? Ro : Ri;
+      return { s: path.nearest(cx + R * Math.cos(th), cy + R * Math.sin(th)), d: 0.24 };
+    }).sort((u, v) => u.s - v.s);
+    const tro = makeTrip(outer, mk(outer, true), PERIOD, true), tri = makeTrip(inner, mk(inner, false), PERIOD, true);
+    const to = [Train(d, col), Train(d, col)], ti = [Train(d, col), Train(d, col)];
+    return t => {
+      to.forEach((tn, i) => { const r = evalTrip(tro, mod(t + i * PERIOD / 2, PERIOD)); tn.update(outer, r.s, r.v, 1, true); });
+      ti.forEach((tn, i) => { const r = evalTrip(tri, mod(t + PERIOD / 4 + i * PERIOD / 2, PERIOD)); tn.update(inner, r.s, r.v, 1, true); });
+    };
+  }
+
+  // T3 单向环 / 灯泡线
+  function T3(d, col) {
+    const yc = 390, o = 17, cx = 780, R = 170, r1 = 60;
+    const beta = Math.acos((o + r1) / (r1 + R)), xs = cx - (r1 + R) * Math.sin(beta);
+    const p = new Path(150, yc - o, 0).lineTo(xs, yc - o).turn(r1, -beta).turn(R, Math.PI + 2 * beta).turn(r1, -beta).lineTo(150, yc + o).turn(o, Math.PI);
+    el('path', { d: p.d(), fill: 'none', stroke: col, 'stroke-width': 10, 'stroke-linejoin': 'round' }, d);
+    [-90, 0, 90].forEach(a => { const th = a * Math.PI / 180; arrowHead(d, cx + R * Math.cos(th), yc + R * Math.sin(th), th + Math.PI / 2, 24, col); });
+    const rg = 112, g0 = -20 * Math.PI / 180, g1 = -160 * Math.PI / 180;
+    el('path', { d: `M${r2(cx + rg * Math.cos(g0))} ${r2(yc + rg * Math.sin(g0))} A${rg} ${rg} 0 0 0 ${r2(cx + rg * Math.cos(g1))} ${r2(yc + rg * Math.sin(g1))}`,
+      fill: 'none', stroke: C.warn, 'stroke-width': 5, 'stroke-dasharray': '14 12', 'stroke-opacity': 0.7 }, d);
+    arrowHead(d, cx + rg * Math.cos(g1), yc + rg * Math.sin(g1), g1 - Math.PI / 2, 15, C.warn);
+    el('circle', { cx, cy: yc - rg, r: 20, fill: C.card, stroke: C.warn, 'stroke-width': 5 }, d);
+    el('path', { d: `M${cx - 8} ${yc - rg - 8} L${cx + 8} ${yc - rg + 8} M${cx + 8} ${yc - rg - 8} L${cx - 8} ${yc - rg + 8}`, stroke: C.warn, 'stroke-width': 5, 'stroke-linecap': 'round' }, d);
+    txt(d, cx, yc + 18, '单向环', 46, col, { a: 'middle', w: 700 });
+    txt(d, cx, yc + 62, '禁止补反向边', 28, C.warn, { a: 'middle', w: 500 });
+    pill(d, 150, yc, o, true); pill(d, 430, yc, o, false);
+    const aT3 = -55 * Math.PI / 180, aT2 = 55 * Math.PI / 180;
+    const pT3 = { x: cx + R * Math.cos(aT3), y: yc + R * Math.sin(aT3) }, pT2 = { x: cx + R * Math.cos(aT2), y: yc + R * Math.sin(aT2) };
+    dot(d, pT3.x, pT3.y, false); dot(d, pT2.x, pT2.y, false);
+    txt(d, 150, 490, '东直门', 36, C.label, { a: 'middle' });
+    txt(d, 430, 490, '三元桥', 36, C.label, { a: 'middle' });
+    txt(d, cx + 222 * Math.cos(aT3), yc + 222 * Math.sin(aT3) + 6, 'T3 航站楼', 34, C.label);
+    txt(d, cx + 222 * Math.cos(aT2), yc + 222 * Math.sin(aT2) + 22, 'T2 航站楼', 34, C.label);
+    const stops = [{ s: 0, d: 0.4 }, { s: p.nearest(430, yc - o), d: 0.26 }, { s: p.nearest(pT3.x, pT3.y), d: 0.26 },
+      { s: p.nearest(pT2.x, pT2.y), d: 0.26 }, { s: p.nearest(430, yc + o), d: 0.26 }, { s: p.nearest(150, yc + o), d: 0.2 }];
+    const tr = makeTrip(p, stops, PERIOD, true);
+    const trains = [Train(d, col), Train(d, col)];
+    return t => trains.forEach((tn, i) => { const r = evalTrip(tr, mod(t + i * PERIOD / 2, PERIOD)); tn.update(p, r.s, r.v, 1, true); });
+  }
+
+  // T4 分叉 / 共线 / 贯通
+  function T4(d, col) {
+    const yc = 390;
+    const up = new Path(110, yc, 0).lineTo(560, yc).fwd(70).turn(140, -0.7).fwd(110).turn(140, 0.7); up.fwd(1050 - up.x);
+    const dn = new Path(110, yc, 0).lineTo(560, yc).fwd(70).turn(140, 0.7).fwd(110).turn(140, -0.7); dn.fwd(1050 - dn.x);
+    [up, dn].forEach(p => el('path', { d: p.d(), fill: 'none', stroke: col, 'stroke-width': 12, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, d));
+    const ring = el('circle', { cx: 560, cy: yc, r: 30, fill: 'none', stroke: col, 'stroke-width': 4 }, d);
+    [110, 260, 410].forEach((x, i) => dot(d, x, yc, i === 0));
+    el('circle', { cx: 560, cy: yc, r: 24, fill: C.card, stroke: col, 'stroke-width': 9 }, d);
+    const bm = [up, dn].map(p => p.at(p.len - 170)), be = [up, dn].map(p => p.at(p.len));
+    bm.forEach(q => dot(d, q.x, q.y, false)); be.forEach(q => dot(d, q.x, q.y, true));
+    txt(d, 110, 452, '番禺广场', 34, C.label, { a: 'middle' });
+    txt(d, 560, 458, '体育西路', 36, C.text, { a: 'middle', w: 700 });
+    txt(d, be[0].x + 10, be[0].y - 40, '天河客运站', 34, C.label, { a: 'end' });
+    txt(d, be[1].x + 10, be[1].y - 34, '机场北', 34, C.label, { a: 'end' });
+    bubble(d, 560, yc - 34, '下一站 2 选 1', col);
+    const mkStops = p => [{ s: 0, d: 0.5 }, { s: 150, d: 0.3 }, { s: 300, d: 0.3 }, { s: 450, d: 0.4 }, { s: p.len - 170, d: 0.3 }, { s: p.len, d: 0.5 }];
+    const TT = 6.4, ta = makeTrip(up, mkStops(up), TT, false), tb = makeTrip(dn, mkStops(dn), TT, false);
+    const Ta = Train(d, col), Tb = Train(d, col);
+    return t => {
+      const u = mod(t, 1.6) / 1.6;
+      ring.setAttribute('r', r2(28 + 40 * u)); ring.setAttribute('stroke-opacity', r2(0.6 * (1 - u)));
+      [[Ta, ta, up, 0], [Tb, tb, dn, 4]].forEach(([tn, tr, p, t0]) => {
+        const tau = mod(t - t0, PERIOD);
+        if (tau >= TT) { tn.update(p, 0, 0, 0, false); return; }
+        const r = evalTrip(tr, tau); tn.update(p, r.s, r.v, tripOpacity(tau, TT), false);
+      });
+    };
+  }
+
+  // T5 快慢车 / 跨站边
+  function T5(d, col) {
+    const xs = [200, 368, 536, 704, 872, 1040], yT = 340, yB = 470, exp = [0, 3, 5];
+    const pT = new Path(200, yT, 0).lineTo(1040, yT), pB = new Path(200, yB, 0).lineTo(1040, yB);
+    el('line', { x1: 170, y1: yT, x2: 1070, y2: yT, stroke: col, 'stroke-width': 10, 'stroke-linecap': 'round' }, d);
+    el('line', { x1: 170, y1: yB, x2: 1070, y2: yB, stroke: col, 'stroke-width': 10, 'stroke-linecap': 'round', 'stroke-opacity': 0.45 }, d);
+    txt(d, 64, yT + 12, '快车', 34, C.text, { w: 700 });
+    txt(d, 64, yB + 12, '慢车', 34, C.label);
+    const arc = (x0, x1, h, label) => {
+      const y0 = yT - 22, mx = (x0 + x1) / 2, cyc = y0 - h;
+      el('path', { d: `M${x0} ${y0} Q${mx} ${cyc} ${x1} ${y0}`, fill: 'none', stroke: col, 'stroke-width': 5, 'stroke-dasharray': '16 12' }, d);
+      arrowHead(d, x1, y0, Math.atan2(y0 - cyc, x1 - mx), 15, col);
+      if (label) txt(d, mx, y0 - h / 2 - 22, label, 30, col, { a: 'middle', w: 700 });
+    };
+    arc(200, 704, 140, '跨站边  A → D'); arc(704, 1040, 100, null);
+    xs.forEach((x, i) => {
+      el('line', { x1: x, y1: yT + 20, x2: x, y2: yB - 20, stroke: C.line, 'stroke-width': 4, 'stroke-dasharray': '8 8' }, d);
+      dot(d, x, yB, i === 0 || i === 5);
+      if (exp.includes(i)) dot(d, x, yT, i === 0 || i === 5); else ghostDot(d, x, yT);
+      txt(d, x, yB + 64, 'ABCDEF'[i], 34, C.label, { a: 'middle', w: 700 });
+    });
+    txt(d, 452, yT + 60, '通过不停', 26, C.gray, { a: 'middle' });
+    const loc = makeTrip(pB, xs.map((x, i) => ({ s: x - 200, d: i === 0 || i === 5 ? 0.5 : 0.35 })), 7.2, false);
+    const ex = makeTrip(pT, exp.map(i => ({ s: xs[i] - 200, d: i === 3 ? 0.35 : 0.5 })), 4.4, false);
+    const L = Train(d, col), E = Train(d, col);
+    return t => {
+      let tau = mod(t, PERIOD);
+      if (tau < 7.2) { const r = evalTrip(loc, tau); L.update(pB, r.s, r.v, tripOpacity(tau, 7.2), false); } else L.update(pB, 0, 0, 0, false);
+      tau = mod(t - 1.6, PERIOD);
+      if (tau < 4.4) { const r = evalTrip(ex, tau); E.update(pT, r.s, r.v, tripOpacity(tau, 4.4), false); } else E.update(pT, 0, 0, 0, false);
+    };
+  }
+
+  // T6 大小交路
+  function T6(d, col) {
+    const yc = 390, o = 17, n = 7, xs = Array.from({ length: n }, (_, i) => 150 + i * (860 / (n - 1))), gi = 4, xg = xs[gi], xt = xg + 64;
+    const Y = A.yellow;
+    const pl = new Path(150, yc - o, 0).lineTo(1010, yc - o).turn(o, Math.PI).lineTo(150, yc + o).turn(o, Math.PI);
+    const ps = new Path(150, yc - o, 0).lineTo(xt, yc - o).turn(o, Math.PI).lineTo(150, yc + o).turn(o, Math.PI);
+    el('path', { d: pl.d(), fill: 'none', stroke: col, 'stroke-width': 10, 'stroke-linejoin': 'round' }, d);
+    el('path', { d: new Path(xg + 14, yc - o, 0).lineTo(xt, yc - o).turn(o, Math.PI).lineTo(xg + 14, yc + o).d(), fill: 'none', stroke: Y, 'stroke-width': 10, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, d);
+    arrowHead(d, xt + o, yc, Math.PI / 2, 14, Y);
+    xs.forEach((x, i) => pill(d, x, yc, o, i === 0 || i === n - 1, i === gi ? Y : null));
+    txt(d, 150, 490, '徐泾东', 36, C.label, { a: 'middle' });
+    txt(d, xg, 490, '广兰路', 36, A.amber, { a: 'middle', w: 700 });
+    txt(d, 1010, 490, '浦东国际机场', 36, C.label, { a: 'middle' });
+    txt(d, xg + 30, 322, '小交路在此折返', 30, A.amber, { a: 'middle', w: 600 });
+    const lg = (x, body, band, s) => {
+      el('rect', { x, y: 220, width: 64, height: 26, rx: 13, fill: body }, d);
+      el('rect', { x: x + 12, y: 229, width: 30, height: 8, rx: 4, fill: band }, d);
+      txt(d, x + 80, 244, s, 30, C.sub);
+    };
+    lg(64, C.navy, col, '大交路列车'); lg(330, Y, C.bg, '小交路列车');
+    const st = (p, xx) => [
+      ...xx.map(x => ({ s: p.nearest(x, yc - o), d: 0.22 })),
+      ...xx.slice().reverse().map((x, i) => ({ s: p.nearest(x, yc + o), d: i === 0 ? 0.4 : 0.22 }))
+    ];
+    const sl = st(pl, xs); sl[0].d = 0.4;
+    const ss = st(ps, xs.slice(0, gi + 1)); ss[0].d = 0.5;
+    const trl = makeTrip(pl, sl, PERIOD, true), trs = makeTrip(ps, ss, PERIOD, true);
+    const TL = Train(d, col), TS = Train(d, C.bg, Y, { trail: A.amber, light: C.bg });
+    return t => {
+      let r = evalTrip(trl, mod(t, PERIOD)); TL.update(pl, r.s, r.v, 1, true);
+      r = evalTrip(trs, mod(t + PERIOD / 2, PERIOD)); TS.update(ps, r.s, r.v, 1, true);
+    };
+  }
+
+  const cfgs = [
+    { id: 'T1', title: '线性链', sub: '双向直线', pill: '候选 1 · 首站 2', color: A.red, examples: ['北京 1 号线', '上海 1 号线', '深圳 1 号线'], pain: '首站上 / 下行都合法；终点折返后容易重复报站', b: T1 },
+    { id: 'T2', title: '双向环线', sub: '内环 / 外环', pill: '无终点 · 方向 2 选 1', color: A.blue, examples: ['北京 2 / 10 号线', '上海 4 号线', '成都 7 号线'], pain: '没有终点可剪枝，环向要连续两站才能确认', b: T2 },
+    { id: 'T3', title: '单向环', sub: '灯泡线', pill: '单向边 · 不可补反向', color: A.purple, examples: ['北京首都机场线'], pain: '环内只能 T3→T2 单向行驶，补反向边会造出假候选', b: T3 },
+    { id: 'T4', title: '分叉', sub: '支线 / 共线 / 贯通', pill: '分叉点候选 2', color: A.orange, examples: ['广州 3 号线', '上海 3/4 号线共线', '北京 4 号线+大兴线'], pain: '分叉前下一站不唯一，最小运行时间无法用来提前报', b: T4 },
+    { id: 'T5', title: '快慢车', sub: '跨站边', pill: '存在跨站边', color: A.teal, examples: ['上海 16 号线', '成都 18 号线', '北京 1 号线临时封站'], pain: '快车通过小站不停，需补 A→D 跨站边及其最小运行时间', b: T5 },
+    { id: 'T6', title: '大小交路', sub: '中途折返', pill: '中途可能是终点', color: A.green, examples: ['上海 2 号线', '各城市末班车 / 回段车'], pain: '小交路在中途折返，候选要包含「反向」或「无下一站」', b: T6 }
+  ];
+  const ups = cfgs.map((c, i) => c.b(P(i, c), c.color));
+
+  K.conclusion({
+    x: 120, y: 1955, w: 2560, h: 135, color: A.blue, lines: [
+      [['核心结论：', 1], ['站点图要按「站点 + 物理轨道」建，而不是按线路名建；'], ['分叉（T4）', 1], ['和'], ['中途折返（T6）', 1], ['会让候选 > 1，此时不能用最小运行时间提前报；']],
+      [['单向边（T3）', 1], ['和'], ['跨站边（T5）', 1], ['必须在图中显式标注；首站方向（T1 / T2）靠连续两站收敛。']]
+    ]
+  });
+  K.legend({
+    x: 2720, y: 1955, w: 1000, h: 135, cols: 2, items: [
+      { draw: g => K.LEG.track(g), label: '双线（上 / 下行）' },
+      { draw: g => K.LEG.train(g, A.blue), label: '列车 · 拖尾为方向' },
+    ]
+  });
+  return ups;
+}
+
+  const svg = document.getElementById('mt1-svg');
+  const ready = (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { const K = createKit(svg, 'mt1'); K.run(build(K)); return true; });
+  window.__ready = ready;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+# DADA.YOU 创意台
+
+纯静态站点：没有构建步骤、没有依赖，和 game.dada.you 一样可以直接放到 GitHub Pages。
+
+## 目录
+
+```
+index.html              首页：分类 + 最近更新
+game/ research/ study/  三个分类页（搜索 + 标签筛选）
+research/subway/        专题：地铁形态图谱（图解 + 真实线路规划）
+  figures/              5 张图解：自包含 HTML（页内播放）+ 4K GIF（下载）
+data/content.js         内容登记表：新增内容只改这里
+assets/                 公共样式、脚本、图标
+404.html                GitHub Pages 的 404 页
+```
+
+## 新增一条内容
+
+在 `data/content.js` 的 `ITEMS` 里加一条：
+
+```js
+{
+  id: 'my-note', cat: 'study', status: 'live', date: '2026-12-10',
+  title: '标题', sub: '副标题', desc: '一两句话介绍。',
+  tags: ['标签A', '标签B'],
+  href: 'study/my-note/'          // 站内路径，或 https:// 开头的外链
+}
+```
+
+首页的数字、分类卡上的数量、「最近更新」和分类页的列表都会自动更新。
+需要单独页面时，复制 `research/subway/index.html` 作为模板（注意改 `data-root` 的层级）。
+
+## 本地预览
+
+```bash
+python3 -m http.server 8765 --directory .
+```
+
+然后打开 http://127.0.0.1:8765/
+
+## 部署到 GitHub Pages（lab.dada.you）
+
+线上地址：**https://lab.dada.you/**。仓库根目录的 `CNAME` 文件已写好 `lab.dada.you`。
+game.dada.you 在 GitHub 账号 `yanglee96` 下，DNS 托管在 Cloudflare，创意台沿用同一套。
+
+1. 在 GitHub 新建空仓库 `yanglee96/dada-hub`（不要勾选自动生成 README）。
+2. 在本目录推送：
+   ```bash
+   git init -b main
+   git add -A
+   git commit -m "DADA.YOU 创意台第一版"
+   git remote add origin https://github.com/yanglee96/dada-hub.git
+   git push -u origin main
+   ```
+3. 仓库 Settings → Pages → Source 选 `Deploy from a branch`，分支 `main`、目录 `/ (root)`；Custom domain 填 `lab.dada.you`。
+4. Cloudflare → dada.you → DNS 新增记录：
+   - 类型 `CNAME`，名称 `lab`，目标 `yanglee96.github.io`
+   - 代理状态选 **仅 DNS（灰色云朵）**，否则 GitHub 无法签发 HTTPS 证书
+5. 几分钟后证书签发完成，回到 Pages 勾选 Enforce HTTPS。
+
+game.dada.you 是另一个仓库，不受影响。

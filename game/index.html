@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>游戏 · DADA.YOU 创意台</title>
+<meta name="description" content="纯前端网页游戏，打开即玩。正式的游戏厅在 game.dada.you。">
+<meta name="theme-color" content="#0A0F1C">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-root="../" data-page="game">
+<main class="wrap c-pink">
+  <section class="page-h">
+    <div class="crumb"><a href="../">首页</a> / 游戏</div>
+    <span class="kicker" style="display:block;margin-top:18px">GAME</span>
+    <h1>游戏</h1>
+    <p>纯前端网页游戏，打开即玩。正式的游戏厅在 game.dada.you。</p>
+  </section>
+  <div class="tools" id="tools">
+    <input class="search" id="q" type="search" placeholder="搜索标题、描述、标签…" autocomplete="off">
+    <div class="tools" id="tagbar" style="margin:0"></div>
+  </div>
+  <div class="grid" id="list"></div>
+  <div class="empty" id="none" style="display:none"><b>没有匹配的内容</b>换个关键词或标签试试。</div>
+</main>
+<script src="../data/content.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>
