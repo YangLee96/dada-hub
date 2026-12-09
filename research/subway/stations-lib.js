@@ -67,5 +67,7 @@ window.ST = (function () {
     .map(x => `<span class="al"><em>${x.name}</em>${esc(max && [...x.text].length > max ? [...x.text].slice(0, max - 1).join('') + '…' : x.text)}</span>`).join('');
   const CITY_ORDER = ['bj', 'sh', 'gz', 'sz', 'cd', 'hz', 'cq', 'wh', 'su', 'xa', 'nj', 'cs', 'tj', 'zz', 'dg', 'wx', 'nb', 'qd', 'hf', 'tk', 'ny', 'ln'];
   const cityOf = id => id.split('-')[0];
-  return { esc, norm, short, colour, badge, dist, aliases, langAliases, aliasHTML, CITY_ORDER, cityOf };
+  // 已有推算时刻表的线路（line.html?id=…）；北京其他线路的线路页先只有走向
+  const TIMETABLE = ['cn-bj-10'];
+  return { esc, norm, short, colour, badge, dist, aliases, langAliases, aliasHTML, CITY_ORDER, cityOf, TIMETABLE };
 })();
