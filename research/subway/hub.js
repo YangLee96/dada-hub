@@ -9,12 +9,24 @@
   const C = data.countries, order = ['cn', 'jp', 'us', 'uk'];
   const casesOf = f => (f.cases || []).concat(comp[f.id] || []);
   const n = (f, k) => casesOf(f).filter(c => c.country === k && !c.none).length;
+  // 没有案例时：明确写了「这个国家没有」的显示「无」，否则是还没收录「—」
+  const cell0 = (f, k) => ((f.cases || []).some(c => c.country === k && c.none) ? '无' : '—');
   const total = data.forms.reduce((s, f) => s + casesOf(f).filter(c => !c.none).length, 0);
 
+  const fmt = v => (v == null ? '—' : Number(v).toLocaleString('en-US'));
   document.getElementById('hubstats').innerHTML = [
-    [data.forms.length, '种形态', 'cyan'], [order.length, '个国家', 'pink'], [total, '个真实案例', 'yellow'], [meta.lines || '—', '条线路数据', 'green']
+    [data.forms.length, '种形态', 'cyan'], [total, '个真实案例 · 中日美英', 'yellow'],
+    [fmt(meta.kb_stations), `个车站 · ${meta.kb_cities || 7} 城完整线网`, 'pink'], [fmt(meta.kb_lines), '条线路', 'green']
   ].map(([v, s, c]) => `<div class="stat c-${c}"><b>${v}</b><span>${s}</span></div>`).join('');
-  if (meta.lines) document.getElementById('geocount').textContent = `目前收录 ${meta.lines} 条线路、${meta.stations} 个车站，数据抓取于 ${meta.fetched}。`;
+  if (meta.lines) document.getElementById('geocount').textContent =
+    `七城完整线网 ${meta.kb_lines} 条线路、${fmt(meta.kb_stations)} 个车站；加上只为案例采集的其他城市线路，一共 ${meta.lines} 条。数据抓取于 ${meta.fetched}。`;
+
+  // 首页搜索框 → 车站知识库
+  const hq = document.getElementById('hubq'), go = () => { location.href = 'stations.html' + (hq.value.trim() ? '?q=' + encodeURIComponent(hq.value.trim()) : ''); };
+  if (hq) {
+    hq.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    document.getElementById('hubgo').addEventListener('click', go);
+  }
 
   // 形态目录
   document.getElementById('layers').innerHTML = data.layers.map(l => `
@@ -26,13 +38,15 @@
           <div class="top-row"><span class="fid">${f.id}</span><h4>${esc(f.name)}</h4></div>
           <div class="al">${esc(f.alias)}</div>
           <p>${esc(f.summary)}</p>
-          <div class="flags">${order.map(k => { const v = n(f, k); return `<span class="flag ${v ? '' : 'off'}">${C[k].flag} ${v || '—'}</span>`; }).join('')}</div>
+          <div class="flags">${f.noCases ? '<span class="flag off">运营现象，不放地点案例</span>' : order.map(k => { const v = n(f, k); return `<span class="flag ${v ? '' : 'off'}">${C[k].flag} ${v || cell0(f, k)}</span>`; }).join('')}</div>
         </a>`).join('')}</div>
     </div>`).join('');
 
   // 国家 × 形态 矩阵
   document.getElementById('matrixbox').innerHTML = `<table class="matrix"><thead><tr><th>形态</th>${order.map(k => `<th>${C[k].flag} ${C[k].name}</th>`).join('')}</tr></thead><tbody>` +
-    data.forms.map(f => { const l = data.layers.find(x => x.id === f.layer); return `<tr class="c-${l.color}"><td class="fn"><b>${f.id}</b>${esc(f.name)}</td>${order.map(k => { const v = n(f, k); return `<td>${v ? `<a href="form.html?id=${f.id}#${k}">${v}</a>` : '<span class="no">—</span>'}</td>`; }).join('')}</tr>`; }).join('') +
+    data.forms.map(f => { const l = data.layers.find(x => x.id === f.layer); return `<tr class="c-${l.color}"><td class="fn"><a href="form.html?id=${f.id}"><b>${f.id}</b>${esc(f.name)}</a></td>${f.noCases
+      ? `<td colspan="${order.length}" class="na">运营现象，没有固定地点，不放案例</td>`
+      : order.map(k => { const v = n(f, k); return `<td>${v ? `<a href="form.html?id=${f.id}#${k}">${v}</a>` : `<span class="no">${cell0(f, k)}</span>`}</td>`; }).join('')}</tr>`; }).join('') +
     '</tbody></table>';
 
   // 渲染后补进场动画与卡片聚光

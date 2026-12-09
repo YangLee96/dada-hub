@@ -8,7 +8,12 @@
     fetch('data/computed.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))
   ]);
   const forms = data.forms, f = forms.find(x => x.id === id);
-  if (!f) { root.innerHTML = '<section class="fhero"><h1>没有这个形态</h1><p class="lede"><a class="more" href="./">回到地铁形态研究 ›</a></p></section>'; return; }
+  if (!f) {
+    // J4 列车分割 / 并合在收紧收录口径时整体移除（地铁里没有这种形态），旧链接给个说明
+    const gone = id === 'J4' ? '「J4 列车分割 / 并合」已从专题移除：它只出现在日本的私铁和 JR，专题现在只收地铁。' : '';
+    root.innerHTML = `<section class="fhero"><h1>没有这个形态</h1><p class="lede">${gone}<a class="more" href="./">回到地铁形态研究 ›</a></p></section>`;
+    return;
+  }
   const layer = data.layers.find(l => l.id === f.layer);
   root.className = 'wrap c-' + layer.color;
   document.title = `${f.id} ${f.name} · 地铁形态研究 · DADA.YOU 创意台`;
@@ -38,7 +43,7 @@
     </div>
   </section>
   <section class="sec" id="cases">
-    <div class="sec-h reveal"><h2>真实案例。</h2><span class="crumb">地图线路来自 OpenStreetMap，可拖动缩放，也可切换到 Google 地图对照</span></div>
+    <div class="sec-h reveal"><h2>真实案例。</h2>${cases.length ? '<span class="crumb">地图线路来自 OpenStreetMap，可拖动缩放，也可切换到 Google 地图对照</span>' : ''}</div>
     ${cases.length ? `<div class="seg" id="seg"><button data-k="" class="on">全部<span class="n">${cases.filter(c => !c.none).length}</span></button>${order.map(k => `<button data-k="${k}">${C[k].flag} ${C[k].name}<span class="n">${count(k)}</span></button>`).join('')}</div>` : ''}
     <div class="cases" id="caselist">${cases.length ? '' : `<div class="case none"><div class="info"><p>${esc(f.noCases || '暂无案例。')}</p></div></div>`}</div>
   </section>

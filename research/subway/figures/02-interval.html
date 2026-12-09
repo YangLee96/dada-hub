@@ -563,7 +563,7 @@ function build(K) {
     { id: 'S2', title: '超长区间', sub: '> 4 km', pill: 'T_min 大且波动', color: A.blue, examples: ['北京大兴机场线', '武汉 2 号线过长江', '厦门 1 号线跨海'], pain: '中途长时间无信号 / 无切换，到站时间估计偏差大', b: S2 },
     { id: 'S3', title: '有站不停', sub: '越站 / 越行', pill: '命中 ≠ 停车', color: A.teal, examples: ['上海 16 号线大站车', '北京 1 号线临时封站'], pain: '小区命中了 B 但没有减速停车，此时不能报 B', b: S3 },
     { id: 'S4', title: '有停无站', sub: '区间临停', pill: '伪造的到站', color: A.red, examples: ['高峰行车密集', '前车占用 / 信号限速'], pain: '停车特征和到站几乎一样，若已过 T_min 会直接误报', b: S4 },
-    { id: 'S5', title: '制式差异', sub: '启停特征不同', pill: '需按制式建模', color: A.purple, examples: ['长沙磁浮快线', '北京 S1 线', '广州 APM', '重庆单轨'], pain: '加速度与振动特征不同，启停检测阈值要按制式单独标定', b: S5 },
+    { id: 'S5', title: '制式差异', sub: '启停特征不同', pill: '需按制式建模', color: A.purple, examples: ['北京首都机场线', '北京 S1 线', '广州 APM', '重庆单轨'], pain: '加速度与振动特征不同，启停检测阈值要按制式单独标定', b: S5 },
     { id: '判定', title: '提前报的触发条件', sub: '三条同时成立', color: A.indigo, b: SUM }
   ];
   const ups = cfgs.map((c, i) => c.b(P(i, c), c.color));

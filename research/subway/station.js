@@ -1,6 +1,6 @@
 // ===== 车站知识库 · 车站页：station.html?id=tk-n1926277346 =====
 (async function () {
-  const { esc, short, colour, badge, dist, cityOf, CITY_ORDER } = ST;
+  const { esc, short, colour, badge, dist, aliases, cityOf, CITY_ORDER } = ST;
   const root = document.getElementById('st-root');
   const id = new URLSearchParams(location.search).get('id') || '';
   const code = cityOf(id);
@@ -8,11 +8,17 @@
     root.innerHTML = '<section class="fhero"><h1>没有这个车站</h1><p class="lede"><a class="more" href="stations.html">回到车站知识库搜索 ›</a></p></section>';
   };
   if (!CITY_ORDER.includes(code)) return notFound();
-  const [D, sp, forms] = await Promise.all([
+  let D, sp, forms;
+  try {
+    [D, sp, forms] = await Promise.all([
     fetch(`data/stations/${code}.json`).then(r => r.json()),
     fetch('data/spacing.json').then(r => r.json()).catch(() => ({ cities: [] })),
     fetch('data/forms.json').then(r => r.json())
-  ]);
+    ]);
+  } catch (e) {
+    root.innerHTML = '<section class="fhero"><h1>车站资料没加载出来</h1><p class="lede">可能是网络问题，刷新一下再试。<a class="more" href="stations.html">回到车站知识库 ›</a></p></section>';
+    return;
+  }
   const s = D.st[id];
   if (!s) return notFound();
   const LM = D.lines;
@@ -23,12 +29,13 @@
 
   // ---------- 头部 ----------
   const nearest = s.near[0];
+  // 没有数据的项不显示（中国、纽约、伦敦的车站没有编号体系）；编号比线路少时标「不全」
   const facts = [
     [s.l.length, '条线路'],
-    [s.codes.length ? s.codes.join(' · ') : '—', '车站编号'],
-    [s.opened ? s.opened.slice(0, 4) + ' 年' : '—', '车站最早开通'],
-    [nearest ? dist(nearest.d) : '> 1 km', '到最近的车站']
-  ];
+    s.codes.length && [s.codes.join(' · '), s.codes.length < s.l.length ? '车站编号（OSM 收录不全）' : '车站编号'],
+    s.opened && [s.opened.slice(0, 4) + ' 年', '最早开通'],
+    [nearest ? dist(nearest.d) : '> 1 km', nearest ? '到最近的车站（' + nearest.n + '）' : '到最近的车站']
+  ].filter(Boolean);
 
   // ---------- 识别视角 ----------
   const flags = s.flags.length ? s.flags.map(f => `
@@ -68,7 +75,7 @@
     <div class="crumb"><a href="../../">首页</a> › <a href="../">研究</a> › <a href="./">地铁形态研究</a> › <a href="stations.html">车站知识库</a> › ${esc(s.n)}</div>
     <span class="kicker">${esc(D.name)} · ${s.l.length} 条线路</span>
     <h1>${esc(s.n)}</h1>
-    ${s.a.length ? `<div class="alias">${esc(s.a.slice(0, 5).join(' · '))}</div>` : ''}
+    ${s.a.length ? `<div class="alias">${esc(aliases(s.n, s.a).slice(0, 5).join(' · '))}</div>` : ''}
     <div class="st-badges">${s.l.map(k => badge(label(k), LM[k].colour)).join('')}</div>
     <div class="stats st-facts">${facts.map(([v, t]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join('')}</div>
   </section>

@@ -547,10 +547,10 @@ function build(K) {
 
   const cfgs = [
     { id: 'T1', title: '线性链', sub: '双向直线', pill: '候选 1 · 首站 2', color: A.red, examples: ['北京 1 号线', '上海 1 号线', '深圳 1 号线'], pain: '首站上 / 下行都合法；终点折返后容易重复报站', b: T1 },
-    { id: 'T2', title: '双向环线', sub: '内环 / 外环', pill: '无终点 · 方向 2 选 1', color: A.blue, examples: ['北京 2 / 10 号线', '上海 4 号线', '成都 7 号线'], pain: '没有终点可剪枝，环向要连续两站才能确认', b: T2 },
+    { id: 'T2', title: '双向环线', sub: '内环 / 外环', pill: '无终点 · 方向 2 选 1', color: A.blue, examples: ['北京 2 / 10 号线', '上海 4 号线', '广州 11 号线'], pain: '没有终点可剪枝，环向要连续两站才能确认', b: T2 },
     { id: 'T3', title: '单向环', sub: '灯泡线', pill: '单向边 · 不可补反向', color: A.purple, examples: ['北京首都机场线'], pain: '环内只能 T3→T2 单向行驶，补反向边会造出假候选', b: T3 },
-    { id: 'T4', title: '分叉', sub: '支线 / 共线 / 贯通', pill: '分叉点候选 2', color: A.orange, examples: ['广州 3 号线', '上海 3/4 号线共线', '北京 4 号线+大兴线'], pain: '分叉前下一站不唯一，最小运行时间无法用来提前报', b: T4 },
-    { id: 'T5', title: '快慢车', sub: '跨站边', pill: '存在跨站边', color: A.teal, examples: ['上海 16 号线', '成都 18 号线', '北京 1 号线临时封站'], pain: '快车通过小站不停，需补 A→D 跨站边及其最小运行时间', b: T5 },
+    { id: 'T4', title: '分叉', sub: '支线 / 共线 / 贯通', pill: '分叉点候选 2', color: A.orange, examples: ['广州 3 号线', '上海 10 号线', '上海 3/4 号线共线'], pain: '分叉前下一站不唯一，最小运行时间无法用来提前报', b: T4 },
+    { id: 'T5', title: '快慢车', sub: '跨站边', pill: '存在跨站边', color: A.teal, examples: ['上海 16 号线', '广州 14 号线', '北京 1 号线临时封站'], pain: '快车通过小站不停，需补 A→D 跨站边及其最小运行时间', b: T5 },
     { id: 'T6', title: '大小交路', sub: '中途折返', pill: '中途可能是终点', color: A.green, examples: ['上海 2 号线', '各城市末班车 / 回段车'], pain: '小交路在中途折返，候选要包含「反向」或「无下一站」', b: T6 }
   ];
   const ups = cfgs.map((c, i) => c.b(P(i, c), c.color));

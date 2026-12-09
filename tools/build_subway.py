@@ -40,7 +40,7 @@ def norm(s):
 
 def main():
     geos = {}
-    for p in glob.glob(os.path.join(SUB, 'geo', '*.json')):
+    for p in sorted(glob.glob(os.path.join(SUB, 'geo', '*.json'))):  # 排序：不同文件系统的 glob 顺序不同，会让聚类和站 ID 每次不一样
         g = json.load(open(p, encoding='utf-8'))
         geos[g['key']] = g
     forms = json.load(open(os.path.join(SUB, 'data', 'forms.json'), encoding='utf-8'))
@@ -126,7 +126,10 @@ def main():
     import build_stations
     build_stations.build(geos, phys, forms, out, FULL_CITIES, norm, hav, EXCLUDE_PAIRS)
 
+    # lines / stations：所有已采集线路（含只为案例采集的城市）；kb_*：车站知识库和站间距全景覆盖的七城完整线网
+    kb = json.load(open(os.path.join(SUB, 'data', 'stations', 'index.json'), encoding='utf-8'))
     meta = {'lines': len(geos), 'stations': sum(len(c['nodes']) for c in phys.values()),
+            'kb_cities': len(kb['cities']), 'kb_lines': len(kb['lines']), 'kb_stations': len(kb['st']),
             'fetched': max((g.get('fetched', '') for g in geos.values()), default='')}
     json.dump(meta, open(os.path.join(SUB, 'data', 'meta.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     print('computed:', {k: len(v) for k, v in out.items()}, 'meta:', meta, '待修案例:', problems)

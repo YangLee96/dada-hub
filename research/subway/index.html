@@ -17,44 +17,43 @@
   <section class="page-h">
     <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › 地铁形态研究</div>
     <h1 class="reveal">地铁形态<span class="grad">研究</span></h1>
-    <p class="reveal">手机怎么知道自己在哪一站？地铁千奇百怪。这个专题把会让到站识别出错的形态逐一拆开，每一种都配上中国、日本、美国、英国的真实线路和地图。</p>
+    <p class="reveal">坐地铁时，手机怎么知道你到了哪一站？靠的是几条朴素的假设：下一站就那么几个可能，车停了就是到站了，连上的基站能对应到某个车站。真实的地铁总有地方打破它们：分叉、环线、快车跳站、几百米就一站、名字一样的两个站……这个专题把这些情况一种种拆开，配上中国、日本、美国、英国的真实线路和地图。</p>
     <div class="stats reveal" id="hubstats"></div>
   </section>
 
-  <section class="sec">
-    <div class="lead-box reveal">
-      识别方案由四部分组成：<b>线路拓扑</b>（A 的下一站只有固定几个候选）、<b>列车启停检测</b>、<b>服务小区 → 车站归属</b>（容易漏报、错报、晚报），以及 <b>A→B 最小运行时间 T_min</b>（用来提前报站、防晚报）。<br>
-      提前报站要三个条件同时成立：<b>候选唯一 + 真停车 + 已过 T_min</b>。下面的每一种形态，都至少破坏了其中一个假设。
+  <section class="sec hub-entry reveal" id="stations">
+    <div class="panel hub-search">
+      <h3>先从你熟悉的车站看起</h3>
+      <p>北京、上海、广州、深圳、东京、纽约、伦敦的全部地铁车站。看它在哪几条线上、前后站多远，以及它对到站识别来说难在哪。</p>
+      <div class="hub-q">
+        <label class="sk-box" for="hubq">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+          <input id="hubq" type="search" autocomplete="off" spellcheck="false" placeholder="站名：西直门、新宿、Times Square、King's Cross" aria-label="搜索车站">
+        </label>
+        <button class="btn-primary" type="button" id="hubgo">搜索</button>
+      </div>
+      <div class="sk-examples"><span>或者直接看：</span><a class="lb" href="station.html?id=bj-n5430462574">西直门</a><a class="lb" href="station.html?id=sh-w551373971">人民广场</a><a class="lb" href="station.html?id=gz-n6839413181">体育西路</a><a class="lb" href="station.html?id=sz-n5214901838">车公庙</a><a class="lb" href="station.html?id=tk-n2389826024">新宿</a><a class="lb" href="station.html?id=tk-n1926277330">大手町</a><a class="lb" href="station.html?id=ny-n7613305939">Times Square</a><a class="lb" href="station.html?id=ln-n119274464">King&#39;s Cross</a><a class="lb" href="station.html?id=ln-n1637578440">Bank</a></div>
     </div>
+    <a class="panel hub-spacing" href="spacing.html">
+      <h3>站间距全景</h3>
+      <p>七座城市的每一段站间距摊开比：哪里的站最密、哪里最疏，哪条线有几公里不停车的长区间。</p>
+      <span class="more">打开站间距全景 ›</span>
+    </a>
   </section>
 
   <section class="sec" id="catalog">
-    <div class="sec-h reveal"><h2>形态目录。</h2><span class="crumb">点开任一形态，看讲解和各国真实线路</span></div>
+    <div class="sec-h reveal"><h2>形态目录。</h2><span class="crumb">17 种形态，点开看讲解和各国真实线路</span></div>
+    <details class="panel tech reveal">
+      <summary>给做到站识别的人：这些形态分别破坏了什么</summary>
+      <p>识别方案由四部分组成：<b>线路拓扑</b>（A 的下一站只有固定几个候选）、<b>列车启停检测</b>、<b>服务小区 → 车站归属</b>（容易漏报、错报、晚报），以及 <b>A→B 最小运行时间 T_min</b>（用来提前报站、防晚报）。
+      提前报站要三个条件同时成立：<b>候选唯一 + 真停车 + 已过 T_min</b>。下面三组形态分别破坏其中一个假设。</p>
+    </details>
     <div id="layers"></div>
   </section>
 
   <section class="sec" id="matrix">
-    <div class="sec-h reveal"><h2>按国家看。</h2><span class="crumb">数字是收录的真实案例数，点击直接跳到该国案例</span></div>
+    <div class="sec-h reveal"><h2>按国家看。</h2><span class="crumb">数字是收录的案例数，点击跳到该国案例；「无」是这个国家的地铁没有这种形态，「—」是还没收录</span></div>
     <div id="matrixbox" class="reveal"></div>
-  </section>
-
-  <section class="sec" id="stations">
-    <div class="sec-h reveal"><h2>车站知识库。</h2><span class="crumb">七座城市的全部地铁车站，中文、日文、英文都能搜</span></div>
-    <div class="panel sk-teaser reveal">
-      <a class="sk-teaser-main" href="stations.html"><div><h3>搜一个站，看它的全部资料</h3>
-        <p>经过哪些线路、前后站有多远、附近还有哪些站，以及这个站对到站识别有哪些难点：环线、分叉、快车通过不停、超短区间、同名站……</p></div>
-        <span class="btn">打开车站知识库 ›</span></a>
-      <div class="sk-examples"><span>比如：</span><a class="lb" href="station.html?id=bj-n5430462574">西直门</a><a class="lb" href="station.html?id=sh-w551373971">人民广场</a><a class="lb" href="station.html?id=gz-n6839413181">体育西路</a><a class="lb" href="station.html?id=sz-n5214901838">车公庙</a><a class="lb" href="station.html?id=tk-n2389826024">新宿</a><a class="lb" href="station.html?id=tk-n1926277330">大手町</a><a class="lb" href="station.html?id=ny-n7613305939">Times Square–42nd Street</a><a class="lb" href="station.html?id=ln-n119274464">King&#39;s Cross St Pancras</a><a class="lb" href="station.html?id=ln-n1637578440">Bank</a></div>
-    </div>
-  </section>
-
-  <section class="sec" id="spacing">
-    <div class="sec-h reveal"><h2>站间距全景。</h2><span class="crumb">北京、上海、广州、深圳、东京、纽约、伦敦的全部地铁线路</span></div>
-    <a class="panel sp-teaser reveal" href="spacing.html">
-      <div><h3>每一段站间距，和每条线的车站条形码</h3>
-        <p>把七座城市的全部地铁线路摊开比较：哪里的站最密、哪里的站最疏，哪条线从头到尾站距都很均匀，哪条线有几公里不停车的长区间。</p></div>
-      <span class="btn">打开站间距全景 ›</span>
-    </a>
   </section>
 
   <section class="sec" id="figures">
@@ -78,6 +77,7 @@
         <li><b>美国</b>：rapid transit 重轨（纽约地铁、WMATA、CTA、BART 等）；不含通勤铁路、轻轨和机场捷运。</li>
         <li><b>英国</b>：伦敦地铁（London Underground）和格拉斯哥地铁；不含国铁、Overground、Elizabeth line 和 DLR。</li>
       </ul>
+      <p><b>两个范围</b>：形态案例从四个国家里挑最典型的线路，所以会用到武汉、重庆、华盛顿、芝加哥、旧金山、洛杉矶、格拉斯哥等城市的个别线路；车站知识库和站间距全景则收录北京、上海、广州、深圳、东京、纽约、伦敦七座城市的<b>完整</b>线网。</p>
       <p>口径外的线路只在必要时作为背景提到（比如和地铁共用轨道的国铁列车），不作为案例，也不参与站间距计算。</p></div>
     <div class="method">
       <div class="panel reveal"><h3>线路数据</h3>

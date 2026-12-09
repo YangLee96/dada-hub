@@ -18,6 +18,19 @@ TOKYO_CODE = re.compile(r'^(G|M|Mb|H|T|C|Y|Z|N|F|A|I|S|E)\d{2}$')
 SUFFIX = re.compile(r'(\s+(tube|underground|subway|metro|railway|light railway))?\s+station$|駅$', re.I)
 PAREN = re.compile(r'\s*[（(〈][^）)〉]*[）)〉]$')
 SHORT, LONG = 500, 4000  # S1 / S2 的阈值（米）
+# 各城地铁开通年份。Wikidata 的车站条目常常是整个车站（新宿駅 = JR 1885 年），比本市地铁还早的开通日期不是地铁站的，不显示。
+# 纽约不设：很多高架段车站在 1904 年地铁通车前就开了，后来并入地铁，日期是对的。
+METRO_START = {'北京': '1969', '上海': '1993', '广州': '1997', '深圳': '2004', '東京': '1927', 'London': '1863'}
+
+
+# Wikidata 里没有、但中文里常用的叫法（按线路上的站名对）
+EXTRA_ALIAS = {
+    'Times Square–42nd Street': ['时代广场'],
+    'Grand Central–42nd Street': ['中央车站', '大中央总站'],
+    '34th Street–Herald Square': ['先驱广场'],
+    'World Trade Center': ['世贸中心'],
+    "King's Cross St Pancras": ['国王十字'],
+}
 
 
 def in_scope(city, t):
@@ -45,7 +58,7 @@ def natural(s):
 
 def clean(s, zh_label=False):
     s = SUFFIX.sub('', PAREN.sub('', str(s or '').strip())).strip()
-    return re.sub(r'(車站|站)$', '', s) if zh_label and len(s) > 2 else s
+    return re.sub(r'(?<![總总])(車站|车站|站)$', '', s) if zh_label and len(s) > 2 else s
 
 
 def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=()):
@@ -88,9 +101,9 @@ def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=())
         def fnames(t):
             return {norm(clean(v)) for k, v in t.items() if k.startswith('name') or k in ('alt_name', 'official_name')}
         for i, s in enumerate(st):
-            fl = [byid[x] for x in nodes[i]['feats'] if x in byid]
+            fl = [byid[x] for x in sorted(nodes[i]['feats']) if x in byid]
             named = [f for f in fl if fnames(f['t']) & s['norms']]
-            s['feats'] = sorted(named or fl, key=lambda f: (0 if f['t'].get('wikidata') else 1, hav(s['ll'], f['ll'])))
+            s['feats'] = sorted(named or fl, key=lambda f: (0 if f['t'].get('wikidata') else 1, hav(s['ll'], f['ll']), f['id']))
 
         # ---- 名称、别名、编号、开通日期 ----
         for s in st:
@@ -125,7 +138,7 @@ def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=())
                         codes += [c for c in w.get('code', []) if TOKYO_CODE.match(c)]
                     elif city == 'New York' and t.get('start_date') and not w.get('opened'):
                         opened.append(t['start_date'])
-            al += list(base) + s['parts'][1:]
+            al += list(base) + s['parts'][1:] + [x for n in s['parts'] for x in EXTRA_ALIAS.get(n, [])]
             seen, out = {norm(s['n'])}, []
             for a in al:
                 if a and norm(a) not in seen and not re.search(r'[*（(]', a):
@@ -133,6 +146,8 @@ def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=())
             s['a'] = out
             s['codes'] = sorted(set(codes))
             s['opened'] = min(opened) if opened else ''
+            if s['opened'] and s['opened'][:4] < METRO_START.get(city, '0'):
+                s['opened'] = ''
             s['wd'] = qids
             s['osm'] = [f['id'] for f in s['feats'][:3]]
 
@@ -173,6 +188,9 @@ def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=())
                         if v not in lst or (lst[v]['x'] and not x):
                             lst[v] = {'id': v, 'd': d, 'x': x}
 
+        # 有环的线路里，不在环上的站（尾巴）
+        tails = {k: {x['n'] for x in geos[k]['stations']} - v for k, v in loops.items()}
+
         # ---- 快车通过不停的站 ----
         passes = {}
         for e in edges:
@@ -184,6 +202,11 @@ def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=())
         for i, s in enumerate(st):
             by_name.setdefault(norm(s['n']), []).append(i)
 
+        def pdist(i, j):
+            # 两站在某条线上相邻时用那条线的站距（取最短），否则用两站站台之间最近的一对
+            on_line = [x['d'] for lst in st[i]['nb'].values() for v, x in lst.items() if v == j]
+            return min(on_line) if on_line else round(min(hav(a, b) for a in st[i]['pts'] for b in st[j]['pts']))
+
         lines_meta = {k: {'label': geos[k]['label'], 'colour': geos[k].get('colour', '#9aa0a6'), 'ref': geos[k].get('ref', '')} for k in keys}
         on = lambda v, k: clean(st[v]['ln'].get(k, st[v]['n']))  # 某个站在某条线上的叫法
         detail = {}
@@ -194,7 +217,10 @@ def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=())
             # 线路拓扑
             for k in L:
                 if s['ln'].get(k) in loops.get(k, ()):
-                    flags.append({'f': 'T2', 't': f'{label(k)} 是环线，没有终点站可以用来排除方向，要连续两站才能确定绕行方向。'})
+                    if tails.get(k):  # 环 + 尾巴（大江戸線 6 字形、Circle line 茶壶形）
+                        flags.append({'f': 'T2', 't': f'{label(k)} 在这里是环形段（整条线是「环 + 尾巴」，不是闭合环线）：环上两个方向都能绕回来，要连续两站才能确定绕行方向。'})
+                    else:
+                        flags.append({'f': 'T2', 't': f'{label(k)} 是环线，没有终点站可以用来排除方向，要连续两站才能确定绕行方向。'})
                 local = [v for v, x in s['nb'].get(k, {}).items() if not x['x']]
                 if len(local) >= 3:
                     names = '、'.join(on(v, k) for v in local)
@@ -202,14 +228,19 @@ def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=())
             for e in passes.get(i, []):
                 flags.append({'f': 'S3', 't': f"{e['label']} 的部分列车在这里通过不停（{e['a']} → {e['b']}），停车检测不能只看「经过了这个站」。"})
             # 区间
+            # 同一个邻站被几条线共用（Bank → Cannon Street：Circle、District）只写一条，列出全部线路
+            gaps = {}
             for k in L:
                 for v, x in s['nb'].get(k, {}).items():
-                    if x['x']:
-                        continue
-                    if x['d'] < SHORT:
-                        flags.append({'f': 'S1', 't': f"到 {on(v, k)}（{label(k)}）只有约 {x['d']} 米，列车刚加速就要减速，启停特征很弱。"})
-                    elif x['d'] > LONG:
-                        flags.append({'f': 'S2', 't': f"到 {on(v, k)}（{label(k)}）约 {x['d'] / 1000:.1f} 公里，中途可能长时间没有小区切换。"})
+                    if not x['x'] and (x['d'] < SHORT or x['d'] > LONG):
+                        g = gaps.setdefault(v, {'d': x['d'], 'ks': [], 'n': on(v, k)})
+                        g['d'] = min(g['d'], x['d']); g['ks'].append(k)
+            for v, g in gaps.items():
+                ls = '、'.join(label(k) for k in g['ks'])
+                if g['d'] < SHORT:
+                    flags.append({'f': 'S1', 't': f"到 {g['n']}（{ls}）只有约 {round(g['d'], -1)} 米，列车刚加速就要减速，启停特征很弱。"})
+                else:
+                    flags.append({'f': 'S2', 't': f"到 {g['n']}（{ls}）约 {g['d'] / 1000:.1f} 公里，中途可能长时间没有小区切换。"})
             # 车站与信号
             if len(L) >= 3:
                 flags.append({'f': 'C3', 't': f'{len(L)} 条线路在这里停靠，同一个小区可能同时对应几个站台。'})
@@ -218,7 +249,10 @@ def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=())
             same = [st[j]['id'] for j in by_name[norm(s['n'])] if j != i]
             if same:
                 flags.append({'f': 'C6', 't': f"{zh}还有 {len(same)} 个同样叫「{s['n']}」的站，按名字匹配会认错。"})
-            near_all = sorted(((round(hav(s['ll'], t['ll'])), j) for j, t in enumerate(st) if j != i), key=lambda x: x[0])
+            # 附近车站的距离取两站各线站台之间最近的一对，和「在线路上」的站距用同一套坐标，
+            # 不会出现同一对站在一页里显示两个数（合并站的中心点会被拉偏，如 Bank / Monument）
+            near_all = sorted(((pdist(i, j), j) for j, t in enumerate(st) if j != i
+                               and abs(t['ll'][0] - s['ll'][0]) < .03), key=lambda x: (x[0], x[1]))
             nn = norm(s['n'])
             similar = [st[j]['n'] for d, j in near_all if d < 2000 and len(nn) >= 2 and norm(st[j]['n']) != nn
                        and (nn in norm(st[j]['n']) or norm(st[j]['n']) in nn)]

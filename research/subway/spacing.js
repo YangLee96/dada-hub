@@ -100,7 +100,7 @@
       .forEach((v, i) => tr.append(el('td', { class: i >= 1 && i <= 5 ? 'num' : i >= 6 ? 'wrap' : '' }, String(v))));
     ctb.append(tr);
   });
-  ct.replaceChildren(head(['城市', '线路', '区间', '短的 10%', '中位', '长的 10%', '最短区间', '最长区间']), ctb);
+  ct.replaceChildren(head(['城市', '线路', '区间', '偏短（P10）', '中位', '偏长（P90）', '最短区间', '最长区间']), ctb);
 
   // ---------- 条形码 ----------
   const lines = C.flatMap(c => c.lines.map(l => {
