@@ -19,7 +19,7 @@
     [fmt(meta.kb_stations), `个车站 · ${meta.kb_cities || 7} 城完整线网`, 'pink'], [fmt(meta.kb_lines), '条线路', 'green']
   ].map(([v, s, c]) => `<div class="stat c-${c}"><b>${v}</b><span>${s}</span></div>`).join('');
   if (meta.lines) document.getElementById('geocount').textContent =
-    `七城完整线网 ${meta.kb_lines} 条线路、${fmt(meta.kb_stations)} 个车站；加上只为案例采集的其他城市线路，一共 ${meta.lines} 条。数据抓取于 ${meta.fetched}。`;
+    `${meta.kb_cities} 城完整线网 ${meta.kb_lines} 条线路、${fmt(meta.kb_stations)} 个车站；加上只为案例采集的其他城市线路，一共 ${meta.lines} 条。数据抓取于 ${meta.fetched}。`;
 
   // 首页搜索框 → 车站知识库
   const hq = document.getElementById('hubq'), go = () => { location.href = 'stations.html' + (hq.value.trim() ? '?q=' + encodeURIComponent(hq.value.trim()) : ''); };

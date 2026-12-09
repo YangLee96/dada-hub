@@ -12,12 +12,17 @@ SUB = os.path.join(ROOT, 'research', 'subway')
 # OSM 线路缺了中间停车点造成的假「长区间」，人工排除
 EXCLUDE_PAIRS = {('New Carrollton', 'Stadium–Armory'), ('Downtown Largo', 'Benning Road'),
                  ('Oxford Circus', 'Marble Arch'),  # Central line 有一个 OSM 变体漏了 Bond Street
-                 ('官洲', '大学城南')}  # 广州 12 号线全程变体在 OSM 里把大学城北、大学城南的顺序写反了
+                 ('官洲', '大学城南'),  # 广州 12 号线全程变体在 OSM 里把大学城北、大学城南的顺序写反了
+                 ('武侯祠', '红牌楼')}  # 成都 10 号线一个方向漏了高升桥
 # 看起来像跳站、其实是真实区间：Northern line 两条支线在 Euston—Camden Town 各走各的隧道，
 # Bank 支线中间本来就没有站（OSM 线路数据里两条支线的轨道合在一起，脚本分不出来）
 NOT_SKIP = {('Euston', 'Camden Town')}
 # OSM 站名和运营方正式站名不一致的，按运营方改：都营新宿线的新宿站在 OSM 里用了京王的叫法「新線新宿」
-RENAME = {('jp-tk-shinjuku', '新線新宿'): '新宿'}
+# 武汉 2、3、16 号线的个别车站在 OSM 里只有繁体名
+RENAME = {('jp-tk-shinjuku', '新線新宿'): '新宿',
+          ('cn-wh-2', '宋家崗'): '宋家岗', ('cn-wh-2', '航空總部'): '航空总部', ('cn-wh-3', '惠濟二路'): '惠济二路',
+          ('cn-wh-3', '羅家莊'): '罗家庄', ('cn-wh-3', '雲飛路'): '云飞路', ('cn-wh-3', '龍陽村'): '龙阳村',
+          ('cn-wh-16', '通航機場'): '通航机场'}
 CITY = {'cn': '中国', 'jp': '日本', 'us': '美国', 'uk': '英国'}
 
 
@@ -100,8 +105,9 @@ def main():
 
     # 2) 站间距：按「物理站」去重后的相邻停站区间
     raw = os.path.join(SUB, 'data', 'raw', 'osm-stations.json')
-    from build_stations import in_scope
-    feats = {c: [f for f in fs if in_scope(c, f['t'])]
+    from build_stations import in_scope, drop_bad_qids
+    wd = json.load(open(os.path.join(SUB, 'data', 'raw', 'wikidata-stations.json'), encoding='utf-8'))['items']
+    feats = {c: drop_bad_qids([f for f in fs if in_scope(c, f['t'])], wd, norm)
              for c, fs in json.load(open(raw, encoding='utf-8'))['cities'].items()} if os.path.exists(raw) else {}
     phys = physical_intervals(geos, feats)
     out = {'S1': [], 'S2': []}
@@ -126,7 +132,7 @@ def main():
     import build_stations
     build_stations.build(geos, phys, forms, out, FULL_CITIES, norm, hav, EXCLUDE_PAIRS)
 
-    # lines / stations：所有已采集线路（含只为案例采集的城市）；kb_*：车站知识库和站间距全景覆盖的七城完整线网
+    # lines / stations：所有已采集线路（含只为案例采集的城市）；kb_*：车站知识库和站间距全景覆盖的各城完整线网
     kb = json.load(open(os.path.join(SUB, 'data', 'stations', 'index.json'), encoding='utf-8'))
     meta = {'lines': len(geos), 'stations': sum(len(c['nodes']) for c in phys.values()),
             'kb_cities': len(kb['cities']), 'kb_lines': len(kb['lines']), 'kb_stations': len(kb['st']),
@@ -187,7 +193,9 @@ def physical_intervals(geos, feats=None):
                     continue
                 if (A['f'] and A['f'] == B['f']) or (A['q'] and A['q'] == B['q']):
                     same = True
-                elif A['q'] and B['q']:
+                elif A['q'] and B['q'] and not (geos[A['k']]['country'] == 'cn' and A['nm'] == B['nm'] and d <= 300):
+                    # 两边各有 Wikidata 条目且不同：通常是两个站（纽约各条线的 23rd Street）；
+                    # 但中国的 Wikidata 常给同一个换乘站的每条线各建一个条目（南京大校场 5 号线 / 10 号线），同名且 300 m 内仍合并
                     same = False
                 else:
                     same = (A['nm'] == B['nm'] and d <= 400) or d <= 100
@@ -228,8 +236,9 @@ def physical_intervals(geos, feats=None):
         for e in edges.values():
             if e['country'] == 'cn':  # 只沿本线车站绕行（理由见下）
                 on = {n for n, nd in enumerate(nodes) if e['line'] in nd['lines']}
+                # 只沿本线走，绕路上限可以放宽到 1.6 倍：成都 18 号线机场快车（天府机场—火车南站）沿线绕行约 1.2 倍
                 path = detour({u: [(v, d) for v, d in vs if v in on] for u, vs in adj.items() if u in on},
-                              e['i'], e['j'], e['d'] * 1.15)
+                              e['i'], e['j'], e['d'] * 1.6)
             else:
                 path = detour(adj, e['i'], e['j'], e['d'] * 1.15)
             # 中国的快车都是同一条线的大站车（广州 14/18/21 号线、深圳 11 号线），被跳过的站必须也在本线上；
@@ -278,7 +287,9 @@ def seg_dist(p, a, b):
 
 
 # 站间距全景页收录的完整线网（这些城市的地铁线路已全部采集）
-FULL_CITIES = [('北京', '北京'), ('上海', '上海'), ('广州', '广州'), ('深圳', '深圳'), ('東京', '东京'), ('New York', '纽约'), ('London', '伦敦')]
+FULL_CITIES = [('北京', '北京'), ('上海', '上海'), ('广州', '广州'), ('深圳', '深圳'),
+               ('成都', '成都'), ('杭州', '杭州'), ('重庆', '重庆'), ('武汉', '武汉'), ('苏州', '苏州'), ('西安', '西安'), ('南京', '南京'), ('长沙', '长沙'), ('天津', '天津'), ('郑州', '郑州'), ('东莞', '东莞'), ('无锡', '无锡'), ('宁波', '宁波'), ('青岛', '青岛'), ('合肥', '合肥'),
+               ('東京', '东京'), ('New York', '纽约'), ('London', '伦敦')]
 
 
 def spacing(geos, phys):

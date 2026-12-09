@@ -13,7 +13,7 @@ window.ST = (function () {
     .replace(/(station|站|駅|车站|車站)$/, '');
   // 线路短名：去掉城市 / 公司前缀
   const short = label => String(label)
-    .replace(/^(北京|上海|广州|深圳)地铁\s*/, '').replace(/^東京メトロ/, '').replace(/^NYC Subway\s*/, '').replace(/\s+line$/, '');
+    .replace(/^[\u4e00-\u9fff]{2}(地铁|轨道交通)\s*/, '').replace(/^東京メトロ/, '').replace(/^NYC Subway\s*/, '').replace(/\s+line$/, '');
   // 太暗的线路色在深色背景上提亮
   function colour(hex) {
     const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
@@ -33,7 +33,7 @@ window.ST = (function () {
     });
     return [...seen.values()].filter(Boolean);
   }
-  const CITY_ORDER = ['bj', 'sh', 'gz', 'sz', 'tk', 'ny', 'ln'];
+  const CITY_ORDER = ['bj', 'sh', 'gz', 'sz', 'cd', 'hz', 'cq', 'wh', 'su', 'xa', 'nj', 'cs', 'tj', 'zz', 'dg', 'wx', 'nb', 'qd', 'hf', 'tk', 'ny', 'ln'];
   const cityOf = id => id.split('-')[0];
   return { esc, norm, short, colour, badge, dist, aliases, CITY_ORDER, cityOf };
 })();

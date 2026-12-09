@@ -229,8 +229,8 @@ a.inline:hover { text-decoration: underline; }
 .sk-count { color: var(--mute); font-size: 14px; margin: 4px 0 14px; }
 .sk-group + .sk-group { margin-top: 30px; }
 .sk-group h3 { margin: 0 0 12px; font-size: 18px; font-weight: 700; }
-.sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
-.sk-item { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; border-radius: 18px; background: var(--surface); border: 1px solid var(--hair); transition: border-color .2s, transform .3s var(--ease); }
+.sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+.sk-item { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px 18px; border-radius: 18px; background: var(--surface); border: 1px solid var(--hair); transition: border-color .2s, transform .3s var(--ease); }
 .sk-item:hover, .sk-item:focus-visible { border-color: var(--hair-2); transform: translateY(-2px); outline: none; }
 .sk-name { display: flex; align-items: baseline; gap: 10px; }
 .sk-name b { font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
@@ -286,15 +286,13 @@ a.inline:hover { text-decoration: underline; }
   .st-near { grid-template-columns: 1fr; }
   .st-flags li { grid-template-columns: 1fr; gap: 6px; }
   .st-facts { gap: 26px; }
-  .sk-grid, .st-lines { grid-template-columns: 1fr; }
+  .sk-grid, .st-lines { grid-template-columns: minmax(0, 1fr); }
 }
 .st-bc-ends { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--mute); margin-top: 2px; }
 .st-bc-ends span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 42%; }
 .st-bc-ends span:nth-child(2) { flex: none; color: #48484a; }
 .st-bc-ends span:last-child { text-align: right; }
 
-/* 七城的城市标签在窄屏上会折成几行，胶囊底改成圆角矩形 */
-@media (max-width: 720px) { .tabs, .seg { border-radius: 20px; } }
 /* 专题首页：入口区（车站搜索 + 站间距） */
 .hub-entry { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; padding-top: 8px; }
 .hub-entry h3 { margin: 0 0 8px; font-size: 21px; }
@@ -315,11 +313,38 @@ details.tech b { color: var(--text); }
 .matrix td.fn a { display: inline; min-width: 0; padding: 0; background: none; color: inherit; font-weight: inherit; }
 .matrix td.fn a:hover { color: var(--link); background: none; }
 .matrix td.na { color: var(--mute); font-size: 13px; }
-/* 站间距全景：七个城市的指标排成一行，不让最后一个单独换行 */
-.page-h .sp-kpi { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 20px; }
+/* 站间距全景：头部 4 个总览指标排成一行 */
+.page-h .sp-kpi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .sp-kpi .stat { text-align: left; }
-@media (max-width: 900px) { .page-h .sp-kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .page-h .sp-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sp-kpi .stat b { font-size: 32px; } }
 .sp-note { color: var(--mute); font-size: 13px; margin: 10px 2px 0; }
 .hub-entry > * { min-width: 0; }
 @media (max-width: 520px) { .hub-q .btn-primary { padding: 0 16px; } .hub-q .sk-box { padding: 0 14px; } .hub-q .sk-box input { font-size: 16px; } }
+
+/* 车站库的城市标签：二十多座城市，宽屏折成几行，窄屏单行横向滚动 */
+.sk-tabs { border-radius: 22px; }
+.sk-tabs .tab { padding: 7px 13px; font-size: 14px; }
+@media (max-width: 720px) {
+  .sk-tabs { display: flex; flex-wrap: nowrap; overflow-x: auto; border-radius: 999px; scrollbar-width: none; max-width: 100%; }
+  .sk-tabs::-webkit-scrollbar { display: none; }
+  .sk-tabs .tab { flex: none; }
+}
+
+/* 站间距：各城市区间图 + 小直方图网格 */
+.sp-chart .rk { outline: none; }
+.sp-chart .rk-hit { fill: transparent; }
+.sp-chart .rk:hover .rk-hit, .sp-chart .rk:focus-visible .rk-hit { fill: var(--surface-2); }
+.sp-chart .rk-lab { font-size: 15px; }
+.sp-chart .rk-lab.ovs { fill: var(--sub); }
+.sp-chart .rk-dot { stroke: var(--surface); stroke-width: 2; }
+.sp-minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.sp-mini { background: var(--surface); border: 1px solid var(--hair); border-radius: 18px; padding: 16px 18px 12px; }
+.sp-mini svg { display: block; overflow: visible; }
+.sp-mini-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.sp-mini-h b { color: var(--text); font-size: 16px; }
+.sp-mini-h span { color: var(--sub); font-size: 12.5px; }
+.sp-mini .grid { stroke: var(--hair); stroke-width: 1; }
+.sp-mini .axis { stroke: var(--hair-2); stroke-width: 1; }
+.sp-mini .med { stroke: var(--sub); stroke-width: 1; }
+.sp-mini .bar { outline: none; }
+.sp-mini .bar:hover, .sp-mini .bar:focus-visible { opacity: .75; }

@@ -11,16 +11,21 @@ from collections import Counter
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SUB = os.path.join(ROOT, 'research', 'subway')
 OUT = os.path.join(SUB, 'data', 'stations')
-CODE = {'北京': 'bj', '上海': 'sh', '广州': 'gz', '深圳': 'sz', '東京': 'tk', 'New York': 'ny', 'London': 'ln'}
+CODE = {'北京': 'bj', '上海': 'sh', '广州': 'gz', '深圳': 'sz', '成都': 'cd', '杭州': 'hz', '重庆': 'cq', '武汉': 'wh', '苏州': 'su', '西安': 'xa', '南京': 'nj', '长沙': 'cs', '天津': 'tj', '郑州': 'zz', '东莞': 'dg', '无锡': 'wx', '宁波': 'nb', '青岛': 'qd', '合肥': 'hf',
+        '東京': 'tk', 'New York': 'ny', 'London': 'ln'}
 # 东京只收东京 Metro / 都营的车站编号（JR、东武等其他公司的编号不要）
 TOKYO_CODE = re.compile(r'^(G|M|Mb|H|T|C|Y|Z|N|F|A|I|S|E)\d{2}$')
 # 「站」常常是站名的一部分（北京站、上海火车站），只有 Wikidata 的中文标签会多加一个「站」，单独去掉
 SUFFIX = re.compile(r'(\s+(tube|underground|subway|metro|railway|light railway))?\s+station$|駅$', re.I)
 PAREN = re.compile(r'\s*[（(〈][^）)〉]*[）)〉]$')
+# OSM 车站节点上的错别字（线路上的站名是对的）
+TYPO = {'侯潮门': '候潮门'}
 SHORT, LONG = 500, 4000  # S1 / S2 的阈值（米）
 # 各城地铁开通年份。Wikidata 的车站条目常常是整个车站（新宿駅 = JR 1885 年），比本市地铁还早的开通日期不是地铁站的，不显示。
 # 纽约不设：很多高架段车站在 1904 年地铁通车前就开了，后来并入地铁，日期是对的。
-METRO_START = {'北京': '1969', '上海': '1993', '广州': '1997', '深圳': '2004', '東京': '1927', 'London': '1863'}
+METRO_START = {'北京': '1969', '上海': '1993', '广州': '1997', '深圳': '2004', '東京': '1927', 'London': '1863',
+               '天津': '1976', '重庆': '2004', '武汉': '2004', '南京': '2005', '成都': '2010', '西安': '2011', '苏州': '2012',
+               '杭州': '2012', '郑州': '2013', '长沙': '2014', '无锡': '2014', '宁波': '2014', '青岛': '2015', '东莞': '2016', '合肥': '2016'}
 
 
 # Wikidata 里没有、但中文里常用的叫法（按线路上的站名对）
@@ -31,6 +36,9 @@ EXTRA_ALIAS = {
     'World Trade Center': ['世贸中心'],
     "King's Cross St Pancras": ['国王十字'],
 }
+
+
+OWN = {'成都': ('成都', "Chengdu"), '杭州': ('杭州', "Hangzhou"), '重庆': ('重庆', '重慶', "Chongqing"), '武汉': ('武汉', '武漢', "Wuhan"), '苏州': ('苏州', '蘇州', "Suzhou", 'SRT'), '西安': ('西安', "Xi'an"), '南京': ('南京', "Nanjing"), '长沙': ('长沙', '長沙', "Changsha"), '天津': ('天津', "Tianjin"), '郑州': ('郑州', '鄭州', "Zhengzhou"), '东莞': ('东莞', '東莞', "Dongguan"), '无锡': ('无锡', '無錫', "Wuxi"), '宁波': ('宁波', '寧波', "Ningbo"), '青岛': ('青岛', '青島', "Qingdao"), '合肥': ('合肥', "Hefei")}
 
 
 def in_scope(city, t):
@@ -48,6 +56,12 @@ def in_scope(city, t):
             ('深圳', 'Shenzhen', '佛山市地铁', '佛山地铁') if city == '广州' else ('广州',))
         return (t.get('railway') == 'station' and t.get('station') != 'monorail'
                 and not any(x in net + op for x in other))
+    if city in OWN:
+        # 新一线城市：节点上写了 network / operator 的，必须是本市的轨道交通；有轨电车、云巴、磁浮、城际、市域 / 市郊铁路不算
+        s = net + op
+        if t.get('railway') != 'station' or any(x in s for x in ('有轨', '云巴', '磁浮', '城际', '捷运', '市域', '市郊')):
+            return False
+        return not s or any(x in s for x in OWN[city])
     return not net or '地铁' in net or '轨道交通' in net
 
 
@@ -58,7 +72,35 @@ def natural(s):
 
 def clean(s, zh_label=False):
     s = SUFFIX.sub('', PAREN.sub('', str(s or '').strip())).strip()
+    s = TYPO.get(re.sub(r'[\u200b-\u200f\u202a-\u202e\ufeff]', '', s), s)
     return re.sub(r'(?<![總总])(車站|车站|站)$', '', s) if zh_label and len(s) > 2 else s
+
+
+def _hav(a, b):
+    import math
+    p1, p2 = math.radians(a[0]), math.radians(b[0])
+    h = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(b[1] - a[1]) / 2) ** 2
+    return 2 * 6371000 * math.asin(math.sqrt(h))
+
+
+def drop_bad_qids(feats, wd, norm):
+    """OSM 偶尔把别的站的 Wikidata ID 抄到一个节点上（南京 10 号线大校场节点写的是 1.2 km 外七桥瓮的条目）。
+    同城几个节点共用一个 ID、又离得很远时，只给名字和 Wikidata 标签对得上的节点保留。
+    同一个换乘枢纽的几个节点（纽约 Times Square）离得近，名字不同也照常共用。"""
+    by_q = {}
+    for f in feats:
+        if f['t'].get('wikidata'):
+            by_q.setdefault(f['t']['wikidata'], []).append(f)
+    for q, fs in by_q.items():
+        if len(fs) < 2:
+            continue
+        labels = {norm(clean(v, zh_label=(lang == 'zh'))) for lang in ('zh', 'en', 'ja') for v in wd.get(q, {}).get(lang, [])}
+        ok = [f for f in fs if {norm(clean(v)) for k, v in f['t'].items() if k.startswith('name')} & labels]
+        if ok:
+            for f in fs:
+                if f not in ok and min(_hav(f['ll'], g['ll']) for g in ok) > 500:
+                    f['t'] = {k: v for k, v in f['t'].items() if k != 'wikidata'}
+    return feats
 
 
 def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=()):
@@ -78,7 +120,7 @@ def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=())
         nodes, idx, edges = P['nodes'], P['idx'], P['edges']
         keys = sorted(k for k, g in geos.items() if g['city'] == city)
         country = geos[keys[0]]['country']
-        feats = [f for f in osm['cities'][city] if in_scope(city, f['t'])]
+        feats = drop_bad_qids([f for f in osm['cities'][city] if in_scope(city, f['t'])], wd, norm)
 
         # ---- 每个物理站：坐标、各线路上的站名 ----
         st = [{'names': Counter(), 'pts': [], 'lines': set(), 'ln': {}} for _ in nodes]
@@ -108,7 +150,9 @@ def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=())
         # ---- 名称、别名、编号、开通日期 ----
         for s in st:
             base = Counter(clean(n) for n in s['names'])
-            s['n'] = clean(s['feats'][0]['t'].get('name')) if s['feats'] and s['feats'][0]['t'].get('name') else base.most_common(1)[0][0]
+            # 站名优先用 OSM 车站节点的；节点名字和线路上的站名完全对不上时（多半是车站改过名，如重庆 15 号线福惠大道），用线路上的
+            f0 = s['feats'][0]['t'] if s['feats'] else {}
+            s['n'] = clean(f0['name']) if f0.get('name') and (country != 'cn' or fnames(f0) & s['norms']) else base.most_common(1)[0][0]
             # OSM 车站节点偶尔多写一个「站」（纪家庙站）：线路上的站名没有「站」时，用线路上的
             if s['n'].endswith('站') and s['n'][:-1] in base:
                 s['n'] = s['n'][:-1]

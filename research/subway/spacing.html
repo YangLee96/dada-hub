@@ -6,32 +6,42 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>站间距全景 · 地铁形态研究 · DADA.YOU 创意台</title>
-<meta name="description" content="北京、上海、广州、深圳、东京、纽约、伦敦七座城市的全部地铁线路：站间距分布，以及每条线的车站条形码。">
+<meta name="description" content="国内 19 座城市和东京、纽约、伦敦的全部地铁线路：站间距分布，以及每条线的车站条形码。">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css">
-<link rel="stylesheet" href="subway.css">
+<link rel="stylesheet" href="subway.css?v=22d">
 </head>
 <body data-root="../../" data-page="subway-forms">
 <main class="wrap c-cyan">
   <section class="page-h">
     <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › <a href="./">地铁形态研究</a> › 站间距全景</div>
     <h1 class="reveal">站间距<span class="grad">全景</span></h1>
-    <p class="reveal">北京、上海、广州、深圳、东京、纽约、伦敦七座城市的全部地铁线路，按车站坐标算出每一段站间距。站距决定了两站之间最短要跑多久（T_min）、启停检测有多少时间可用，是 <a class="inline" href="form.html?id=S1">S1 超短区间</a> 和 <a class="inline" href="form.html?id=S2">S2 超长区间</a> 的全景版。</p>
+    <p class="reveal">北京、上海、广州、深圳和 15 座新一线城市，加上东京、纽约、伦敦，共 22 座城市的全部地铁线路，按车站坐标算出每一段站间距。站距决定了两站之间最短要跑多久（T_min）、启停检测有多少时间可用，是 <a class="inline" href="form.html?id=S1">S1 超短区间</a> 和 <a class="inline" href="form.html?id=S2">S2 超长区间</a> 的全景版。</p>
     <div class="stats sp-kpi reveal" id="kpi"></div>
   </section>
 
-  <section class="sec" id="dist">
-    <div class="sec-h reveal"><h2>分布。</h2><span class="crumb">每 200 米一档，纵轴是该城市区间数的占比；竖线是中位数</span></div>
-    <div class="panel sp-chart reveal" id="hist"></div>
-    <div class="sp-tablewrap reveal"><table class="sp-table" id="citytable"></table></div>
+  <section class="sec" id="cities">
+    <div class="sec-h reveal"><h2>各城市。</h2><span class="crumb">按中位站距从密到疏排列；横条是 P10 到 P90，圆点是中位数</span></div>
+    <div class="panel sp-chart reveal" id="rank"></div>
+    <details class="sp-details reveal">
+      <summary>查看各城市的数据表</summary>
+      <div class="sp-tablewrap"><table class="sp-table" id="citytable"></table></div>
+    </details>
     <p class="sp-note">P10：十分之一的区间比它短；P90：十分之一的区间比它长。距离都是两站坐标的直线距离，弯道多的区间实际轨道会更长。</p>
+  </section>
+
+  <section class="sec" id="dist">
+    <div class="sec-h reveal"><h2>分布。</h2><span class="crumb">每 200 米一档，纵轴是该城市区间数的占比（各图刻度相同）；竖线是中位数</span></div>
+    <div class="sp-minis reveal" id="hist"></div>
   </section>
 
   <section class="sec" id="barcode">
     <div class="sec-h reveal"><h2>条形码。</h2><span class="crumb">每条线一行，竖线是车站，按真实距离排开；指向任一行查看车站</span></div>
     <div class="sp-controls reveal">
-      <div class="tabs" id="cityTabs"></div>
+      <label class="sp-sort">城市
+        <select id="barCity"></select>
+      </label>
       <label class="sp-sort">排序
         <select id="sortBy">
           <option value="name">按线路</option>
@@ -51,13 +61,13 @@
     <div class="sec-h reveal"><h2>怎么算的。</h2></div>
     <div class="method">
       <div class="panel reveal"><h3>收录范围</h3>
-        <p>七座城市按专题的收录口径取全部地铁线路：北京地铁、上海地铁、广州地铁（含广佛线）、深圳地铁、东京 Metro 和都营地铁、纽约地铁（含三条 S 穿梭线）、伦敦地铁。不含有轨电车、通勤铁路、东京的新交通系统和机场捷运；上海浦江线和广州 APM 线也是胶轮自动导轨，但属于两市的地铁线网，照收。</p>
+        <p>按专题的收录口径取各城市的全部地铁线路：国内是北上广深和 15 座新一线城市（第一财经·新一线城市研究所榜单）的地铁 / 轨道交通线网，海外是东京 Metro 和都营地铁、纽约地铁（含三条 S 穿梭线）、伦敦地铁。不含有轨电车、云巴、通勤铁路、城际和市域 / 市郊铁路、东京的新交通系统和机场捷运；上海浦江线和广州 APM 线也是胶轮自动导轨，但属于两市的地铁线网，照收。</p>
         <p id="fetched"></p></div>
       <div class="panel reveal"><h3>区间怎么算</h3>
         <p>距离是两站坐标之间的直线距离，实际轨道略长。多条线共用的区间只算一次；换乘站各线的站台坐标会先合并成同一个站。</p>
         <p>快车跳站的区间不算站间距：如果从一端经过中间车站、沿其他区间能走到另一端且几乎不绕路，就是快车跳过了中间的站（如纽约 2 号线 96 St → 72 St）。</p></div>
       <div class="panel reveal"><h3>条形码怎么画</h3>
-        <p>每条线取车站最多的一条运行交路，车站按直线距离累加排开，所有线路用同一比例尺。纽约的快车服务画的是它自己的停站模式。</p>
+        <p>每条线取车站最多的一条运行交路，车站按直线距离累加排开，同一视图里的线路用同一比例尺（切换城市时比例尺会跟着变）。纽约的快车服务画的是它自己的停站模式。</p>
         <p>线路和车站 © OpenStreetMap contributors，按 ODbL 1.0 提供。线路颜色取自 OSM。</p></div>
     </div>
   </section>
@@ -66,6 +76,6 @@
 <script src="../../data/content.js"></script>
 <script src="../../assets/site.js"></script>
 <script src="../../assets/field.js"></script>
-<script src="spacing.js"></script>
+<script src="spacing.js?v=22d"></script>
 </body>
 </html>

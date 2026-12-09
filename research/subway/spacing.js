@@ -7,7 +7,7 @@
   const km = m => (m / 1000).toFixed(m < 10000 ? 2 : 1).replace(/\.?0+$/, '') + ' km';
   const mtxt = m => m >= 1000 ? km(m) : Math.round(m / 10) * 10 + ' m';
   const el = (tag, attrs = {}, text) => {
-    const e = tag === 'svg' || ['rect', 'line', 'text', 'g', 'path'].includes(tag) ? document.createElementNS(NS, tag) : document.createElement(tag);
+    const e = tag === 'svg' || ['rect', 'line', 'text', 'g', 'path', 'circle'].includes(tag) ? document.createElementNS(NS, tag) : document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
     if (text != null) e.textContent = text;
     return e;
@@ -26,14 +26,49 @@
   const inner = e => { const cs = getComputedStyle(e); return e.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); };
 
   // ---------- 头部指标 ----------
-  document.getElementById('kpi').replaceChildren(...C.map(c => {
-    const d = el('div', { class: 'stat' });
-    d.append(el('b', {}, km(c.median)), el('span', {}, `${c.name} · 中位站距`));
-    return d;
-  }));
-  document.getElementById('fetched').textContent = `共 ${C.reduce((s, c) => s + c.lines.length, 0)} 条线路、${C.reduce((s, c) => s + c.d.length, 0)} 段区间，数据抓取于 ${data.fetched}。`;
+  const byMed = [...C].sort((a, b) => a.median - b.median);
+  const nLines = C.reduce((s, c) => s + c.lines.length, 0), nIv = C.reduce((s, c) => s + c.d.length, 0);
+  document.getElementById('kpi').replaceChildren(...[
+    [C.length, '座城市'], [nLines, '条线路'],
+    [km(byMed[0].median), `站最密 · ${byMed[0].name}中位站距`],
+    [km(byMed[byMed.length - 1].median), `站最疏 · ${byMed[byMed.length - 1].name}中位站距`],
+  ].map(([v, l]) => { const d = el('div', { class: 'stat' }); d.append(el('b', {}, String(v)), el('span', {}, l)); return d; }));
+  document.getElementById('fetched').textContent = `共 ${nLines} 条线路、${nIv} 段区间，数据抓取于 ${data.fetched}。`;
 
-  // ---------- 分布：七座城市的小倍数直方图 ----------
+  // ---------- 各城市：按中位站距排序的区间图（P10 — P90，圆点是中位数） ----------
+  const rank = document.getElementById('rank');
+  function drawRank() {
+    const W = inner(rank), LW = W < 560 ? 64 : 96, RW = 64, RH = 28, TOP = 24;
+    const XMAX = Math.ceil(Math.max(...C.map(c => c.p90)) / 1000) * 1000;
+    const H = TOP + byMed.length * RH + 4;
+    const x = m => LW + (m / XMAX) * (W - LW - RW);
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': '各城市站间距：按中位数排序，数值见下方表格' });
+    for (let m = 0; m <= XMAX; m += 1000) {
+      svg.append(el('line', { x1: x(m), x2: x(m), y1: TOP - 6, y2: H, class: 'grid' }));
+      svg.append(el('text', { x: x(m), y: 12, class: 'tick', 'text-anchor': m ? 'middle' : 'start' }, `${m / 1000} km`));
+    }
+    byMed.forEach((c, i) => {
+      const y = TOP + i * RH + RH / 2;
+      const g = el('g', { class: 'rk', tabindex: 0 });
+      g.setAttribute('aria-label', `${c.name}：中位 ${km(c.median)}，P10 ${mtxt(c.p10)}，P90 ${mtxt(c.p90)}`);
+      g.dataset.tip = JSON.stringify([[km(c.median), `${c.name} · 中位站距`], [`${mtxt(c.p10)} – ${mtxt(c.p90)}`, 'P10 – P90'], [`${c.lines.length} 条线 · ${c.d.length} 段区间`, '']]);
+      g.append(el('rect', { x: 0, y: y - RH / 2, width: W, height: RH, class: 'rk-hit' }));
+      g.append(el('text', { x: 0, y: y + 5, class: c.country === 'cn' ? 'lab rk-lab' : 'lab rk-lab ovs' }, c.name));
+      g.append(el('rect', { x: x(c.p10), y: y - 3, width: Math.max(2, x(c.p90) - x(c.p10)), height: 6, rx: 3, fill: BAR, opacity: .35 }));
+      g.append(el('circle', { cx: x(c.median), cy: y, r: 5.5, fill: BAR, class: 'rk-dot' }));
+      g.append(el('text', { x: W, y: y + 5, class: 'medlab', 'text-anchor': 'end' }, km(c.median)));
+      svg.append(g);
+    });
+    rank.replaceChildren(svg);
+  }
+  for (const box of [rank]) {
+    box.addEventListener('pointermove', e => { const t = e.target.closest('[data-tip]'); t ? showTip(e.clientX, e.clientY, JSON.parse(t.dataset.tip).filter(r => r[0])) : hideTip(); });
+    box.addEventListener('pointerleave', hideTip);
+    box.addEventListener('focusin', e => { const t = e.target.closest('[data-tip]'); if (t) { const r = t.getBoundingClientRect(); showTip(r.left + 120, r.top, JSON.parse(t.dataset.tip)); } });
+    box.addEventListener('focusout', hideTip);
+  }
+
+  // ---------- 分布：每座城市一张小直方图，纵轴统一 ----------
   const STEP = 200, MAX = 4000, NB = MAX / STEP + 1; // 最后一档是 ≥ 4 km
   const bins = C.map(c => {
     const b = new Array(NB).fill(0);
@@ -41,48 +76,44 @@
     return b.map(n => ({ n, p: n / c.d.length }));
   });
   const yMax = Math.ceil(Math.max(...bins.flat().map(b => b.p)) * 20) / 20; // 向上取整到 5%
-  const yTop = yMax * 1.18; // 顶部留给中位数标注
+  const yTop = yMax * 1.08;
   const hist = document.getElementById('hist');
 
   function drawHist() {
-    const W = inner(hist), LW = W < 560 ? 0 : 150, PW = W - LW, RH = 96, GAP = 26, AX = 28;
-    const H = C.length * (RH + GAP) + AX;
-    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': '七座城市的站间距分布直方图，数值见下方表格' });
-    const bw = PW / NB, w = Math.min(24, bw - 2);
-    const x = m => LW + (m / STEP) * bw;
-    C.forEach((c, i) => {
-      const top = i * (RH + GAP) + (LW ? 0 : 18), y = p => top + RH - (p / yTop) * RH;
-      const g = el('g');
-      // 网格：10% 一条
+    hist.replaceChildren(...C.map((c, i) => {
+      const cell = el('div', { class: 'sp-mini' });
+      const h = el('div', { class: 'sp-mini-h' });
+      h.append(el('b', {}, c.name), el('span', {}, `${c.d.length} 段 · 中位 ${km(c.median)}`));
+      cell.append(h);
+      return cell;
+    }));
+    const cells = [...hist.children];
+    cells.forEach((cell, i) => {
+      const c = C[i];
+      const W = inner(cell) || 280, RH = 72, AX = 18, H = RH + AX;
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': `${c.name}站间距分布，中位 ${km(c.median)}` });
+      const bw = W / NB, w = Math.max(2, Math.min(14, bw - 2));
+      const y = p => RH - (p / yTop) * RH;
       for (let p = 0.1; p <= yMax + 1e-9; p += 0.1) {
-        g.append(el('line', { x1: LW, x2: W, y1: y(p), y2: y(p), class: 'grid' }));
-        g.append(el('text', { x: W, y: y(p) - 4, class: 'tick', 'text-anchor': 'end' }, `${Math.round(p * 100)}%`));
+        svg.append(el('line', { x1: 0, x2: W, y1: y(p), y2: y(p), class: 'grid' }));
+        svg.append(el('text', { x: W, y: y(p) - 3, class: 'tick', 'text-anchor': 'end' }, `${Math.round(p * 100)}%`));
       }
-      g.append(el('line', { x1: LW, x2: W, y1: top + RH, y2: top + RH, class: 'axis' }));
-      if (LW) {
-        g.append(el('text', { x: 0, y: top + RH - 34, class: 'lab' }, c.name));
-        g.append(el('text', { x: 0, y: top + RH - 14, class: 'lab2' }, `${c.d.length} 段区间`));
-      } else g.append(el('text', { x: 0, y: top - 6, class: 'lab' }, `${c.name} · ${c.d.length} 段区间`));
+      svg.append(el('line', { x1: 0, x2: W, y1: RH, y2: RH, class: 'axis' }));
       bins[i].forEach((b, j) => {
         if (!b.n) return;
-        const h = Math.max(1, (b.p / yTop) * RH), bx = LW + j * bw + (bw - w) / 2, by = top + RH - h, r = Math.min(4, h, w / 2);
-        // 4px 圆角数据端，基线端是直角
-        const p = el('path', { class: 'bar', fill: BAR, tabindex: 0, d: `M${bx},${top + RH}V${by + r}Q${bx},${by} ${bx + r},${by}H${bx + w - r}Q${bx + w},${by} ${bx + w},${by + r}V${top + RH}Z` });
+        const hh = Math.max(1, (b.p / yTop) * RH), bx = j * bw + (bw - w) / 2, by = RH - hh, r = Math.min(3, hh, w / 2);
+        const p = el('path', { class: 'bar', fill: BAR, tabindex: 0, d: `M${bx},${RH}V${by + r}Q${bx},${by} ${bx + r},${by}H${bx + w - r}Q${bx + w},${by} ${bx + w},${by + r}V${RH}Z` });
         const range = j === NB - 1 ? '≥ 4 km' : `${mtxt(j * STEP)}–${mtxt((j + 1) * STEP)}`;
         p.dataset.tip = JSON.stringify([[`${b.n} 段 · ${(b.p * 100).toFixed(1)}%`, `${c.name} · ${range}`]]);
         p.setAttribute('aria-label', `${c.name} ${range}：${b.n} 段区间，占 ${(b.p * 100).toFixed(1)}%`);
-        g.append(p);
+        svg.append(p);
       });
-      // 中位数竖线 + 标注
-      const mx = x(c.median);
-      g.append(el('line', { x1: mx, x2: mx, y1: top - 4, y2: top + RH, class: 'med' }));
-      g.append(el('text', { x: mx + 6, y: top + 8, class: 'medlab' }, `中位 ${km(c.median)}`));
-      svg.append(g);
+      const mx = (c.median / STEP) * bw;
+      svg.append(el('line', { x1: mx, x2: mx, y1: 0, y2: RH, class: 'med' }));
+      [[0, '0', 'start'], [1000, '1', 'middle'], [2000, '2', 'middle'], [3000, '3', 'middle'], [MAX, '≥ 4 km', 'end']]
+        .forEach(([m, t, a]) => svg.append(el('text', { x: m === MAX ? W : (m / STEP) * bw, y: H - 2, class: 'tick', 'text-anchor': a }, t)));
+      cell.append(svg);
     });
-    // 共享横轴
-    const ay = C.length * (RH + GAP) - GAP + (LW ? 0 : 18) + 20;
-    for (let m = 0; m <= MAX; m += 1000) svg.append(el('text', { x: x(m), y: ay, class: 'tick', 'text-anchor': m ? 'middle' : 'start' }, m === MAX ? '≥ 4 km' : `${m / 1000} km`));
-    hist.replaceChildren(svg);
   }
   hist.addEventListener('pointermove', e => { const t = e.target.closest('[data-tip]'); t ? showTip(e.clientX, e.clientY, JSON.parse(t.dataset.tip)) : hideTip(); });
   hist.addEventListener('pointerleave', hideTip);
@@ -108,27 +139,30 @@
     const gaps = st.slice(1).map((s, i) => s[1] - st[i][1]);
     return { ...l, city: c.name, len, avg: len / (st.length - 1), min: Math.min(...gaps), max: Math.max(...gaps), col: visible(l.colour) };
   }));
-  const LMAX = Math.max(...lines.map(l => l.len));
-  let city = '全部', sortBy = 'name';
-  const tabs = document.getElementById('cityTabs');
-  tabs.replaceChildren(...['全部', ...C.map(c => c.name)].map(n => { const b = el('button', { class: 'tab', type: 'button' }, n); b.dataset.city = n; return b; }));
-  tabs.addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) { city = b.dataset.city; drawBars(); } });
+  let LMAX = 1; // 当前视图里最长线路的长度：同一视图内的线路共用比例尺
+  let city = C[0].name, sortBy = 'name';
+  const pickCity = document.getElementById('barCity');
+  pickCity.replaceChildren(...C.map(c => el('option', { value: c.name }, `${c.name}（${c.lines.length} 条线）`)),
+    el('option', { value: '全部' }, `全部城市（${lines.length} 条线）`));
+  pickCity.value = city;
+  pickCity.addEventListener('change', e => { city = e.target.value; drawBars(); });
   document.getElementById('sortBy').addEventListener('change', e => { sortBy = e.target.value; drawBars(); });
   const bars = document.getElementById('bars');
   const natural = (a, b) => a.localeCompare(b, 'zh-Hans-CN', { numeric: true });
 
   function drawBars() {
-    tabs.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.city === city));
     const list = lines.filter(l => city === '全部' || l.city === city);
     const order = C.map(c => c.name);
     list.sort(sortBy === 'avg' ? (a, b) => a.avg - b.avg : sortBy === 'len' ? (a, b) => b.len - a.len
       : (a, b) => order.indexOf(a.city) - order.indexOf(b.city) || natural(a.label, b.label));
     const PW = Math.max(200, inner(bars) - (bars.clientWidth < 620 ? 0 : 260));
+    LMAX = Math.max(...list.map(l => l.len));
     const sx = m => 2 + (m / LMAX) * (PW - 4);
     // 比例尺
     const scale = el('div', { class: 'bc-row bc-scale' });
     const ssvg = el('svg', { width: PW, height: 18, viewBox: `0 0 ${PW} 18`, 'aria-hidden': 'true' });
-    const stepKm = LMAX > 60000 ? 10 : 5;
+    // 刻度间距至少约 56 像素
+    const stepKm = [5, 10, 20, 25, 50].find(k => (k * 1000 / LMAX) * PW >= 56) || 50;
     for (let k = 0; k * 1000 <= LMAX; k += stepKm) ssvg.append(el('text', { x: sx(k * 1000), y: 12, class: 'tick', 'text-anchor': k ? 'middle' : 'start' }, `${k} km`));
     scale.append(el('div', { class: 'bc-name' }), ssvg);
     const grouped = sortBy === 'name';
@@ -214,6 +248,6 @@
     return `rgb(${r | 0},${g | 0},${b | 0})`;
   }
 
-  drawHist(); drawBars();
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { drawHist(); drawBars(); }, 150); });
+  drawRank(); drawHist(); drawBars();
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { drawRank(); drawHist(); drawBars(); }, 150); });
 })();

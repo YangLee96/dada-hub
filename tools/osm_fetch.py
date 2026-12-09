@@ -59,11 +59,8 @@ def is_station(t):
     return t.get('railway') in ('station', 'stop', 'halt') or t.get('public_transport') in ('station', 'stop_position')
 
 
-def fetch_line(key, rid, label, city, country, opt=None):
-    """opt（可选）：{"cut": [起站, 终站], "ref": 线路编号}——rid 是一条贯通运营的线路（如深圳 2、8 号线），
-    只取其中 起站–终站 这一段作为本线。"""
-    opt = opt or {}
-    cut = opt.get('cut')
+def expand(rid, cut=None):
+    """relation → 具体线路变体（route）的 id 列表，和最上层关系的标签。"""
     top = get(f'/relation/{rid}.json')['elements'][0]
     tags = top.get('tags', {})
     if tags.get('type') == 'route' and not cut:
@@ -80,9 +77,22 @@ def fetch_line(key, rid, label, city, country, opt=None):
     if route_ids and not cut:
         meta = get('/relations.json?relations=' + ','.join(map(str, route_ids[:40])))['elements']
         if any(el.get('tags', {}).get('type') == 'route_master' for el in meta):
-            sub = [m['ref'] for el in meta if el.get('tags', {}).get('type') == 'route_master'
-                   for m in el['members'] if m['type'] == 'relation']
-            route_ids = sub
+            route_ids = [m['ref'] for el in meta if el.get('tags', {}).get('type') == 'route_master'
+                         for m in el['members'] if m['type'] == 'relation']
+    return route_ids, tags
+
+
+def fetch_line(key, rid, label, city, country, opt=None):
+    """opt（可选）：{"cut": [起站, 终站], "ref": 线路编号}——rid 是一条贯通运营的线路（如深圳 2、8 号线），
+    只取其中 起站–终站 这一段作为本线。"""
+    opt = opt or {}
+    cut = opt.get('cut')
+    # rid 也可以是列表：OSM 把一条线拆成了几个 route_master（如长沙 3 号线和 3 号线南延）
+    route_ids, tags = [], None
+    for r0 in (rid if isinstance(rid, list) else [rid]):
+        ids, t0 = expand(r0, cut)
+        route_ids += [x for x in ids if x not in route_ids]
+        tags = tags or t0
     # 先批量读各线路变体的起终点，同一对起终点的反方向只抓一次
     if len(route_ids) > 1:
         meta = get('/relations.json?relations=' + ','.join(map(str, route_ids)))['elements']
@@ -141,6 +151,9 @@ def fetch_line(key, rid, label, city, country, opt=None):
         return [ll for ll in (node_ll(n) for n in w.get('nodes', [])) if ll]
 
     def name_of(tags):
+        # 中国的线路个别用了繁体站名（如武汉 3、16 号线），有简体名时用简体
+        if country == 'cn' and tags.get('name:zh-Hans'):
+            return tags['name:zh-Hans']
         return tags.get('name') or tags.get('name:zh') or tags.get('name:ja') or tags.get('name:en')
 
     # 车站：优先 stop_position 的名字，没有就用最近的站台名

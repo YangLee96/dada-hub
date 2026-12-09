@@ -50,13 +50,10 @@
     if (city) p.set('c', city);
     history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : ''));
     if (!k) {
-      // 没输入时：每座城市换乘线路最多的站
-      const cs = city ? [city] : CITY_ORDER;
-      count.textContent = '换乘线路最多的车站';
-      results.innerHTML = cs.map(c => {
-        const top = pool.filter(s => s.c === c).sort((a, b) => b.l.length - a.l.length || a.n.localeCompare(b.n)).slice(0, city ? 24 : 6);
-        return `<div class="sk-group"><h3>${esc(CITIES[c])}</h3><div class="sk-grid">${top.map(s => item(s, '')).join('')}</div></div>`;
-      }).join('');
+      // 没输入时：换乘线路最多的站（全部城市时混排，卡片上有城市名）
+      count.textContent = city ? `${CITIES[city]}换乘线路最多的车站` : '各城市里换乘线路最多的车站';
+      const top = pool.slice().sort((a, b) => b.l.length - a.l.length || CITY_ORDER.indexOf(a.c) - CITY_ORDER.indexOf(b.c) || a.n.localeCompare(b.n)).slice(0, 24);
+      results.innerHTML = `<div class="sk-grid">${top.map(s => item(s, '')).join('')}</div>`;
       return;
     }
     const hits = pool.map(s => [score(s, k), s]).filter(x => x[0] > 0)
