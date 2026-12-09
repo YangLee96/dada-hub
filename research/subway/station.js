@@ -1,0 +1,149 @@
+// ===== 车站知识库 · 车站页：station.html?id=tk-n1926277346 =====
+(async function () {
+  const { esc, short, colour, badge, dist, cityOf, CITY_ORDER } = ST;
+  const root = document.getElementById('st-root');
+  const id = new URLSearchParams(location.search).get('id') || '';
+  const code = cityOf(id);
+  const notFound = () => {
+    root.innerHTML = '<section class="fhero"><h1>没有这个车站</h1><p class="lede"><a class="more" href="stations.html">回到车站知识库搜索 ›</a></p></section>';
+  };
+  if (!CITY_ORDER.includes(code)) return notFound();
+  const [D, sp, forms] = await Promise.all([
+    fetch(`data/stations/${code}.json`).then(r => r.json()),
+    fetch('data/spacing.json').then(r => r.json()).catch(() => ({ cities: [] })),
+    fetch('data/forms.json').then(r => r.json())
+  ]);
+  const s = D.st[id];
+  if (!s) return notFound();
+  const LM = D.lines;
+  const label = k => LM[k].label;
+  const FORM = Object.fromEntries(forms.forms.map(f => [f.id, { name: f.name, color: forms.layers.find(l => l.id === f.layer).color }]));
+  document.title = `${s.n} · ${D.name} · 车站知识库 · DADA.YOU 创意台`;
+  const link = (sid, n) => `<a href="station.html?id=${encodeURIComponent(sid)}">${esc(n)}</a>`;
+
+  // ---------- 头部 ----------
+  const nearest = s.near[0];
+  const facts = [
+    [s.l.length, '条线路'],
+    [s.codes.length ? s.codes.join(' · ') : '—', '车站编号'],
+    [s.opened ? s.opened.slice(0, 4) + ' 年' : '—', '车站最早开通'],
+    [nearest ? dist(nearest.d) : '> 1 km', '到最近的车站']
+  ];
+
+  // ---------- 识别视角 ----------
+  const flags = s.flags.length ? s.flags.map(f => `
+    <li><a class="fchip c-${FORM[f.f].color}" href="form.html?id=${f.f}"><b>${f.f}</b>${esc(FORM[f.f].name)}</a><p>${esc(f.t)}</p></li>`).join('')
+    : '<li class="calm"><p>按专题的规则，这个站没有明显的识别难点：不在环线或分叉处，两侧站距正常，没有快车通过不停，也没有同名的站。</p></li>';
+  const cases = s.cases.length ? `<div class="st-cases"><span>专题案例里提到这个站：</span>${s.cases.map(c => `<a href="form.html?id=${c.f}">${c.f} ${esc(c.name)} · ${esc(c.title)}</a>`).join('')}</div>` : '';
+
+  // ---------- 在线路上：前后站 + 条形码 ----------
+  const spLines = Object.fromEntries(sp.cities.flatMap(c => c.lines.map(l => [l.k, l])));
+  const lineCards = s.l.map(k => {
+    const nb = s.nb[k] || [];
+    const local = nb.filter(x => !x.x);
+    const rows = nb.map(x => `<li>${link(x.id, x.n)}<span class="d">${dist(x.d)}</span>${x.x ? '<span class="tag">快车直达，中间站不停</span>' : ''}</li>`).join('');
+    const end = nb.length === 1 ? '<span class="tag">终点站</span>' : local.length >= 3 ? '<span class="tag">多个方向</span>' : '';
+    return `<div class="panel st-line" data-k="${esc(k)}">
+      <div class="st-line-h">${badge(label(k), LM[k].colour)}<span class="full">${esc(label(k))}</span>${end}</div>
+      <ul class="st-nb">${rows || '<li class="mute">这条线的数据里没有前后站</li>'}</ul>
+      <div class="st-bc" data-k="${esc(k)}"></div>
+    </div>`;
+  }).join('');
+
+  // ---------- 附近 ----------
+  const near = s.near.map(x => `<li>${link(x.id, x.n)}<span class="d">${dist(x.d)}</span><span class="lbs">${x.l.map(k => badge(label(k), LM[k].colour)).join('')}</span></li>`).join('');
+  const same = s.same.length ? `<div class="st-same"><h3>同名的其他车站</h3><ul>${s.same.map(sid => {
+    const o = D.st[sid];
+    return `<li>${link(sid, o.n)}<span class="lbs">${o.l.map(k => badge(label(k), LM[k].colour)).join('')}</span></li>`;
+  }).join('')}</ul></div>` : '';
+
+  // ---------- 来源 ----------
+  const src = [
+    ...s.osm.map(o => `<a href="https://www.openstreetmap.org/${{ n: 'node', w: 'way', r: 'relation' }[o[0]]}/${o.slice(1)}" target="_blank" rel="noopener noreferrer">OSM ${esc(o)} ↗</a>`),
+    ...s.wd.map(q => `<a href="https://www.wikidata.org/wiki/${esc(q)}" target="_blank" rel="noopener noreferrer">Wikidata ${esc(q)} ↗</a>`)
+  ].join('');
+
+  root.innerHTML = `
+  <section class="fhero st-hero">
+    <div class="crumb"><a href="../../">首页</a> › <a href="../">研究</a> › <a href="./">地铁形态研究</a> › <a href="stations.html">车站知识库</a> › ${esc(s.n)}</div>
+    <span class="kicker">${esc(D.name)} · ${s.l.length} 条线路</span>
+    <h1>${esc(s.n)}</h1>
+    ${s.a.length ? `<div class="alias">${esc(s.a.slice(0, 5).join(' · '))}</div>` : ''}
+    <div class="st-badges">${s.l.map(k => badge(label(k), LM[k].colour)).join('')}</div>
+    <div class="stats st-facts">${facts.map(([v, t]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join('')}</div>
+  </section>
+
+  <section class="sec" id="recog">
+    <div class="sec-h"><h2>识别视角。</h2><span class="crumb">这个站涉及专题里的哪些形态，点开看讲解</span></div>
+    <div class="panel"><ul class="st-flags">${flags}</ul>${cases}</div>
+  </section>
+
+  <section class="sec" id="lines">
+    <div class="sec-h"><h2>在线路上。</h2><span class="crumb">前后站和站间距（两站坐标的直线距离）；条形码里的白线是本站</span></div>
+    <div class="st-lines">${lineCards}</div>
+  </section>
+
+  <section class="sec" id="near">
+    <div class="sec-h"><h2>附近。</h2><span class="crumb">1 公里内的车站；点地图上的车站可以直接跳过去</span></div>
+    <div class="st-near">
+      <div class="mapbox st-map"><div class="mapview"></div><div class="maploading">地图加载中…</div><div class="maphint">点击地图后可滚轮缩放</div></div>
+      <div class="panel st-nearlist">${near ? `<ul>${near}</ul>` : '<p>1 公里内没有其他地铁站。</p>'}${same}</div>
+    </div>
+  </section>
+
+  <section class="sec" id="src">
+    <div class="panel st-src">
+      <h3>资料来源</h3>
+      <p>线路、车站和地图 © OpenStreetMap contributors（ODbL 1.0）；多语言站名、开通日期来自 Wikidata（CC0）。开通日期指整个车站，多家铁路共用的车站可能是最早一家开通的日期；车站编号只收地铁公司的，可能不全。数据抓取于 ${esc(D.fetched)}。</p>
+      <div class="st-srclinks">${src}</div>
+    </div>
+  </section>`;
+
+  // ---------- 条形码 ----------
+  root.querySelectorAll('.st-bc').forEach(box => {
+    const l = spLines[box.dataset.k];
+    if (!l) return;
+    const me = s.ln[box.dataset.k];
+    const W = box.clientWidth, len = l.st[l.st.length - 1][1], col = colour(l.colour);
+    const x = m => 4 + (m / len) * (W - 8);
+    const ticks = l.st.map(p => p[0] === me ? '' : `<rect x="${x(p[1]) - 1}" y="8" width="2" height="14" rx="1" fill="${col}"><title>${esc(p[0])}</title></rect>`).join('');
+    const mine = l.st.find(p => p[0] === me);
+    box.innerHTML = `<svg width="${W}" height="30" viewBox="0 0 ${W} 30" role="img" aria-label="${esc(l.label)} 全线车站分布，白线是本站">
+      <line x1="${x(0)}" x2="${x(len)}" y1="15" y2="15" stroke="${col}" stroke-opacity=".35"/>${ticks}
+      ${mine ? `<rect x="${x(mine[1]) - 2}" y="3" width="4" height="24" rx="2" fill="#f5f5f7"><title>${esc(me)}</title></rect>` : ''}
+    </svg>
+    <div class="st-bc-ends"><span>${esc(l.st[0][0])}</span><span>全长 ${dist(len)}</span><span>${esc(l.st[l.st.length - 1][0])}</span></div>`;
+  });
+
+  // ---------- 地图 ----------
+  const box = root.querySelector('.st-map'), view = box.querySelector('.mapview');
+  const keys = [...new Set([...s.l, ...s.near.flatMap(x => x.l)])];
+  const geos = (await Promise.all(keys.map(k => SUBWAY_MAP.geo(k)))).filter(Boolean);
+  box.querySelector('.maploading')?.remove();
+  const map = L.map(view, { zoomControl: false, scrollWheelZoom: false });
+  L.control.zoom({ position: 'bottomright' }).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19, className: 'tiles-dark',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+  }).addTo(map);
+  geos.forEach(g => {
+    const col = colour(g.colour);
+    g.lines.forEach(pts => {
+      L.polyline(pts, { color: col, weight: 9, opacity: 0.16, interactive: false }).addTo(map);
+      L.polyline(pts, { color: col, weight: 3.4, opacity: 0.95, interactive: false }).addTo(map);
+    });
+  });
+  const here = L.latLng(s.ll), nearIds = new Set(s.near.map(x => x.id));
+  Object.entries(D.st).forEach(([sid, o]) => {
+    if (sid === id || here.distanceTo(o.ll) > 2500) return;
+    const m = L.circleMarker(o.ll, { radius: nearIds.has(sid) ? 5.5 : 4, color: '#e5e5ea', weight: 2, fillColor: '#000', fillOpacity: 1 }).addTo(map);
+    m.bindTooltip(o.n, { permanent: nearIds.has(sid), direction: 'top', offset: [0, -6], className: 'st-label' });
+    m.on('click', () => { location.href = 'station.html?id=' + encodeURIComponent(sid); });
+  });
+  L.circleMarker(s.ll, { radius: 8, color: '#fff', weight: 3, fillColor: colour(LM[s.l[0]].colour), fillOpacity: 1 }).addTo(map)
+    .bindTooltip(s.n, { permanent: true, direction: 'bottom', offset: [0, 8], className: 'st-label k' });
+  if (s.near.length) map.fitBounds(L.latLngBounds([s.ll, ...s.near.map(x => D.st[x.id].ll)]).pad(0.25), { maxZoom: 16 });
+  else map.setView(s.ll, 15);
+  map.on('click', () => map.scrollWheelZoom.enable());
+  map.on('mouseout', () => map.scrollWheelZoom.disable());
+})();

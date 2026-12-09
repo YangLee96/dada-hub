@@ -15,6 +15,8 @@ EXCLUDE_PAIRS = {('New Carrollton', 'Stadium–Armory'), ('Downtown Largo', 'Ben
 # 看起来像跳站、其实是真实区间：Northern line 两条支线在 Euston—Camden Town 各走各的隧道，
 # Bank 支线中间本来就没有站（OSM 线路数据里两条支线的轨道合在一起，脚本分不出来）
 NOT_SKIP = {('Euston', 'Camden Town')}
+# OSM 站名和运营方正式站名不一致的，按运营方改：都营新宿线的新宿站在 OSM 里用了京王的叫法「新線新宿」
+RENAME = {('jp-tk-shinjuku', '新線新宿'): '新宿'}
 CITY = {'cn': '中国', 'jp': '日本', 'us': '美国', 'uk': '英国'}
 
 
@@ -26,11 +28,13 @@ def hav(a, b):
 
 
 def norm(s):
-    s = re.sub(r'\s+', '', str(s or ''))
+    s = re.sub(r'(\d+)(st|nd|rd|th)\b', r'\1', str(s or ''), flags=re.I)  # 110th St = 110 St
+    s = re.sub(r'\s+', '', s)
     s = re.sub('[‐-―−–—]', '-', s).replace('’', "'").rstrip('.').lower()
+    s = s.translate(str.maketrans('ヶヵ', 'ケカ'))  # 市ヶ谷 / 市ケ谷
     s = re.sub(r'station$', '', s)
     s = re.sub(r'（\d+）$', '', s)  # 同线同名站拆分时加的编号
-    return s[:-1] if s.endswith('站') else s
+    return s[:-1] if s[-1:] in ('站', '駅') else s
 
 
 def main():
@@ -40,7 +44,13 @@ def main():
         geos[g['key']] = g
     forms = json.load(open(os.path.join(SUB, 'data', 'forms.json'), encoding='utf-8'))
 
-    # 0a) 站名清洗：去掉「Platform 2」之类的站台后缀，同名合并
+    # 0a) 站名清洗：按 RENAME 改正站名；去掉「Platform 2」之类的站台后缀，同名合并
+    for (k, old), new in RENAME.items():
+        if k in geos:
+            for x in geos[k]['stations']:
+                if x['n'] == old:
+                    x['n'] = new
+            geos[k]['seq'] = [[new if n == old else n for n in sq] for sq in geos[k]['seq']]
     for k, g in geos.items():
         clean = lambda n: re.sub(r'\s+(Platforms?|Plat\.?)\s*[\d&\s,-]*$', '', n).strip()
         if not any(clean(s['n']) != s['n'] for s in g['stations']):
@@ -88,7 +98,11 @@ def main():
                 print(f"[{f['id']}] {c['title']}: 缺线路 {missing_lines} 缺站 {missing}")
 
     # 2) 站间距：按「物理站」去重后的相邻停站区间
-    phys = physical_intervals(geos)
+    raw = os.path.join(SUB, 'data', 'raw', 'osm-stations.json')
+    from build_stations import in_scope
+    feats = {c: [f for f in fs if in_scope(c, f['t'])]
+             for c, fs in json.load(open(raw, encoding='utf-8'))['cities'].items()} if os.path.exists(raw) else {}
+    phys = physical_intervals(geos, feats)
     out = {'S1': [], 'S2': []}
     curated = {f['id']: {frozenset(norm(x) for x in c.get('focus', [])) for c in f.get('cases', [])} for f in forms['forms']}
     for cc in CITY:
@@ -101,17 +115,23 @@ def main():
     json.dump(out, open(os.path.join(SUB, 'data', 'computed.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     json.dump(spacing(geos, phys), open(os.path.join(SUB, 'data', 'spacing.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, separators=(',', ':'))
+    import build_stations
+    build_stations.build(geos, phys, forms, out, FULL_CITIES, norm, hav, EXCLUDE_PAIRS)
 
-    meta = {'lines': len(geos), 'stations': sum(c['nodes'] for c in phys.values()),
+    meta = {'lines': len(geos), 'stations': sum(len(c['nodes']) for c in phys.values()),
             'fetched': max((g.get('fetched', '') for g in geos.values()), default='')}
     json.dump(meta, open(os.path.join(SUB, 'data', 'meta.json'), 'w', encoding='utf-8'), ensure_ascii=False)
     print('computed:', {k: len(v) for k, v in out.items()}, 'meta:', meta, '待修案例:', problems)
 
 
-def physical_intervals(geos):
+def physical_intervals(geos, feats=None):
     """按城市把各线路的车站聚成物理站，再收集相邻停站区间，并标出快车跨站区间。
 
-    物理站：距离 ≤150 m，或同名且 ≤400 m，视为同一个站（换乘站各线站台坐标不同）。
+    物理站：先把每条线的车站对到 OSM 车站节点
+      （同名节点不比最近节点远出一倍就取同名，否则取 120 m 内最近的）
+      - 对到同一个 Wikidata 条目或同一个 OSM 节点 → 同一个站（如東京メトロ和都营的「新宿」相距 450 m，同属 Q801447）；
+      - 都有 Wikidata 但条目不同 → 不是同一个站（如纽约几条线各自的 23rd Street，相距只有几百米）；
+      - 没有可用的节点信息 → 同名且 ≤400 m，或任意名字 ≤100 m，视为同一个站。
     区间：所有线路变体里的相邻停站；多条线共用轨道时同一对物理站只算一次，取最短。
     跳站区间：同时满足两条才算——
       1. 不走这条区间本身，从一端沿其他区间、经过中间站能走到另一端，且总长不超过直线距离的 1.15 倍；
@@ -126,17 +146,53 @@ def physical_intervals(geos):
         by_city.setdefault(g['city'], []).append(k)
     res = {}
     for city, keys in by_city.items():
-        nodes, idx = [], {}  # 物理站：{'ll': 坐标, 'names': 规范化站名, 'lines': 经过的线路}
+        fs = (feats or {}).get(city, [])
+        items = []  # 每条线上的每个车站
         for k in keys:
             for st in geos[k]['stations']:
                 nm = norm(st['n'])
-                hit = next((n for n in nodes if hav(n['ll'], st['ll']) <= 150 or (nm in n['names'] and hav(n['ll'], st['ll']) <= 400)), None)
-                if hit is None:
-                    hit = {'ll': st['ll'], 'names': set(), 'lines': set()}
-                    nodes.append(hit)
-                hit['names'].add(nm)
-                hit['lines'].add(k)
-                idx[(k, st['n'])] = nodes.index(hit)
+                cand = [(hav(st['ll'], f['ll']), f) for f in fs if abs(f['ll'][0] - st['ll'][0]) < .004]
+                is_named = lambda x: nm in {norm(v) for kk, v in x[1]['t'].items() if kk.startswith('name')}
+                # 300 m 内的同名节点，只要不比最近的节点远出一倍以上就用它；否则用 120 m 内最近的节点。
+                # 例：纽约 3 号线 Grand Army Plaza 离同名节点 159 m、离 7th Avenue 节点 111 m → 取同名；
+                #     6 号线 23rd Street 离自己的节点（叫 23rd Street-Baruch College）74 m、离 R 线的同名节点 281 m → 取最近
+                near = min((x for x in cand if x[0] < 120), key=lambda x: x[0], default=None)
+                named = min((x for x in cand if x[0] < 300 and is_named(x)), key=lambda x: x[0], default=None)
+                pick = named if named and (not near or named[0] <= max(60, 2 * near[0])) else near
+                f = pick[1] if pick else None
+                items.append({'k': k, 'n': st['n'], 'nm': nm, 'll': st['ll'], 'f': f and f['id'], 'q': f and f['t'].get('wikidata')})
+        parent = list(range(len(items)))
+
+        def find(x):
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+        for x in range(len(items)):
+            for y in range(x + 1, len(items)):
+                A, B = items[x], items[y]
+                d = hav(A['ll'], B['ll'])
+                if d > 1000:
+                    continue
+                if (A['f'] and A['f'] == B['f']) or (A['q'] and A['q'] == B['q']):
+                    same = True
+                elif A['q'] and B['q']:
+                    same = False
+                else:
+                    same = (A['nm'] == B['nm'] and d <= 400) or d <= 100
+                if same:
+                    parent[find(x)] = find(y)
+        nodes, idx, root = [], {}, {}  # 物理站：{'ll': 坐标, 'names': 规范化站名, 'lines': 经过的线路, 'feats': 对到的 OSM 节点}
+        for x, it in enumerate(items):
+            r = find(x)
+            if r not in root:
+                root[r] = len(nodes)
+                nodes.append({'ll': it['ll'], 'names': set(), 'lines': set(), 'feats': set()})
+            n = nodes[root[r]]
+            n['names'].add(it['nm']); n['lines'].add(it['k'])
+            if it['f']:
+                n['feats'].add(it['f'])
+            idx[(it['k'], it['n'])] = root[r]
         edges = {}
         for k in keys:
             g = geos[k]
@@ -160,10 +216,11 @@ def physical_intervals(geos):
         tracks = {k: [(l[i], l[i + 1]) for l in geos[k]['lines'] for i in range(len(l) - 1)] for k in keys}
         for e in edges.values():
             path = detour(adj, e['i'], e['j'], e['d'] * 1.15)
-            e['express'] = (bool(path) and (e['a'], e['b']) not in NOT_SKIP and (e['b'], e['a']) not in NOT_SKIP and
-                            any(min((seg_dist(nodes[n]['ll'], a, b) for a, b in tracks[e['line']]), default=1e9) < 100
-                                for n in path[1:-1]))
-        res[city] = {'nodes': len(nodes), 'edges': list(edges.values())}
+            near = [n for n in (path or [])[1:-1]
+                    if min((seg_dist(nodes[n]['ll'], a, b) for a, b in tracks[e['line']]), default=1e9) < 100]
+            e['express'] = bool(near) and (e['a'], e['b']) not in NOT_SKIP and (e['b'], e['a']) not in NOT_SKIP
+            e['skipped'] = near if e['express'] else []
+        res[city] = {'nodes': nodes, 'idx': idx, 'edges': list(edges.values())}
     return res
 
 
@@ -230,7 +287,7 @@ def spacing(geos, phys):
         ext = lambda arr: [{'a': e['a'], 'b': e['b'], 'line': e['label'], 'd': round(e['d'])} for e in arr]
         byd = sorted(es, key=lambda e: e['d'])
         cities.append({
-            'city': city, 'name': zh, 'country': geos[keys[0]]['country'], 'stations': phys[city]['nodes'],
+            'city': city, 'name': zh, 'country': geos[keys[0]]['country'], 'stations': len(phys[city]['nodes']),
             'd': [round(x) for x in ds], 'median': q(.5), 'p10': q(.1), 'p90': q(.9),
             'shortest': ext(byd[:3]), 'longest': ext(byd[::-1][:3]),
             'express': sum(1 for e in phys[city]['edges'] if e['express']), 'lines': lines,

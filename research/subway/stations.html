@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>车站知识库 · 地铁形态研究 · DADA.YOU 创意台</title>
+<meta name="description" content="搜索北京、上海、东京、纽约、伦敦的任一地铁站：经过哪些线路、前后站和站距、附近车站，以及这个站对到站识别有哪些难点。">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="subway.css">
+</head>
+<body data-root="../../" data-page="subway-forms">
+<main class="wrap c-cyan">
+  <section class="page-h">
+    <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › <a href="./">地铁形态研究</a> › 车站知识库</div>
+    <h1 class="reveal">车站<span class="grad">知识库</span></h1>
+    <p class="reveal">北京、上海、东京、纽约、伦敦的全部地铁车站。搜一个站名，看它在哪几条线上、前后站有多远、附近还有哪些站，以及它对到站识别有哪些难点。</p>
+  </section>
+
+  <section class="sec sk-search">
+    <label class="sk-box" for="q">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="站名，中文（简繁都行）、日文、英文都可以：西直门、Shinjuku、しんじゅく、King's Cross" aria-label="搜索车站">
+    </label>
+    <div class="tabs" id="cityTabs"></div>
+    <div class="sk-count" id="count" aria-live="polite"></div>
+    <div class="sk-results" id="results"></div>
+  </section>
+
+  <section class="sec" id="method">
+    <div class="sec-h"><h2>资料从哪来。</h2></div>
+    <div class="method">
+      <div class="panel"><h3>车站和线路</h3>
+        <p>来自 OpenStreetMap。多条线路在同一个车站停靠时，按 OSM 车站节点和 Wikidata 条目合并成一个站；名字一样但不是同一个站的（比如纽约几条线各自的 23rd Street）分开收录。</p></div>
+      <div class="panel"><h3>站名、编号、开通日期</h3>
+        <p>多语言站名和开通日期来自 Wikidata（CC0）和 OSM。开通日期指整个车站，多家铁路共用的车站可能是最早一家开通的日期；车站编号只收地铁公司的，以 OSM 和 Wikidata 收录为准，可能不全。</p></div>
+      <div class="panel"><h3>识别视角</h3>
+        <p>按专题里的形态自动判断：环线、分叉、快车通过不停、超短 / 超长区间、多线交汇、近年新站、同名或相近站名。判断规则写在 <code>tools/build_stations.py</code>。</p></div>
+    </div>
+  </section>
+</main>
+<script src="../../data/content.js"></script>
+<script src="../../assets/site.js"></script>
+<script src="../../assets/field.js"></script>
+<script src="stations-lib.js"></script>
+<script src="stations.js"></script>
+</body>
+</html>

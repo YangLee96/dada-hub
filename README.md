@@ -19,6 +19,7 @@
 - **73 个真实案例**，来自中国、日本、美国、英国，每个案例配一张真实线路地图。只收地铁，不收 JR、私铁、国铁等通勤铁路
 - 线路走向和车站来自 OpenStreetMap，共 **109 条线路**；最短和最长站间距由脚本算出
 - **站间距全景**：北京、上海、东京、纽约、伦敦的全部地铁线路，站间距分布和每条线的车站条形码
+- **车站知识库**：这五座城市约 1700 个地铁站，可用中文（简繁）、日文、英文搜索；每个站有经过的线路、前后站和站距、附近车站，以及对到站识别的难点
 
 ![地铁形态研究专题首页](docs/screenshots/subway.png)
 
@@ -51,9 +52,13 @@ research/subway/        地铁形态研究专题
   index.html            专题首页：形态目录、国家 × 形态矩阵、动态图解、数据与方法
   form.html?id=T4       形态详情页（一个模板渲染全部形态）
   spacing.html          站间距全景：五城站间距分布 + 线路条形码
+  stations.html         车站知识库：搜索
+  station.html?id=…     车站页（一个模板渲染全部车站）
   data/forms.json       形态讲解与案例
   data/computed.json    脚本算出的最短 / 最长站间距案例
   data/spacing.json     站间距全景页的数据（脚本生成）
+  data/stations/        车站知识库数据（脚本生成）：index.json 搜索用，<城市>.json 车站页用
+  data/raw/             车站的 OSM 节点和 Wikidata 资料（tools/station_sources.py 抓取）
   geo/<线路>.json       OSM 线路走向与车站（脚本生成）
   figures/              图解：页内播放的 HTML 动画 + 可下载的 GIF
 tools/                  数据脚本：lines.json、osm_fetch.py、build_subway.py
@@ -94,7 +99,13 @@ assets/                 公共样式、页面脚本、背景动画、第三方�
    python3 tools/build_subway.py
    ```
 
-   脚本会列出找不到的站名，并重新计算最短 / 最长站间距。
+   脚本会列出找不到的站名，并重新计算最短 / 最长站间距、站间距全景和车站知识库。
+
+车站知识库用到的 OSM 车站节点和 Wikidata 资料单独抓取（Overpass API 和 Wikidata 查询服务），更新时先运行：
+
+```bash
+python3 tools/station_sources.py
+```
 
 ## 页面约定
 

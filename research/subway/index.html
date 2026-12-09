@@ -38,6 +38,16 @@
     <div id="matrixbox" class="reveal"></div>
   </section>
 
+  <section class="sec" id="stations">
+    <div class="sec-h reveal"><h2>车站知识库。</h2><span class="crumb">五座城市的全部地铁车站，中文、日文、英文都能搜</span></div>
+    <div class="panel sk-teaser reveal">
+      <a class="sk-teaser-main" href="stations.html"><div><h3>搜一个站，看它的全部资料</h3>
+        <p>经过哪些线路、前后站有多远、附近还有哪些站，以及这个站对到站识别有哪些难点：环线、分叉、快车通过不停、超短区间、同名站……</p></div>
+        <span class="btn">打开车站知识库 ›</span></a>
+      <div class="sk-examples"><span>比如：</span><a class="lb" href="station.html?id=bj-n5430462574">西直门</a><a class="lb" href="station.html?id=sh-w551373971">人民广场</a><a class="lb" href="station.html?id=tk-n2389826024">新宿</a><a class="lb" href="station.html?id=tk-n1926277330">大手町</a><a class="lb" href="station.html?id=ny-n7613305939">Times Square–42nd Street</a><a class="lb" href="station.html?id=ln-n119274464">King&#39;s Cross St Pancras</a><a class="lb" href="station.html?id=ln-n1637578440">Bank</a></div>
+    </div>
+  </section>
+
   <section class="sec" id="spacing">
     <div class="sec-h reveal"><h2>站间距全景。</h2><span class="crumb">北京、上海、东京、纽约、伦敦的全部地铁线路</span></div>
     <a class="panel sp-teaser reveal" href="spacing.html">
@@ -78,7 +88,7 @@
         <p>运营类信息（交路、快慢车班次、分割并合）会随时刻表调整，标了提示的以官方为准。</p></div>
       <div class="panel reveal"><h3>许可与署名</h3>
         <p>线路数据和底图 © OpenStreetMap contributors，线路数据按 ODbL 1.0 提供。Google 地图仅作为对照视图嵌入。</p>
-        <p>重新抓取数据：<code>python3 tools/osm_fetch.py</code>，再运行 <code>python3 tools/build_subway.py</code>。</p></div>
+        <p>重新抓取数据：<code>python3 tools/osm_fetch.py</code> 和 <code>python3 tools/station_sources.py</code>，再运行 <code>python3 tools/build_subway.py</code>。</p></div>
     </div>
   </section>
 </main>
