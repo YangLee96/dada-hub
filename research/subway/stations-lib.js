@@ -33,7 +33,39 @@ window.ST = (function () {
     });
     return [...seen.values()].filter(Boolean);
   }
+  // 按文字分语言显示别名（车站页头部、搜索结果卡片用；搜索匹配仍然用全部别名）：
+  //   含假名 → 日文（全是平假名 → 读音）；有汉字没有假名 → 中文；拉丁字母 → 英文。
+  //   每种语言最多一个；中文优先简体写法，没有就用 T2S 转成简体；
+  //   和站名本身同一种文字的别名不显示（多半是拼写变体，或换乘枢纽里各个组成站的名字）。
+  const MAIN_LANG = { tk: 'ja', ny: 'en', ln: 'en' };  // 其余（国内各城）都是中文
+  const LANG_NAME = { zh: '中文', ja: '日文', kana: '读音', en: '英文' };
+  function langOf(a) {
+    if (/[぀-ヿ]/.test(a)) return /^[぀-ゟ\s・ー\-–()（）0-9]+$/.test(a) ? 'kana' : 'ja';
+    if (/[㐀-鿿]/.test(a)) return 'zh';
+    if (/[A-Za-z]/.test(a)) return 'en';
+    return '';
+  }
+  function langAliases(name, list, city) {
+    const main = MAIN_LANG[city] || (city ? 'zh' : langOf(name)), nk = norm(name), by = {};
+    (list || []).forEach(a => {
+      const g = langOf(a);
+      if (!g || g === main || (g === 'zh' && main === 'ja' && norm(a) === nk)) return;
+      (by[g] = by[g] || []).push(a);
+    });
+    const out = [];
+    ['zh', 'ja', 'kana', 'en'].forEach(g => {
+      const arr = by[g];
+      if (!arr) return;
+      let t = arr[0];
+      if (g === 'zh') t = arr.find(a => [...a].every(c => !T2S[c] || T2S[c] === c)) || [...arr[0]].map(c => T2S[c] || c).join('');
+      out.push({ lang: g, name: LANG_NAME[g], text: t });
+    });
+    return out;
+  }
+  // max：卡片里每个别名最多显示的字数，超出用省略号（完整写法仍在车站页）
+  const aliasHTML = (name, list, city, max) => langAliases(name, list, city)
+    .map(x => `<span class="al"><em>${x.name}</em>${esc(max && [...x.text].length > max ? [...x.text].slice(0, max - 1).join('') + '…' : x.text)}</span>`).join('');
   const CITY_ORDER = ['bj', 'sh', 'gz', 'sz', 'cd', 'hz', 'cq', 'wh', 'su', 'xa', 'nj', 'cs', 'tj', 'zz', 'dg', 'wx', 'nb', 'qd', 'hf', 'tk', 'ny', 'ln'];
   const cityOf = id => id.split('-')[0];
-  return { esc, norm, short, colour, badge, dist, aliases, CITY_ORDER, cityOf };
+  return { esc, norm, short, colour, badge, dist, aliases, langAliases, aliasHTML, CITY_ORDER, cityOf };
 })();

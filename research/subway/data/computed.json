@@ -170,7 +170,7 @@
     "本八幡",
     "篠崎"
    ],
-   "text": "都営新宿線。两站直线距离约 2.9 公里，是本专题已采集的日本线路里最长的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
+   "text": "都営新宿線。两站直线距离约 2.9 公里，是本专题已采集的日本线路里最长的区间之一（按车站坐标直线计算，实际轨道距离略长）。按 4 公里的标准，日本的地铁里没有超长区间，这一段是最长的，作为对照列出。"
   },
   {
    "country": "us",
@@ -188,23 +188,6 @@
     "Wiehle–Reston East"
    ],
    "text": "WMATA Silver Line。两站直线距离约 8.8 公里，是本专题已采集的美国线路里最长的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
-  },
-  {
-   "country": "uk",
-   "city": "London",
-   "title": "Rickmansworth ⇄ Chorleywood",
-   "lines": [
-    "uk-ln-metro"
-   ],
-   "focus": [
-    "Rickmansworth",
-    "Chorleywood"
-   ],
-   "mark": [
-    "Rickmansworth",
-    "Chorleywood"
-   ],
-   "text": "Metropolitan line。两站直线距离约 3.5 公里，是本专题已采集的英国线路里最长的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
   }
  ]
 }

@@ -1,10 +1,10 @@
 // ===== 车站知识库 · 搜索页：stations.html?q=新宿&c=tk =====
 (async function () {
-  const { esc, norm, badge, aliases, CITY_ORDER } = ST;
+  const { esc, norm, badge, aliasHTML, CITY_ORDER } = ST;
   const idx = await fetch('data/stations/index.json').then(r => r.json()).catch(() => null);
   if (!idx) { document.getElementById('count').textContent = '车站数据没加载出来，可能是网络问题，刷新一下再试。'; return; }
   const LINES = idx.lines, CITIES = idx.cities;
-  const all = idx.st.map(([id, n, a, c, l]) => ({ id, n, a, c, l, nn: norm(n), na: a.map(norm), show: aliases(n, a) }));
+  const all = idx.st.map(([id, n, a, c, l]) => ({ id, n, a, c, l, nn: norm(n), na: a.map(norm), show: aliasHTML(n, a, c, 16) }));
   // 同城同名的站（纽约几个 23rd Street）：结果里标出来，靠线路区分
   const dup = {};
   all.forEach(s => { const k = s.c + '|' + s.nn; dup[k] = (dup[k] || 0) + 1; });
@@ -32,7 +32,7 @@
   function item(s, k) {
     const lines = s.l.slice(0, 6).map(x => badge(LINES[x][0], LINES[x][1])).join('') + (s.l.length > 6 ? `<span class="lb more">+${s.l.length - 6}</span>` : '');
     const alias = k ? hitAlias(s, k) : '';
-    const sub = alias ? `匹配「${esc(alias)}」` : esc(s.show.slice(0, 3).join(' · '));
+    const sub = alias ? `匹配「${esc(alias)}」` : s.show;
     const same = dup[s.c + '|' + s.nn] > 1 ? `<span class="sk-same">同名 ${dup[s.c + '|' + s.nn]} 站 · 看线路区分</span>` : '';
     return `<a class="sk-item" href="station.html?id=${encodeURIComponent(s.id)}">
       <div class="sk-name"><b>${esc(s.n)}</b><span class="sk-city">${esc(CITIES[s.c])}</span></div>${same}

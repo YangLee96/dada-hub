@@ -112,10 +112,26 @@ def main():
     phys = physical_intervals(geos, feats)
     out = {'S1': [], 'S2': []}
     curated = {f['id']: {frozenset(norm(x) for x in c.get('focus', [])) for c in f.get('cases', [])} for f in forms['forms']}
+    # 人工 S2 案例的直线距离（按案例线路里的车站坐标），用来判断某国是否已有 ≥ 4 km 的区间
+    curated_long = {}
+    for f in forms['forms']:
+        if f['id'] != 'S2':
+            continue
+        for c in f.get('cases', []):
+            if c.get('none') or len(c.get('focus', [])) != 2:
+                continue
+            ll = {norm(s['n']): s['ll'] for k in c['lines'] if k in geos for s in geos[k]['stations']}
+            a, b = (ll.get(norm(x)) for x in c['focus'])
+            if a and b:
+                curated_long.setdefault(c['country'], []).append(hav(a, b))
     for cc in CITY:
         arr = sorted((e for city in phys.values() for e in city['edges'] if e['country'] == cc and e['d'] > 150 and not e['express']),
                      key=lambda e: e['d'])
-        for fid, seq in (('S1', arr), ('S2', arr[::-1])):
+        # S2 以 4 km 为线：自动案例只取 ≥ 4000 m 的区间；该国（连同人工案例）一段 ≥ 4 km 的都没有时，
+        # 才取该国最长的一段作对照（case() 里会加说明）
+        has_long = any(e['d'] >= 4000 for e in arr) or any(d >= 4000 for d in curated_long.get(cc, []))
+        long_seq = [e for e in arr[::-1] if e['d'] >= 4000] if has_long else arr[::-1]
+        for fid, seq in (('S1', arr), ('S2', long_seq)):
             # OSM 缺停车点只会让区间变「长」，所以最长区间只取第一名，且需人工确认过
             # 每条线最多取一段，免得名额被同一条线（如站距都很短的广州 APM 线）占满
             picked, used = [], set()
@@ -332,7 +348,8 @@ def case(p, kind):
     return {
         'country': p['country'], 'city': p['city'], 'title': f"{p['a']} ⇄ {p['b']}", 'lines': [p['line']],
         'focus': [p['a'], p['b']], 'mark': [p['a'], p['b']],
-        'text': f"{p['label']}。两站直线距离约 {dist}，是本专题已采集的{CITY[p['country']]}线路里{word}的区间之一（按车站坐标直线计算，实际轨道距离略长）。",
+        'text': f"{p['label']}。两站直线距离约 {dist}，是本专题已采集的{CITY[p['country']]}线路里{word}的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
+                + (f"按 4 公里的标准，{CITY[p['country']]}的地铁里没有超长区间，这一段是最长的，作为对照列出。" if kind == '长' and d < 4000 else ''),
     }
 
 

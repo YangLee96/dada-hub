@@ -11,12 +11,12 @@
   if (!f) {
     // J4 列车分割 / 并合在收紧收录口径时整体移除（地铁里没有这种形态），旧链接给个说明
     const gone = id === 'J4' ? '「J4 列车分割 / 并合」已从专题移除：它只出现在日本的私铁和 JR，专题现在只收地铁。' : '';
-    root.innerHTML = `<section class="fhero"><h1>没有这个形态</h1><p class="lede">${gone}<a class="more" href="./">回到地铁形态研究 ›</a></p></section>`;
+    root.innerHTML = `<section class="fhero"><h1>没有这个形态</h1><p class="lede">${gone}<a class="more" href="./">回到地铁专题 ›</a></p></section>`;
     return;
   }
   const layer = data.layers.find(l => l.id === f.layer);
   root.className = 'wrap c-' + layer.color;
-  document.title = `${f.id} ${f.name} · 地铁形态研究 · DADA.YOU 创意台`;
+  document.title = `${f.id} ${f.name} · 形态分析 · 地铁 · DADA.YOU 创意台`;
 
   const cases = (f.cases || []).slice();
   (comp[f.id] || []).forEach(c => cases.push({ ...c, computed: true }));
@@ -26,7 +26,7 @@
 
   root.innerHTML = `
   <section class="fhero">
-    <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › <a href="./">地铁形态研究</a> › ${esc(f.id)}</div>
+    <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › <a href="./">地铁</a> › <a href="./#catalog">形态分析</a> › ${esc(f.id)}</div>
     <span class="kicker reveal">${esc(layer.name)} · 破坏「${esc(layer.breaks)}」</span>
     <h1 class="reveal"><span class="fid">${esc(f.id)}</span>${esc(f.name)}</h1>
     <div class="alias reveal">${esc(f.alias)}</div>

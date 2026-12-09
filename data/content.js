@@ -29,19 +29,12 @@ window.DADA = {
       href: 'https://game.dada.you/'
     },
     {
-      id: 'subway-forms', cat: 'research', status: 'live', date: '2026-12-08',
-      title: '地铁形态研究', sub: '专题 · 面向到站识别',
-      desc: '17 种会让到站识别出错的地铁形态，逐一讲解，并配上中国、日本、美国、英国的真实线路与地图。',
-      tags: ['地铁', '到站识别', 'OpenStreetMap', '中国', '日本', '美国', '英国'],
+      id: 'subway', cat: 'research', status: 'live', date: '2026-12-10',
+      title: '地铁', sub: '形态分析 · 车站知识库 · 站间距',
+      desc: '一个专题看懂地铁：17 种会让到站识别出错的线路形态，配中国、日本、美国、英国的真实线路与地图；外加北上广深、15 座新一线城市和东京、纽约、伦敦共 22 城的全部车站和站间距。',
+      tags: ['地铁', '到站识别', '车站', '站间距', 'OpenStreetMap', 'Wikidata', '中国', '日本', '美国', '英国'],
       cover: 'research/subway/figures/cover.jpg',
       href: 'research/subway/'
-    },
-    {
-      id: 'subway-stations', cat: 'research', status: 'live', date: '2026-12-09',
-      title: '地铁车站知识库', sub: '地铁形态研究 · 22 城车站',
-      desc: '北上广深、15 座新一线城市和东京、纽约、伦敦的全部地铁车站：经过的线路、前后站和站距、附近车站，以及每个站对到站识别有哪些难点。',
-      tags: ['地铁', '车站', '到站识别', 'OpenStreetMap', 'Wikidata'],
-      href: 'research/subway/stations.html'
     }
   ]
 };

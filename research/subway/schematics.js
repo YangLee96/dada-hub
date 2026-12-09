@@ -13,7 +13,7 @@ window.SUBWAY_SCHEM = (function () {
     T5: () => ln('M20,35 H220') + ln('M20,80 H220', 'a2') + [20, 100, 220].map(x => st(x, 35, 1)).join('') + [20, 60, 100, 140, 180, 220].map(x => st(x, 80)).join('') +
       `<path d="M100,35 C130,8 190,8 220,35" class="d" fill="none"/>` + tx(160, 16, '跨站') + tx(10, 38, '快', 'end') + tx(10, 83, '慢', 'end'),
     T6: () => ln('M20,45 H220') + ln('M20,72 H140', 'y') + `<path d="M140,72 C158,72 158,52 140,52" class="y" fill="none"/>` + [20, 70, 140, 220].map((x, i) => st(x, 45, i === 0 || i === 3)).join('') + tx(140, 95, '小交路折返'),
-    S1: () => ln('M30,85 H210', 'g') + `<path d="M30,85 L65,45 L100,85" class="a" fill="none"/>` + `<path d="M120,85 L140,55 H190 L210,85" class="g" fill="none"/>` + st(30, 85, 1) + st(100, 85, 1) + tx(65, 35, '< 800 m'),
+    S1: () => ln('M30,85 H210', 'g') + `<path d="M30,85 L65,45 L100,85" class="a" fill="none"/>` + `<path d="M120,85 L140,55 H190 L210,85" class="g" fill="none"/>` + st(30, 85, 1) + st(100, 85, 1) + tx(65, 35, '< 500 m'),
     S2: () => ln('M20,85 H220', 'g') + `<path d="M20,85 L45,40 H195 L220,85" class="a" fill="none"/>` + st(20, 85, 1) + st(220, 85, 1) + tx(120, 30, '> 4 km · 中途无信号') + `<rect x="80" y="50" width="80" height="30" rx="6" class="dark"/>` + tx(120, 69, '隧道'),
     S3: () => ln('M20,55 H220') + `<circle cx="120" cy="55" r="7" class="dash"/>` + st(20, 55, 1) + st(220, 55, 1) + `<rect x="140" y="47" width="30" height="16" rx="8" class="tr"/>` + arr(178, 55, 0) + tx(120, 33, '经过 · 不停'),
     S4: () => ln('M20,55 H220') + st(20, 55, 1) + st(220, 55, 1) + `<rect x="105" y="47" width="30" height="16" rx="8" class="tr"/>` + `<rect x="112" y="25" width="5" height="12" class="af"/><rect x="123" y="25" width="5" height="12" class="af"/>` + tx(120, 85, '区间临停'),

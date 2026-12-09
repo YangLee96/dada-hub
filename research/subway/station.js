@@ -1,6 +1,6 @@
 // ===== 车站知识库 · 车站页：station.html?id=tk-n1926277346 =====
 (async function () {
-  const { esc, short, colour, badge, dist, aliases, cityOf, CITY_ORDER } = ST;
+  const { esc, short, colour, badge, dist, aliasHTML, cityOf, CITY_ORDER } = ST;
   const root = document.getElementById('st-root');
   const id = new URLSearchParams(location.search).get('id') || '';
   const code = cityOf(id);
@@ -24,7 +24,7 @@
   const LM = D.lines;
   const label = k => LM[k].label;
   const FORM = Object.fromEntries(forms.forms.map(f => [f.id, { name: f.name, color: forms.layers.find(l => l.id === f.layer).color }]));
-  document.title = `${s.n} · ${D.name} · 车站知识库 · DADA.YOU 创意台`;
+  document.title = `${s.n} · ${D.name} · 车站知识库 · 地铁 · DADA.YOU 创意台`;
   const link = (sid, n) => `<a href="station.html?id=${encodeURIComponent(sid)}">${esc(n)}</a>`;
 
   // ---------- 头部 ----------
@@ -72,10 +72,11 @@
 
   root.innerHTML = `
   <section class="fhero st-hero">
-    <div class="crumb"><a href="../../">首页</a> › <a href="../">研究</a> › <a href="./">地铁形态研究</a> › <a href="stations.html">车站知识库</a> › ${esc(s.n)}</div>
+    <div class="crumb"><a href="../../">首页</a> › <a href="../">研究</a> › <a href="./">地铁</a> › <a href="stations.html">车站知识库</a> › ${esc(s.n)}</div>
     <span class="kicker">${esc(D.name)} · ${s.l.length} 条线路</span>
     <h1>${esc(s.n)}</h1>
-    ${s.a.length ? `<div class="alias">${esc(aliases(s.n, s.a).slice(0, 5).join(' · '))}</div>` : ''}
+    ${(al => al ? `<div class="alias">${al}</div>` : '')(aliasHTML(s.n, s.a, code))}
+    ${s.n.includes(' / ') ? `<p class="st-complex">这是一个由通道连起来的换乘站群：几条线的车站原本各有站名，所以名字里用「/」把它们并列写出。</p>` : ''}
     <div class="st-badges">${s.l.map(k => badge(label(k), LM[k].colour)).join('')}</div>
     <div class="stats st-facts">${facts.map(([v, t]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join('')}</div>
   </section>

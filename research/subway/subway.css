@@ -1,4 +1,4 @@
-/* ===== 地铁形态研究 · 专题样式（在 assets/site.css 之上） ===== */
+/* ===== 地铁专题 · 样式（在 assets/site.css 之上） ===== */
 
 /* 形态目录 */
 .layer-block { margin-bottom: 44px; }
@@ -348,3 +348,38 @@ details.tech b { color: var(--text); }
 .sp-mini .med { stroke: var(--sub); stroke-width: 1; }
 .sp-mini .bar { outline: none; }
 .sp-mini .bar:hover, .sp-mini .bar:focus-visible { opacity: .75; }
+
+/* ---------- 专题子导航：概览 / 形态分析 / 车站知识库 / 站间距（静态 HTML，各页自带） ---------- */
+.snav {
+  position: sticky; top: 52px; z-index: 29; height: 46px;
+  background: rgba(0, 0, 0, .55); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--hair);
+}
+.snav .wrap { display: flex; align-items: center; gap: 18px; height: 100%; }
+.snav-t { font-weight: 600; font-size: 17px; letter-spacing: -.01em; flex: none; }
+.snav-l { display: flex; gap: 2px; margin-left: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.snav-l::-webkit-scrollbar { display: none; }
+.snav-l a { padding: 5px 12px; border-radius: 999px; color: var(--sub); font-size: 13px; white-space: nowrap; flex: none; transition: color .2s, background .2s; }
+.snav-l a:hover { color: var(--text); }
+.snav-l a.on { color: var(--text); background: rgba(255, 255, 255, .1); }
+.snav ~ main .page-h { padding-top: 64px; }
+.snav ~ main .fhero { padding-top: 56px; }
+html { scroll-padding-top: 110px; }
+@media (max-width: 520px) {
+  .snav .wrap { gap: 10px; padding: 0 12px 0 16px; }
+  .snav-l a { padding: 5px 9px; font-size: 12.5px; }
+  .snav ~ main .page-h { padding-top: 44px; }
+  .snav ~ main .fhero { padding-top: 40px; }
+}
+
+/* 别名：按语言各一个，带小标签 */
+.alias .al, .sk-sub .al { display: inline-flex; align-items: baseline; gap: 6px; margin-right: 14px; }
+.al em { font-style: normal; font-size: .62em; font-weight: 600; letter-spacing: .04em; color: var(--mute); border: 1px solid var(--hair-2); border-radius: 5px; padding: 1px 5px; position: relative; top: -.12em; }
+.sk-sub .al em { font-size: 10.5px; }
+.fhero .alias { display: flex; flex-wrap: wrap; row-gap: 4px; overflow-wrap: anywhere; }
+.st-complex { color: var(--mute); font-size: 14.5px; margin: 10px 0 0; max-width: 640px; line-height: 1.5; }
+/* 长站名（纽约、伦敦的换乘站群）在窄屏上换行，不撑宽页面 */
+.sk-item, .st-line, .st-nb li { min-width: 0; }
+.sk-name b, .st-nb a, .st-line-h { overflow-wrap: anywhere; }
+.sk-sub { white-space: normal; display: flex; flex-wrap: wrap; row-gap: 2px; }
+.sk-sub .al { margin-right: 10px; }

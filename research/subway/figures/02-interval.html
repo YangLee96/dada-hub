@@ -426,7 +426,7 @@ function build(K) {
     const xa = 200, xb = 440, xc = 1000, path = track(d, col, xa, xc);
     dot(d, xa, TY, true); dot(d, xb, TY, false); dot(d, xc, TY, true);
     txt(d, xa, TY + 62, 'A', 32, C.label, { a: 'middle', w: 700 }); txt(d, xb, TY + 62, 'B', 32, C.label, { a: 'middle', w: 700 }); txt(d, xc, TY + 62, 'C', 32, C.label, { a: 'middle', w: 700 });
-    txt(d, (xa + xb) / 2, TY + 60, '< 800 m', 28, col, { a: 'middle', w: 700 });
+    txt(d, (xa + xb) / 2, TY + 60, '< 500 m', 28, col, { a: 'middle', w: 700 });
     txt(d, (xb + xc) / 2, TY + 60, '常规站距', 26, C.mute, { a: 'middle' });
     bubble(d, xb, TY - 26, '刚起步就要停 · 易抢报', col);
     const prof = profile([['d', xa, 0.9], ['r', xa, xb, 1.6, 'tri', 0.5], ['d', xb, 1.3], ['r', xb, xc, 3.2, 'trap', 1, 0.28], ['d', xc, 1.0]]);
@@ -559,7 +559,7 @@ function build(K) {
   }
 
   const cfgs = [
-    { id: 'S1', title: '超短区间', sub: '< 800 m', pill: 'T_min 很小', color: A.orange, examples: ['老城区核心段', '按站间距 < 800 m 筛选'], pain: '加速和减速挤在一起，启停特征不完整，容易抢报', b: S1 },
+    { id: 'S1', title: '超短区间', sub: '< 500 m', pill: 'T_min 很小', color: A.orange, examples: ['老城区核心段', '按站间距 < 500 m 筛选'], pain: '加速和减速挤在一起，启停特征不完整，容易抢报', b: S1 },
     { id: 'S2', title: '超长区间', sub: '> 4 km', pill: 'T_min 大且波动', color: A.blue, examples: ['北京大兴机场线', '武汉 2 号线过长江', '厦门 1 号线跨海'], pain: '中途长时间无信号 / 无切换，到站时间估计偏差大', b: S2 },
     { id: 'S3', title: '有站不停', sub: '越站 / 越行', pill: '命中 ≠ 停车', color: A.teal, examples: ['上海 16 号线大站车', '北京 1 号线临时封站'], pain: '小区命中了 B 但没有减速停车，此时不能报 B', b: S3 },
     { id: 'S4', title: '有停无站', sub: '区间临停', pill: '伪造的到站', color: A.red, examples: ['高峰行车密集', '前车占用 / 信号限速'], pain: '停车特征和到站几乎一样，若已过 T_min 会直接误报', b: S4 },

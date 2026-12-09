@@ -6,22 +6,22 @@
 
 整站是纯静态页面，没有构建步骤和依赖，直接托管在 GitHub Pages 上。
 
-## 地铁形态研究
+## 地铁
 
 **<https://lab.dada.you/research/subway/>**
 
 手机怎么知道自己在哪一站？到站识别通常依赖几个前提：下一站只有固定几个候选、能检测出列车真的停了、服务小区能对应到车站、两站之间有最短运行时间。现实里的地铁千奇百怪，总有线路打破其中某个前提。
 
-这个专题把这类会让识别出错的线路形态逐一拆开：
+这个专题分两部分：**形态分析**把这类会让识别出错的线路形态逐一拆开；**车站知识库**和**站间距全景**把 22 座城市的全部车站沉淀下来，随时可查。
 
 - **17 种形态**，分成线路拓扑、区间、车站与信号三类，例如分叉、快慢车、超短区间、有站不停、枢纽多站、同站分层
 - 每种形态都有讲解、对识别的影响和应对思路
-- **73 个真实案例**，来自中国、日本、美国、英国，每个案例配一张真实线路地图。只收地铁，不收 JR、私铁、国铁等通勤铁路
+- **72 个真实案例**，来自中国、日本、美国、英国，每个案例配一张真实线路地图。只收地铁，不收 JR、私铁、国铁等通勤铁路
 - 线路走向和车站来自 OpenStreetMap，共 **290 条线路**；最短和最长站间距由脚本算出
 - **站间距全景**：北京、上海、广州、深圳和 15 座新一线城市，加上东京、纽约、伦敦的全部地铁线路，各城市站距对比、分布和每条线的车站条形码
 - **车站知识库**：这 22 座城市约 5600 个地铁站，可用中文（简繁）、日文、英文搜索；每个站有经过的线路、前后站和站距、附近车站，以及对到站识别的难点
 
-![地铁形态研究专题首页](docs/screenshots/subway.png)
+![地铁专题首页](docs/screenshots/subway.png)
 
 ![形态详情页：T4 分叉](docs/screenshots/form-t4.png)
 
@@ -32,7 +32,7 @@
 | 分类 | 内容 |
 | --- | --- |
 | 游戏 | [DADA.YOU ARCADE](https://game.dada.you/)：霓虹街机风的网页游戏厅，代码在 [YangLee96/Game](https://github.com/YangLee96/Game) |
-| 研究 | 地铁形态研究（见上） |
+| 研究 | 地铁（见上） |
 | 学习 | 准备中 |
 
 ## 本地运行
@@ -48,8 +48,8 @@ python3 -m http.server 8765 --directory .
 ```
 index.html              首页：分类 + 最近更新
 game/ research/ study/  三个分类页（搜索 + 标签筛选）
-research/subway/        地铁形态研究专题
-  index.html            专题首页：形态目录、国家 × 形态矩阵、动态图解、数据与方法
+research/subway/        地铁专题（每页顶部有子导航：概览 / 形态分析 / 车站知识库 / 站间距）
+  index.html            专题首页：车站搜索、站间距入口、形态目录、国家 × 形态矩阵、动态图解、数据与方法
   form.html?id=T4       形态详情页（一个模板渲染全部形态）
   spacing.html          站间距全景：各城市站距对比、分布 + 线路条形码
   stations.html         车站知识库：搜索
@@ -61,7 +61,7 @@ research/subway/        地铁形态研究专题
   data/raw/             车站的 OSM 节点和 Wikidata 资料（tools/station_sources.py 抓取）
   geo/<线路>.json       OSM 线路走向与车站（脚本生成）
   figures/              图解：页内播放的 HTML 动画 + 可下载的 GIF
-tools/                  数据脚本：lines.json、osm_fetch.py、build_subway.py
+tools/                  数据脚本：lines.json、osm_fetch.py、build_subway.py；tools/figures/ 是图解 GIF 的录制和编码脚本
 data/content.js         内容登记表
 assets/                 公共样式、页面脚本、背景动画、第三方库（vendor/）
 ```

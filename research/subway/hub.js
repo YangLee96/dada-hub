@@ -1,4 +1,4 @@
-// ===== 地铁形态研究 · 专题首页：形态目录 + 国家矩阵 =====
+// ===== 地铁 · 专题首页：形态目录 + 国家矩阵 =====
 (async function () {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const [data, comp, meta] = await Promise.all([

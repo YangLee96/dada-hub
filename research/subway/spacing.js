@@ -1,4 +1,4 @@
-// ===== 地铁形态研究 · 站间距全景：分布直方图 + 线路条形码 =====
+// ===== 地铁 · 站间距全景：分布直方图 + 线路条形码 =====
 (async function () {
   const data = await fetch('data/spacing.json').then(r => r.json());
   const C = data.cities;

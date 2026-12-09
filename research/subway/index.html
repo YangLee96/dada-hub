@@ -5,19 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>地铁形态研究 · 研究专题 · DADA.YOU 创意台</title>
-<meta name="description" content="面向地铁到站识别的形态研究：17 种形态的讲解，以及中国、日本、美国、英国的真实线路案例与地图。">
+<title>地铁 · 研究 · DADA.YOU 创意台</title>
+<meta name="description" content="地铁专题：17 种地铁线路形态的分析（中国、日本、美国、英国的真实线路与地图），以及国内 19 座城市和东京、纽约、伦敦共 22 城的车站知识库和站间距全景。">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css">
-<link rel="stylesheet" href="subway.css?v=22d">
+<link rel="stylesheet" href="subway.css?v=23a">
 </head>
-<body data-root="../../" data-page="subway-forms">
+<body data-root="../../" data-page="subway">
+<nav class="snav" aria-label="地铁专题"><div class="wrap"><a class="snav-t" href="./">地铁</a><div class="snav-l"><a href="./" class="on" aria-current="page">概览</a><a href="./#catalog">形态分析</a><a href="stations.html">车站知识库</a><a href="spacing.html">站间距</a></div></div></nav>
 <main class="wrap c-cyan">
   <section class="page-h">
-    <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › 地铁形态研究</div>
-    <h1 class="reveal">地铁形态<span class="grad">研究</span></h1>
-    <p class="reveal">坐地铁时，手机怎么知道你到了哪一站？靠的是几条朴素的假设：下一站就那么几个可能，车停了就是到站了，连上的基站能对应到某个车站。真实的地铁总有地方打破它们：分叉、环线、快车跳站、几百米就一站、名字一样的两个站……这个专题把这些情况一种种拆开，配上中国、日本、美国、英国的真实线路和地图。</p>
+    <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › 地铁</div>
+    <h1 class="reveal"><span class="grad">地铁</span></h1>
+    <p class="reveal">坐地铁时，手机怎么知道你到了哪一站？靠的是几条朴素的假设：下一站就那么几个可能，车停了就是到站了，连上的基站能对应到某个车站。真实的地铁总有地方打破它们：分叉、环线、快车跳站、几百米就一站、名字一样的两个站……这个专题分两部分：<b>形态分析</b>把这些情况一种种拆开，配上中国、日本、美国、英国的真实线路和地图；<b>车站知识库</b>和<b>站间距全景</b>把 22 座城市的全部车站沉淀下来，每个站在哪几条线上、前后站多远、难在哪，都能查到。</p>
     <div class="stats reveal" id="hubstats"></div>
   </section>
 
@@ -42,7 +43,7 @@
   </section>
 
   <section class="sec" id="catalog">
-    <div class="sec-h reveal"><h2>形态目录。</h2><span class="crumb">17 种形态，点开看讲解和各国真实线路</span></div>
+    <div class="sec-h reveal"><h2>形态分析。</h2><span class="crumb">17 种形态，点开看讲解和各国真实线路</span></div>
     <details class="panel tech reveal">
       <summary>给做到站识别的人：这些形态分别破坏了什么</summary>
       <p>识别方案由四部分组成：<b>线路拓扑</b>（A 的下一站只有固定几个候选）、<b>列车启停检测</b>、<b>服务小区 → 车站归属</b>（容易漏报、错报、晚报），以及 <b>A→B 最小运行时间 T_min</b>（用来提前报站、防晚报）。
@@ -95,8 +96,8 @@
 <script src="../../data/content.js"></script>
 <script src="../../assets/site.js"></script>
 <script src="../../assets/field.js"></script>
-<script src="schematics.js"></script>
-<script src="hub.js?v=22d"></script>
-<script src="subway.js"></script>
+<script src="schematics.js?v=23a"></script>
+<script src="hub.js?v=23a"></script>
+<script src="subway.js?v=23a"></script>
 </body>
 </html>
