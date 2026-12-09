@@ -14,7 +14,6 @@
   "cn-sh-10":  [7452119,  "上海地铁 10 号线", "上海", "cn"],
   "cn-sh-14":  [10557252, "上海地铁 14 号线", "上海", "cn"],
   "cn-sh-16":  [6803864,  "上海地铁 16 号线", "上海", "cn"],
-  "cn-sh-mag": [9786759,  "上海磁浮示范运营线", "上海", "cn"],
   "cn-wh-2":   [9592190,  "武汉地铁 2 号线", "武汉", "cn"],
   "cn-cq-2":   [2353579,  "重庆轨道交通 2 号线", "重庆", "cn"],
   "cn-cq-6":   [2768662,  "重庆轨道交通 6 号线", "重庆", "cn"],
@@ -29,16 +28,6 @@
   "jp-tk-oedo":    [8019893,  "都営大江戸線", "東京", "jp"],
   "jp-tk-shinjuku":[8019866,  "都営新宿線", "東京", "jp"],
   "jp-tk-asakusa": [8019854,  "都営浅草線", "東京", "jp"],
-  "jp-tk-yamanote":[5376382,  "JR 山手線", "東京", "jp"],
-  "jp-tk-keihin":  [5454995,  "JR 京浜東北線", "東京", "jp"],
-  "jp-tk-toyoko":  [9288983,  "東急東横線", "東京", "jp"],
-  "jp-tk-tojo":    [10032086, "東武東上線", "東京", "jp"],
-  "jp-tk-tx":      [4589047,  "つくばエクスプレス", "東京", "jp"],
-  "jp-tk-yurika":  [9221982,  "ゆりかもめ", "東京", "jp"],
-  "jp-tk-keikyu":  [11559411, "京急本線", "東京", "jp"],
-  "jp-tk-odawara": [9483256,  "小田急小田原線", "東京", "jp"],
-  "jp-tk-enoshima":[9504675,  "小田急江ノ島線", "東京", "jp"],
-  "jp-kb-port":    [7712875,  "神戸新交通ポートアイランド線", "神戸", "jp"],
 
   "us-ny-1":   [9651536, "NYC Subway 1", "New York", "us"],
   "us-ny-2":   [9655665, "NYC Subway 2", "New York", "us"],
@@ -52,7 +41,6 @@
   "us-chi-brown":  [2562976, "CTA Brown Line", "Chicago", "us"],
   "us-la-b":   [8219357, "LA Metro B Line", "Los Angeles", "us"],
   "us-sf-yellow": [2827687, "BART Yellow Line", "San Francisco", "us"],
-  "us-ny-airtrain": [2621042, "AirTrain JFK", "New York", "us"],
 
   "uk-ln-victoria":  [6354922, "Victoria line", "London", "uk"],
   "uk-ln-piccadilly":[102788,  "Piccadilly line", "London", "uk"],
@@ -62,6 +50,5 @@
   "uk-ln-jubilee":   [102773,  "Jubilee line", "London", "uk"],
   "uk-ln-bakerloo":  [7666697, "Bakerloo line", "London", "uk"],
   "uk-ln-district":  [102770,  "District line", "London", "uk"],
-  "uk-ln-dlr":       [7225140, "Docklands Light Railway", "London", "uk"],
   "uk-gl-subway":    [225658,  "Glasgow Subway", "Glasgow", "uk"]
 }

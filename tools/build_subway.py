@@ -8,12 +8,7 @@ import json, math, os, glob, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SUB = os.path.join(ROOT, 'research', 'subway')
-# 不是地铁 / 城市轨道主体的线路不参与站间距排名（国铁、私铁长途段、磁浮）
-EXCLUDE = {'jp-tk-yamanote', 'jp-tk-keihin', 'jp-tk-toyoko', 'jp-tk-tojo', 'jp-tk-tx', 'jp-tk-keikyu',
-           'jp-tk-odawara', 'jp-tk-enoshima', 'cn-sh-mag', 'us-ny-airtrain'}
-# 借站时只接受本线真实存在的站名
-BORROW_ONLY = {'jp-tk-yamanote': set('東京 有楽町 新橋 浜松町 田町 高輪ゲートウェイ 品川 大崎 五反田 目黒 恵比寿 渋谷 原宿 代々木 新宿 '
-                                   '新大久保 高田馬場 目白 池袋 大塚 巣鴨 駒込 田端 西日暮里 日暮里 鶯谷 上野 御徒町 秋葉原 神田'.split())}
+# 收录口径是严格意义的地铁：JR、私铁、新交通、独立运营的磁浮、机场捷运、DLR 不进 lines.json，这里不再单独排除
 # OSM 线路缺了中间停车点造成的假「长区间」，人工排除
 EXCLUDE_PAIRS = {('New Carrollton', 'Stadium–Armory'), ('Downtown Largo', 'Benning Road')}
 CITY = {'cn': '中国', 'jp': '日本', 'us': '美国', 'uk': '英国'}
@@ -54,9 +49,9 @@ def main():
         json.dump(g, open(os.path.join(SUB, 'geo', k + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         print(f'{k}: 站名清洗后 {len(g["stations"])} 个')
 
-    # 0b) OSM 里没登记车站的线路（如山手线）：借用同城其他线路在轨道 200 m 内、且属于本线的车站
+    # 0b) OSM 里没登记车站的线路：借用同城其他线路在轨道 200 m 内的车站
     for k, g in geos.items():
-        if len(g['stations']) >= 5 and k not in BORROW_ONLY:
+        if len(g['stations']) >= 5:
             continue
         track = [p for l in g['lines'] for p in l[::2]]
         got = {s['n']: s for s in g['stations']}
@@ -64,7 +59,7 @@ def main():
             if k2 == k or g2['city'] != g['city']:
                 continue
             for st in g2['stations']:
-                if st['n'] in got or (k in BORROW_ONLY and st['n'] not in BORROW_ONLY[k]):
+                if st['n'] in got:
                     continue
                 if min(hav(st['ll'], p) for p in track) < 200:
                     got[st['n']] = {'n': st['n'], 'll': st['ll']}
@@ -89,8 +84,6 @@ def main():
     # 2) 站间距
     pairs = {}
     for k, g in geos.items():
-        if k in EXCLUDE:
-            continue
         ll = {s['n']: s['ll'] for s in g['stations']}
         for seq in g['seq']:
             for a, b in zip(seq, seq[1:]):
@@ -100,12 +93,28 @@ def main():
                 key = (g['country'], tuple(sorted((a, b))))
                 if key not in pairs or d < pairs[key]['d']:
                     pairs[key] = {'d': d, 'a': a, 'b': b, 'line': k, 'label': g['label'], 'city': g['city'], 'country': g['country']}
+
+    # 快车跨站：本线轨道在两站之间贴着别的车站经过（如大都会线 Finchley Road → Wembley Park 途经 5 个 Jubilee 线车站），
+    # 这是 T5 / S3 的跨站边，不是真正的站间距，不能算进 S2
+    city_st = {}
+    for g in geos.values():
+        for st in g['stations']:
+            city_st.setdefault(g['city'], {})[norm(st['n'])] = st['ll']
+
+    def skips_station(p):
+        g = geos[p['line']]
+        ll = {s['n']: s['ll'] for s in g['stations']}
+        A, B = ll[p['a']], ll[p['b']]
+        between = lambda q: hav(q, A) < p['d'] and hav(q, B) < p['d'] and hav(q, A) + hav(q, B) < p['d'] * 1.15
+        pts = [q for l in g['lines'] for q in l if between(q)]
+        return any(hav(st, A) > 300 and hav(st, B) > 300 and between(st) and any(hav(st, q) < 150 for q in pts)
+                   for st in city_st[g['city']].values())
     out = {'S1': [], 'S2': []}
     curated = {f['id']: {frozenset(norm(x) for x in c.get('focus', [])) for c in f.get('cases', [])} for f in forms['forms']}
     for cc in CITY:
         arr = [p for (c, _), p in pairs.items() if c == cc and p['d'] > 150]
         arr.sort(key=lambda p: p['d'])
-        for fid, seq in (('S1', arr), ('S2', arr[::-1])):
+        for fid, seq in (('S1', arr), ('S2', [p for p in arr[::-1][:10] if not skips_station(p)])):
             # OSM 缺停车点只会让区间变「长」，所以最长区间只取第一名，且需人工确认过
             picked = [p for p in seq if frozenset((norm(p['a']), norm(p['b']))) not in curated[fid]][:2 if fid == 'S1' else 1]
             out[fid] += [case(p, '短' if fid == 'S1' else '长') for p in picked]

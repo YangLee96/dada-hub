@@ -21,9 +21,9 @@
     <div class="layer-block c-${l.color}">
       <div class="layer-head reveal"><span class="kicker">${esc(l.name)}</span><h3>破坏「${esc(l.breaks)}」</h3><span class="q">${esc(l.q)}</span></div>
       <div class="form-grid">${data.forms.filter(f => f.layer === l.id).map(f => `
-        <a class="fcard reveal ${f.id === 'J4' ? 'new' : ''}" href="form.html?id=${f.id}">
+        <a class="fcard reveal" href="form.html?id=${f.id}">
           <div class="schem">${SUBWAY_SCHEM.svg(f.id)}</div>
-          <div class="top-row"><span class="fid">${f.id}</span><h4>${esc(f.name)}</h4>${f.id === 'J4' ? '<span class="badge-new">日本独有</span>' : ''}</div>
+          <div class="top-row"><span class="fid">${f.id}</span><h4>${esc(f.name)}</h4></div>
           <div class="al">${esc(f.alias)}</div>
           <p>${esc(f.summary)}</p>
           <div class="flags">${order.map(k => { const v = n(f, k); return `<span class="flag ${v ? '' : 'off'}">${C[k].flag} ${v || '—'}</span>`; }).join('')}</div>

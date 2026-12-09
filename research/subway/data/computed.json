@@ -37,23 +37,6 @@
   {
    "country": "jp",
    "city": "東京",
-   "title": "新橋 ⇄ 汐留",
-   "lines": [
-    "jp-tk-yurika"
-   ],
-   "focus": [
-    "新橋",
-    "汐留"
-   ],
-   "mark": [
-    "新橋",
-    "汐留"
-   ],
-   "text": "ゆりかもめ。两站直线距离约 280 米，是本专题已采集的日本线路里最短的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
-  },
-  {
-   "country": "jp",
-   "city": "東京",
    "title": "新宿 ⇄ 新宿三丁目",
    "lines": [
     "jp-tk-maru"
@@ -67,6 +50,23 @@
     "新宿三丁目"
    ],
    "text": "東京メトロ丸ノ内線。两站直线距离约 340 米，是本专题已采集的日本线路里最短的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
+  },
+  {
+   "country": "jp",
+   "city": "東京",
+   "title": "銀座 ⇄ 東銀座",
+   "lines": [
+    "jp-tk-hibiya"
+   ],
+   "focus": [
+    "銀座",
+    "東銀座"
+   ],
+   "mark": [
+    "銀座",
+    "東銀座"
+   ],
+   "text": "東京メトロ日比谷線。两站直线距离约 380 米，是本专题已采集的日本线路里最短的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
   },
   {
    "country": "us",
@@ -105,36 +105,36 @@
   {
    "country": "uk",
    "city": "London",
-   "title": "Canary Wharf ⇄ West India Quay",
+   "title": "Charing Cross ⇄ Embankment",
    "lines": [
-    "uk-ln-dlr"
+    "uk-ln-northern"
    ],
    "focus": [
-    "Canary Wharf",
-    "West India Quay"
+    "Charing Cross",
+    "Embankment"
    ],
    "mark": [
-    "Canary Wharf",
-    "West India Quay"
+    "Charing Cross",
+    "Embankment"
    ],
-   "text": "Docklands Light Railway。两站直线距离约 180 米，是本专题已采集的英国线路里最短的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
+   "text": "Northern line。两站直线距离约 270 米，是本专题已采集的英国线路里最短的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
   },
   {
    "country": "uk",
    "city": "London",
-   "title": "Heron Quays ⇄ Canary Wharf",
+   "title": "Monument ⇄ Cannon Street",
    "lines": [
-    "uk-ln-dlr"
+    "uk-ln-circle"
    ],
    "focus": [
-    "Heron Quays",
-    "Canary Wharf"
+    "Monument",
+    "Cannon Street"
    ],
    "mark": [
-    "Heron Quays",
-    "Canary Wharf"
+    "Monument",
+    "Cannon Street"
    ],
-   "text": "Docklands Light Railway。两站直线距离约 260 米，是本专题已采集的英国线路里最短的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
+   "text": "Circle line。两站直线距离约 310 米，是本专题已采集的英国线路里最短的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
   }
  ],
  "S2": [
@@ -192,19 +192,19 @@
   {
    "country": "uk",
    "city": "London",
-   "title": "Finchley Road ⇄ Wembley Park",
+   "title": "Rickmansworth ⇄ Chorleywood",
    "lines": [
     "uk-ln-metro"
    ],
    "focus": [
-    "Finchley Road",
-    "Wembley Park"
+    "Rickmansworth",
+    "Chorleywood"
    ],
    "mark": [
-    "Finchley Road",
-    "Wembley Park"
+    "Rickmansworth",
+    "Chorleywood"
    ],
-   "text": "Metropolitan line。两站直线距离约 7.1 公里，是本专题已采集的英国线路里最长的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
+   "text": "Metropolitan line。两站直线距离约 3.5 公里，是本专题已采集的英国线路里最长的区间之一（按车站坐标直线计算，实际轨道距离略长）。"
   }
  ]
 }

@@ -68,7 +68,7 @@ def fetch_line(key, rid, label, city, country):
         route_ids = [top['id']]
     else:
         route_ids = [m['ref'] for m in top['members'] if m['type'] == 'relation']
-    # 线网关系（如 DLR）下面还有一层 route_master：展开到具体线路
+    # 线网关系下面还有一层 route_master：展开到具体线路
     if route_ids:
         meta = get('/relations.json?relations=' + ','.join(map(str, route_ids[:40])))['elements']
         if any(el.get('tags', {}).get('type') == 'route_master' for el in meta):

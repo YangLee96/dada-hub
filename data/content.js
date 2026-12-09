@@ -31,7 +31,7 @@ window.DADA = {
     {
       id: 'subway-forms', cat: 'research', status: 'live', date: '2026-12-08',
       title: '地铁形态研究', sub: '专题 · 面向到站识别',
-      desc: '18 种会让到站识别出错的地铁形态，逐一讲解，并配上中国、日本、美国、英国的真实线路与地图。',
+      desc: '17 种会让到站识别出错的地铁形态，逐一讲解，并配上中国、日本、美国、英国的真实线路与地图。',
       tags: ['地铁', '到站识别', 'OpenStreetMap', '中国', '日本', '美国', '英国'],
       cover: 'research/subway/figures/cover.jpg',
       href: 'research/subway/'

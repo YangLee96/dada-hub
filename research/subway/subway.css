@@ -26,8 +26,6 @@
 .flags { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; flex-wrap: wrap; }
 .flag { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .06); color: #d2d2d7; }
 .flag.off { color: var(--mute); background: transparent; border: 1px dashed var(--hair-2); }
-.fcard.new { border-color: color-mix(in srgb, var(--pink) 40%, transparent); }
-.badge-new { white-space: nowrap; font-size: 11px; font-weight: 700; color: var(--pink); background: rgba(255, 55, 95, .14); padding: 2px 8px; border-radius: 999px; }
 
 /* 国家 × 形态 矩阵 */
 .matrix { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 22px; overflow: hidden; background: var(--surface); border: 1px solid var(--hair); font-size: 15px; }
@@ -119,6 +117,11 @@
 
 .method { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .method .panel p + p { margin-top: 10px; }
+.scope { margin-bottom: 20px; }
+.scope ul { margin: 10px 0 0; padding-left: 1.2em; }
+.scope li { color: var(--sub); font-size: 16.5px; line-height: 1.65; }
+.scope li + li { margin-top: 6px; }
+.scope ul + p { margin-top: 10px; }
 
 @media (max-width: 960px) {
   .case { grid-template-columns: 1fr; }

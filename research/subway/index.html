@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>地铁形态研究 · 研究专题 · DADA.YOU 创意台</title>
-<meta name="description" content="面向地铁到站识别的形态研究：18 种形态的讲解，以及中国、日本、美国、英国的真实线路案例与地图。">
+<meta name="description" content="面向地铁到站识别的形态研究：17 种形态的讲解，以及中国、日本、美国、英国的真实线路案例与地图。">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css">
@@ -51,15 +51,24 @@
 
   <section class="sec" id="method">
     <div class="sec-h reveal"><h2>数据与方法。</h2></div>
+    <div class="panel reveal scope"><h3>收录口径</h3>
+      <p>本专题只收<b>地铁</b>，不收通勤铁路、市郊铁路和机场捷运。各国按以下标准划定：</p>
+      <ul>
+        <li><b>中国</b>：各城市地铁（轨道交通）线网里的线路，包括单轨、直线电机和机场线；不含有轨电车、市域铁路，以及独立运营的上海磁浮。</li>
+        <li><b>日本</b>：地铁公司（東京メトロ、都営地下鉄等）的线路；JR、私铁和新交通不收，地铁列车直通进入的私铁区段也不收。</li>
+        <li><b>美国</b>：rapid transit 重轨（纽约地铁、WMATA、CTA、BART 等）；不含通勤铁路、轻轨和机场捷运。</li>
+        <li><b>英国</b>：伦敦地铁（London Underground）和格拉斯哥地铁；不含国铁、Overground、Elizabeth line 和 DLR。</li>
+      </ul>
+      <p>口径外的线路只在必要时作为背景提到（比如和地铁共用轨道的国铁列车），不作为案例，也不参与站间距计算。</p></div>
     <div class="method">
       <div class="panel reveal"><h3>线路数据</h3>
         <p>每条线路的轨道走向和车站来自 OpenStreetMap。先用 Wikidata 找到线路对应的 OSM 编号，再从 OSM 官方 API 拉取该线路全部运行变体（含支线），简化后存成站内的 JSON。</p>
         <p id="geocount"></p></div>
       <div class="panel reveal"><h3>案例怎么选</h3>
-        <p>每种形态在四个国家各挑最典型的线路；没有这种形态的国家明确写出「无」。站间距类形态（S1、S2）除人工案例外，还按已采集线路自动算出最短、最长区间。</p>
+        <p>每种形态在四个国家各挑最典型的线路；没有这种形态的国家明确写出「无」。站间距类形态（S1、S2）以自动计算为主：按已采集线路算出各国最短、最长的区间，再补充几个人工挑选的典型案例。途中贴着其他车站经过的快车区间不算长区间。</p>
         <p>运营类信息（交路、快慢车班次、分割并合）会随时刻表调整，标了提示的以官方为准。</p></div>
       <div class="panel reveal"><h3>许可与署名</h3>
-        <p>线路数据 © OpenStreetMap contributors，按 ODbL 1.0 提供；底图 © CARTO。Google 地图仅作为对照视图嵌入。</p>
+        <p>线路数据和底图 © OpenStreetMap contributors，线路数据按 ODbL 1.0 提供。Google 地图仅作为对照视图嵌入。</p>
         <p>重新抓取数据：<code>python3 tools/osm_fetch.py</code>，再运行 <code>python3 tools/build_subway.py</code>。</p></div>
     </div>
   </section>
