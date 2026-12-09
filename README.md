@@ -17,11 +17,14 @@
 - **17 种形态**，分成线路拓扑、区间、车站与信号三类，例如分叉、快慢车、超短区间、有站不停、枢纽多站、同站分层
 - 每种形态都有讲解、对识别的影响和应对思路
 - **73 个真实案例**，来自中国、日本、美国、英国，每个案例配一张真实线路地图。只收地铁，不收 JR、私铁、国铁等通勤铁路
-- 线路走向和车站来自 OpenStreetMap，共 **48 条线路**；最短和最长站间距由脚本算出
+- 线路走向和车站来自 OpenStreetMap，共 **109 条线路**；最短和最长站间距由脚本算出
+- **站间距全景**：北京、上海、东京、纽约、伦敦的全部地铁线路，站间距分布和每条线的车站条形码
 
 ![地铁形态研究专题首页](docs/screenshots/subway.png)
 
 ![形态详情页：T4 分叉](docs/screenshots/form-t4.png)
+
+![站间距全景：五城站间距分布](docs/screenshots/spacing.png)
 
 ## 其他内容
 
@@ -47,8 +50,10 @@ game/ research/ study/  三个分类页（搜索 + 标签筛选）
 research/subway/        地铁形态研究专题
   index.html            专题首页：形态目录、国家 × 形态矩阵、动态图解、数据与方法
   form.html?id=T4       形态详情页（一个模板渲染全部形态）
+  spacing.html          站间距全景：五城站间距分布 + 线路条形码
   data/forms.json       形态讲解与案例
   data/computed.json    脚本算出的最短 / 最长站间距案例
+  data/spacing.json     站间距全景页的数据（脚本生成）
   geo/<线路>.json       OSM 线路走向与车站（脚本生成）
   figures/              图解：页内播放的 HTML 动画 + 可下载的 GIF
 tools/                  数据脚本：lines.json、osm_fetch.py、build_subway.py

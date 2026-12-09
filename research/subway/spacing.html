@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>站间距全景 · 地铁形态研究 · DADA.YOU 创意台</title>
+<meta name="description" content="北京、上海、东京、纽约、伦敦五座城市的全部地铁线路：站间距分布，以及每条线的车站条形码。">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="subway.css">
+</head>
+<body data-root="../../" data-page="subway-forms">
+<main class="wrap c-cyan">
+  <section class="page-h">
+    <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › <a href="./">地铁形态研究</a> › 站间距全景</div>
+    <h1 class="reveal">站间距<span class="grad">全景</span></h1>
+    <p class="reveal">北京、上海、东京、纽约、伦敦五座城市的全部地铁线路，按车站坐标算出每一段站间距。站距决定了两站之间最短要跑多久（T_min）、启停检测有多少时间可用，是 <a class="inline" href="form.html?id=S1">S1 超短区间</a> 和 <a class="inline" href="form.html?id=S2">S2 超长区间</a> 的全景版。</p>
+    <div class="stats sp-kpi reveal" id="kpi"></div>
+  </section>
+
+  <section class="sec" id="dist">
+    <div class="sec-h reveal"><h2>分布。</h2><span class="crumb">每 200 米一档，纵轴是该城市区间数的占比；竖线是中位数</span></div>
+    <div class="panel sp-chart reveal" id="hist"></div>
+    <div class="sp-tablewrap reveal"><table class="sp-table" id="citytable"></table></div>
+  </section>
+
+  <section class="sec" id="barcode">
+    <div class="sec-h reveal"><h2>条形码。</h2><span class="crumb">每条线一行，竖线是车站，按真实距离排开；指向任一行查看车站</span></div>
+    <div class="sp-controls reveal">
+      <div class="tabs" id="cityTabs"></div>
+      <label class="sp-sort">排序
+        <select id="sortBy">
+          <option value="name">按线路</option>
+          <option value="avg">按平均站距</option>
+          <option value="len">按长度</option>
+        </select>
+      </label>
+    </div>
+    <div class="panel sp-bars reveal" id="bars"></div>
+    <details class="sp-details reveal">
+      <summary>查看每条线的数据表</summary>
+      <div class="sp-tablewrap"><table class="sp-table" id="linetable"></table></div>
+    </details>
+  </section>
+
+  <section class="sec" id="method">
+    <div class="sec-h reveal"><h2>怎么算的。</h2></div>
+    <div class="method">
+      <div class="panel reveal"><h3>收录范围</h3>
+        <p>五座城市按专题的收录口径取全部地铁线路：北京地铁、上海地铁、东京 Metro 和都营地铁、纽约地铁（含三条 S 穿梭线）、伦敦地铁。不含有轨电车、通勤铁路、新交通和机场捷运。</p>
+        <p id="fetched"></p></div>
+      <div class="panel reveal"><h3>区间怎么算</h3>
+        <p>距离是两站坐标之间的直线距离，实际轨道略长。多条线共用的区间只算一次；换乘站各线的站台坐标会先合并成同一个站。</p>
+        <p>快车跳站的区间不算站间距：如果从一端经过中间车站、沿其他区间能走到另一端且几乎不绕路，就是快车跳过了中间的站（如纽约 2 号线 96 St → 72 St）。</p></div>
+      <div class="panel reveal"><h3>条形码怎么画</h3>
+        <p>每条线取车站最多的一条运行交路，车站按直线距离累加排开，所有线路用同一比例尺。纽约的快车服务画的是它自己的停站模式。</p>
+        <p>线路和车站 © OpenStreetMap contributors，按 ODbL 1.0 提供。线路颜色取自 OSM。</p></div>
+    </div>
+  </section>
+</main>
+<div class="sp-tip" id="tip" role="status" aria-live="polite"></div>
+<script src="../../data/content.js"></script>
+<script src="../../assets/site.js"></script>
+<script src="../../assets/field.js"></script>
+<script src="spacing.js"></script>
+</body>
+</html>

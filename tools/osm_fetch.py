@@ -55,6 +55,10 @@ def hav(a, b):
     return 2 * R * math.asin(math.sqrt(h))
 
 
+def is_station(t):
+    return t.get('railway') in ('station', 'stop', 'halt') or t.get('public_transport') in ('station', 'stop_position')
+
+
 def fetch_line(key, rid, label, city, country):
     top = get(f'/relation/{rid}.json')['elements'][0]
     tags = top.get('tags', {})
@@ -114,6 +118,8 @@ def fetch_line(key, rid, label, city, country):
                 track.append(m['ref'])
             elif m['type'] == 'node' and role.startswith('stop'):
                 stops.append(m['ref'])
+            elif m['type'] == 'node' and role == '' and is_station(nodes.get(m['ref'], {}).get('tags', {})):
+                stops.append(m['ref'])  # 有的线路把车站节点放进来却没写 role（如北京 18 号线）
             elif role.startswith('platform'):
                 plats.append((m['type'], m['ref']))
         routes.append({'id': r, 'name': rt.get('name', ''), 'track': track, 'stops': stops, 'plats': plats})
@@ -175,10 +181,16 @@ def fetch_line(key, rid, label, city, country):
         if not pts:  # 有的线路只登记了站台，没有停车点
             pts = plat_points(rt)
         for nm, ll in pts:
-            s = stations.setdefault(nm, {'n': nm, 'pts': []})
+            # 同一条线上可能有两个同名的站（如纽约 R 线皇后区和布鲁克林各有一个 36th Street）：
+            # 相距超过 1 km 就拆成两个站，第二个起加「（2）」
+            same = [s for s in stations.values() if s['base'] == nm]
+            s = next((s for s in same if hav(s['pts'][0], ll) < 1000), None)
+            if s is None:
+                sname = nm if not same else f'{nm}（{len(same) + 1}）'
+                s = stations.setdefault(sname, {'n': sname, 'base': nm, 'pts': []})
             s['pts'].append(ll)
-            if not names or names[-1] != nm:
-                names.append(nm)
+            if not names or names[-1] != s['n']:
+                names.append(s['n'])
         if names:
             seq.append(names)
     st_out = []

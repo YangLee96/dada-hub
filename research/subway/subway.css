@@ -148,3 +148,61 @@
 .sch .cov { fill: color-mix(in srgb, var(--c) 12%, transparent); stroke: var(--c); stroke-dasharray: 6 5; stroke-width: 1.5; }
 .sch .dark { fill: #1c1c1e; }
 .sch .hub { fill: #000; stroke: #f5f5f7; stroke-width: 3; }
+
+/* ===== 站间距全景 ===== */
+.sp-kpi .stat b { color: var(--text); font-size: 40px; }
+a.inline { color: var(--link); }
+a.inline:hover { text-decoration: underline; }
+.sp-chart { padding: 26px 30px 20px; }
+.sp-chart svg { display: block; overflow: visible; }
+.sp-chart .grid { stroke: var(--hair); stroke-width: 1; }
+.sp-chart .axis { stroke: var(--hair-2); stroke-width: 1; }
+.sp-chart .bar { cursor: default; transition: opacity .2s; outline: none; }
+.sp-chart .bar:hover, .sp-chart .bar:focus-visible { opacity: .75; }
+.sp-chart .med { stroke: var(--sub); stroke-width: 1; }
+.sp-chart .lab { fill: var(--text); font-size: 17px; font-weight: 600; }
+.sp-chart .lab2, .sp-chart .medlab { fill: var(--sub); font-size: 13px; }
+.tick { fill: var(--mute); font-size: 12px; font-variant-numeric: tabular-nums; }
+.sp-tablewrap { overflow-x: auto; margin-top: 16px; }
+.sp-table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--surface); border: 1px solid var(--hair); border-radius: 18px; overflow: hidden; }
+.sp-table th, .sp-table td { padding: 10px 14px; border-bottom: 1px solid var(--hair); text-align: left; white-space: nowrap; }
+.sp-table th { color: var(--mute); font-weight: 600; font-size: 12.5px; }
+.sp-table td { color: var(--sub); }
+.sp-table td:first-child { color: var(--text); }
+.sp-table td.wrap { white-space: normal; min-width: 220px; }
+.sp-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.sp-table tr:last-child td { border-bottom: 0; }
+.sp-controls { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 4px; }
+.sp-controls .tabs { margin-bottom: 0; }
+.sp-sort { color: var(--sub); font-size: 14px; display: inline-flex; align-items: center; gap: 8px; }
+.sp-sort select { font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--hair-2); border-radius: 999px; padding: 6px 12px; }
+.sp-bars { margin-top: 14px; padding: 18px 30px; }
+.bc-row { display: flex; align-items: center; gap: 10px; padding: 3px 0; border-radius: 8px; outline: none; }
+.bc-row svg { display: block; flex: none; overflow: visible; }
+.bc-row.on, .bc-row:focus-visible { background: rgba(255, 255, 255, .035); }
+.bc-scale { position: sticky; top: 52px; z-index: 2; background: var(--surface); padding-bottom: 6px; }
+.bc-name { width: 250px; flex: none; display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--text); white-space: nowrap; overflow: hidden; }
+.bc-name span { overflow: hidden; text-overflow: ellipsis; }
+.bc-name i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.bc-name em { font-style: normal; color: var(--mute); font-size: 12px; margin-left: auto; padding-left: 6px; }
+.bc-base { stroke-width: 1; opacity: .35; }
+.bc-hl { fill: var(--text); opacity: 0; }
+.bc-row.on .bc-hl, .bc-row:focus-visible .bc-hl { opacity: 1; }
+.bc-group { color: var(--sub); font-size: 13px; font-weight: 600; padding: 14px 0 4px; }
+.bc-group:first-of-type { padding-top: 4px; }
+.sp-details { margin-top: 16px; }
+.sp-details summary { cursor: pointer; color: var(--link); font-size: 15px; }
+.sp-tip { position: fixed; z-index: 50; pointer-events: none; opacity: 0; transition: opacity .12s; background: var(--surface-2); border: 1px solid var(--hair-2); border-radius: 12px; padding: 8px 12px; font-size: 13px; box-shadow: 0 8px 24px rgba(0, 0, 0, .5); max-width: 320px; }
+.sp-tip.on { opacity: 1; }
+.sp-tip div + div { margin-top: 4px; }
+.sp-tip b { color: var(--text); font-weight: 600; margin-right: 8px; }
+.sp-tip span { color: var(--sub); }
+@media (max-width: 620px) {
+  .bc-row { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .bc-name { width: auto; }
+  .sp-bars, .sp-chart { padding: 16px; }
+}
+.sp-teaser { display: flex; align-items: center; justify-content: space-between; gap: 24px; transition: border-color .3s; }
+.sp-teaser:hover { border-color: var(--hair-2); }
+.sp-teaser .btn { white-space: nowrap; }
+@media (max-width: 620px) { .sp-teaser { flex-direction: column; align-items: flex-start; } }
