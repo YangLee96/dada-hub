@@ -59,10 +59,14 @@ def is_station(t):
     return t.get('railway') in ('station', 'stop', 'halt') or t.get('public_transport') in ('station', 'stop_position')
 
 
-def fetch_line(key, rid, label, city, country):
+def fetch_line(key, rid, label, city, country, opt=None):
+    """opt（可选）：{"cut": [起站, 终站], "ref": 线路编号}——rid 是一条贯通运营的线路（如深圳 2、8 号线），
+    只取其中 起站–终站 这一段作为本线。"""
+    opt = opt or {}
+    cut = opt.get('cut')
     top = get(f'/relation/{rid}.json')['elements'][0]
     tags = top.get('tags', {})
-    if tags.get('type') == 'route':
+    if tags.get('type') == 'route' and not cut:
         # Wikidata 有时指向单条线路变体：往上找 route_master，才能拿到全部支线
         for el in get(f'/relation/{rid}/relations.json')['elements']:
             if el.get('tags', {}).get('type') == 'route_master':
@@ -73,7 +77,7 @@ def fetch_line(key, rid, label, city, country):
     else:
         route_ids = [m['ref'] for m in top['members'] if m['type'] == 'relation']
     # 线网关系下面还有一层 route_master：展开到具体线路
-    if route_ids:
+    if route_ids and not cut:
         meta = get('/relations.json?relations=' + ','.join(map(str, route_ids[:40])))['elements']
         if any(el.get('tags', {}).get('type') == 'route_master' for el in meta):
             sub = [m['ref'] for el in meta if el.get('tags', {}).get('type') == 'route_master'
@@ -85,8 +89,10 @@ def fetch_line(key, rid, label, city, country):
         chosen, seen_pairs = [], set()
         for el in meta:
             t = el.get('tags', {})
-            pr = (t.get('from') or t.get('name', '')[:40], t.get('to') or '')
-            if (pr[1], pr[0]) in seen_pairs or pr in seen_pairs:
+            # 起终点相同但停站数不同的是快慢车（如广州 18 号线），两种都要
+            n = sum(1 for m in el.get('members', []) if m.get('role', '').startswith('stop'))
+            pr = (t.get('from') or t.get('name', '')[:40], t.get('to') or '', n)
+            if (pr[1], pr[0], n) in seen_pairs or pr in seen_pairs:
                 continue
             seen_pairs.add(pr); chosen.append(el['id'])
         route_ids = chosen or route_ids
@@ -193,6 +199,19 @@ def fetch_line(key, rid, label, city, country):
                 names.append(s['n'])
         if names:
             seq.append(names)
+    if cut:
+        cs = []
+        for names in seq:
+            if cut[0] in names and cut[1] in names:
+                i, j = sorted((names.index(cut[0]), names.index(cut[1])))
+                cs.append(names[i:j + 1])
+        if not cs:
+            raise RuntimeError(f'{key}: 找不到区段 {cut}')
+        seq = cs
+        keep = {n for names in seq for n in names}
+        stations = {n: s for n, s in stations.items() if n in keep}
+        stop_pts = [(s['n'], p) for s in stations.values() for p in s['pts']]
+        all_pts = [(n, ll) for rt in routes for n, ll in ((stop_name(x), node_ll(x)) for x in rt['stops']) if n and ll]
     st_out = []
     for s in stations.values():
         lat = sum(p[0] for p in s['pts']) / len(s['pts'])
@@ -206,12 +225,23 @@ def fetch_line(key, rid, label, city, country):
                 continue
             used.add(wid)
             pts = way_ll(wid)
-            if len(pts) >= 2:
-                lines_out.append([[round(a, 5), round(b, 5)] for a, b in dp(pts, 0.00003)])
+            if cut:  # 只留最近车站在本段内的轨道点
+                runs, run = [], []
+                for q in pts:
+                    if min(all_pts, key=lambda x: hav(q, x[1]))[0] in keep or min(hav(q, x[1]) for x in stop_pts) < 300:
+                        run.append(q)
+                    else:
+                        runs.append(run); run = []
+                runs.append(run)
+            else:
+                runs = [pts]
+            for pts in runs:
+                if len(pts) >= 2:
+                    lines_out.append([[round(a, 5), round(b, 5)] for a, b in dp(pts, 0.00003)])
 
     data = {
         'key': key, 'label': label, 'city': city, 'country': country, 'osm': rid,
-        'name': tags.get('name', label), 'ref': tags.get('ref', ''), 'colour': colour or '#9aa0a6',
+        'name': label if cut else tags.get('name', label), 'ref': opt.get('ref', tags.get('ref', '')), 'colour': colour or '#9aa0a6',
         'lines': lines_out, 'stations': sorted(st_out, key=lambda s: s['n']), 'seq': seq,
         'source': '© OpenStreetMap contributors (ODbL)', 'fetched': time.strftime('%Y-%m-%d'),
     }
@@ -224,14 +254,14 @@ def main():
     table = json.load(open(os.path.join(ROOT, 'tools', 'lines.json'), encoding='utf-8'))
     table = {k: v for k, v in table.items() if not k.startswith('_')}
     os.makedirs(OUT, exist_ok=True)
-    for key, (rid, label, city, country) in table.items():
+    for key, (rid, label, city, country, *opt) in table.items():
         if keys and key not in keys:
             continue
         path = os.path.join(OUT, key + '.json')
         if os.path.exists(path) and not force:
             continue
         try:
-            d = fetch_line(key, rid, label, city, country)
+            d = fetch_line(key, rid, label, city, country, *opt)
         except Exception as e:
             print('FAIL', key, e, flush=True); continue
         with open(path, 'w', encoding='utf-8') as f:

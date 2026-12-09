@@ -11,7 +11,8 @@ SUB = os.path.join(ROOT, 'research', 'subway')
 # 收录口径是严格意义的地铁：JR、私铁、新交通、独立运营的磁浮、机场捷运、DLR 不进 lines.json，这里不再单独排除
 # OSM 线路缺了中间停车点造成的假「长区间」，人工排除
 EXCLUDE_PAIRS = {('New Carrollton', 'Stadium–Armory'), ('Downtown Largo', 'Benning Road'),
-                 ('Oxford Circus', 'Marble Arch')}  # Central line 有一个 OSM 变体漏了 Bond Street
+                 ('Oxford Circus', 'Marble Arch'),  # Central line 有一个 OSM 变体漏了 Bond Street
+                 ('官洲', '大学城南')}  # 广州 12 号线全程变体在 OSM 里把大学城北、大学城南的顺序写反了
 # 看起来像跳站、其实是真实区间：Northern line 两条支线在 Euston—Camden Town 各走各的隧道，
 # Bank 支线中间本来就没有站（OSM 线路数据里两条支线的轨道合在一起，脚本分不出来）
 NOT_SKIP = {('Euston', 'Camden Town')}
@@ -110,7 +111,14 @@ def main():
                      key=lambda e: e['d'])
         for fid, seq in (('S1', arr), ('S2', arr[::-1])):
             # OSM 缺停车点只会让区间变「长」，所以最长区间只取第一名，且需人工确认过
-            picked = [e for e in seq if frozenset((norm(e['a']), norm(e['b']))) not in curated[fid]][:2 if fid == 'S1' else 1]
+            # 每条线最多取一段，免得名额被同一条线（如站距都很短的广州 APM 线）占满
+            picked, used = [], set()
+            for e in seq:
+                if frozenset((norm(e['a']), norm(e['b']))) in curated[fid] or e['line'] in used:
+                    continue
+                picked.append(e); used.add(e['line'])
+                if len(picked) == (2 if fid == 'S1' else 1):
+                    break
             out[fid] += [case(e, '短' if fid == 'S1' else '长') for e in picked]
     json.dump(out, open(os.path.join(SUB, 'data', 'computed.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     json.dump(spacing(geos, phys), open(os.path.join(SUB, 'data', 'spacing.json'), 'w', encoding='utf-8'),
@@ -215,9 +223,17 @@ def physical_intervals(geos, feats=None):
             adj.setdefault(j, []).append((i, e['d']))
         tracks = {k: [(l[i], l[i + 1]) for l in geos[k]['lines'] for i in range(len(l) - 1)] for k in keys}
         for e in edges.values():
-            path = detour(adj, e['i'], e['j'], e['d'] * 1.15)
+            if e['country'] == 'cn':  # 只沿本线车站绕行（理由见下）
+                on = {n for n, nd in enumerate(nodes) if e['line'] in nd['lines']}
+                path = detour({u: [(v, d) for v, d in vs if v in on] for u, vs in adj.items() if u in on},
+                              e['i'], e['j'], e['d'] * 1.15)
+            else:
+                path = detour(adj, e['i'], e['j'], e['d'] * 1.15)
+            # 中国的快车都是同一条线的大站车（广州 14/18/21 号线、深圳 11 号线），被跳过的站必须也在本线上；
+            # 否则只是快线在别的线路车站旁边经过（如深圳 11 号线车公庙—红树湾南），不算跳站
             near = [n for n in (path or [])[1:-1]
-                    if min((seg_dist(nodes[n]['ll'], a, b) for a, b in tracks[e['line']]), default=1e9) < 100]
+                    if min((seg_dist(nodes[n]['ll'], a, b) for a, b in tracks[e['line']]), default=1e9) < 100
+                    and (e['country'] != 'cn' or e['line'] in nodes[n]['lines'])]
             e['express'] = bool(near) and (e['a'], e['b']) not in NOT_SKIP and (e['b'], e['a']) not in NOT_SKIP
             e['skipped'] = near if e['express'] else []
         res[city] = {'nodes': nodes, 'idx': idx, 'edges': list(edges.values())}
@@ -259,7 +275,7 @@ def seg_dist(p, a, b):
 
 
 # 站间距全景页收录的完整线网（这些城市的地铁线路已全部采集）
-FULL_CITIES = [('北京', '北京'), ('上海', '上海'), ('東京', '东京'), ('New York', '纽约'), ('London', '伦敦')]
+FULL_CITIES = [('北京', '北京'), ('上海', '上海'), ('广州', '广州'), ('深圳', '深圳'), ('東京', '东京'), ('New York', '纽约'), ('London', '伦敦')]
 
 
 def spacing(geos, phys):

@@ -33,7 +33,7 @@
   }));
   document.getElementById('fetched').textContent = `共 ${C.reduce((s, c) => s + c.lines.length, 0)} 条线路、${C.reduce((s, c) => s + c.d.length, 0)} 段区间，数据抓取于 ${data.fetched}。`;
 
-  // ---------- 分布：五座城市的小倍数直方图 ----------
+  // ---------- 分布：七座城市的小倍数直方图 ----------
   const STEP = 200, MAX = 4000, NB = MAX / STEP + 1; // 最后一档是 ≥ 4 km
   const bins = C.map(c => {
     const b = new Array(NB).fill(0);
@@ -47,7 +47,7 @@
   function drawHist() {
     const W = inner(hist), LW = W < 560 ? 0 : 150, PW = W - LW, RH = 96, GAP = 26, AX = 28;
     const H = C.length * (RH + GAP) + AX;
-    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': '五座城市的站间距分布直方图，数值见下方表格' });
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': '七座城市的站间距分布直方图，数值见下方表格' });
     const bw = PW / NB, w = Math.min(24, bw - 2);
     const x = m => LW + (m / STEP) * bw;
     C.forEach((c, i) => {

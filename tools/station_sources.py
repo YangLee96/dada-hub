@@ -2,9 +2,10 @@
 """车站知识库的原始资料：OpenStreetMap 车站节点 + Wikidata 车站条目。
 
 输出：
-  research/subway/data/raw/osm-stations.json       五城全部地铁车站节点（名称、多语名、编号、Wikidata ID）
+  research/subway/data/raw/osm-stations.json       各城全部地铁车站节点（名称、多语名、编号、Wikidata ID）
   research/subway/data/raw/wikidata-stations.json  这些车站的 Wikidata 资料（中英日名称、开通日期、车站编号）
-用法：python3 tools/station_sources.py [--osm] [--wikidata]   （不带参数 = 两个都跑）
+用法：python3 tools/station_sources.py [--osm] [--wikidata] [城市 ...]   （不带参数 = 两个都跑、全部城市）
+      指定城市时只重抓这些城市的车站节点，其他城市保留原有数据；Wikidata 只补抓还没有的条目。
 数据：OSM © OpenStreetMap contributors（ODbL 1.0）；Wikidata（CC0）。
 """
 import json, os, sys, time, urllib.parse, urllib.request
@@ -19,6 +20,8 @@ SPARQL = 'https://query.wikidata.org/sparql'
 CITIES = {
     '北京': (39.4, 115.7, 40.6, 117.2),
     '上海': (30.6, 120.8, 31.9, 122.1),
+    '广州': (22.5, 112.9, 23.95, 114.1),
+    '深圳': (22.43, 113.68, 22.87, 114.62),
     '東京': (35.5, 139.4, 35.9, 140.1),
     'New York': (40.49, -74.27, 40.92, -73.68),
     'London': (51.38, -0.65, 51.75, 0.3),
@@ -41,9 +44,12 @@ def post(url, data, accept='application/json'):
     raise RuntimeError('failed ' + url)
 
 
-def osm():
-    out = {}
+def osm(only=None):
+    path = os.path.join(RAW, 'osm-stations.json')
+    out = json.load(open(path, encoding='utf-8'))['cities'] if only and os.path.exists(path) else {}
     for city, bb in CITIES.items():
+        if only and city not in only:
+            continue
         b = ','.join(map(str, bb))
         q = f'''[out:json][timeout:180];
 (
@@ -64,14 +70,17 @@ out center tags;'''
         print(city, len(rows), flush=True)
         time.sleep(5)
     os.makedirs(RAW, exist_ok=True)
+    out = {c: out[c] for c in CITIES if c in out}
     json.dump({'source': '© OpenStreetMap contributors (ODbL)', 'fetched': time.strftime('%Y-%m-%d'), 'cities': out},
-              open(os.path.join(RAW, 'osm-stations.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+              open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 
-def wikidata():
+def wikidata(incremental=False):
     src = json.load(open(os.path.join(RAW, 'osm-stations.json'), encoding='utf-8'))
+    path = os.path.join(RAW, 'wikidata-stations.json')
+    have = json.load(open(path, encoding='utf-8'))['items'] if incremental and os.path.exists(path) else {}
     qids = sorted({r['t']['wikidata'] for rows in src['cities'].values() for r in rows
-                   if r['t'].get('wikidata', '').startswith('Q')})
+                   if r['t'].get('wikidata', '').startswith('Q')} - set(have))
     print('wikidata ids', len(qids), flush=True)
     res = {}
     for i in range(0, len(qids), 200):
@@ -94,14 +103,15 @@ def wikidata():
                     d[k].add(v[:10] if k == 'opened' else v)
         print(f'  {min(i + 200, len(qids))}/{len(qids)}', flush=True)
         time.sleep(2)
-    out = {q: {k: sorted(v) for k, v in d.items() if v} for q, d in res.items()}
-    json.dump({'source': 'Wikidata (CC0)', 'fetched': time.strftime('%Y-%m-%d'), 'items': out},
-              open(os.path.join(RAW, 'wikidata-stations.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    out = {**have, **{q: {k: sorted(v) for k, v in d.items() if v} for q, d in res.items()}}
+    json.dump({'source': 'Wikidata (CC0)', 'fetched': time.strftime('%Y-%m-%d'), 'items': dict(sorted(out.items()))},
+              open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 
 if __name__ == '__main__':
-    args = set(sys.argv[1:])
-    if not args or '--osm' in args:
-        osm()
-    if not args or '--wikidata' in args:
-        wikidata()
+    flags = {a for a in sys.argv[1:] if a.startswith('--')}
+    only = [a for a in sys.argv[1:] if not a.startswith('--')]
+    if not flags or '--osm' in flags:
+        osm(only)
+    if not flags or '--wikidata' in flags:
+        wikidata(incremental=bool(only))

@@ -38,8 +38,8 @@ window.DADA = {
     },
     {
       id: 'subway-stations', cat: 'research', status: 'live', date: '2026-12-09',
-      title: '地铁车站知识库', sub: '地铁形态研究 · 五城车站',
-      desc: '北京、上海、东京、纽约、伦敦的全部地铁车站：经过的线路、前后站和站距、附近车站，以及每个站对到站识别有哪些难点。',
+      title: '地铁车站知识库', sub: '地铁形态研究 · 七城车站',
+      desc: '北京、上海、广州、深圳、东京、纽约、伦敦的全部地铁车站：经过的线路、前后站和站距、附近车站，以及每个站对到站识别有哪些难点。',
       tags: ['地铁', '车站', '到站识别', 'OpenStreetMap', 'Wikidata'],
       href: 'research/subway/stations.html'
     }

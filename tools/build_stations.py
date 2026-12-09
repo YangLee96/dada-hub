@@ -11,7 +11,7 @@ from collections import Counter
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SUB = os.path.join(ROOT, 'research', 'subway')
 OUT = os.path.join(SUB, 'data', 'stations')
-CODE = {'北京': 'bj', '上海': 'sh', '東京': 'tk', 'New York': 'ny', 'London': 'ln'}
+CODE = {'北京': 'bj', '上海': 'sh', '广州': 'gz', '深圳': 'sz', '東京': 'tk', 'New York': 'ny', 'London': 'ln'}
 # 东京只收东京 Metro / 都营的车站编号（JR、东武等其他公司的编号不要）
 TOKYO_CODE = re.compile(r'^(G|M|Mb|H|T|C|Y|Z|N|F|A|I|S|E)\d{2}$')
 # 「站」常常是站名的一部分（北京站、上海火车站），只有 Wikidata 的中文标签会多加一个「站」，单独去掉
@@ -29,7 +29,18 @@ def in_scope(city, t):
         return 'London Underground' in net or 'London Underground' in op
     if city == '東京':
         return any(x in net + op for x in ('東京地下鉄', '東京メトロ', '東京都交通局', '都営'))
+    if city in ('广州', '深圳'):
+        # 两城节点大多没有 network，只能靠运营方排除：有轨电车、云巴、磁浮、机场捷运、邻城地铁和港铁
+        other = ('有轨电车', '云巴', '磁浮', '捷运', '东莞', '港鐵', 'MTR') + (
+            ('深圳', 'Shenzhen', '佛山市地铁', '佛山地铁') if city == '广州' else ('广州',))
+        return (t.get('railway') == 'station' and t.get('station') != 'monorail'
+                and not any(x in net + op for x in other))
     return not net or '地铁' in net or '轨道交通' in net
+
+
+def natural(s):
+    """按自然顺序排线路名：2 号线排在 10 号线前面。"""
+    return [(0, int(x), '') if x.isdigit() else (1, 0, x) for x in re.split(r'(\d+)', s)]
 
 
 def clean(s, zh_label=False):
@@ -178,7 +189,7 @@ def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=())
         detail = {}
         for i, s in enumerate(st):
             flags = []
-            L = sorted(s['lines'], key=lambda k: geos[k]['label'])
+            L = sorted(s['lines'], key=lambda k: natural(geos[k]['label']))
             label = lambda k: geos[k]['label']
             # 线路拓扑
             for k in L:
@@ -226,7 +237,7 @@ def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=())
                 'wd': s['wd'], 'osm': s['osm'],
                 'nb': {k: sorted(({'id': st[v]['id'], 'n': on(v, k), 'd': x['d'], 'x': x['x']} for v, x in s['nb'].get(k, {}).items()),
                                  key=lambda y: (y['x'], y['d'])) for k in L},
-                'near': [{'id': st[j]['id'], 'n': st[j]['show'], 'd': d, 'l': sorted(st[j]['lines'], key=lambda k: geos[k]['label'])}
+                'near': [{'id': st[j]['id'], 'n': st[j]['show'], 'd': d, 'l': sorted(st[j]['lines'], key=lambda k: natural(geos[k]['label']))}
                          for d, j in near_all[:8] if d <= 1000],
                 'same': same, 'flags': flags, 'cases': cases,
             }

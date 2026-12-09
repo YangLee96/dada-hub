@@ -291,3 +291,6 @@ a.inline:hover { text-decoration: underline; }
 .st-bc-ends span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 42%; }
 .st-bc-ends span:nth-child(2) { flex: none; color: #48484a; }
 .st-bc-ends span:last-child { text-align: right; }
+
+/* 七城的城市标签在窄屏上会折成几行，胶囊底改成圆角矩形 */
+@media (max-width: 720px) { .tabs, .seg { border-radius: 20px; } }

@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>站间距全景 · 地铁形态研究 · DADA.YOU 创意台</title>
-<meta name="description" content="北京、上海、东京、纽约、伦敦五座城市的全部地铁线路：站间距分布，以及每条线的车站条形码。">
+<meta name="description" content="北京、上海、广州、深圳、东京、纽约、伦敦七座城市的全部地铁线路：站间距分布，以及每条线的车站条形码。">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css">
@@ -17,7 +17,7 @@
   <section class="page-h">
     <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › <a href="./">地铁形态研究</a> › 站间距全景</div>
     <h1 class="reveal">站间距<span class="grad">全景</span></h1>
-    <p class="reveal">北京、上海、东京、纽约、伦敦五座城市的全部地铁线路，按车站坐标算出每一段站间距。站距决定了两站之间最短要跑多久（T_min）、启停检测有多少时间可用，是 <a class="inline" href="form.html?id=S1">S1 超短区间</a> 和 <a class="inline" href="form.html?id=S2">S2 超长区间</a> 的全景版。</p>
+    <p class="reveal">北京、上海、广州、深圳、东京、纽约、伦敦七座城市的全部地铁线路，按车站坐标算出每一段站间距。站距决定了两站之间最短要跑多久（T_min）、启停检测有多少时间可用，是 <a class="inline" href="form.html?id=S1">S1 超短区间</a> 和 <a class="inline" href="form.html?id=S2">S2 超长区间</a> 的全景版。</p>
     <div class="stats sp-kpi reveal" id="kpi"></div>
   </section>
 
@@ -50,7 +50,7 @@
     <div class="sec-h reveal"><h2>怎么算的。</h2></div>
     <div class="method">
       <div class="panel reveal"><h3>收录范围</h3>
-        <p>五座城市按专题的收录口径取全部地铁线路：北京地铁、上海地铁、东京 Metro 和都营地铁、纽约地铁（含三条 S 穿梭线）、伦敦地铁。不含有轨电车、通勤铁路、新交通和机场捷运。</p>
+        <p>七座城市按专题的收录口径取全部地铁线路：北京地铁、上海地铁、广州地铁（含广佛线）、深圳地铁、东京 Metro 和都营地铁、纽约地铁（含三条 S 穿梭线）、伦敦地铁。不含有轨电车、通勤铁路、东京的新交通系统和机场捷运；上海浦江线和广州 APM 线也是胶轮自动导轨，但属于两市的地铁线网，照收。</p>
         <p id="fetched"></p></div>
       <div class="panel reveal"><h3>区间怎么算</h3>
         <p>距离是两站坐标之间的直线距离，实际轨道略长。多条线共用的区间只算一次；换乘站各线的站台坐标会先合并成同一个站。</p>
