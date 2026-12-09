@@ -221,6 +221,55 @@ def build(key):
     print('  校验（分钟）:', val)
 
 
+# 线路 key → 官网首末车表里的线路名
+BJ_NAMES = {
+    'cn-bj-1': '1号线八通线', 'cn-bj-2': '2号线', 'cn-bj-3': '3号线', 'cn-bj-4': '4号线大兴线', 'cn-bj-5': '5号线',
+    'cn-bj-6': '6号线', 'cn-bj-7': '7号线', 'cn-bj-8': '8号线', 'cn-bj-9': '9号线', 'cn-bj-10': '10号线',
+    'cn-bj-11': '11号线', 'cn-bj-12': '12号线', 'cn-bj-13': '13号线', 'cn-bj-14': '14号线', 'cn-bj-15': '15号线',
+    'cn-bj-16': '16号线', 'cn-bj-17': '17号线', 'cn-bj-18': '18号线', 'cn-bj-19': '19号线', 'cn-bj-air': '首都机场线',
+    'cn-bj-changping': '昌平线', 'cn-bj-fangshan': '房山线', 'cn-bj-pkx': '大兴机场线', 'cn-bj-s1': 'S1线',
+    'cn-bj-yanfang': '燕房线', 'cn-bj-yizhuang': '亦庄线',
+}
+# 推算时刻表的状态：有输出文件 → 完成；这里登记「数据不全」的线路和原因
+PARTIAL = {}
+
+
+def build_index():
+    """北京线网总览页用的汇总：research/subway/data/timetable/bj-index.json（全部来自官网首末车表 + OSM 走向）"""
+    FL = json.load(open(os.path.join(SRC, 'bjsubway-firstlast.json'), encoding='utf-8'))
+    fl = {l['lineName']: l for l in FL['lines']}
+    rows = []
+    for key, nm in BJ_NAMES.items():
+        geo = json.load(open(os.path.join(ROOT, 'research', 'subway', 'geo', key + '.json'), encoding='utf-8'))
+        l = fl[nm]
+        st = l['stations']
+        r0 = st[0]
+        firsts = [hm(x[k]) for x in st for k in ('upFirstTime', 'downFirstTime') if hm(x[k]) is not None]
+        lasts = [hm(x[k]) for x in st for k in ('upLastTime', 'downLastTime') if hm(x[k]) is not None]
+        half = sorted({h for k in ('upHalfDestName', 'downHalfDestName') for h in (r0[k] or '').split(',') if h})
+        loop = any(s[0] == s[-1] for s in geo['seq'])
+        tfile = os.path.join(OUT, key + '.json')
+        tt = json.load(open(tfile, encoding='utf-8')) if os.path.exists(tfile) else None
+        peak = None
+        if tt:
+            gaps = []
+            for dk in tt['days']['weekday']:
+                ts = sorted(x['t'] for x in tt['days']['weekday'][dk] if 420 <= x['t'] < 600)
+                gaps += [b - a for a, b in zip(ts, ts[1:])]
+            peak = min(gaps) if gaps else None
+        rows.append({
+            'key': key, 'name': nm, 'label': geo['label'], 'colour': '#' + l['lineRgbColor'], 'stations': len(st),
+            'ends': [r0['downDestName'] or geo['seq'][0][0], r0['upDestName'] or geo['seq'][0][-1]], 'loop': loop, 'variants': len(geo['seq']),
+            'first': min(firsts) if firsts else None, 'last': max(lasts) if lasts else None,
+            'half': half, 'peak_min': peak, 'peak_src': '苏州街站官方时刻表（工作日 7–10 点相邻两班）' if peak else None,
+            'status': 'done' if tt else ('partial' if key in PARTIAL else 'todo'), 'status_note': PARTIAL.get(key)})
+    out = {'source': FL['source'], 'accessed': FL['accessed'], 'lines': rows}
+    os.makedirs(OUT, exist_ok=True)
+    json.dump(out, open(os.path.join(OUT, 'bj-index.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('bj-index:', sum(r['status'] == 'done' for r in rows), '/', len(rows), '条线完成')
+
+
 if __name__ == '__main__':
     for k in sys.argv[1:] or ['cn-bj-10']:
         build(k)
+    build_index()

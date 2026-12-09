@@ -447,3 +447,27 @@ html { scroll-padding-top: 110px; }
   .ln-map .mapview { min-height: 340px; }
 }
 .st-ln-link { margin-left: auto; color: var(--link); font-size: 13.5px; white-space: nowrap; }
+
+/* ---------- 北京线网（beijing.html） ---------- */
+.bj-why { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.bj-why .panel { padding: 24px 26px; min-width: 0; }
+.bj-why h3 { margin: 0 0 8px; font-size: 19px; }
+.bj-why p { color: var(--sub); font-size: 15px; line-height: 1.6; margin: 0 0 12px; }
+.bj-why .lb { margin-right: 6px; }
+.bj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.bj-card { display: block; padding: 18px 20px; min-width: 0; border-top: 3px solid var(--lc); transition: transform .3s var(--ease), border-color .2s; }
+.bj-card:hover { transform: translateY(-2px); }
+.bj-card-h { display: flex; align-items: center; gap: 10px; }
+.bj-card-h i { width: 12px; height: 12px; border-radius: 50%; background: var(--lc); flex: none; }
+.bj-card-h b { font-size: 17px; }
+.bj-st { margin-left: auto; font-size: 12px; padding: 2px 9px; border-radius: 999px; color: var(--sub); background: rgba(255, 255, 255, .07); white-space: nowrap; }
+.bj-st.done { color: #30d158; background: rgba(48, 209, 88, .12); }
+.bj-st.partial { color: #ff9f0a; background: rgba(255, 159, 10, .12); }
+.bj-ends { color: var(--sub); font-size: 13.5px; margin: 6px 0 12px; overflow-wrap: anywhere; }
+.bj-card dl { margin: 0; display: grid; gap: 6px; }
+.bj-card dl > div { display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; }
+.bj-card dt { color: var(--mute); flex: none; }
+.bj-card dd { margin: 0; color: var(--text); text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.bj-card .mute { color: var(--mute); }
+.bj-note { color: var(--mute); font-size: 12.5px; margin: 10px 0 0; }
+@media (max-width: 720px) { .bj-why { grid-template-columns: minmax(0, 1fr); } }

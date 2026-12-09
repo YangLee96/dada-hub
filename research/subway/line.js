@@ -12,7 +12,12 @@
   try {
     geo = await fetch(`geo/${key}.json`).then(r => { if (!r.ok) throw 0; return r.json(); });
   } catch (e) { return fail('没有这条线路', ''); }
-  try { T = await fetch(`data/timetable/${key}.json`).then(r => (r.ok ? r.json() : null)); } catch (e) { T = null; }
+  // 先看总览索引：只有「完成」或「数据不全」的线路才有推算时刻表文件（避免无谓的 404）
+  try {
+    const idx = await fetch('data/timetable/bj-index.json').then(r => r.json());
+    const row = idx.lines.find(l => l.key === key);
+    if (row && row.status !== 'todo') T = await fetch(`data/timetable/${key}.json`).then(r => (r.ok ? r.json() : null));
+  } catch (e) { T = null; }
 
   const label = geo.label;
   const col = colour(T ? T.colour : geo.colour);
