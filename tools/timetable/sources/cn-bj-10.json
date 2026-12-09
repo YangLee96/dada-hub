@@ -179,7 +179,17 @@
     "url": "https://china.huanqiu.com/article/9CaKrnJNH8S",
     "note": "原链接 2026-12-10 访问时已 404，仅据搜索摘要"
    }
-  }
+  },
+  "checks": [
+   {
+    "station": "潘家园",
+    "dir": "inner",
+    "day": "weekday",
+    "image": "https://eos-beijing-2.cmecloud.cn/app-dtstatic/10号线-潘家园站-十里河站方向-工作日.jpg",
+    "result": "与官网潘家园站时刻表对比（5 点、22 点、23 点各班）：推算时刻普遍晚 1–2 分钟；终点标记（巴沟 / 成寿寺）的车次顺序一致。",
+    "accessed": "2026-12-10"
+   }
+  ]
  },
  "model": {
   "accel": 1.0,

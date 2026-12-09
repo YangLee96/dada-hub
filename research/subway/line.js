@@ -152,6 +152,7 @@
         <li><b>站间运行时间</b>：加速度、减速度 ${T.model.accel} m/s²，最高 ${T.model.vmax_kmh} km/h（官方最高速度本次没找到，用常见值），停站 ${T.dwell.normal_s} 秒、换乘站 ${T.dwell.interchange_s} 秒；再整体放大，使官网末班车在两站之间的时间对上（内环 ${esc(T.calib.inner.from)}→${esc(T.calib.inner.to)} ${T.calib.inner.official_min} 分，放大 ${T.calib.inner.scale} 倍；外环 ${esc(T.calib.outer.from)}→${esc(T.calib.outer.to)} ${T.calib.outer.official_min} 分，放大 ${T.calib.outer.scale} 倍）。环行一周约内环 ${T.calib.inner.loop_min} 分、外环 ${T.calib.outer.loop_min} 分。</li>
         <li><b>其他车站的时刻</b> = 参照站时刻 ± 推算的运行时间。当天第一圈的车次往回推到它出发的地方，只保留不早于该站官方首车的部分。图例没写终点的车次按继续环行处理；中途出入车辆段的位置没有公开，不画。</li>
         <li><b>和官方对比</b>：推算出的各站首车与官网首末车表平均差 ${T.validation.inner.first_train_mae_min} 分（内环）/ ${T.validation.outer.first_train_mae_min} 分（外环），最大 ${Math.max(T.validation.inner.first_train_max_min, T.validation.outer.first_train_max_min)} 分；按终点分的末班车平均差 ${T.validation.inner.last_by_terminus_mae_min} 分 / ${T.validation.outer.last_by_terminus_mae_min} 分。</li>
+        ${(T.facts.checks || []).map(c => `<li><b>抽查 ${esc(c.station)}站</b>：${esc(c.result)}（<a class="inline" href="${esc(c.image)}" target="_blank" rel="noopener noreferrer">官网时刻表 ↗</a>）</li>`).join('')}
       </ul></div>
     </div>
   </section>`;
