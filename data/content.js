@@ -12,7 +12,7 @@ window.DADA = {
       desc: '纯前端网页游戏，打开即玩。'
     },
     research: {
-      name: '研究', en: 'RESEARCH', color: 'cyan', href: 'research/', cover: 'research/subway/figures/cover.jpg',
+      name: '研究', en: 'RESEARCH', color: 'cyan', href: 'research/', cover: 'research/subway/figures/subway-cover.jpg',
       desc: '以专题的形式，把一个问题拆到底：形态分类、真实数据、可视化。'
     },
     study: {
@@ -33,7 +33,7 @@ window.DADA = {
       title: '地铁', sub: '形态分析 · 车站知识库 · 站间距',
       desc: '一个专题看懂地铁：15 种线路形态（环线、分叉、套索线、快慢车、超短区间……），配中国、日本、美国、英国的真实线路与地图；外加北上广深、15 座新一线城市和东京、纽约、伦敦共 22 城的全部车站和站间距。',
       tags: ['地铁', '线路形态', '车站', '站间距', 'OpenStreetMap', 'Wikidata', '中国', '日本', '美国', '英国'],
-      cover: 'research/subway/figures/cover.jpg',
+      cover: 'research/subway/figures/subway-cover.jpg',
       href: 'research/subway/'
     }
   ]

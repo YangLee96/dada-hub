@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>地铁专题封面</title>
+<!-- 地铁专题封面：抽象线网图，每条线画成专题里的一种形态。
+     渲染：node tools/figures/shoot.mjs file://…/cover.html out.png 1920 1080 1500 0，再转 JPG。 -->
+<style>
+  html, body { margin: 0; background: #000; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"
+     font-family="'PingFang SC','Hiragino Sans GB','Noto Sans SC',system-ui,sans-serif">
+  <defs>
+    <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.6" fill="#1c2230"/>
+    </pattern>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#2f6bff" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#2f6bff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="grad" x1="0" x2="1">
+      <stop offset="0" stop-color="#2997ff"/>
+      <stop offset=".5" stop-color="#bf5af2"/>
+      <stop offset="1" stop-color="#ff6b3d"/>
+    </linearGradient>
+    <!-- 普通车站：白点黑边；换乘站：大白点 -->
+    <symbol id="st" overflow="visible"><circle r="10" fill="#fff" stroke="#05070d" stroke-width="5"/></symbol>
+    <symbol id="ix" overflow="visible"><circle r="17" fill="#fff" stroke="#05070d" stroke-width="6"/></symbol>
+  </defs>
+
+  <rect width="1920" height="1080" fill="#05070d"/>
+  <rect width="1920" height="1080" fill="url(#dots)"/>
+  <circle cx="1340" cy="540" r="520" fill="url(#glow)"/>
+
+  <!-- ===== 线网 ===== -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 光晕 -->
+    <g stroke-width="44" stroke-opacity=".14">
+      <circle cx="1340" cy="540" r="220" stroke="#2997ff"/>
+      <path d="M900 540 H1340 L1560 320 H1840 M1340 540 L1560 760 H1840" stroke="#ff9f0a"/>
+      <path d="M880 190 H1050" stroke="#bf5af2"/><circle cx="1120" cy="190" r="70" stroke="#bf5af2"/>
+      <path d="M900 950 H1840" stroke="#30d5c8"/>
+      <path d="M1700 130 V320" stroke="#34c759"/>
+    </g>
+    <!-- T2 环线 -->
+    <circle cx="1340" cy="540" r="220" stroke="#2997ff" stroke-width="20"/>
+    <!-- T4 分叉：从西边进来，在环中心分成两支 -->
+    <path d="M900 540 H1340 L1560 320 H1840 M1340 540 L1560 760 H1840" stroke="#ff9f0a" stroke-width="20"/>
+    <!-- T7 套索：一条尾巴接一个环 -->
+    <path d="M880 190 H1050" stroke="#bf5af2" stroke-width="20"/>
+    <circle cx="1120" cy="190" r="70" stroke="#bf5af2" stroke-width="20"/>
+    <!-- T5 快慢车：慢车站站停，快车跨站（虚线弧） -->
+    <path d="M900 950 H1840" stroke="#30d5c8" stroke-width="20"/>
+    <path d="M1000 930 Q1200 800 1400 930" stroke="#30d5c8" stroke-width="7" stroke-dasharray="4 18"/>
+    <path d="M1400 930 Q1600 800 1800 930" stroke="#30d5c8" stroke-width="7" stroke-dasharray="4 18"/>
+    <!-- T8 穿梭线：两站一线，来回跑 -->
+    <path d="M1700 130 V320" stroke="#34c759" stroke-width="20"/>
+  </g>
+
+  <!-- 车站 -->
+  <g>
+    <!-- 环线车站 -->
+    <use href="#st" x="1340" y="320"/><use href="#st" x="1184.4" y="384.4"/>
+    <use href="#st" x="1184.4" y="695.6"/><use href="#st" x="1340" y="760"/><use href="#st" x="1560" y="540"/>
+    <!-- 分叉线车站 -->
+    <use href="#st" x="900" y="540"/><use href="#st" x="1010" y="540"/>
+    <use href="#st" x="1700" y="760"/><use href="#st" x="1840" y="760"/><use href="#st" x="1840" y="320"/>
+    <!-- 套索 -->
+    <use href="#st" x="880" y="190"/><use href="#st" x="965" y="190"/>
+    <use href="#st" x="1120" y="120"/><use href="#st" x="1190" y="190"/><use href="#st" x="1120" y="260"/>
+    <!-- 快慢车：A 到 E，快车只停 A、C、E -->
+    <use href="#st" x="1100" y="950"/><use href="#st" x="1300" y="950"/><use href="#st" x="1500" y="950"/><use href="#st" x="1700" y="950"/>
+    <!-- 穿梭线终点 -->
+    <use href="#st" x="1700" y="130"/>
+    <!-- 换乘站 -->
+    <use href="#ix" x="1120" y="540"/><use href="#ix" x="1340" y="540"/>
+    <use href="#ix" x="1495.6" y="384.4"/><use href="#ix" x="1495.6" y="695.6"/>
+    <use href="#ix" x="1700" y="320"/>
+    <use href="#ix" x="1000" y="950"/><use href="#ix" x="1400" y="950"/><use href="#ix" x="1800" y="950"/>
+  </g>
+
+  <!-- 形态标注 -->
+  <g font-size="30" font-weight="700" letter-spacing="1">
+    <g transform="translate(958 338)"><rect x="-8" y="-30" width="146" height="42" rx="12" fill="#2997ff" fill-opacity=".16"/><text fill="#5eb1ff">T2 环线</text></g>
+    <g transform="translate(1178 497)"><rect x="-8" y="-30" width="146" height="42" rx="12" fill="#ff9f0a" fill-opacity=".16"/><text fill="#ffb340">T4 分叉</text></g>
+    <g transform="translate(1214 120)"><rect x="-8" y="-30" width="176" height="42" rx="12" fill="#bf5af2" fill-opacity=".16"/><text fill="#d48cff">T7 套索线</text></g>
+    <g transform="translate(886 868)"><rect x="-8" y="-30" width="176" height="42" rx="12" fill="#30d5c8" fill-opacity=".16"/><text fill="#5ee6db">T5 快慢车</text></g>
+    <g transform="translate(1528 100)"><rect x="-8" y="-30" width="146" height="42" rx="12" fill="#34c759" fill-opacity=".16"/><text fill="#5fdc7f">T8 穿梭</text></g>
+  </g>
+
+  <!-- ===== 标题区 ===== -->
+  <text x="120" y="200" font-size="30" font-weight="600" letter-spacing="8" fill="#8e8e93">DADA.YOU · 研究专题</text>
+  <text x="108" y="500" font-size="300" font-weight="800" letter-spacing="-6" fill="#f5f5f7">地铁</text>
+  <rect x="124" y="548" width="420" height="10" rx="5" fill="url(#grad)"/>
+  <text x="120" y="640" font-size="46" font-weight="600" fill="#d1d1d6">线路的形状 · 车站 · 站间距 · 时刻表</text>
+
+  <g font-size="30" font-weight="600" fill="#f5f5f7">
+    <g transform="translate(120 740)"><rect width="250" height="64" rx="32" fill="#161a22" stroke="#2a3140" stroke-width="2"/><circle cx="34" cy="32" r="9" fill="#2997ff"/><text x="56" y="43">15 种形态</text></g>
+    <g transform="translate(390 740)"><rect width="290" height="64" rx="32" fill="#161a22" stroke="#2a3140" stroke-width="2"/><circle cx="34" cy="32" r="9" fill="#ff9f0a"/><text x="56" y="43">22 城全线网</text></g>
+    <g transform="translate(120 824)"><rect width="250" height="64" rx="32" fill="#161a22" stroke="#2a3140" stroke-width="2"/><circle cx="34" cy="32" r="9" fill="#bf5af2"/><text x="56" y="43">5,627 个站</text></g>
+    <g transform="translate(390 824)"><rect width="290" height="64" rx="32" fill="#161a22" stroke="#2a3140" stroke-width="2"/><circle cx="34" cy="32" r="9" fill="#34c759"/><text x="56" y="43">北京 · 纽约线网</text></g>
+  </g>
+
+  <text x="120" y="1000" font-size="24" fill="#636366">数据：OpenStreetMap · Wikidata · 北京地铁 · MTA</text>
+  <text x="1840" y="1040" font-size="24" fill="#48484a" text-anchor="end">lab.dada.you</text>
+</svg>
+</body>
+</html>
