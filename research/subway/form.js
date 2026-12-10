@@ -9,8 +9,16 @@
   ]);
   const forms = data.forms, f = forms.find(x => x.id === id);
   if (!f) {
-    // J4 列车分割 / 并合在收紧收录口径时整体移除（地铁里没有这种形态），旧链接给个说明
-    const gone = id === 'J4' ? '「J4 列车分割 / 并合」已从专题移除：它只出现在日本的私铁和 JR，专题现在只收地铁。' : '';
+    // 移除或改了编号的形态，旧链接给个说明
+    //   J4 列车分割 / 并合：收紧收录口径时移除（地铁里没有这种形态）
+    //   S5 制式差异、C1 宏站覆盖、C2 切换迟缓：专题只研究线路形态，车辆和信号覆盖不算；其余车站形态 C3–C6 改为 C1–C4
+    const GONE = {
+      J4: '「J4 列车分割 / 并合」已从专题移除：它只出现在日本的私铁和 JR，专题现在只收地铁。',
+      S5: '「S5 制式差异」已从专题移除：专题只研究线路形态，车辆制式（钢轮、胶轮、单轨、直线电机）不算。',
+      C5: '车站形态重新编号了，原来的「C5 归属缺失」现在是 <a class="inline" href="form.html?id=C3">C3</a>。',
+      C6: '车站形态重新编号了，原来的「C6 站名歧义」现在是 <a class="inline" href="form.html?id=C4">C4</a>。'
+    };
+    const gone = GONE[id] || '';
     root.innerHTML = `<section class="fhero"><h1>没有这个形态</h1><p class="lede">${gone}<a class="more" href="./">回到地铁专题 ›</a></p></section>`;
     return;
   }

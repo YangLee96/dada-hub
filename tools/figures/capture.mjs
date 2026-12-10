@@ -9,8 +9,9 @@ const fps = +fpsStr, P = +periodStr, N = Math.round(fps * P);
 mkdirSync(outDir, { recursive: true });
 const prof = outDir + '/../_chrome_profile_' + process.pid;
 const port = 9300 + (process.pid % 500);
-const chrome = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const proc = spawn(chrome, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`,
+// 默认用 macOS 上的 Chrome；其他系统用环境变量 CHROME 指定（root 下运行再加 CHROME_ARGS=--no-sandbox）
+const chrome = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const proc = spawn(chrome, [...(process.env.CHROME_ARGS || '').split(' ').filter(Boolean), '--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`,
   '--hide-scrollbars', `--window-size=${W},${H}`, '--force-device-scale-factor=1', '--no-first-run', 'about:blank'], { stdio: 'ignore' });
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));

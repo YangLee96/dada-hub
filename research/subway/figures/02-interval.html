@@ -16,7 +16,7 @@
 <body>
 <script>if (/[?&]capture/.test(location.search)) document.body.classList.add('mt-capture');</script>
 <div class="mt2-stage mt-stage">
-  <svg id="mt2-svg" viewBox="0 0 3840 2160" xmlns="http://www.w3.org/2000/svg" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',system-ui,sans-serif" role="img" aria-label="地铁区间形态 5 种：超短区间、超长区间、有站不停、有停无站、制式差异"></svg>
+  <svg id="mt2-svg" viewBox="0 0 3840 2160" xmlns="http://www.w3.org/2000/svg" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',system-ui,sans-serif" role="img" aria-label="地铁区间形态 4 种：超短区间、超长区间、有站不停、有停无站"></svg>
 </div>
 <script>
 (function () {
@@ -343,18 +343,18 @@ function build(K) {
 
   K.header({
     tag: '地铁形态图谱 · 第 2 层 / 共 3 层', meta: '决定「启停检测」与「最小运行时间」 · 示意图非实际比例',
-    title: '区间形态', titleNum: '5 种',
+    title: '区间形态', titleNum: '4 种',
     subtitle: '两站之间发生了什么？停一次车是否等于到一个站，A→B 最小运行时间（T_min）是否可靠',
     kpis: [
-      { n: '5 种', label: '区间形态', dark: true },
+      { n: '4 种', label: '区间形态', dark: true },
       { n: '2 种', label: '停车判断出错', color: A.red },
-      { n: '2 种', label: 'T_min 失准', color: A.orange },
-      { n: '1 种', label: '需按制式建模', color: A.purple }
+      { n: '2 种', label: 'T_min 失准', color: A.orange }
     ]
   });
 
   const PW = 1160, PH = 770, TY = 250;
-  const P = (i, cfg) => K.panel(Object.assign({ x: 120 + (i % 3) * (PW + 60), y: 340 + Math.floor(i / 3) * (PH + 40), w: PW, h: PH, chipsY: 625, painY: 705 }, cfg));
+  const PER = [3, 2]; // 每行几张卡片（不满一行时居中）
+  const P = (i, cfg) => { let r = 0, k = i; while (k >= PER[r]) { k -= PER[r]; r++; } const off = (3 - PER[r]) * (PW + 60) / 2; return K.panel(Object.assign({ x: 120 + off + k * (PW + 60), y: 340 + r * (PH + 40), w: PW, h: PH, chipsY: 625, painY: 705 }, cfg)); };
 
   // ---- 速度曲线 + 位置（同一条运行曲线驱动列车与图表）----
   function vshape(u, shape, acc) {
@@ -493,34 +493,6 @@ function build(K) {
     return runner(d, col, prof, xa, path);
   }
 
-  // S5 制式差异：加速度 / 振动信号
-  function S5(d, col) {
-    const rows = [
-      { y: 225, name: '钢轮地铁', note: '振动强', amp: 0.34, mag: 1.0 },
-      { y: 355, name: '磁浮', note: '几乎无振动', amp: 0.035, mag: 0.75 },
-      { y: 485, name: '胶轮 / 单轨', note: '振动中等', amp: 0.14, mag: 0.85 }
-    ];
-    const WX0 = 380, WX1 = 1060, WIN = 4, H = 46;
-    const freqs = [23, 31, 41, 53, 67, 83, 97, 113], ph = [0.3, 1.7, 2.9, 0.8, 4.1, 5.3, 2.2, 3.6];
-    const noise = t => freqs.reduce((a, f, i) => a + Math.sin(2 * Math.PI * f * t / PERIOD + ph[i]), 0) / 3;
-    const bump = (t, c, w) => { const u = (mod(t, PERIOD) - c) / w; return Math.abs(u) < 1 ? Math.cos(u * Math.PI / 2) ** 2 : 0; };
-    const moving = t => { const m = mod(t, PERIOD); return m > 1.2 && m < 6.6 ? 1 : 0.2; };
-    const sig = (t, r) => r.mag * (bump(t, 1.8, 0.7) - bump(t, 6.0, 0.7)) + r.amp * noise(t) * moving(t);
-    txt(d, WX1, 148, '加速度 / 振动信号 · 最近 4 秒', 24, C.mute, { a: 'end' });
-    const paths = rows.map(r => {
-      txt(d, 64, r.y + 2, r.name, 34, C.text, { w: 700 });
-      txt(d, 64, r.y + 42, r.note, 26, C.sub);
-      el('rect', { x: WX0 - 16, y: r.y - H - 18, width: WX1 - WX0 + 32, height: 2 * H + 36, rx: 16, fill: C.soft, stroke: C.faint, 'stroke-width': 2 }, d);
-      el('line', { x1: WX0, y1: r.y, x2: WX1, y2: r.y, stroke: C.line, 'stroke-width': 2, 'stroke-dasharray': '6 6' }, d);
-      return { r, p: el('polyline', { fill: 'none', stroke: col, 'stroke-width': 4, 'stroke-linejoin': 'round' }, d), c: el('circle', { r: 8, fill: col, stroke: C.card, 'stroke-width': 3 }, d) };
-    });
-    return t => paths.forEach(({ r, p, c }) => {
-      let s = '', last = 0;
-      for (let i = 0; i <= 170; i++) { const tt = t - WIN + WIN * i / 170; last = Math.max(-1.3, Math.min(1.3, sig(tt, r))); s += `${r2(WX0 + (WX1 - WX0) * i / 170)},${r2(r.y - last * H)} `; }
-      p.setAttribute('points', s); setA(c, { cx: WX1, cy: r2(r.y - last * H) });
-    });
-  }
-
   // 判定卡：提前报的触发条件
   function SUM(d, col) {
     const conds = ['① 候选唯一', '② 真停车', '③ 已过 T_min'];
@@ -539,8 +511,7 @@ function build(K) {
       ['S1', '超短区间', A.orange, 2, '③ 过早满足 → 刚起步就可能抢报'],
       ['S2', '超长区间', A.blue, 2, '③ 波动大 → T_min 只能取保守值'],
       ['S3', '有站不停', A.teal, 1, '② 不成立 → 小区命中也不能报'],
-      ['S4', '有停无站', A.red, 1, '② 被伪造 → 直接误报下一站'],
-      ['S5', '制式差异', A.purple, 1, '② 检测失真 → 阈值按制式标定']
+      ['S4', '有停无站', A.red, 1, '② 被伪造 → 直接误报下一站']
     ];
     const ry = 262, rh = 92;
     const hl = el('rect', { x: 52, y: ry, width: 1056, height: rh - 10, rx: 18, fill: col, 'fill-opacity': 0.126, stroke: col, 'stroke-opacity': 0.3, 'stroke-width': 2 }, d);
@@ -552,7 +523,7 @@ function build(K) {
       txt(d, 340, y + 12, r[4], 31, C.label);
     });
     return t => {
-      const i = Math.floor(mod(t, PERIOD) / 1.6);
+      const i = Math.floor(mod(t, PERIOD) / (PERIOD / rows.length));
       hl.setAttribute('y', ry + i * rh);
       boxes.forEach((b, j) => { const on = j === rows[i][3]; setA(b, { stroke: on ? C.warn : C.line, fill: on ? C.warnBg : C.card }); });
     };
@@ -563,7 +534,6 @@ function build(K) {
     { id: 'S2', title: '超长区间', sub: '> 4 km', pill: 'T_min 大且波动', color: A.blue, examples: ['北京大兴机场线', '武汉 2 号线过长江', '厦门 1 号线跨海'], pain: '中途长时间无信号 / 无切换，到站时间估计偏差大', b: S2 },
     { id: 'S3', title: '有站不停', sub: '越站 / 越行', pill: '命中 ≠ 停车', color: A.teal, examples: ['上海 16 号线大站车', '北京 1 号线临时封站'], pain: '小区命中了 B 但没有减速停车，此时不能报 B', b: S3 },
     { id: 'S4', title: '有停无站', sub: '区间临停', pill: '伪造的到站', color: A.red, examples: ['高峰行车密集', '前车占用 / 信号限速'], pain: '停车特征和到站几乎一样，若已过 T_min 会直接误报', b: S4 },
-    { id: 'S5', title: '制式差异', sub: '启停特征不同', pill: '需按制式建模', color: A.purple, examples: ['北京首都机场线', '北京 S1 线', '广州 APM', '重庆单轨'], pain: '加速度与振动特征不同，启停检测阈值要按制式单独标定', b: S5 },
     { id: '判定', title: '提前报的触发条件', sub: '三条同时成立', color: A.indigo, b: SUM }
   ];
   const ups = cfgs.map((c, i) => c.b(P(i, c), c.color));
@@ -571,7 +541,7 @@ function build(K) {
   K.conclusion({
     x: 120, y: 1955, w: 2560, h: 135, color: A.orange, lines: [
       [['核心结论：', 1], ['提前报的触发条件是 '], ['候选唯一 + 真停车 + 已过 T_min', 1], ['。'], ['S4 区间临停', 1], ['会伪造「真停车」，是最危险的误报来源；']],
-      [['S3 越站', 1], ['要求小区命中但未停车时不报；'], ['S1 / S2', 1], [' 让 T_min 过小或波动大，需同时记录波动范围；'], ['S5', 1], [' 需按制式标定启停阈值。']]
+      [['S3 越站', 1], ['要求小区命中但未停车时不报；'], ['S1 / S2', 1], [' 让 T_min 过小或波动大，需同时记录波动范围。']]
     ]
   });
   K.legend({

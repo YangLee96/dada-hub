@@ -2,8 +2,8 @@
 (function () {
   const FIGS = [
     ['01-topology', '01 线路拓扑', 'T1–T6：下一站候选集，列车演示方向、分叉、折返与跨站'],
-    ['02-interval', '02 区间形态', 'S1–S5：每张配同步速度曲线，最后一格是「提前报」触发条件'],
-    ['03-station-signal', '03 车站与信号', 'C1–C6：基站覆盖、小区切换时间轴、分层剖面、站名归一化']
+    ['02-interval', '02 区间形态', 'S1–S4：每张配同步速度曲线，最后一格是「提前报」触发条件'],
+    ['03-station-signal', '03 车站', 'C1–C4：枢纽多站、分层剖面、新站、站名归一化']
   ];
   const tabs = document.getElementById('tabs'), fig = document.getElementById('fig');
   if (!tabs || !fig) return;

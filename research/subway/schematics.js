@@ -13,17 +13,16 @@ window.SUBWAY_SCHEM = (function () {
     T5: () => ln('M20,35 H220') + ln('M20,80 H220', 'a2') + [20, 100, 220].map(x => st(x, 35, 1)).join('') + [20, 60, 100, 140, 180, 220].map(x => st(x, 80)).join('') +
       `<path d="M100,35 C130,8 190,8 220,35" class="d" fill="none"/>` + tx(160, 16, '跨站') + tx(10, 38, '快', 'end') + tx(10, 83, '慢', 'end'),
     T6: () => ln('M20,45 H220') + ln('M20,72 H140', 'y') + `<path d="M140,72 C158,72 158,52 140,52" class="y" fill="none"/>` + [20, 70, 140, 220].map((x, i) => st(x, 45, i === 0 || i === 3)).join('') + tx(140, 95, '小交路折返'),
+    T7: () => ln('M20,55 H125') + `<circle cx="167" cy="55" r="42" class="a" fill="none"/>` + st(20, 55, 1) + st(72, 55) + st(125, 55, 1) + [60, 120, 180, 240, 300].map(a => { const r = a * Math.PI / 180; return st(167 - 42 * Math.cos(r), 55 - 42 * Math.sin(r)); }).join('') + arr(167, 13, 0) + arr(167, 97, 180) + tx(72, 36, '交接站 · 经过两次'),
+    T8: () => ln('M55,55 H185') + st(55, 55, 1) + st(185, 55, 1) + `<rect x="105" y="47" width="30" height="16" rx="8" class="tr"/>` + arr(145, 55, 0) + arr(95, 55, 180) + tx(55, 85, '端点') + tx(185, 85, '端点') + tx(120, 33, '来回穿梭'),
     S1: () => ln('M30,85 H210', 'g') + `<path d="M30,85 L65,45 L100,85" class="a" fill="none"/>` + `<path d="M120,85 L140,55 H190 L210,85" class="g" fill="none"/>` + st(30, 85, 1) + st(100, 85, 1) + tx(65, 35, '< 500 m'),
     S2: () => ln('M20,85 H220', 'g') + `<path d="M20,85 L45,40 H195 L220,85" class="a" fill="none"/>` + st(20, 85, 1) + st(220, 85, 1) + tx(120, 30, '> 4 km · 中途无信号') + `<rect x="80" y="50" width="80" height="30" rx="6" class="dark"/>` + tx(120, 69, '隧道'),
     S3: () => ln('M20,55 H220') + `<circle cx="120" cy="55" r="7" class="dash"/>` + st(20, 55, 1) + st(220, 55, 1) + `<rect x="140" y="47" width="30" height="16" rx="8" class="tr"/>` + arr(178, 55, 0) + tx(120, 33, '经过 · 不停'),
     S4: () => ln('M20,55 H220') + st(20, 55, 1) + st(220, 55, 1) + `<rect x="105" y="47" width="30" height="16" rx="8" class="tr"/>` + `<rect x="112" y="25" width="5" height="12" class="af"/><rect x="123" y="25" width="5" height="12" class="af"/>` + tx(120, 85, '区间临停'),
-    S5: () => [[30, 'a', 8], [60, 'a2', 2], [88, 'g', 5]].map(([y, c, A]) => `<path d="${Array.from({ length: 41 }, (_, i) => `${i ? 'L' : 'M'}${20 + i * 5},${(y + Math.sin(i * 1.7) * A * (i % 3 ? 1 : .4)).toFixed(1)}`).join(' ')}" class="${c}" fill="none"/>`).join('') + tx(225, 33, '钢轮', 'end') + tx(225, 63, '磁浮', 'end') + tx(225, 103, '胶轮', 'end'),
-    C1: () => `<ellipse cx="120" cy="60" rx="100" ry="40" class="cov"/>` + ln('M15,60 H225') + [50, 120, 190].map(x => st(x, 60)).join('') + `<path d="M120,14 L114,34 M120,14 L126,34" class="w" fill="none"/>` + tx(120, 92, '一个小区 → 多个站'),
-    C2: () => `<rect x="20" y="40" width="200" height="34" rx="17" class="dark"/>` + ln('M30,57 H210') + st(40, 57, 1) + st(200, 57, 1) + `<path d="M40,20 L190,52" class="d" fill="none"/>` + tx(40, 15, 'A 小区') + tx(200, 95, '已到 B，仍连 A'),
-    C3: () => ln('M20,55 H220') + ln('M120,10 V100', 'a2') + ln('M40,95 L200,15', 'y') + `<rect x="106" y="41" width="28" height="28" rx="9" class="hub"/>` + tx(165, 100, '同一小区 · 多线'),
-    C4: () => `<path d="M30,20 H210" class="g"/>` + ln('M40,55 H200') + ln('M40,88 H200', 'a2') + st(120, 55) + st(120, 88) + tx(25, 24, '地面', 'start') + tx(205, 58, '-1', 'start') + tx(205, 91, '-2', 'start'),
-    C5: () => ln('M20,55 H220') + st(20, 55, 1) + st(220, 55, 1) + `<circle cx="120" cy="55" r="8" class="dash"/>` + tx(120, 35, '新站 ?') + `<path d="M120,70 C150,95 190,90 215,65" class="d" fill="none"/>` + tx(170, 104, '错归为下一站'),
-    C6: () => ln('M20,40 H220') + ln('M20,80 H220', 'a2') + st(80, 40, 1) + st(160, 80, 1) + tx(80, 25, '「浅草」') + tx(160, 104, '「浅草」') + `<path d="M85,47 L155,73" class="d" fill="none"/>`
+    C1: () => ln('M20,55 H220') + ln('M120,10 V100', 'a2') + ln('M40,95 L200,15', 'y') + `<rect x="106" y="41" width="28" height="28" rx="9" class="hub"/>` + tx(165, 100, '同一小区 · 多线'),
+    C2: () => `<path d="M30,20 H210" class="g"/>` + ln('M40,55 H200') + ln('M40,88 H200', 'a2') + st(120, 55) + st(120, 88) + tx(25, 24, '地面', 'start') + tx(205, 58, '-1', 'start') + tx(205, 91, '-2', 'start'),
+    C3: () => ln('M20,55 H220') + st(20, 55, 1) + st(220, 55, 1) + `<circle cx="120" cy="55" r="8" class="dash"/>` + tx(120, 35, '新站 ?') + `<path d="M120,70 C150,95 190,90 215,65" class="d" fill="none"/>` + tx(170, 104, '错归为下一站'),
+    C4: () => ln('M20,40 H220') + ln('M20,80 H220', 'a2') + st(80, 40, 1) + st(160, 80, 1) + tx(80, 25, '「浅草」') + tx(160, 104, '「浅草」') + `<path d="M85,47 L155,73" class="d" fill="none"/>`
   };
   function svg(id, cls) {
     const f = D[id];

@@ -31,7 +31,7 @@ window.DADA = {
     {
       id: 'subway', cat: 'research', status: 'live', date: '2026-12-10',
       title: '地铁', sub: '形态分析 · 车站知识库 · 站间距',
-      desc: '一个专题看懂地铁：17 种会让到站识别出错的线路形态，配中国、日本、美国、英国的真实线路与地图；外加北上广深、15 座新一线城市和东京、纽约、伦敦共 22 城的全部车站和站间距。',
+      desc: '一个专题看懂地铁：16 种会让到站识别出错的线路形态，配中国、日本、美国、英国的真实线路与地图；外加北上广深、15 座新一线城市和东京、纽约、伦敦共 22 城的全部车站和站间距。',
       tags: ['地铁', '到站识别', '车站', '站间距', 'OpenStreetMap', 'Wikidata', '中国', '日本', '美国', '英国'],
       cover: 'research/subway/figures/cover.jpg',
       href: 'research/subway/'
