@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css">
-<link rel="stylesheet" href="subway.css?v=24">
+<link rel="stylesheet" href="subway.css?v=27">
 </head>
 <body data-root="../../" data-page="subway">
 <nav class="snav" aria-label="地铁专题"><div class="wrap"><a class="snav-t" href="./">地铁</a><div class="snav-l"><a href="./">概览</a><a href="./#catalog">形态分析</a><a href="stations.html">车站知识库</a><a href="spacing.html">站间距</a><a href="beijing.html" class="on" aria-current="page">北京线网</a><a href="newyork.html">纽约线网</a></div></div></nav>
@@ -25,10 +25,10 @@
   <section class="sec" id="why">
     <div class="sec-h reveal"><h2>为什么说北京复杂。</h2><span class="crumb">每一点都对应专题里的一种形态</span></div>
     <div class="bj-why reveal">
-      <div class="panel"><h3>两条线并成一条跑</h3><p>官网把「1号线八通线」「4号线大兴线」各当作一条线公布首末车：列车从一段直接开进另一段，乘客不用换乘。同一张表里还有中途终到的车次（1 号线八通线在四惠东、古城，4 号线大兴线在公益西桥）。</p><a class="lb" href="form.html?id=T6">T6 大小交路</a> <a class="lb" href="form.html?id=T1">T1 线性链</a></div>
+      <div class="panel"><h3>两条线并成一条跑</h3><p>官网把「1号线八通线」「4号线大兴线」各当作一条线公布首末车：列车从一段直接开进另一段，乘客不用换乘。同一张表里还有中途终到的车次（1 号线八通线在四惠东、古城，4 号线大兴线在公益西桥）。</p><a class="lb" href="form.html?id=T6">T6 大小交路</a> <a class="lb" href="form.html?id=T1">T1 线性链</a> <a class="more" href="schedule.html?id=cn-bj-1">1 号线八通线推算时刻表 ›</a></div>
       <div class="panel"><h3>两条环线</h3><p>2 号线和 10 号线都是双向环线，没有终点站，官网用「开往某站方向」来区分内外环。10 号线 45 站，环行一周约 105 分钟（按官网末班车推算）。</p><a class="lb" href="form.html?id=T2">T2 双向环线</a> <a class="more" href="line.html?id=cn-bj-10">10 号线推算时刻表 ›</a></div>
       <div class="panel"><h3>机场线</h3><p>首都机场线在机场一端是单向绕行：官网首末车表里，3 号航站楼两个方向的首末车时刻完全相同（6:22 / 22:52），2 号航站楼只有开往北新桥的车。大兴机场线只有 3 站，草桥—大兴新城、大兴新城—大兴机场按 OSM 坐标直线分别约 12.5 km、25.0 km，都是超长区间。</p><a class="lb" href="form.html?id=T3">T3 单向环</a> <a class="lb" href="form.html?id=S2">S2 超长区间</a></div>
-      <div class="panel"><h3>中途终到的车次</h3><p>官网首末车表里，有「分段终点」末车的线路就有中途终到的车：<span id="halfLines">…</span>。10 号线苏州街站的时刻表还逐班标出了终点。</p><a class="lb" href="form.html?id=T6">T6 大小交路</a></div>
+      <div class="panel"><h3>中途终到的车次</h3><p>官网首末车表里，有「分段终点」末车的线路就有中途终到的车：<span id="halfLines">…</span>。车站时刻表的图例还逐班标出了始发站和终点站：10 号线苏州街站、15 号线望京东站、1 号线王府井站都是这样。</p><a class="lb" href="form.html?id=T6">T6 大小交路</a> <a class="more" href="schedule.html?id=cn-bj-15">15 号线推算时刻表 ›</a></div>
     </div>
   </section>
 
@@ -43,16 +43,16 @@
       <div class="panel reveal"><h3>官方数据</h3>
         <p>首末车：<a class="inline" href="https://www.bjsubway.com/station/smcsj/" target="_blank" rel="noopener noreferrer">北京地铁官网「首末车时间」↗</a>（全部线路，含京港地铁运营的 4 号线大兴线、14、16、17、19 号线）。站间距离：<a class="inline" href="https://www.bjsubway.com/station/zjgls/" target="_blank" rel="noopener noreferrer">官网「站间公里数」↗</a>。每班车：官网车站页的「列车时刻表」图片。<span id="acc"></span></p></div>
       <div class="panel reveal"><h3>推算时刻表的口径</h3>
-        <p>只有一个车站的每班车是官方的（官网时刻表），其他车站按站间距离推算运行时间，并用官网末班车校准。查不到的数字写「未公开」，不估。地图类 App 的数据不用。</p></div>
+        <p>参照站（直线线路还有一两个补充站）的每班车是官方的（官网车站时刻表），其他车站按站间距离推算运行时间，并用官网末班车校准、官网首末车检验。查不到的数字写「未公开」，不估。地图类 App 的数据不用。</p></div>
       <div class="panel reveal"><h3>状态</h3>
-        <p><b>完成</b>：有推算时刻表和运行图。<b>数据不全</b>：做了但缺关键官方数据。<b>未开始</b>：只有官网首末车和线路走向。</p></div>
+        <p><b>完成</b>：有推算时刻表和运行图。<b>数据不全</b>：做了但缺关键官方数据。<b>缺官方时刻表</b>：找不到能当参照站的官方车站时刻表，没法推算。<b>未开始</b>：只有官网首末车和线路走向。</p></div>
     </div>
   </section>
 </main>
 <script src="../../data/content.js"></script>
 <script src="../../assets/site.js"></script>
 <script src="../../assets/field.js"></script>
-<script src="stations-lib.js?v=23b"></script>
-<script src="beijing.js?v=23b"></script>
+<script src="stations-lib.js?v=26"></script>
+<script src="beijing.js?v=26"></script>
 </body>
 </html>

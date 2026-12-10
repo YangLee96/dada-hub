@@ -8,7 +8,7 @@
     return;
   }
   const hm = m => (m == null ? '未公开' : `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')}`);
-  const ST_N = { done: '完成', partial: '数据不全', todo: '未开始' };
+  const ST_N = { done: '完成', partial: '数据不全', blocked: '缺官方时刻表', todo: '未开始' };
   const done = D.lines.filter(l => l.status === 'done').length;
   document.getElementById('bjstats').innerHTML = [
     [D.lines.length, '条线路'], [D.lines.reduce((s, l) => s + l.stations, 0), '个车站（按线路计，换乘站重复计）'], [`${done} / ${D.lines.length}`, '推算时刻表完成']
@@ -24,14 +24,14 @@
   };
   grid.innerHTML = D.lines.map(l => {
     const [tn, fid] = topo(l);
-    return `<a class="panel bj-card" href="line.html?id=${encodeURIComponent(l.key)}" style="--lc:${colour(l.colour)}">
+    return `<a class="panel bj-card" href="${l.page === 'schedule' ? 'schedule' : 'line'}.html?id=${encodeURIComponent(l.key)}" style="--lc:${colour(l.colour)}">
       <div class="bj-card-h"><i></i><b>${esc(l.name)}</b><span class="bj-st ${l.status}">${ST_N[l.status]}</span></div>
       <div class="bj-ends">${l.loop ? '环线' : `${esc(l.ends[0])} ⇄ ${esc(l.ends[1])}`} · ${l.stations} 站</div>
       <dl>
         <div><dt>形态</dt><dd>${esc(tn)} <span class="mute">${fid}</span></dd></div>
         <div><dt>中途终到</dt><dd>${l.half.length ? esc(l.half.join('、')) : '<span class="mute">官网表里没有</span>'}</dd></div>
         <div><dt>首车 / 全程末车</dt><dd>${hm(l.first)} / ${hm(l.last)}</dd></div>
-        <div><dt>高峰最短间隔</dt><dd>${l.peak_min ? `${l.peak_min} 分` : `<span class="mute">${l.status === 'todo' ? '还没查' : '未公开'}</span>`}</dd></div>
+        <div><dt>高峰最短间隔</dt><dd>${l.peak_min ? `${l.peak_min} 分` : `<span class="mute">${l.status === 'todo' || l.status === 'blocked' ? '还没查' : '未公开'}</span>`}</dd></div>
       </dl>
       ${l.status_note ? `<p class="bj-note">${esc(l.status_note)}</p>` : ''}
     </a>`;

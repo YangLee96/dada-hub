@@ -16,7 +16,15 @@
   try {
     const idx = await fetch('data/timetable/bj-index.json').then(r => r.json());
     const row = idx.lines.find(l => l.key === key);
-    if (row && row.status !== 'todo') T = await fetch(`data/timetable/${key}.json`).then(r => (r.ok ? r.json() : null));
+    // 直线线路的推算时刻表和纽约一样是「每班车」格式，在 schedule.html 里画
+    if (row && row.page === 'schedule') {
+      const u = new URLSearchParams({ id: key });
+      if (q.get('st')) u.set('st', q.get('st'));
+      if (['weekday', 'weekend'].includes(q.get('day'))) u.set('day', q.get('day'));
+      location.replace(`schedule.html?${u}`);
+      return;
+    }
+    if (row && (row.status === 'done' || row.status === 'partial')) T = await fetch(`data/timetable/${key}.json`).then(r => (r.ok ? r.json() : null));
   } catch (e) { T = null; }
 
   const label = geo.label;

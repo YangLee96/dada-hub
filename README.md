@@ -55,7 +55,7 @@ research/subway/        地铁专题（每页顶部有子导航：概览 / 形�
   spacing.html          站间距全景：各城市站距对比、分布 + 线路条形码
   stations.html         车站知识库：搜索
   station.html?id=…     车站页（一个模板渲染全部车站）
-  beijing.html          北京线网：26 条线一览；line.html?id=cn-bj-10 推算时刻表
+  beijing.html          北京线网：26 条线一览；推算时刻表：环线 line.html?id=cn-bj-10，直线 schedule.html?id=cn-bj-15、cn-bj-1
   newyork.html          纽约线网：25 条线一览；schedule.html?id=us-ny-a 官方时刻表线路页
   data/timetable/       时刻表数据（脚本生成）：北京 tools/timetable/build.py，纽约 tools/timetable/gtfs_nyc.py
   data/forms.json       形态讲解与案例
@@ -111,6 +111,22 @@ assets/                 公共样式、页面脚本、背景动画、第三方�
 python3 tools/station_sources.py
 ```
 
+## 做 / 更新北京推算时刻表
+
+每条线一个出处文件 `tools/timetable/sources/<key>.json`，里面是人工从北京地铁官网车站页「列车时刻表」图片转录的每班车（参照站，直线线路还可以加一两个补充站）、图例含义和图片地址。图片地址的格式是：
+
+```
+https://eos-beijing-2.cmecloud.cn/app-dtstatic/<线名>-<站名>站-<方向终点站>站方向-<工作日|双休日>.jpg
+```
+
+转录格式是每小时一行，`6: 02r 05 08 48Br`：两位分钟，后面的大写字母是实心圆点颜色（图例「列车终点站为某站」），小写字母是空心圈颜色（图例「某站始发空车」），字母含义写在 `legend` 里。然后：
+
+```bash
+python3 tools/timetable/build.py cn-bj-15     # 加 TT_DEBUG=1 列出补充站和参照站对不上的车次
+```
+
+脚本用官网首末车表（`bjsubway-firstlast.json`）和站间公里数（`bjsubway-distances.json`）推算其他车站，并打印和官网首末车的对比。补充站的车次先和参照站推出来的车次一一对齐（两张表共有的图例标记要一致），对上的用官方时刻校正，对不上的补成新车次或截短。和其他车站对不上、像是另一版运行图的表放进 `rejected`，写明原因。4 号线大兴线（京港地铁）在这个图片库里没有时刻表，记在 `build.py` 的 `BLOCKED` 里。
+
 ## 更新纽约时刻表
 
 MTA 每个季度左右换一次排班。下载官方静态 GTFS（<https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip>，入口 <https://www.mta.info/developers>），解压到仓库外的任意目录，然后：
@@ -131,6 +147,7 @@ python3 tools/timetable/gtfs_nyc.py /path/to/gtfs_subway
 
 - **线路和车站数据**：© [OpenStreetMap](https://www.openstreetmap.org/copyright) 贡献者，按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 授权。`research/subway/geo/` 和 `research/subway/data/computed.json` 由这些数据整理和计算得出，同样按 ODbL 1.0 提供。
 - **地图瓦片**：© OpenStreetMap 贡献者。
+- **北京首末车、站间距离、车站时刻表**：[北京地铁官网](https://www.bjsubway.com/)；推算时刻表由这些官方数字推算得出，页面上标明「推算」。
 - **纽约时刻表**：MTA New York City Transit 官方静态 GTFS，按 [MTA 开发者数据条款](https://www.mta.info/developers/terms-and-conditions) 使用。
 - **线路编号查询**：[Wikidata](https://www.wikidata.org/)（CC0）。
 - **地图库**：[Leaflet](https://leafletjs.com/) 1.9.4，BSD 2-Clause 许可，随附在 `assets/vendor/leaflet/`，许可证原文见同目录的 `LICENSE`。
