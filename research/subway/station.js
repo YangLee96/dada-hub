@@ -51,7 +51,7 @@
     const rows = nb.map(x => `<li>${link(x.id, x.n)}<span class="d">${dist(x.d)}</span>${x.x ? '<span class="tag">快车直达，中间站不停</span>' : ''}</li>`).join('');
     const end = nb.length === 1 ? '<span class="tag">终点站</span>' : local.length >= 3 ? '<span class="tag">多个方向</span>' : '';
     return `<div class="panel st-line" data-k="${esc(k)}">
-      <div class="st-line-h">${badge(label(k), LM[k].colour)}<span class="full">${esc(label(k))}</span>${end}${code === 'bj' ? `<a class="st-ln-link" href="line.html?id=${encodeURIComponent(k)}&amp;st=${encodeURIComponent(s.n)}">${TIMETABLE.includes(k) ? '推算时刻表' : '线路页'} ›</a>` : ''}</div>
+      <div class="st-line-h">${badge(label(k), LM[k].colour)}<span class="full">${esc(label(k))}</span>${end}${code === 'bj' ? `<a class="st-ln-link" href="line.html?id=${encodeURIComponent(k)}&amp;st=${encodeURIComponent(s.n)}">${TIMETABLE.includes(k) ? '推算时刻表' : '线路页'} ›</a>` : code === 'ny' ? `<a class="st-ln-link" href="schedule.html?id=${encodeURIComponent(k)}&amp;sid=${encodeURIComponent(id)}">官方时刻表 ›</a>` : ''}</div>
       <ul class="st-nb">${rows || '<li class="mute">这条线的数据里没有前后站</li>'}</ul>
       <div class="st-bc" data-k="${esc(k)}"></div>
     </div>`;

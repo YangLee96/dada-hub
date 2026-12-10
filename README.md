@@ -19,6 +19,7 @@
 - **72 个真实案例**，来自中国、日本、美国、英国，每个案例配一张真实线路地图。只收地铁，不收 JR、私铁、国铁等通勤铁路
 - 线路走向和车站来自 OpenStreetMap，共 **290 条线路**；最短和最长站间距由脚本算出
 - **站间距全景**：北京、上海、广州、深圳和 15 座新一线城市，加上东京、纽约、伦敦的全部地铁线路，各城市站距对比、分布和每条线的车站条形码
+- **纽约线网**：MTA 官方排班数据（GTFS）里纽约地铁 25 条线的每一班车：运行图、各站发车时刻、逐小时间隔，工作日 / 周六 / 周日三套
 - **车站知识库**：这 22 座城市约 5600 个地铁站，可用中文（简繁）、日文、英文搜索；每个站有经过的线路、前后站和站距、附近车站，以及对到站识别的难点
 
 ![地铁专题首页](docs/screenshots/subway.png)
@@ -54,6 +55,9 @@ research/subway/        地铁专题（每页顶部有子导航：概览 / 形�
   spacing.html          站间距全景：各城市站距对比、分布 + 线路条形码
   stations.html         车站知识库：搜索
   station.html?id=…     车站页（一个模板渲染全部车站）
+  beijing.html          北京线网：26 条线一览；line.html?id=cn-bj-10 推算时刻表
+  newyork.html          纽约线网：25 条线一览；schedule.html?id=us-ny-a 官方时刻表线路页
+  data/timetable/       时刻表数据（脚本生成）：北京 tools/timetable/build.py，纽约 tools/timetable/gtfs_nyc.py
   data/forms.json       形态讲解与案例
   data/computed.json    脚本算出的最短 / 最长站间距案例
   data/spacing.json     站间距全景页的数据（脚本生成）
@@ -107,6 +111,16 @@ assets/                 公共样式、页面脚本、背景动画、第三方�
 python3 tools/station_sources.py
 ```
 
+## 更新纽约时刻表
+
+MTA 每个季度左右换一次排班。下载官方静态 GTFS（<https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip>，入口 <https://www.mta.info/developers>），解压到仓库外的任意目录，然后：
+
+```bash
+python3 tools/timetable/gtfs_nyc.py /path/to/gtfs_subway
+```
+
+压缩包不放进仓库。输出里会写明 GTFS 版本和适用日期。
+
 ## 页面约定
 
 - 每个页面都带 Content-Security-Policy，只允许加载本站自己的脚本、样式和图片；地图页额外放行 OpenStreetMap 瓦片和 Google 地图对照。
@@ -117,6 +131,7 @@ python3 tools/station_sources.py
 
 - **线路和车站数据**：© [OpenStreetMap](https://www.openstreetmap.org/copyright) 贡献者，按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 授权。`research/subway/geo/` 和 `research/subway/data/computed.json` 由这些数据整理和计算得出，同样按 ODbL 1.0 提供。
 - **地图瓦片**：© OpenStreetMap 贡献者。
+- **纽约时刻表**：MTA New York City Transit 官方静态 GTFS，按 [MTA 开发者数据条款](https://www.mta.info/developers/terms-and-conditions) 使用。
 - **线路编号查询**：[Wikidata](https://www.wikidata.org/)（CC0）。
 - **地图库**：[Leaflet](https://leafletjs.com/) 1.9.4，BSD 2-Clause 许可，随附在 `assets/vendor/leaflet/`，许可证原文见同目录的 `LICENSE`。
 

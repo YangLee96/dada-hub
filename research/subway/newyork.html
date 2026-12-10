@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>纽约线网 · 地铁 · DADA.YOU 创意台</title>
+<meta name="description" content="纽约地铁 25 条线路一览：MTA 官方排班数据里的每一班车，首末班、高峰 / 平峰 / 深夜间隔、通宵运营和快慢车，每条线都有运行图和各站发车时刻。">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css">
+<link rel="stylesheet" href="subway.css?v=24">
+</head>
+<body data-root="../../" data-page="subway">
+<nav class="snav" aria-label="地铁专题"><div class="wrap"><a class="snav-t" href="./">地铁</a><div class="snav-l"><a href="./">概览</a><a href="./#catalog">形态分析</a><a href="stations.html">车站知识库</a><a href="spacing.html">站间距</a><a href="beijing.html">北京线网</a><a href="newyork.html" class="on" aria-current="page">纽约线网</a></div></div></nav>
+<main class="wrap c-cyan">
+  <section class="page-h">
+    <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › <a href="./">地铁</a> › 纽约线网</div>
+    <h1 class="reveal">纽约<span class="grad">线网</span></h1>
+    <p class="reveal">纽约地铁每一班车的时刻都是公开的：MTA 发布完整的排班数据（GTFS）。所以这里不用推算，每条线、每个车站、每一班车都是官方时刻。</p>
+    <div class="stats reveal" id="nystats"></div>
+  </section>
+
+  <section class="sec" id="why">
+    <div class="sec-h reveal"><h2>纽约和北京哪里不一样。</h2><span class="crumb">每一点都对应专题里的一种形态</span></div>
+    <div class="bj-why reveal">
+      <div class="panel"><h3>通宵运营</h3><p>纽约地铁 24 小时不停。深夜间隔大多拉长到 20 分钟，部分线路停驶或改成慢车（例如深夜 A 线走慢车站、B 线和 W 线不开）。凌晨的车次算在前一天的排班里。</p></div>
+      <div class="panel"><h3>快慢车</h3><p>很多干线是四条轨道：快车跳站、慢车站站停，同一个站台上来的车下一站可能完全不同。6、7、F 线还有单独编号的快车（6X、7X、FX），运行图上用虚线画。</p><a class="lb" href="form.html?id=T5">T5 快慢车</a></div>
+      <div class="panel"><h3>一个字母，好几个终点</h3><p>A 线南端分成三支：Far Rockaway、Lefferts Blvd，高峰时还有开到 Rockaway Park 的车。同一个方向的列车要看终点才知道去哪。</p><a class="lb" href="form.html?id=T4">T4 分叉</a></div>
+      <div class="panel"><h3>工作日才有的线</h3><p>B、W 线只在工作日开，Z 线只在高峰开几班（和 J 线跳站配合）。<span id="partLines"></span></p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="lines">
+    <div class="sec-h reveal"><h2>每条线。</h2><span class="crumb">间隔是该线班次最多的车站在各时段的间隔中位数，两个方向合计</span></div>
+    <div class="bj-grid" id="nygrid"></div>
+  </section>
+
+  <section class="sec" id="src">
+    <div class="sec-h reveal"><h2>数据。</h2></div>
+    <div class="method">
+      <div class="panel reveal"><h3>官方排班</h3><p id="srcp">MTA 官方静态 GTFS。</p></div>
+      <div class="panel reveal"><h3>口径</h3><p>工作日 / 周六 / 周日三套排班，节假日 MTA 会改用周六或周日排班。只有计划排班，不含实时到站和临时施工改线。Staten Island Railway 不是地铁，没有收。</p></div>
+      <div class="panel reveal"><h3>和北京的区别</h3><p>北京地铁只公开首末车和个别车站的时刻表图片，所以<a class="inline" href="beijing.html">北京线网</a>的时刻表是推算的；纽约是逐班官方数据。</p></div>
+    </div>
+  </section>
+</main>
+<script src="../../data/content.js"></script>
+<script src="../../assets/site.js"></script>
+<script src="../../assets/field.js"></script>
+<script src="stations-lib.js?v=23b"></script>
+<script src="newyork.js?v=1"></script>
+</body>
+</html>
