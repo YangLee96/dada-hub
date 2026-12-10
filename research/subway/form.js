@@ -37,7 +37,7 @@
   root.innerHTML = `
   <section class="fhero">
     <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › <a href="./">地铁</a> › <a href="./#catalog">形态分析</a> › ${esc(f.id)}</div>
-    <span class="kicker reveal">${esc(layer.name)} · 破坏「${esc(layer.breaks)}」</span>
+    <span class="kicker reveal">${esc(layer.name)} · ${esc(layer.title)}</span>
     <h1 class="reveal"><span class="fid">${esc(f.id)}</span>${esc(f.name)}</h1>
     <div class="alias reveal">${esc(f.alias)}</div>
     <p class="lede reveal">${esc(f.summary)}</p>
@@ -46,10 +46,6 @@
     <div class="explain">
       <div class="panel reveal"><div class="schem-lg">${SUBWAY_SCHEM.svg(f.id)}</div></div>
       <div class="panel reveal"><h3>是什么</h3><p>${esc(f.what)}</p></div>
-    </div>
-    <div class="duo">
-      <div class="panel reveal"><h3>对到站识别的影响</h3><ul class="bul bad">${f.impact.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-      <div class="panel reveal"><h3>识别对策</h3><ul class="bul good">${f.strategy.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
     </div>
   </section>
   <section class="sec" id="cases">

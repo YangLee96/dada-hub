@@ -37,10 +37,10 @@
     [nearest ? dist(nearest.d) : '> 1 km', nearest ? '到最近的车站（' + nearest.n + '）' : '到最近的车站']
   ].filter(Boolean);
 
-  // ---------- 识别视角 ----------
+  // ---------- 形态标签 ----------
   const flags = s.flags.length ? s.flags.map(f => `
     <li><a class="fchip c-${FORM[f.f].color}" href="form.html?id=${f.f}"><b>${f.f}</b>${esc(FORM[f.f].name)}</a><p>${esc(f.t)}</p></li>`).join('')
-    : '<li class="calm"><p>按专题的规则，这个站没有明显的识别难点：不在环线或分叉处，两侧站距正常，没有快车通过不停，也没有同名的站。</p></li>';
+    : '<li class="calm"><p>按专题的规则，这个站是普通的中间站：不在环线或分叉处，两侧站距正常，没有快车通过不停，也没有同名的站。</p></li>';
   const cases = s.cases.length ? `<div class="st-cases"><span>专题案例里提到这个站：</span>${s.cases.map(c => `<a href="form.html?id=${c.f}">${c.f} ${esc(c.name)} · ${esc(c.title)}</a>`).join('')}</div>` : '';
 
   // ---------- 在线路上：前后站 + 条形码 ----------
@@ -82,7 +82,7 @@
   </section>
 
   <section class="sec" id="recog">
-    <div class="sec-h"><h2>识别视角。</h2><span class="crumb">这个站涉及专题里的哪些形态，点开看讲解</span></div>
+    <div class="sec-h"><h2>形态标签。</h2><span class="crumb">这个站涉及专题里的哪些形态，点开看讲解</span></div>
     <div class="panel"><ul class="st-flags">${flags}</ul>${cases}</div>
   </section>
 

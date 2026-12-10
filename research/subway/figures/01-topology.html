@@ -188,7 +188,7 @@ function createKit(svg, id) {
     el('polygon', { points: `${x - 12},${tipY - 31} ${x + 12},${tipY - 31} ${x},${tipY - 12}`, fill: col }, g);
     return g;
   }
-  // 基站图标
+  // 塔形图标
   function tower(parent, x, y, col, s) {
     s = s || 1;
     const g = el('g', { transform: `translate(${x},${y}) scale(${s})` }, parent);
@@ -239,7 +239,7 @@ function createKit(svg, id) {
     el('rect', { x: 0, y: 0, width: w, height: h, rx: 32, fill: C.card, stroke: C.cardStroke, 'stroke-width': 2, filter: `url(#${id}-sh)` }, g);
     return g;
   }
-  // 卡片：标题行 + 示意图区 + 例子 + 难点
+  // 卡片：标题行 + 示意图区 + 例子 + 特点
   function panel(cfg) {
     const W = cfg.w, g = card(cfg.x, cfg.y, W, cfg.h);
     const bt = txt(g, 0, 98, cfg.id, 38, C.onAccent, { w: 700, a: 'middle' });
@@ -273,7 +273,7 @@ function createKit(svg, id) {
     }
     if (cfg.pain) {
       const py = cfg.painY, good = cfg.painGood;
-      const tag = cfg.painTag || '难点';
+      const tag = cfg.painTag || '特点';
       const tg = txt(g, 0, py + 10, tag, 26, good ? A.green : C.warnText, { w: 700, a: 'middle' });
       const tw = tg.getComputedTextLength() + 32;
       const tr = el('rect', { x: 64, y: py - 23, width: tw, height: 46, rx: 12, fill: good ? C.goodBg : C.warnBg }, g); g.insertBefore(tr, tg);
@@ -342,14 +342,14 @@ function build(K) {
   const { C, A, el, txt, Path, makeTrip, evalTrip, tripOpacity, Train, pill, dot, ghostDot, bubble, arrowHead, mod, r2, PERIOD } = K;
 
   K.header({
-    tag: '地铁形态图谱 · 第 1 层 / 共 3 层', meta: '决定「下一站候选集」 · 示意图非实际比例',
+    tag: '地铁形态图谱 · 第 1 层 / 共 3 层', meta: '线路怎么连 · 示意图非实际比例',
     title: '线路拓扑形态', titleNum: '6 种',
-    subtitle: '当前站的下一站有几个合法候选？候选越唯一，越能结合 A→B 最小运行时间提前报站',
+    subtitle: '一条线的车站怎样连起来：直线、环线、单向环、分叉、快慢车、中途折返',
     kpis: [
       { n: '6 种', label: '拓扑形态', dark: true },
-      { n: '4 种', label: '候选可能 > 1', color: A.orange },
-      { n: '1 种', label: '需标注单向边', color: A.purple },
-      { n: '1 种', label: '需补跨站边', color: A.teal }
+      { n: '2 种', label: '没有终点的环', color: A.orange },
+      { n: '1 种', label: '单向行驶', color: A.purple },
+      { n: '1 种', label: '快车跳站', color: A.teal }
     ]
   });
 
@@ -367,7 +367,7 @@ function build(K) {
     txt(d, 1010, 490, '环球度假区', 36, C.label, { a: 'middle' });
     txt(d, 752, 336, '上行  →', 32, col, { a: 'middle', w: 600 });
     txt(d, 752, 470, '←  下行', 32, col, { a: 'middle', w: 600 });
-    bubble(d, 322, yc - o - 22, '在此上车：方向 2 选 1', col);
+    bubble(d, 322, yc - o - 22, '中间站：上行 / 下行', col);
     const stops = [
       ...xs.map(x => ({ s: p.nearest(x, yc - o), d: x === 1010 ? 0.2 : 0.26 })),
       ...xs.slice().reverse().map(x => ({ s: p.nearest(x, yc + o), d: x === 150 ? 0.2 : (x === 1010 ? 0.4 : 0.26) }))
@@ -386,7 +386,7 @@ function build(K) {
     el('circle', { cx, cy, r: Ro, fill: 'none', stroke: col, 'stroke-width': 10 }, d);
     el('circle', { cx, cy, r: Ri, fill: 'none', stroke: col, 'stroke-width': 10 }, d);
     txt(d, cx, cy + 4, '无终点', 50, C.gray, { a: 'middle', w: 700 });
-    txt(d, cx, cy + 50, '环向需 2 站确认', 28, C.mute, { a: 'middle' });
+    txt(d, cx, cy + 50, '内外环一直绕', 28, C.mute, { a: 'middle' });
     const names = { 45: '北京站', 180: '复兴门', 225: '西直门', 315: '东直门' };
     const angs = [0, 45, 90, 135, 180, 225, 270, 315];
     angs.forEach(a => {
@@ -432,7 +432,7 @@ function build(K) {
     el('circle', { cx, cy: yc - rg, r: 20, fill: C.card, stroke: C.warn, 'stroke-width': 5 }, d);
     el('path', { d: `M${cx - 8} ${yc - rg - 8} L${cx + 8} ${yc - rg + 8} M${cx + 8} ${yc - rg - 8} L${cx - 8} ${yc - rg + 8}`, stroke: C.warn, 'stroke-width': 5, 'stroke-linecap': 'round' }, d);
     txt(d, cx, yc + 18, '单向环', 46, col, { a: 'middle', w: 700 });
-    txt(d, cx, yc + 62, '禁止补反向边', 28, C.warn, { a: 'middle', w: 500 });
+    txt(d, cx, yc + 62, '只能单向行驶', 28, C.warn, { a: 'middle', w: 500 });
     pill(d, 150, yc, o, true); pill(d, 430, yc, o, false);
     const aT3 = -55 * Math.PI / 180, aT2 = 55 * Math.PI / 180;
     const pT3 = { x: cx + R * Math.cos(aT3), y: yc + R * Math.sin(aT3) }, pT2 = { x: cx + R * Math.cos(aT2), y: yc + R * Math.sin(aT2) };
@@ -463,7 +463,7 @@ function build(K) {
     txt(d, 560, 458, '体育西路', 36, C.text, { a: 'middle', w: 700 });
     txt(d, be[0].x + 10, be[0].y - 40, '天河客运站', 34, C.label, { a: 'end' });
     txt(d, be[1].x + 10, be[1].y - 34, '机场北', 34, C.label, { a: 'end' });
-    bubble(d, 560, yc - 34, '下一站 2 选 1', col);
+    bubble(d, 560, yc - 34, '分叉站', col);
     const mkStops = p => [{ s: 0, d: 0.5 }, { s: 150, d: 0.3 }, { s: 300, d: 0.3 }, { s: 450, d: 0.4 }, { s: p.len - 170, d: 0.3 }, { s: p.len, d: 0.5 }];
     const TT = 6.4, ta = makeTrip(up, mkStops(up), TT, false), tb = makeTrip(dn, mkStops(dn), TT, false);
     const Ta = Train(d, col), Tb = Train(d, col);
@@ -478,7 +478,7 @@ function build(K) {
     };
   }
 
-  // T5 快慢车 / 跨站边
+  // T5 快慢车
   function T5(d, col) {
     const xs = [200, 368, 536, 704, 872, 1040], yT = 340, yB = 470, exp = [0, 3, 5];
     const pT = new Path(200, yT, 0).lineTo(1040, yT), pB = new Path(200, yB, 0).lineTo(1040, yB);
@@ -492,7 +492,7 @@ function build(K) {
       arrowHead(d, x1, y0, Math.atan2(y0 - cyc, x1 - mx), 15, col);
       if (label) txt(d, mx, y0 - h / 2 - 22, label, 30, col, { a: 'middle', w: 700 });
     };
-    arc(200, 704, 140, '跨站边  A → D'); arc(704, 1040, 100, null);
+    arc(200, 704, 140, '快车  A → D'); arc(704, 1040, 100, null);
     xs.forEach((x, i) => {
       el('line', { x1: x, y1: yT + 20, x2: x, y2: yB - 20, stroke: C.line, 'stroke-width': 4, 'stroke-dasharray': '8 8' }, d);
       dot(d, x, yB, i === 0 || i === 5);
@@ -546,19 +546,19 @@ function build(K) {
   }
 
   const cfgs = [
-    { id: 'T1', title: '线性链', sub: '双向直线', pill: '候选 1 · 首站 2', color: A.red, examples: ['北京 1 号线', '上海 1 号线', '深圳 1 号线'], pain: '首站上 / 下行都合法；终点折返后容易重复报站', b: T1 },
-    { id: 'T2', title: '双向环线', sub: '内环 / 外环', pill: '无终点 · 方向 2 选 1', color: A.blue, examples: ['北京 2 / 10 号线', '上海 4 号线', '广州 11 号线'], pain: '没有终点可剪枝，环向要连续两站才能确认', b: T2 },
-    { id: 'T3', title: '单向环', sub: '灯泡线', pill: '单向边 · 不可补反向', color: A.purple, examples: ['北京首都机场线'], pain: '环内只能 T3→T2 单向行驶，补反向边会造出假候选', b: T3 },
-    { id: 'T4', title: '分叉', sub: '支线 / 共线 / 贯通', pill: '分叉点候选 2', color: A.orange, examples: ['广州 3 号线', '上海 10 号线', '上海 3/4 号线共线'], pain: '分叉前下一站不唯一，最小运行时间无法用来提前报', b: T4 },
-    { id: 'T5', title: '快慢车', sub: '跨站边', pill: '存在跨站边', color: A.teal, examples: ['上海 16 号线', '广州 14 号线', '北京 1 号线临时封站'], pain: '快车通过小站不停，需补 A→D 跨站边及其最小运行时间', b: T5 },
-    { id: 'T6', title: '大小交路', sub: '中途折返', pill: '中途可能是终点', color: A.green, examples: ['上海 2 号线', '各城市末班车 / 回段车'], pain: '小交路在中途折返，候选要包含「反向」或「无下一站」', b: T6 }
+    { id: 'T1', title: '线性链', sub: '双向直线', pill: '两个终点', color: A.red, examples: ['北京 1 号线', '上海 1 号线', '深圳 1 号线'], pain: '上下行各一条轨道，列车在两端终点折返', b: T1 },
+    { id: 'T2', title: '双向环线', sub: '内环 / 外环', pill: '没有终点 · 内外环', color: A.blue, examples: ['北京 2 / 10 号线', '上海 4 号线', '广州 11 号线'], pain: '列车分内环、外环两个方向一直绕圈', b: T2 },
+    { id: 'T3', title: '单向环', sub: '灯泡线', pill: '环内单向行驶', color: A.purple, examples: ['北京首都机场线'], pain: '开到线路末端后沿环单向绕一圈（T3→T2），再原路返回', b: T3 },
+    { id: 'T4', title: '分叉', sub: '支线 / 共线 / 贯通', pill: '分叉站 · 两个去向', color: A.orange, examples: ['广州 3 号线', '上海 10 号线', '上海 3/4 号线共线'], pain: '过了分叉站，列车开往两条支线中的一条', b: T4 },
+    { id: 'T5', title: '快慢车', sub: '越站运行', pill: '快车跳站', color: A.teal, examples: ['上海 16 号线', '广州 14 号线', '北京 1 号线临时封站'], pain: '快车从 A 直达 D，中间小站不停；慢车站站停', b: T5 },
+    { id: 'T6', title: '大小交路', sub: '中途折返', pill: '部分列车中途折返', color: A.green, examples: ['上海 2 号线', '各城市末班车 / 回段车'], pain: '小交路列车不开到终点，在中途站折返', b: T6 }
   ];
   const ups = cfgs.map((c, i) => c.b(P(i, c), c.color));
 
   K.conclusion({
     x: 120, y: 1955, w: 2560, h: 135, color: A.blue, lines: [
-      [['核心结论：', 1], ['站点图要按「站点 + 物理轨道」建，而不是按线路名建；'], ['分叉（T4）', 1], ['和'], ['中途折返（T6）', 1], ['会让候选 > 1，此时不能用最小运行时间提前报；']],
-      [['单向边（T3）', 1], ['和'], ['跨站边（T5）', 1], ['必须在图中显式标注；首站方向（T1 / T2）靠连续两站收敛。']]
+      [['看线路形态：', 1], ['同一个「几号线」可能是直线、环、分叉的组合；'], ['分叉（T4）', 1], ['和'], ['中途折返（T6）', 1], ['让同一条线上的列车开往不同的终点；']],
+      [['单向环（T3）', 1], ['只朝一个方向绕，'], ['快慢车（T5）', 1], ['让一部分列车不停小站；环线（T2）没有起点和终点。']]
     ]
   });
   K.legend({

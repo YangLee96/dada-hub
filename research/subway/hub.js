@@ -31,7 +31,7 @@
   // 形态目录
   document.getElementById('layers').innerHTML = data.layers.map(l => `
     <div class="layer-block c-${l.color}">
-      <div class="layer-head reveal"><span class="kicker">${esc(l.name)}</span><h3>破坏「${esc(l.breaks)}」</h3><span class="q">${esc(l.q)}</span></div>
+      <div class="layer-head reveal"><span class="kicker">${esc(l.name)}</span><h3>${esc(l.title)}</h3><span class="q">${esc(l.q)}</span></div>
       <div class="form-grid">${data.forms.filter(f => f.layer === l.id).map(f => `
         <a class="fcard reveal" href="form.html?id=${f.id}">
           <div class="schem">${SUBWAY_SCHEM.svg(f.id)}</div>

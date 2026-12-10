@@ -1,5 +1,5 @@
 """车站知识库：把各线路的车站合并成物理站，补上 OSM / Wikidata 的多语名、编号、开通日期，
-再算出每个站在线路上的位置、附近车站，以及「识别视角」——这个站涉及哪些会让到站识别出错的形态。
+再算出每个站在线路上的位置、附近车站，以及「形态标签」——这个站处在专题里的哪些线路形态中。
 
 由 build_subway.py 调用。输出 research/subway/data/stations/：
   index.json      搜索用：站名、别名、城市、线路
@@ -261,15 +261,15 @@ def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=())
             for k in L:
                 if s['ln'].get(k) in loops.get(k, ()):
                     if tails.get(k):  # 环 + 尾巴（大江戸線 6 字形、Circle line 茶壶形）
-                        flags.append({'f': 'T2', 't': f'{label(k)} 在这里是环形段（整条线是「环 + 尾巴」，不是闭合环线）：环上两个方向都能绕回来，要连续两站才能确定绕行方向。'})
+                        flags.append({'f': 'T7', 't': f'{label(k)} 在这里是环形段：整条线是「环 + 尾巴」的套索形，列车绕环一圈后回到尾巴上。'})
                     else:
-                        flags.append({'f': 'T2', 't': f'{label(k)} 是环线，没有终点站可以用来排除方向，要连续两站才能确定绕行方向。'})
+                        flags.append({'f': 'T2', 't': f'{label(k)} 是环线，没有终点站，列车分内外两个方向一直绕圈。'})
                 local = [v for v, x in s['nb'].get(k, {}).items() if not x['x']]
                 if len(local) >= 3:
                     names = '、'.join(on(v, k) for v in local)
-                    flags.append({'f': 'T4', 't': f'{label(k)} 在这里下一站有 {len(local)} 个候选：{names}，要等列车开出去才能确定走哪个方向。'})
+                    flags.append({'f': 'T4', 't': f'{label(k)} 在这里分岔，相邻的车站有 {len(local)} 个：{names}。'})
             for e in passes.get(i, []):
-                flags.append({'f': 'S3', 't': f"{e['label']} 的部分列车在这里通过不停（{e['a']} → {e['b']}），停车检测不能只看「经过了这个站」。"})
+                flags.append({'f': 'S3', 't': f"{e['label']} 的部分列车在这里通过不停（{e['a']} → {e['b']}）。"})
             # 区间
             # 同一个邻站被几条线共用（Bank → Cannon Street：Circle、District）只写一条，列出全部线路
             gaps = {}
@@ -281,15 +281,15 @@ def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=())
             for v, g in gaps.items():
                 ls = '、'.join(label(k) for k in g['ks'])
                 if g['d'] < SHORT:
-                    flags.append({'f': 'S1', 't': f"到 {g['n']}（{ls}）只有约 {round(g['d'], -1)} 米，列车刚加速就要减速，启停特征很弱。"})
+                    flags.append({'f': 'S1', 't': f"到 {g['n']}（{ls}）只有约 {round(g['d'], -1)} 米，列车刚加速就要减速。"})
                 else:
-                    flags.append({'f': 'S2', 't': f"到 {g['n']}（{ls}）约 {g['d'] / 1000:.1f} 公里，中途可能长时间没有小区切换。"})
+                    flags.append({'f': 'S2', 't': f"到 {g['n']}（{ls}）约 {g['d'] / 1000:.1f} 公里，列车要连续跑好几分钟才到。"})
             # 车站
             if len(L) >= 3:
-                flags.append({'f': 'C1', 't': f'{len(L)} 条线路在这里停靠，同一个小区可能同时对应几个站台。'})
+                flags.append({'f': 'C1', 't': f'{len(L)} 条线路在这里停靠，是换乘枢纽。'})
             same = [st[j]['id'] for j in by_name[norm(s['n'])] if j != i]
             if same:
-                flags.append({'f': 'C3', 't': f"{zh}还有 {len(same)} 个同样叫「{s['n']}」的站，按名字匹配会认错。"})
+                flags.append({'f': 'C3', 't': f"{zh}还有 {len(same)} 个同样叫「{s['n']}」的站，它们不是同一个站。"})
             # 附近车站的距离取两站各线站台之间最近的一对，和「在线路上」的站距用同一套坐标，
             # 不会出现同一对站在一页里显示两个数（合并站的中心点会被拉偏，如 Bank / Monument）
             near_all = sorted(((pdist(i, j), j) for j, t in enumerate(st) if j != i

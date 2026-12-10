@@ -18,14 +18,14 @@
   <section class="page-h">
     <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › 地铁</div>
     <h1 class="reveal"><span class="grad">地铁</span></h1>
-    <p class="reveal">坐地铁时，手机怎么知道你到了哪一站？靠的是几条朴素的假设：下一站就那么几个可能，车停了就是到站了，连上的基站能对应到某个车站。真实的地铁总有地方打破它们：分叉、环线、快车跳站、几百米就一站、名字一样的两个站……这个专题分两部分：<b>形态分析</b>把这些情况一种种拆开，配上中国、日本、美国、英国的真实线路和地图；<b>车站知识库</b>和<b>站间距全景</b>把 22 座城市的全部车站沉淀下来，每个站在哪几条线上、前后站多远、难在哪，都能查到。</p>
+    <p class="reveal">一条地铁线可以是一根直线，也可以是一个环、一个 Y 字、一根套着环的绳子；有的站之间几百米，有的十几公里；有的车站名字一样却不是同一个站。这个专题研究地铁本身：<b>形态分析</b>把线路的各种形态一种种拆开，配上中国、日本、美国、英国的真实线路和地图；<b>车站知识库</b>和<b>站间距全景</b>把 22 座城市的全部车站沉淀下来，每个站在哪几条线上、前后站多远，都能查到；<b>线网</b>页面整理北京、纽约每条线的运营方式和时刻表。</p>
     <div class="stats reveal" id="hubstats"></div>
   </section>
 
   <section class="sec hub-entry reveal" id="stations">
     <div class="panel hub-search">
       <h3>先从你熟悉的车站看起</h3>
-      <p>北上广深、15 座新一线城市和东京、纽约、伦敦，共 22 座城市的全部地铁车站。看它在哪几条线上、前后站多远，以及它对到站识别来说难在哪。</p>
+      <p>北上广深、15 座新一线城市和东京、纽约、伦敦，共 22 座城市的全部地铁车站。看它在哪几条线上、前后站多远、附近还有哪些站，以及它处在什么样的线路形态里。</p>
       <div class="hub-q">
         <label class="sk-box" for="hubq">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
@@ -44,11 +44,6 @@
 
   <section class="sec" id="catalog">
     <div class="sec-h reveal"><h2>形态分析。</h2><span class="crumb">15 种形态，点开看讲解和各国真实线路</span></div>
-    <details class="panel tech reveal">
-      <summary>给做到站识别的人：这些形态分别破坏了什么</summary>
-      <p>识别方案由四部分组成：<b>线路拓扑</b>（A 的下一站只有固定几个候选）、<b>列车启停检测</b>、<b>服务小区 → 车站归属</b>（容易漏报、错报、晚报），以及 <b>A→B 最小运行时间 T_min</b>（用来提前报站、防晚报）。
-      提前报站要三个条件同时成立：<b>候选唯一 + 真停车 + 已过 T_min</b>。下面三组形态分别破坏其中一个假设。</p>
-    </details>
     <div id="layers"></div>
   </section>
 
@@ -96,8 +91,8 @@
 <script src="../../data/content.js"></script>
 <script src="../../assets/site.js"></script>
 <script src="../../assets/field.js"></script>
-<script src="schematics.js?v=25"></script>
-<script src="hub.js?v=24"></script>
-<script src="subway.js?v=25"></script>
+<script src="schematics.js?v=28"></script>
+<script src="hub.js?v=28"></script>
+<script src="subway.js?v=28"></script>
 </body>
 </html>

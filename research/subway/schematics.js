@@ -19,7 +19,7 @@ window.SUBWAY_SCHEM = (function () {
     S2: () => ln('M20,85 H220', 'g') + `<path d="M20,85 L45,40 H195 L220,85" class="a" fill="none"/>` + st(20, 85, 1) + st(220, 85, 1) + tx(120, 30, '> 4 km · 中途无信号') + `<rect x="80" y="50" width="80" height="30" rx="6" class="dark"/>` + tx(120, 69, '隧道'),
     S3: () => ln('M20,55 H220') + `<circle cx="120" cy="55" r="7" class="dash"/>` + st(20, 55, 1) + st(220, 55, 1) + `<rect x="140" y="47" width="30" height="16" rx="8" class="tr"/>` + arr(178, 55, 0) + tx(120, 33, '经过 · 不停'),
     S4: () => ln('M20,55 H220') + st(20, 55, 1) + st(220, 55, 1) + `<rect x="105" y="47" width="30" height="16" rx="8" class="tr"/>` + `<rect x="112" y="25" width="5" height="12" class="af"/><rect x="123" y="25" width="5" height="12" class="af"/>` + tx(120, 85, '区间临停'),
-    C1: () => ln('M20,55 H220') + ln('M120,10 V100', 'a2') + ln('M40,95 L200,15', 'y') + `<rect x="106" y="41" width="28" height="28" rx="9" class="hub"/>` + tx(165, 100, '同一小区 · 多线'),
+    C1: () => ln('M20,55 H220') + ln('M120,10 V100', 'a2') + ln('M40,95 L200,15', 'y') + `<rect x="106" y="41" width="28" height="28" rx="9" class="hub"/>` + tx(165, 100, '一个枢纽 · 多线'),
     C2: () => `<path d="M30,20 H210" class="g"/>` + ln('M40,55 H200') + ln('M40,88 H200', 'a2') + st(120, 55) + st(120, 88) + tx(25, 24, '地面', 'start') + tx(205, 58, '-1', 'start') + tx(205, 91, '-2', 'start'),
     C3: () => ln('M20,40 H220') + ln('M20,80 H220', 'a2') + st(80, 40, 1) + st(160, 80, 1) + tx(80, 25, '「浅草」') + tx(160, 104, '「浅草」') + `<path d="M85,47 L155,73" class="d" fill="none"/>`
   };

@@ -188,7 +188,7 @@ function createKit(svg, id) {
     el('polygon', { points: `${x - 12},${tipY - 31} ${x + 12},${tipY - 31} ${x},${tipY - 12}`, fill: col }, g);
     return g;
   }
-  // 基站图标
+  // 塔形图标
   function tower(parent, x, y, col, s) {
     s = s || 1;
     const g = el('g', { transform: `translate(${x},${y}) scale(${s})` }, parent);
@@ -239,7 +239,7 @@ function createKit(svg, id) {
     el('rect', { x: 0, y: 0, width: w, height: h, rx: 32, fill: C.card, stroke: C.cardStroke, 'stroke-width': 2, filter: `url(#${id}-sh)` }, g);
     return g;
   }
-  // 卡片：标题行 + 示意图区 + 例子 + 难点
+  // 卡片：标题行 + 示意图区 + 例子 + 特点
   function panel(cfg) {
     const W = cfg.w, g = card(cfg.x, cfg.y, W, cfg.h);
     const bt = txt(g, 0, 98, cfg.id, 38, C.onAccent, { w: 700, a: 'middle' });
@@ -273,7 +273,7 @@ function createKit(svg, id) {
     }
     if (cfg.pain) {
       const py = cfg.painY, good = cfg.painGood;
-      const tag = cfg.painTag || '难点';
+      const tag = cfg.painTag || '特点';
       const tg = txt(g, 0, py + 10, tag, 26, good ? A.green : C.warnText, { w: 700, a: 'middle' });
       const tw = tg.getComputedTextLength() + 32;
       const tr = el('rect', { x: 64, y: py - 23, width: tw, height: 46, rx: 12, fill: good ? C.goodBg : C.warnBg }, g); g.insertBefore(tr, tg);
@@ -342,14 +342,14 @@ function build(K) {
   const { C, A, el, setA, txt, Path, makeTrip, evalTrip, tripOpacity, Train, dot, ghostDot, tower, arrowHead, mod, r2, clamp01, PERIOD } = K;
 
   K.header({
-    tag: '地铁形态图谱 · 第 3 层 / 共 3 层', meta: '决定「小区 → 车站」归属 · 示意图非实际比例',
+    tag: '地铁形态图谱 · 第 3 层 / 共 3 层', meta: '车站本身 · 示意图非实际比例',
     title: '车站形态', titleNum: '3 种',
-    subtitle: '到站时手机连上的小区，能不能唯一对应到这个站？',
+    subtitle: '一个车站可以汇聚好几条线、把站台分在不同楼层，名字也可能和别的站重复',
     kpis: [
       { n: '3 种', label: '车站形态', dark: true },
-      { n: '1 种', label: '一个小区对应多站', color: A.purple },
-      { n: '1 种', label: '分层可辨方向', color: A.teal },
-      { n: '1 种', label: '站名需要映射', color: A.amber }
+      { n: '1 种', label: '多线汇聚', color: A.purple },
+      { n: '1 种', label: '上下分层', color: A.teal },
+      { n: '1 种', label: '同名不同站', color: A.amber }
     ]
   });
 
@@ -381,10 +381,10 @@ function build(K) {
     el('rect', { x: hx + 310, y: 488, width: 120, height: 24, rx: 8, fill: C.card, stroke: C.navy, 'stroke-width': 5 }, d);
     label(d, hx - 56, hy + 82, '西直门', { size: 32, fill: C.text, w: 700, a: 'end' });
     label(d, hx + 370, 466, '北京北站', { size: 26, fill: C.gray2 });
-    // 右侧：同一小区对应
+    // 右侧：在这里换乘的线路
     const bx = 780, by = 140;
     el('rect', { x: bx, y: by, width: 316, height: 250, rx: 20, fill: C.soft, stroke: C.faint, 'stroke-width': 2 }, d);
-    label(d, bx + 24, by + 44, '同一小区对应：', { size: 26, fill: C.sub, a: 'start', w: 600 });
+    label(d, bx + 24, by + 44, '在这里换乘：', { size: 26, fill: C.sub, a: 'start', w: 600 });
     [['2 号线', A.blue], ['4 号线', A.orange], ['13 号线', A.green], ['国铁', C.gray2]].forEach(([s, c], i) => {
       el('circle', { cx: bx + 36, cy: by + 90 + i * 44, r: 9, fill: c }, d);
       label(d, bx + 58, by + 100 + i * 44, s, { size: 28, fill: C.text, a: 'start', w: 600 });
@@ -414,13 +414,13 @@ function build(K) {
       label(d, 100, yy - 22, s, { size: 26, fill: col, a: 'start', w: 700 });
       label(d, 820, yy - 20, ar, { size: 30, fill: col, w: 700 });
     });
-    // 深度标尺 + 气压
+    // 深度标尺
     const rx = 940;
     el('line', { x1: rx, y1: yG, x2: rx, y2: y2, stroke: C.gray, 'stroke-width': 4 }, d);
     [yG, yH, y1, y2].forEach(yy => el('line', { x1: rx - 14, y1: yy, x2: rx + 14, y2: yy, stroke: C.gray, 'stroke-width': 4 }, d));
     label(d, rx + 26, yG + 8, '0 m', { size: 24, fill: C.sub, a: 'start', w: 500 });
     label(d, rx + 26, y2 + 8, '约 94 m', { size: 26, fill: col, a: 'start', w: 700 });
-    label(d, rx + 26, (yG + y2) / 2 + 8, '气压计', { size: 24, fill: C.sub, a: 'start', w: 500 });
+    label(d, rx + 26, (yG + y2) / 2 + 8, '深度', { size: 24, fill: C.sub, a: 'start', w: 500 });
     const mk = el('g', {}, d);
     el('rect', { x: -14, y: -22, width: 28, height: 44, rx: 7, fill: C.navy }, mk);
     el('rect', { x: -9, y: -16, width: 18, height: 28, rx: 3, fill: col }, mk);
@@ -444,9 +444,9 @@ function build(K) {
       return { r, y };
     });
     el('rect', { x: bx0, y: 250, width: bx1 - bx0, height: 160, rx: 22, fill: col, 'fill-opacity': 0.144, stroke: col, 'stroke-width': 3 }, d);
-    label(d, (bx0 + bx1) / 2, 314, '站名归一化', { size: 30, fill: col, w: 700 });
-    label(d, (bx0 + bx1) / 2, 356, '城市 + 去后缀', { size: 24, fill: C.sub, w: 400 });
-    label(d, (bx0 + bx1) / 2, 388, '+ 别名表', { size: 24, fill: C.sub, w: 400 });
+    label(d, (bx0 + bx1) / 2, 314, '同名不同站', { size: 30, fill: col, w: 700 });
+    label(d, (bx0 + bx1) / 2, 356, '看城市和位置', { size: 24, fill: C.sub, w: 400 });
+    label(d, (bx0 + bx1) / 2, 388, '不能只看名字', { size: 24, fill: C.sub, w: 400 });
     const rc = R.map((s, i) => {
       const y = ry0 + i * rgap;
       const r = el('rect', { x: rx, y: y - 30, width: 306, height: 60, rx: 16, fill: C.card, stroke: C.faint, 'stroke-width': 3 }, d);
@@ -468,22 +468,22 @@ function build(K) {
   }
 
   const cfgs = [
-    { id: 'C1', title: '枢纽多站', sub: '多线 / 国铁同站', pill: '一个小区 → 多线多站', color: A.purple, examples: ['北京西直门', '上海世纪大道', '上海虹桥火车站', '深圳北站'], pain: '多线、多运营商、频点复杂，归属不唯一；长换乘通道易误判出站', b: C1 },
-    { id: 'C2', title: '同站分层', sub: '叠落 / 超深站', pill: '分层可辨方向', color: A.teal, examples: ['叠落式站台车站', '重庆红土地站（超深）'], pain: '上下行在不同楼层、小区相近；可用气压计区分楼层与方向', b: C2 },
-    { id: 'C3', title: '站名歧义', sub: '同名 / 后缀 / 别名', pill: '数据问题', color: A.amber, examples: ['深圳北 / 深圳北站', '各城「奥体中心」', '各城「火车东站」'], pain: '同名会误切城市，后缀差一字查不到边；用「城市 + 物理站 ID」映射', b: C3 }
+    { id: 'C1', title: '枢纽多站', sub: '多线 / 国铁同站', pill: '多线 · 多站台', color: A.purple, examples: ['北京西直门', '上海世纪大道', '上海虹桥火车站', '深圳北站'], pain: '多条线、多家运营商在这里换乘，站台分散、换乘通道很长', b: C1 },
+    { id: 'C2', title: '同站分层', sub: '叠落 / 超深站', pill: '上下分层', color: A.teal, examples: ['叠落式站台车站', '重庆红土地站（超深）'], pain: '上下行站台在不同楼层；超深站离地面近百米', b: C2 },
+    { id: 'C3', title: '站名歧义', sub: '同名 / 后缀 / 别名', pill: '同名不同站', color: A.amber, examples: ['深圳北 / 深圳北站', '各城「奥体中心」', '各城「火车东站」'], pain: '不同城市、甚至同一座城市里，有名字相同或只差一字的车站', b: C3 }
   ];
   const ups = cfgs.map((c, i) => c.b(P(i, c), c.color));
 
   K.conclusion({
     x: 120, y: 1955, w: 2560, h: 135, color: A.purple, lines: [
-      [['核心结论：', 1], ['C1 枢纽多站', 1], [' 需用线路拓扑过滤跨线信号；'], ['C2 同站分层', 1], [' 可用气压计区分上下层站台；']],
-      [['C3 站名歧义', 1], [' 统一用「城市 + 物理站 ID」做站名映射。']]
+      [['看车站：', 1], ['C1 枢纽多站', 1], [' 是多条线交汇的大站；'], ['C2 同站分层', 1], [' 把两个方向的站台叠在不同楼层；']],
+      [['C3 站名歧义', 1], [' 提醒我们：名字一样，不等于同一个站。']]
     ]
   });
   K.legend({
     x: 2720, y: 1955, w: 1000, h: 135, cols: 2, items: [
       { draw: g => K.LEG.train(g, A.purple), label: '列车 · 拖尾为方向' },
-      { draw: g => K.LEG.cell(g, A.purple), label: '基站小区 / 覆盖范围' }
+      { draw: g => { K.el('circle', { cx: 18, cy: 0, r: 16, fill: A.purple, 'fill-opacity': 0.13, stroke: A.purple, 'stroke-width': 3, 'stroke-dasharray': '6 5' }, g); return 36; }, label: '枢纽范围' }
     ]
   });
   return ups;
