@@ -108,7 +108,6 @@ def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=())
     osm = json.load(open(os.path.join(raw, 'osm-stations.json'), encoding='utf-8'))
     wd = json.load(open(os.path.join(raw, 'wikidata-stations.json'), encoding='utf-8'))['items']
     fetched = max(g.get('fetched', '') for g in geos.values())
-    new_since = str(int(fetched[:4]) - 5) + fetched[4:]
     os.makedirs(OUT, exist_ok=True)
     index = {'cities': {}, 'lines': {}, 'st': []}
     cases_all = [(f, c) for f in forms['forms'] for c in f.get('cases', []) if not c.get('none')]
@@ -288,11 +287,9 @@ def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=())
             # 车站
             if len(L) >= 3:
                 flags.append({'f': 'C1', 't': f'{len(L)} 条线路在这里停靠，同一个小区可能同时对应几个站台。'})
-            if s['opened'] and s['opened'] >= new_since:
-                flags.append({'f': 'C3', 't': f"{s['opened'][:10]} 开通，是近几年的新站，小区到车站的对应数据可能还没覆盖。"})
             same = [st[j]['id'] for j in by_name[norm(s['n'])] if j != i]
             if same:
-                flags.append({'f': 'C4', 't': f"{zh}还有 {len(same)} 个同样叫「{s['n']}」的站，按名字匹配会认错。"})
+                flags.append({'f': 'C3', 't': f"{zh}还有 {len(same)} 个同样叫「{s['n']}」的站，按名字匹配会认错。"})
             # 附近车站的距离取两站各线站台之间最近的一对，和「在线路上」的站距用同一套坐标，
             # 不会出现同一对站在一页里显示两个数（合并站的中心点会被拉偏，如 Bank / Monument）
             near_all = sorted(((pdist(i, j), j) for j, t in enumerate(st) if j != i
@@ -301,7 +298,7 @@ def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=())
             similar = [st[j]['n'] for d, j in near_all if d < 2000 and len(nn) >= 2 and norm(st[j]['n']) != nn
                        and (nn in norm(st[j]['n']) or norm(st[j]['n']) in nn)]
             if similar:
-                flags.append({'f': 'C4', 't': f"附近有名字相近的站：{'、'.join(similar[:5])}。"})
+                flags.append({'f': 'C3', 't': f"附近有名字相近的站：{'、'.join(similar[:5])}。"})
             # 专题里提到这个站的案例
             cases, seen = [], set()
             for f, c in cases_all:

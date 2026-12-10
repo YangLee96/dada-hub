@@ -421,29 +421,7 @@
       ]
     },
     {
-      "id": "C3", "layer": "station", "name": "归属缺失", "alias": "新站 / 新频点",
-      "summary": "新开的车站或新增的基站，还不在小区归属库里。",
-      "what": "新线、新站开通，或运营商新增、调整小区频点后，归属库没有及时更新，这些小区「查无此站」。",
-      "impact": [
-        "在新站停车时，小区查不到归属，可能被错归到相邻站，或整站漏报。"
-      ],
-      "strategy": [
-        "查不到归属时平滑降级：按拓扑和时间推断，而不是直接放弃。",
-        "端侧上报未知小区与当时推断的站，云端补库。"
-      ],
-      "cases": [
-        { "country": "cn", "city": "上海", "title": "上海地铁 14 号线（2021 年底开通）", "lines": ["cn-sh-14"], "focus": ["豫园", "陆家嘴", "静安寺"], "mark": ["豫园", "陆家嘴"],
-          "text": "穿过市中心的新线，开通初期归属库需要补录整条线的小区。" },
-        { "country": "jp", "city": "東京", "title": "日比谷線 · 虎ノ門ヒルズ（2020 年开业）", "lines": ["jp-tk-hibiya"], "focus": ["虎ノ門ヒルズ", "霞ケ関", "神谷町"], "mark": ["虎ノ門ヒルズ"],
-          "text": "在已有线路的两站之间新增的车站：旧数据里霞ケ関的下一站是神谷町，开业后中间多了一站。" },
-        { "country": "us", "city": "New York", "title": "NYC Subway 7 · 34th Street–Hudson Yards（2015 年开通）", "lines": ["us-ny-7"], "focus": ["34th Street–Hudson Yards", "Times Square–42nd Street"], "mark": ["34th Street–Hudson Yards"],
-          "text": "7 号线向西延伸后的新终点站。" },
-        { "country": "uk", "city": "London", "title": "Northern line · Battersea 延伸（2021 年开通）", "lines": ["uk-ln-northern"], "focus": ["Kennington", "Nine Elms", "Battersea Power Station"], "mark": ["Nine Elms", "Battersea Power Station"],
-          "text": "北线从 Kennington 延伸出的新支线，新增 Nine Elms 和 Battersea Power Station 两站。" }
-      ]
-    },
-    {
-      "id": "C4", "layer": "station", "name": "站名歧义", "alias": "同名 / 后缀 / 别名",
+      "id": "C3", "layer": "station", "name": "站名歧义", "alias": "同名 / 后缀 / 别名",
       "summary": "名字相同的不是同一个站，名字不同的却是同一个站。",
       "what": "同名不同址（两个叫「浅草」的站分属两家公司）、同址不同名（同一个枢纽各线叫法不同）、带不带「站」字、繁简体和英文名，都会让站名匹配出错。",
       "impact": [

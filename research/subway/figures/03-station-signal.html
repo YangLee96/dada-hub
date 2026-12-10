@@ -16,7 +16,7 @@
 <body>
 <script>if (/[?&]capture/.test(location.search)) document.body.classList.add('mt-capture');</script>
 <div class="mt3-stage mt-stage">
-  <svg id="mt3-svg" viewBox="0 0 3840 2160" xmlns="http://www.w3.org/2000/svg" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',system-ui,sans-serif" role="img" aria-label="车站形态 4 种：枢纽多站、同站分层、归属缺失、站名歧义"></svg>
+  <svg id="mt3-svg" viewBox="0 0 3840 2160" xmlns="http://www.w3.org/2000/svg" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',system-ui,sans-serif" role="img" aria-label="车站形态 3 种：枢纽多站、同站分层、站名歧义"></svg>
 </div>
 <script>
 (function () {
@@ -343,18 +343,18 @@ function build(K) {
 
   K.header({
     tag: '地铁形态图谱 · 第 3 层 / 共 3 层', meta: '决定「小区 → 车站」归属 · 示意图非实际比例',
-    title: '车站形态', titleNum: '4 种',
+    title: '车站形态', titleNum: '3 种',
     subtitle: '到站时手机连上的小区，能不能唯一对应到这个站？',
     kpis: [
-      { n: '4 种', label: '车站形态', dark: true },
+      { n: '3 种', label: '车站形态', dark: true },
       { n: '1 种', label: '一个小区对应多站', color: A.purple },
-      { n: '1 种', label: '归属滞后或缺失', color: A.red },
-      { n: '2 种', label: '需辅助信号或映射', color: A.teal }
+      { n: '1 种', label: '分层可辨方向', color: A.teal },
+      { n: '1 种', label: '站名需要映射', color: A.amber }
     ]
   });
 
   const PW = 1160, PH = 770;
-  const PER = [2, 2]; // 每行几张卡片（不满一行时居中）
+  const PER = [2, 1]; // 每行几张卡片（不满一行时居中）
   const P = (i, cfg) => { let r = 0, k = i; while (k >= PER[r]) { k -= PER[r]; r++; } const off = (3 - PER[r]) * (PW + 60) / 2; return K.panel(Object.assign({ x: 120 + off + k * (PW + 60), y: 340 + r * (PH + 40), w: PW, h: PH, chipsY: 625, painY: 705 }, cfg)); };
   // 单程（带淡入淡出），每 PERIOD 循环一次
   function oneWay(d, col, path, stops, TT, t0, body) {
@@ -431,43 +431,8 @@ function build(K) {
     return t => { a(t); b(t); const yy = depth(t); mk.setAttribute('transform', `translate(${rx},${r2(yy)})`); mk.setAttribute('opacity', r2(Math.min(1, (PERIOD - mod(t, PERIOD)) / 0.4, 1))); };
   }
 
-  // C3 归属缺失（新站 / 新频点）
+  // C3 站名歧义
   function C3(d, col) {
-    const y = 290, xa = 200, xn = 560, xb = 920;
-    el('line', { x1: 140, y1: y, x2: 980, y2: y, stroke: col, 'stroke-width': 10, 'stroke-linecap': 'round' }, d);
-    dot(d, xa, y, true); dot(d, xb, y, true);
-    el('circle', { cx: xn, cy: y, r: 19, fill: C.card, stroke: col, 'stroke-width': 6, 'stroke-dasharray': '8 6' }, d);
-    label(d, xa, y + 58, 'A', { size: 30 }); label(d, xn, y + 58, '新站 N', { size: 30, fill: col, w: 700 }); label(d, xb, y + 58, 'B', { size: 30 });
-    el('rect', { x: xn - 40, y: y - 128, width: 80, height: 42, rx: 12, fill: col }, d);
-    label(d, xn, y - 97, '新开', { size: 26, fill: C.onAccent, w: 700 });
-    tower(d, xn - 160, y - 66, C.gray2, 0.7);
-    label(d, xn - 160, y - 128, '#8812', { size: 24, fill: C.gray2, w: 700 });
-    const wrong = el('g', {}, d);
-    el('path', { d: `M${xn + 30} ${y - 30} Q${(xn + xb) / 2} ${y - 120} ${xb - 26} ${y - 30}`, fill: 'none', stroke: C.warn, 'stroke-width': 5, 'stroke-dasharray': '12 9' }, wrong);
-    arrowHead(wrong, xb - 26, y - 30, Math.atan2(90, (xb - 26) - (xn + xb) / 2), 15, C.warn);
-    label(wrong, (xn + xb) / 2 + 70, y - 96, '错归为 B', { size: 26, fill: C.warn, w: 700 });
-    // 流程
-    const steps = [['停稳在', '新站 N', C.navy], ['小区 #8812', '查无归属', col], ['错归 B', '或整站漏报', col], ['上报云端', '补库修复', A.green]];
-    const bw = 222, gap = 48, by = 420, bh = 104;
-    const boxes = steps.map((s, i) => {
-      const x = 64 + i * (bw + gap);
-      const r = el('rect', { x, y: by, width: bw, height: bh, rx: 18, fill: C.card, stroke: C.faint, 'stroke-width': 3 }, d);
-      label(d, x + bw / 2, by + 44, s[0], { size: 26, fill: s[2], w: 700 }); label(d, x + bw / 2, by + 82, s[1], { size: 26, fill: C.label, w: 500 });
-      if (i < 3) arrowHead(d, x + bw + gap / 2 + 4, by + bh / 2, 0, 14, C.gray);
-      return { r, c: s[2] };
-    });
-    const path = new Path(xa, y, 0).lineTo(xb, y);
-    const tr = K.legsTrip([['d', 0, 0.4], ['r', 0, xn - xa, 1.4], ['d', xn - xa, 2.2], ['r', xn - xa, xb - xa, 1.6], ['d', xb - xa, 2.4]]), tn = Train(d, col);
-    return t => {
-      const r = evalTrip(tr, t), op = Math.max(0, Math.min(1, t / 0.35, (PERIOD - t) / 0.35)); tn.update(path, r.s, r.v, op, false);
-      const i = Math.min(3, Math.floor(t / 2));
-      boxes.forEach((b, j) => setA(b.r, { stroke: j === i ? b.c : C.faint, fill: j === i ? (b.c === A.green ? C.goodBg : (b.c === C.navy ? C.soft : C.warnBg)) : C.card }));
-      wrong.setAttribute('opacity', i === 2 ? 1 : 0.12);
-    };
-  }
-
-  // C4 站名歧义
-  function C4(d, col) {
     const L = [['深圳北', '深圳'], ['深圳北站', '深圳'], ['奥体中心', '南京'], ['奥体中心', '杭州'], ['火车东站', '杭州']];
     const R = ['深圳 · 深圳北站', '南京 · 奥体中心', '杭州 · 奥体中心', '杭州 · 火车东站'], map = [0, 0, 1, 2, 3];
     const lx = 64, lw = 250, ly0 = 160, lgap = 84, bx0 = 450, bx1 = 690, rx = 790, ry0 = 190, rgap = 100;
@@ -505,15 +470,14 @@ function build(K) {
   const cfgs = [
     { id: 'C1', title: '枢纽多站', sub: '多线 / 国铁同站', pill: '一个小区 → 多线多站', color: A.purple, examples: ['北京西直门', '上海世纪大道', '上海虹桥火车站', '深圳北站'], pain: '多线、多运营商、频点复杂，归属不唯一；长换乘通道易误判出站', b: C1 },
     { id: 'C2', title: '同站分层', sub: '叠落 / 超深站', pill: '分层可辨方向', color: A.teal, examples: ['叠落式站台车站', '重庆红土地站（超深）'], pain: '上下行在不同楼层、小区相近；可用气压计区分楼层与方向', b: C2 },
-    { id: 'C3', title: '归属缺失', sub: '新站 / 新频点', pill: '查无此站', color: A.red, examples: ['杭州 19 号线荆长路', '深圳 n41 新频点'], pain: '底库滞后导致漏报或错归下一站；端侧平滑降级 + 云端补库', b: C3 },
-    { id: 'C4', title: '站名歧义', sub: '同名 / 后缀 / 别名', pill: '数据问题', color: A.amber, examples: ['深圳北 / 深圳北站', '各城「奥体中心」', '各城「火车东站」'], pain: '同名会误切城市，后缀差一字查不到边；用「城市 + 物理站 ID」映射', b: C4 }
+    { id: 'C3', title: '站名歧义', sub: '同名 / 后缀 / 别名', pill: '数据问题', color: A.amber, examples: ['深圳北 / 深圳北站', '各城「奥体中心」', '各城「火车东站」'], pain: '同名会误切城市，后缀差一字查不到边；用「城市 + 物理站 ID」映射', b: C3 }
   ];
   const ups = cfgs.map((c, i) => c.b(P(i, c), c.color));
 
   K.conclusion({
     x: 120, y: 1955, w: 2560, h: 135, color: A.purple, lines: [
       [['核心结论：', 1], ['C1 枢纽多站', 1], [' 需用线路拓扑过滤跨线信号；'], ['C2 同站分层', 1], [' 可用气压计区分上下层站台；']],
-      [['C3 新站', 1], [' 要端侧平滑降级、云端补库；'], ['C4 站名歧义', 1], [' 统一用「城市 + 物理站 ID」做站名映射。']]
+      [['C3 站名歧义', 1], [' 统一用「城市 + 物理站 ID」做站名映射。']]
     ]
   });
   K.legend({
