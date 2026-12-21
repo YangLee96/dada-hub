@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>形态图鉴 · 地铁 · DADA.YOU 创意台</title>
+<meta name="description" content="地铁线路的 15 种形态：直线、环线、分叉、套索线、快慢车、超短区间、枢纽多站……每种配中国、日本、美国、英国的真实线路地图。">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=2">
+<link rel="stylesheet" href="subway.css?v=29">
+</head>
+<body data-root="../../" data-page="subway">
+<nav class="snav" aria-label="地铁专题"><div class="wrap"><a class="snav-t" href="./">地铁</a><div class="snav-l"><a href="./">概览</a><a href="forms.html" class="on" aria-current="page">形态图鉴</a><a href="stations.html">车站知识库</a><a href="spacing.html">站间距</a><a href="beijing.html">北京线网</a><a href="newyork.html">纽约线网</a></div></div></nav>
+<main class="wrap c-cyan">
+  <section class="page-h">
+    <div class="crumb reveal"><a href="../../">首页</a> › <a href="./">地铁</a> › 形态图鉴</div>
+    <h1 class="reveal">形态<span class="grad">图鉴</span></h1>
+    <p class="reveal">地铁线不只是一根直线。这里把线路的形状拆成 15 种，分三组看；每种都配了中国、日本、美国、英国的真实线路。</p>
+    <div class="code-key reveal">
+      <a href="#layer-topo" class="c-cyan"><b>T</b><span>线路怎么连</span><small>直线、环线、分叉……</small></a>
+      <a href="#layer-interval" class="c-orange"><b>S</b><span>站和站之间</span><small>很近、很远、过站不停……</small></a>
+      <a href="#layer-station" class="c-pink"><b>C</b><span>车站本身</span><small>多线换乘、上下分层、同名……</small></a>
+    </div>
+  </section>
+
+  <section class="sec" id="catalog">
+    <div class="sec-h reveal"><h2>15 种形态。</h2><span class="crumb">点开任何一张，看讲解和各国真实线路地图</span></div>
+    <div id="layers"></div>
+  </section>
+
+  <section class="sec" id="matrix">
+    <div class="sec-h reveal"><h2>按国家看。</h2><span class="crumb">数字是收录的案例数，点击跳到该国案例；「无」是这个国家的地铁没有这种形态，「—」是还没收录</span></div>
+    <div id="matrixbox" class="reveal"></div>
+  </section>
+
+  <section class="sec" id="figures">
+    <div class="sec-h reveal"><h2>动态图解。</h2><span class="crumb">8 秒循环 · 可下载 4K GIF</span></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="viewer reveal">
+      <div class="frame"><iframe id="fig" title="地铁形态图解" loading="lazy"></iframe></div>
+      <div class="bar"><span id="figDesc"></span>
+        <div class="acts"><a class="btn" id="figOpen" target="_blank" rel="noopener">全屏打开 ↗</a><a class="btn" id="figGif" download>下载 4K GIF ↓</a></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+<script src="../../data/content.js"></script>
+<script src="../../assets/site.js?v=2"></script>
+<script src="../../assets/field.js"></script>
+<script src="schematics.js?v=28"></script>
+<script src="hub.js?v=29"></script>
+<script src="subway.js?v=28"></script>
+</body>
+</html>

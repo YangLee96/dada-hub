@@ -9,23 +9,20 @@
 <meta name="description" content="地铁专题：15 种地铁线路形态的分析（中国、日本、美国、英国的真实线路与地图），以及国内 19 座城市和东京、纽约、伦敦共 22 城的车站知识库和站间距全景。">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css">
-<link rel="stylesheet" href="subway.css?v=28">
+<link rel="stylesheet" href="../../assets/site.css?v=2">
+<link rel="stylesheet" href="subway.css?v=29">
 </head>
 <body data-root="../../" data-page="subway">
-<nav class="snav" aria-label="地铁专题"><div class="wrap"><a class="snav-t" href="./">地铁</a><div class="snav-l"><a href="./" class="on" aria-current="page">概览</a><a href="./#catalog">形态分析</a><a href="stations.html">车站知识库</a><a href="spacing.html">站间距</a><a href="beijing.html">北京线网</a><a href="newyork.html">纽约线网</a></div></div></nav>
+<nav class="snav" aria-label="地铁专题"><div class="wrap"><a class="snav-t" href="./">地铁</a><div class="snav-l"><a href="./" class="on" aria-current="page">概览</a><a href="forms.html">形态图鉴</a><a href="stations.html">车站知识库</a><a href="spacing.html">站间距</a><a href="beijing.html">北京线网</a><a href="newyork.html">纽约线网</a></div></div></nav>
 <main class="wrap c-cyan">
   <section class="page-h">
     <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › 地铁</div>
     <h1 class="reveal"><span class="grad">地铁</span></h1>
-    <p class="reveal">一条地铁线可以是一根直线，也可以是一个环、一个 Y 字、一根套着环的绳子；有的站之间几百米，有的十几公里；有的车站名字一样却不是同一个站。这个专题研究地铁本身：<b>形态分析</b>把线路的各种形态一种种拆开，配上中国、日本、美国、英国的真实线路和地图；<b>车站知识库</b>和<b>站间距全景</b>把 22 座城市的全部车站沉淀下来，每个站在哪几条线上、前后站多远，都能查到；<b>线网</b>页面整理北京、纽约每条线的运营方式和时刻表。</p>
-    <div class="stats reveal" id="hubstats"></div>
+    <p class="reveal">这个专题从三个角度看地铁：<b>线路是什么形状</b>、<b>车站在哪、隔多远</b>、<b>车几点开</b>。先搜一个你熟悉的车站，或者从下面四个入口进去。</p>
   </section>
 
-  <section class="sec hub-entry reveal" id="stations">
+  <section class="sec hub-entry1 reveal" id="stations">
     <div class="panel hub-search">
-      <h3>先从你熟悉的车站看起</h3>
-      <p>北上广深、15 座新一线城市和东京、纽约、伦敦，共 22 座城市的全部地铁车站。看它在哪几条线上、前后站多远、附近还有哪些站，以及它处在什么样的线路形态里。</p>
       <div class="hub-q">
         <label class="sk-box" for="hubq">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
@@ -33,38 +30,62 @@
         </label>
         <button class="btn-primary" type="button" id="hubgo">搜索</button>
       </div>
-      <div class="sk-examples"><span>或者直接看：</span><a class="lb" href="station.html?id=bj-n5430462574">西直门</a><a class="lb" href="station.html?id=sh-w551373971">人民广场</a><a class="lb" href="station.html?id=gz-n6839413181">体育西路</a><a class="lb" href="station.html?id=sz-n5214901838">车公庙</a><a class="lb" href="station.html?id=cq-n9351362643">李子坝</a><a class="lb" href="station.html?id=nj-n9164163258">南京南站</a><a class="lb" href="station.html?id=tk-n2389826024">新宿</a><a class="lb" href="station.html?id=tk-n1926277330">大手町</a><a class="lb" href="station.html?id=ny-n7613305939">Times Square</a><a class="lb" href="station.html?id=ln-n119274464">King&#39;s Cross</a><a class="lb" href="station.html?id=ln-n1637578440">Bank</a></div>
+      <div class="sk-examples"><span>或者直接看：</span><a class="lb" href="station.html?id=bj-n5430462574">西直门</a><a class="lb" href="station.html?id=sh-w551373971">人民广场</a><a class="lb" href="station.html?id=gz-n6839413181">体育西路</a><a class="lb" href="station.html?id=sz-n5214901838">车公庙</a><a class="lb" href="station.html?id=cq-n9351362643">李子坝</a><a class="lb" href="station.html?id=tk-n2389826024">新宿</a><a class="lb" href="station.html?id=ny-n7613305939">Times Square</a><a class="lb" href="station.html?id=ln-n119274464">King&#39;s Cross</a></div>
     </div>
-    <a class="panel hub-spacing" href="spacing.html">
-      <h3>站间距全景</h3>
-      <p>22 座城市的每一段站间距摊开比：哪里的站最密、哪里最疏，哪条线有几公里不停车的长区间。</p>
-      <span class="more">打开站间距全景 ›</span>
-    </a>
   </section>
 
-  <section class="sec" id="catalog">
-    <div class="sec-h reveal"><h2>形态分析。</h2><span class="crumb">15 种形态，点开看讲解和各国真实线路</span></div>
-    <div id="layers"></div>
+  <section class="sec">
+    <div class="sec-h reveal"><h2>四个入口。</h2></div>
+    <div class="go-grid">
+      <a class="go-card c-cyan reveal" href="forms.html">
+        <svg class="go-art" viewBox="0 0 220 90" aria-hidden="true"><path d="M10 45H80"/><circle cx="110" cy="45" r="28"/><path d="M138 45H170L205 15M170 45L205 75"/><circle cx="10" cy="45" r="5"/><circle cx="80" cy="45" r="5"/><circle cx="205" cy="15" r="5"/><circle cx="205" cy="75" r="5"/></svg>
+        <span class="kicker">形态图鉴</span><h3>地铁线有几种形状？</h3>
+        <p><b id="n-forms">15</b> 种形态分三组：线路怎么连、站和站之间、车站本身。每种配真实线路地图和动态图解。</p><span class="go">去看图鉴 ›</span></a>
+      <a class="go-card c-pink reveal" href="stations.html">
+        <div class="go-num"><b id="n-st">5,627</b><span>个车站</span></div>
+        <span class="kicker">车站知识库</span><h3>查一个车站</h3>
+        <p>在哪几条线上、前后站多远、附近有哪些站、外文怎么写；<b id="n-city">22</b> 座城市的全部车站。</p><span class="go">搜车站 ›</span></a>
+      <a class="go-card c-orange reveal" href="spacing.html">
+        <div class="go-bars" aria-hidden="true"><i style="--h:30%"></i><i style="--h:55%"></i><i style="--h:90%"></i><i style="--h:70%"></i><i style="--h:42%"></i><i style="--h:25%"></i><i style="--h:18%"></i><i style="--h:12%"></i></div>
+        <span class="kicker">站间距</span><h3>站和站隔多远？</h3>
+        <p>每座城市的站间距分布和每条线的「条形码」：哪里站最密、哪条线有几公里不停车。</p><span class="go">看站间距 ›</span></a>
+      <div class="go-card c-green reveal go-two">
+        <div class="go-dots" aria-hidden="true"><i style="--lc:#BE3631"></i><i style="--lc:#0F6192"></i><i style="--lc:#008994"></i><i style="--lc:#178ABB"></i><i style="--lc:#653279"></i><i style="--lc:#0039A6"></i><i style="--lc:#EE352E"></i><i style="--lc:#00933C"></i><i style="--lc:#FF6319"></i><i style="--lc:#FCCC0A"></i></div>
+        <span class="kicker">线网与时刻表</span><h3>几点有车？</h3>
+        <p>北京：每条线的首末车，以及 10、15、1 号线按官方时刻表推算的全线运行图。纽约：25 条线的官方时刻表。</p>
+        <div class="go-links"><a href="beijing.html">北京线网 ›</a><a href="newyork.html">纽约线网 ›</a></div></div>
+    </div>
   </section>
 
-  <section class="sec" id="matrix">
-    <div class="sec-h reveal"><h2>按国家看。</h2><span class="crumb">数字是收录的案例数，点击跳到该国案例；「无」是这个国家的地铁没有这种形态，「—」是还没收录</span></div>
-    <div id="matrixbox" class="reveal"></div>
-  </section>
-
-  <section class="sec" id="figures">
-    <div class="sec-h reveal"><h2>动态图解。</h2><span class="crumb">8 秒循环 · 可下载 4K GIF</span></div>
-    <div class="tabs" id="tabs"></div>
-    <div class="viewer reveal">
-      <div class="frame"><iframe id="fig" title="地铁形态图解" loading="lazy"></iframe></div>
-      <div class="bar"><span id="figDesc"></span>
-        <div class="acts"><a class="btn" id="figOpen" target="_blank" rel="noopener">全屏打开 ↗</a><a class="btn" id="figGif" download>下载 4K GIF ↓</a></div>
+  <section class="sec" id="guide">
+    <div class="sec-h reveal"><h2>三分钟看懂。</h2><span class="crumb">第一次来？先看这里</span></div>
+    <div class="guide reveal">
+      <div class="panel guide-why">
+        <h3>为什么要研究这些？</h3>
+        <p>手机地图、乘车 App 要判断「你到哪一站了」。如果地铁都是一根直线、每站隔一公里，这件事很简单；可现实里有环线（没有终点站）、分叉（下一站有两个可能）、两站只隔几百米、同名却不是同一个站……这个专题把这些「让判断变难」的情况一种种找出来，配上真实的线路和车站。</p>
+      </div>
+      <div class="guide-codes">
+        <a class="panel c-cyan" href="forms.html#layer-topo"><b>T</b><h4>线路怎么连</h4><p>从一个站出发，列车能开往哪些站？直线、环线、分叉、套索线、快慢车……</p></a>
+        <a class="panel c-orange" href="forms.html#layer-interval"><b>S</b><h4>站和站之间</h4><p>两站隔多远、列车停不停？超短区间、超长区间、有站不停……</p></a>
+        <a class="panel c-pink" href="forms.html#layer-station"><b>C</b><h4>车站本身</h4><p>一个站有几层、几条线、叫什么？枢纽多站、同站分层、站名歧义。</p></a>
+      </div>
+      <div class="panel guide-terms">
+        <h3>常见词</h3>
+        <dl>
+          <div><dt>交路 · 大小交路</dt><dd>列车从哪站开到哪站。有的车不跑全程，在中途掉头，就是「小交路」。</dd></div>
+          <div><dt>折返</dt><dd>列车开到某站后换方向往回开。</dd></div>
+          <div><dt>内环 · 外环</dt><dd>环线没有终点站，用两个绕行方向来区分。</dd></div>
+          <div><dt>站间距</dt><dd>相邻两站之间的距离。本专题按两站坐标的直线距离算。</dd></div>
+          <div><dt><span class="tag-off">官方</span> · <span class="tag-est">推算</span></dt><dd>「官方」是运营方公布的数字；「推算」是用官方数字算出来的，仅供研究，乘车以官方为准。</dd></div>
+          <div><dt>OSM</dt><dd>OpenStreetMap，志愿者共同绘制的开放地图。线路走向和车站位置来自这里。</dd></div>
+        </dl>
       </div>
     </div>
   </section>
 
   <section class="sec" id="method">
-    <div class="sec-h reveal"><h2>数据与方法。</h2></div>
+    <details class="fold reveal">
+      <summary><b>数据从哪来、收什么不收什么</b><span>线路和车站来自 OpenStreetMap，时刻来自各地官方；点开看收录口径和方法</span></summary>
     <div class="panel reveal scope"><h3>收录口径</h3>
       <p>本专题只收<b>地铁</b>，不收通勤铁路、市郊铁路和机场捷运。各国按以下标准划定：</p>
       <ul>
@@ -86,13 +107,12 @@
         <p>线路数据和底图 © OpenStreetMap contributors，线路数据按 ODbL 1.0 提供。Google 地图仅作为对照视图嵌入。</p>
         <p>重新抓取数据：<code>python3 tools/osm_fetch.py</code> 和 <code>python3 tools/station_sources.py</code>，再运行 <code>python3 tools/build_subway.py</code>。</p></div>
     </div>
+    </details>
   </section>
 </main>
 <script src="../../data/content.js"></script>
-<script src="../../assets/site.js"></script>
+<script src="../../assets/site.js?v=2"></script>
 <script src="../../assets/field.js"></script>
-<script src="schematics.js?v=28"></script>
-<script src="hub.js?v=28"></script>
-<script src="subway.js?v=28"></script>
+<script src="hub.js?v=29"></script>
 </body>
 </html>

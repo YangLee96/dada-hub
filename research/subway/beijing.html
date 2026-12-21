@@ -9,11 +9,11 @@
 <meta name="description" content="北京地铁 26 条线路一览：走向、运营方式、官方首末车、高峰间隔和推算时刻表的进度，以及北京线网为什么复杂：贯通运营、环线、机场线、中途终到。">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css">
-<link rel="stylesheet" href="subway.css?v=28">
+<link rel="stylesheet" href="../../assets/site.css?v=2">
+<link rel="stylesheet" href="subway.css?v=29">
 </head>
 <body data-root="../../" data-page="subway">
-<nav class="snav" aria-label="地铁专题"><div class="wrap"><a class="snav-t" href="./">地铁</a><div class="snav-l"><a href="./">概览</a><a href="./#catalog">形态分析</a><a href="stations.html">车站知识库</a><a href="spacing.html">站间距</a><a href="beijing.html" class="on" aria-current="page">北京线网</a><a href="newyork.html">纽约线网</a></div></div></nav>
+<nav class="snav" aria-label="地铁专题"><div class="wrap"><a class="snav-t" href="./">地铁</a><div class="snav-l"><a href="./">概览</a><a href="forms.html">形态图鉴</a><a href="stations.html">车站知识库</a><a href="spacing.html">站间距</a><a href="beijing.html" class="on" aria-current="page">北京线网</a><a href="newyork.html">纽约线网</a></div></div></nav>
 <main class="wrap c-cyan">
   <section class="page-h">
     <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › <a href="./">地铁</a> › 北京线网</div>
@@ -33,12 +33,14 @@
   </section>
 
   <section class="sec" id="lines">
-    <div class="sec-h reveal"><h2>每条线。</h2><span class="crumb">首车 / 全程末车取全线各站最早、最晚；高峰间隔只写有官方出处的</span></div>
+    <div class="sec-h reveal"><h2>每条线。</h2><span class="crumb">已经做好推算时刻表的线在前面；首车 / 全程末车取全线各站最早、最晚</span></div>
     <div class="bj-grid" id="bjgrid"></div>
+    <div class="bj-restwrap" id="bjrest"></div>
   </section>
 
   <section class="sec" id="src">
-    <div class="sec-h reveal"><h2>数据与进度。</h2></div>
+    <details class="fold reveal">
+      <summary><b>数据与进度</b><span>首末车、站间距和车站时刻表来自北京地铁官网；点开看推算口径和「完成 / 未开始」是什么意思</span></summary>
     <div class="method">
       <div class="panel reveal"><h3>官方数据</h3>
         <p>首末车：<a class="inline" href="https://www.bjsubway.com/station/smcsj/" target="_blank" rel="noopener noreferrer">北京地铁官网「首末车时间」↗</a>（全部线路，含京港地铁运营的 4 号线大兴线、14、16、17、19 号线）。站间距离：<a class="inline" href="https://www.bjsubway.com/station/zjgls/" target="_blank" rel="noopener noreferrer">官网「站间公里数」↗</a>。每班车：官网车站页的「列车时刻表」图片。<span id="acc"></span></p></div>
@@ -47,12 +49,13 @@
       <div class="panel reveal"><h3>状态</h3>
         <p><b>完成</b>：有推算时刻表和运行图。<b>数据不全</b>：做了但缺关键官方数据。<b>缺官方时刻表</b>：找不到能当参照站的官方车站时刻表，没法推算。<b>未开始</b>：只有官网首末车和线路走向。</p></div>
     </div>
+    </details>
   </section>
 </main>
 <script src="../../data/content.js"></script>
-<script src="../../assets/site.js"></script>
+<script src="../../assets/site.js?v=2"></script>
 <script src="../../assets/field.js"></script>
 <script src="stations-lib.js?v=27"></script>
-<script src="beijing.js?v=26"></script>
+<script src="beijing.js?v=27"></script>
 </body>
 </html>

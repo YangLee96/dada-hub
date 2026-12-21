@@ -9,11 +9,11 @@
 <meta name="description" content="国内 19 座城市和东京、纽约、伦敦的全部地铁线路：站间距分布，以及每条线的车站条形码。">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css">
-<link rel="stylesheet" href="subway.css?v=28">
+<link rel="stylesheet" href="../../assets/site.css?v=2">
+<link rel="stylesheet" href="subway.css?v=29">
 </head>
 <body data-root="../../" data-page="subway">
-<nav class="snav" aria-label="地铁专题"><div class="wrap"><a class="snav-t" href="./">地铁</a><div class="snav-l"><a href="./">概览</a><a href="./#catalog">形态分析</a><a href="stations.html">车站知识库</a><a href="spacing.html" class="on" aria-current="page">站间距</a><a href="beijing.html">北京线网</a><a href="newyork.html">纽约线网</a></div></div></nav>
+<nav class="snav" aria-label="地铁专题"><div class="wrap"><a class="snav-t" href="./">地铁</a><div class="snav-l"><a href="./">概览</a><a href="forms.html">形态图鉴</a><a href="stations.html">车站知识库</a><a href="spacing.html" class="on" aria-current="page">站间距</a><a href="beijing.html">北京线网</a><a href="newyork.html">纽约线网</a></div></div></nav>
 <main class="wrap c-cyan">
   <section class="page-h">
     <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › <a href="./">地铁</a> › 站间距全景</div>
@@ -59,7 +59,8 @@
   </section>
 
   <section class="sec" id="method">
-    <div class="sec-h reveal"><h2>怎么算的。</h2></div>
+    <details class="fold reveal">
+      <summary><b>怎么算的</b><span>站间距按相邻两站坐标的直线距离计算；点开看收录范围、区间算法和条形码画法</span></summary>
     <div class="method">
       <div class="panel reveal"><h3>收录范围</h3>
         <p>按专题的收录口径取各城市的全部地铁线路：国内是北上广深和 15 座新一线城市（第一财经·新一线城市研究所榜单）的地铁 / 轨道交通线网，海外是东京 Metro 和都营地铁、纽约地铁（含三条 S 穿梭线）、伦敦地铁。不含有轨电车、云巴、通勤铁路、城际和市域 / 市郊铁路、东京的新交通系统和机场捷运；上海浦江线和广州 APM 线也是胶轮自动导轨，但属于两市的地铁线网，照收。</p>
@@ -71,11 +72,12 @@
         <p>每条线取车站最多的一条运行交路，车站按直线距离累加排开，同一视图里的线路用同一比例尺（切换城市时比例尺会跟着变）。纽约的快车服务画的是它自己的停站模式。</p>
         <p>线路和车站 © OpenStreetMap contributors，按 ODbL 1.0 提供。线路颜色取自 OSM。</p></div>
     </div>
+    </details>
   </section>
 </main>
 <div class="sp-tip" id="tip" role="status" aria-live="polite"></div>
 <script src="../../data/content.js"></script>
-<script src="../../assets/site.js"></script>
+<script src="../../assets/site.js?v=2"></script>
 <script src="../../assets/field.js"></script>
 <script src="spacing.js?v=23a"></script>
 </body>

@@ -12,9 +12,9 @@
 .board-row { min-height: 84px; padding-top: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--hair); transition: background .25s; }
 .board-row:last-child { border-bottom: 0; }
 .board-row:hover, .board-row:focus-visible { background: rgba(255, 255, 255, .035); outline: none; }
-.b-cat { justify-self: start; font-size: 13px; font-weight: 700; color: #000; background: var(--c); padding: 5px 12px; border-radius: 8px; letter-spacing: .04em; }
+.b-cat { justify-self: start; font-size: 14px; font-weight: 700; color: #000; background: var(--c); padding: 5px 12px; border-radius: 8px; letter-spacing: .04em; }
 .b-name { min-width: 0; }
-.b-name small { display: block; color: var(--mute); font-size: 13px; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b-name small { display: block; color: var(--mute); font-size: 14px; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .b-status { font-weight: 700; font-size: 15px; }
 .b-status.live { color: var(--green); }
 .b-status.wip { color: #ffd23f; }
@@ -48,7 +48,7 @@ a.now:hover { border-color: var(--hair-2); transform: translateY(-2px); }
 .now .big small { font-size: .38em; font-weight: 600; color: var(--sub); letter-spacing: -.01em; margin-left: 8px; }
 .now p { margin: 0; color: var(--sub); font-size: 15.5px; }
 .now p b { color: var(--text); font-weight: 600; }
-.now .note { margin-top: auto; padding-top: 6px; color: var(--mute); font-size: 12.5px; }
+.now .note { margin-top: auto; padding-top: 6px; color: var(--mute); font-size: 13.5px; }
 .now .clock { position: absolute; top: 24px; right: 26px; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--sub); font-size: 15px; }
 .now .clock::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); margin-right: 8px; vertical-align: 2px; animation: pulse 2s infinite; }
 @keyframes pulse { 50% { opacity: .25; } }
@@ -61,7 +61,7 @@ a.now:hover { border-color: var(--hair-2); transform: translateY(-2px); }
 .onl a i { height: 28px; border-radius: 3px; background: var(--lc); }
 .onl a span { font-weight: 600; }
 .onl a b { font-variant-numeric: tabular-nums; font-size: 20px; }
-.onl a b small { color: var(--mute); font-size: 12px; font-weight: 500; margin-left: 4px; }
+.onl a b small { color: var(--mute); font-size: 13px; font-weight: 500; margin-left: 4px; }
 .now .stname { font-size: clamp(36px, 4.4vw, 56px); line-height: 1.05; font-weight: 700; letter-spacing: -.03em; }
 .now .stname small { display: block; font-size: 15px; color: var(--sub); font-weight: 600; letter-spacing: 0; margin-top: 8px; }
 .now .go { color: var(--link); font-size: 15px; margin-top: 4px; }
@@ -104,3 +104,24 @@ a.now:hover { border-color: var(--hair-2); transform: translateY(-2px); }
 }
 
 .c-blue { --c: var(--blue); }
+
+/* ===== 首页首屏：车站搜索 + 四个入口 ===== */
+.home-hero { padding-bottom: 40px; }
+.home-hero .lede b { color: var(--text); font-weight: 600; }
+.home-q { max-width: 680px; margin: 40px auto 0; text-align: left; }
+.home-q .sk-box { display: flex; align-items: center; gap: 12px; padding: 0 8px 0 22px; height: 64px; border-radius: 20px; background: var(--surface); border: 1px solid var(--hair-2); transition: border-color .2s; }
+.home-q .sk-box:focus-within { border-color: color-mix(in srgb, var(--link) 70%, transparent); }
+.home-q .sk-box svg { width: 22px; height: 22px; fill: none; stroke: var(--sub); stroke-width: 2; stroke-linecap: round; flex: none; }
+.home-q .sk-box input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: var(--text); font: inherit; font-size: 18px; }
+.home-q .sk-box input::placeholder { color: var(--mute); }
+.home-q .btn-primary { padding: 12px 22px; }
+.home-try { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin-top: 16px; font-size: 15px; }
+.home-try span { color: var(--sub); }
+.home-try a { color: var(--text); background: rgba(255, 255, 255, .07); padding: 5px 13px; border-radius: 999px; transition: background .2s; }
+.home-try a:hover { background: rgba(255, 255, 255, .14); }
+
+@media (max-width: 760px) {
+  .home-q .sk-box { height: 56px; padding-left: 16px; }
+  .home-q .sk-box input { font-size: 16px; }
+  .home-q .btn-primary { padding: 10px 16px; }
+}

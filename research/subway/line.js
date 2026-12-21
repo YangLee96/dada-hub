@@ -108,7 +108,7 @@
     ${crumb}
     <span class="kicker">北京 · ${n} 站 · 环线</span>
     <h1><i class="ln-dot"></i>${esc(label)}</h1>
-    <div class="ln-banner" role="note"><b>推算时刻表</b>：${esc(T.ref)}站的每一班车来自北京地铁官网的车站列车时刻表，各站首末车来自官网「首末车时间」，其他车站的时刻按官网站间距离推算站间运行时间得出。仅供研究，不是官方时刻表；乘车以现场广播和官方信息为准。</div>
+    <div class="ln-banner" role="note"><span class="tag-est">推算</span> 只有${esc(T.ref)}站的班次来自北京地铁官网，其他车站是按站间距离算出来的。仅供研究，乘车以现场广播为准。</div>
     <div class="stats ln-facts">${facts.map(([v, t]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join('')}</div>
     <div class="ln-pattern">
       <h3>运营方式</h3>
@@ -148,7 +148,8 @@
   </section>
 
   <section class="sec" id="method">
-    <div class="sec-h"><h2>怎么推算的。</h2></div>
+    <details class="fold">
+    <summary><b>怎么推算的</b><span>哪些数字是官方的、哪些是推算的，和官方首末车差多少；点开看</span></summary>
     <div class="method">
       <div class="panel"><h3>哪些是官方的</h3><ul class="ln-src">
         <li><b>${esc(T.ref)}站每一班车的时刻和终点</b>：北京地铁官网车站页的「列车时刻表」图片（两个方向 × 工作日 / 双休日，共四张），逐格转录。${Object.entries(T.timetable_src).map(([dk, v]) => Object.entries(v).map(([d, x]) => `<a class="inline" href="${esc(x.image)}" target="_blank" rel="noopener noreferrer">${esc(T.dirs[dk].name)}${DAYN[d]} ↗</a>`).join(' ')).join(' ')}</li>
@@ -163,6 +164,7 @@
         ${(T.facts.checks || []).map(c => `<li><b>抽查 ${esc(c.station)}站</b>：${esc(c.result)}（<a class="inline" href="${esc(c.image)}" target="_blank" rel="noopener noreferrer">官网时刻表 ↗</a>）</li>`).join('')}
       </ul></div>
     </div>
+    </details>
   </section>`;
 
   SUBWAY_MAP.lazy(root.querySelector('.ln-map'), { lines: [key], focus: [T.ref], mark: [T.ref] });

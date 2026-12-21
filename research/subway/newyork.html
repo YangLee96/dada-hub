@@ -9,11 +9,11 @@
 <meta name="description" content="纽约地铁 25 条线路一览：MTA 官方排班数据里的每一班车，首末班、高峰 / 平峰 / 深夜间隔、通宵运营和快慢车，每条线都有运行图和各站发车时刻。">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../assets/site.css">
-<link rel="stylesheet" href="subway.css?v=28">
+<link rel="stylesheet" href="../../assets/site.css?v=2">
+<link rel="stylesheet" href="subway.css?v=29">
 </head>
 <body data-root="../../" data-page="subway">
-<nav class="snav" aria-label="地铁专题"><div class="wrap"><a class="snav-t" href="./">地铁</a><div class="snav-l"><a href="./">概览</a><a href="./#catalog">形态分析</a><a href="stations.html">车站知识库</a><a href="spacing.html">站间距</a><a href="beijing.html">北京线网</a><a href="newyork.html" class="on" aria-current="page">纽约线网</a></div></div></nav>
+<nav class="snav" aria-label="地铁专题"><div class="wrap"><a class="snav-t" href="./">地铁</a><div class="snav-l"><a href="./">概览</a><a href="forms.html">形态图鉴</a><a href="stations.html">车站知识库</a><a href="spacing.html">站间距</a><a href="beijing.html">北京线网</a><a href="newyork.html" class="on" aria-current="page">纽约线网</a></div></div></nav>
 <main class="wrap c-cyan">
   <section class="page-h">
     <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › <a href="./">地铁</a> › 纽约线网</div>
@@ -38,16 +38,18 @@
   </section>
 
   <section class="sec" id="src">
-    <div class="sec-h reveal"><h2>数据。</h2></div>
+    <details class="fold reveal">
+      <summary><b>数据</b><span>时刻表来自 MTA 官方 GTFS；点开看版本、日期类型和说明</span></summary>
     <div class="method">
       <div class="panel reveal"><h3>官方排班</h3><p id="srcp">MTA 官方静态 GTFS。</p></div>
       <div class="panel reveal"><h3>口径</h3><p>工作日 / 周六 / 周日三套排班，节假日 MTA 会改用周六或周日排班。只有计划排班，不含实时到站和临时施工改线。Staten Island Railway 不是地铁，没有收。</p></div>
       <div class="panel reveal"><h3>和北京的区别</h3><p>北京地铁只公开首末车和个别车站的时刻表图片，所以<a class="inline" href="beijing.html">北京线网</a>的时刻表是推算的；纽约是逐班官方数据。</p></div>
     </div>
+    </details>
   </section>
 </main>
 <script src="../../data/content.js"></script>
-<script src="../../assets/site.js"></script>
+<script src="../../assets/site.js?v=2"></script>
 <script src="../../assets/field.js"></script>
 <script src="stations-lib.js?v=27"></script>
 <script src="newyork.js?v=1"></script>

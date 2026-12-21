@@ -15,6 +15,21 @@
     return { y: +p.year, mo: +p.month, d: +p.day, wd, m: (+p.hour) * 60 + (+p.minute), hm: `${pad(p.hour)}:${pad(p.minute)}` };
   }
 
+  // ---------- 首屏：车站搜索 + 入口卡上的数字（取自地铁专题的 meta.json，避免写死过期） ----------
+  const hq = document.getElementById('homeq');
+  if (hq) {
+    const go = () => { location.href = 'research/subway/stations.html' + (hq.value.trim() ? '?q=' + encodeURIComponent(hq.value.trim()) : ''); };
+    hq.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    document.getElementById('homego').addEventListener('click', go);
+  }
+  Promise.all([
+    fetch('research/subway/data/meta.json').then(r => (r.ok ? r.json() : {})),
+    fetch('research/subway/data/forms.json').then(r => (r.ok ? r.json() : null))
+  ]).then(([m, f]) => {
+    const v = { kb_cities: m.kb_cities, kb_stations: m.kb_stations && m.kb_stations.toLocaleString('en-US'), forms: f && f.forms.length };
+    document.querySelectorAll('[data-k]').forEach(el => { if (v[el.dataset.k] != null) el.textContent = v[el.dataset.k]; });
+  }).catch(() => {});
+
   // ---------- 发车牌 ----------
   const board = document.getElementById('board');
   const STATUS = { live: '已到站', wip: '正在发车', planned: '筹备中' };

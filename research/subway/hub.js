@@ -1,4 +1,4 @@
-// ===== 地铁 · 专题首页：形态目录 + 国家矩阵 =====
+// ===== 地铁 · 专题首页（数字、搜索）和形态图鉴页（形态目录、国家矩阵）共用 =====
 (async function () {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const [data, comp, meta] = await Promise.all([
@@ -11,14 +11,11 @@
   const n = (f, k) => casesOf(f).filter(c => c.country === k && !c.none).length;
   // 没有案例时：明确写了「这个国家没有」的显示「无」，否则是还没收录「—」
   const cell0 = (f, k) => ((f.cases || []).some(c => c.country === k && c.none) ? '无' : '—');
-  const total = data.forms.reduce((s, f) => s + casesOf(f).filter(c => !c.none).length, 0);
 
   const fmt = v => (v == null ? '—' : Number(v).toLocaleString('en-US'));
-  document.getElementById('hubstats').innerHTML = [
-    [data.forms.length, '种形态', 'cyan'], [total, '个真实案例 · 中日美英', 'yellow'],
-    [fmt(meta.kb_stations), `个车站 · ${meta.kb_cities || 7} 城完整线网`, 'pink'], [fmt(meta.kb_lines), '条线路', 'green']
-  ].map(([v, s, c]) => `<div class="stat c-${c}"><b>${v}</b><span>${s}</span></div>`).join('');
-  if (meta.lines) document.getElementById('geocount').textContent =
+  const set = (id, v) => { const el = document.getElementById(id); if (el && v != null) el.textContent = v; };
+  set('n-forms', data.forms.length); set('n-st', meta.kb_stations && fmt(meta.kb_stations)); set('n-city', meta.kb_cities);
+  if (meta.lines && document.getElementById('geocount')) document.getElementById('geocount').textContent =
     `${meta.kb_cities} 城完整线网 ${meta.kb_lines} 条线路、${fmt(meta.kb_stations)} 个车站；加上只为案例采集的其他城市线路，一共 ${meta.lines} 条。数据抓取于 ${meta.fetched}。`;
 
   // 首页搜索框 → 车站知识库
@@ -28,10 +25,12 @@
     document.getElementById('hubgo').addEventListener('click', go);
   }
 
-  // 形态目录
+  // 形态目录（只在形态图鉴页）
+  if (!document.getElementById('layers')) return;
+  const LETTER = { topo: 'T', interval: 'S', station: 'C' };
   document.getElementById('layers').innerHTML = data.layers.map(l => `
-    <div class="layer-block c-${l.color}">
-      <div class="layer-head reveal"><span class="kicker">${esc(l.name)}</span><h3>${esc(l.title)}</h3><span class="q">${esc(l.q)}</span></div>
+    <div class="layer-block c-${l.color}" id="layer-${l.id}">
+      <div class="layer-head reveal"><span class="kicker">${LETTER[l.id] || ''} · ${esc(l.name)}</span><h3>${esc(l.title)}</h3><span class="q">${esc(l.q)}</span></div>
       <div class="form-grid">${data.forms.filter(f => f.layer === l.id).map(f => `
         <a class="fcard reveal" href="form.html?id=${f.id}">
           <div class="schem">${SUBWAY_SCHEM.svg(f.id)}</div>

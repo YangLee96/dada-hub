@@ -36,7 +36,7 @@
 
   root.innerHTML = `
   <section class="fhero">
-    <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › <a href="./">地铁</a> › <a href="./#catalog">形态分析</a> › ${esc(f.id)}</div>
+    <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › <a href="./">地铁</a> › <a href="forms.html">形态图鉴</a> › ${esc(f.id)}</div>
     <span class="kicker reveal">${esc(layer.name)} · ${esc(layer.title)}</span>
     <h1 class="reveal"><span class="fid">${esc(f.id)}</span>${esc(f.name)}</h1>
     <div class="alias reveal">${esc(f.alias)}</div>

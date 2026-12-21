@@ -19,7 +19,8 @@
     <a class="logo" href="${ROOT}"><i></i>DADA.YOU <small>创意台</small></a>
     <nav class="nav">
       <a href="${ROOT}" class="${PAGE === 'home' ? 'on' : ''}">首页</a>
-      ${Object.entries(D.CATS).map(([k, c]) => `<a href="${ROOT}${c.href}" class="${curCat === k ? 'on' : ''}">${c.name}</a>`).join('')}
+      <a href="${ROOT}research/subway/" class="${PAGE === 'subway' ? 'on' : ''}">地铁</a>
+      ${Object.entries(D.CATS).filter(([k]) => k === curCat || D.ITEMS.some(i => i.cat === k)).map(([k, c]) => `<a href="${ROOT}${c.href}" class="${curCat === k && PAGE !== 'subway' ? 'on' : ''}">${c.name}</a>`).join('')}
     </nav></div>`;
   body.prepend(top);
   const foot = document.createElement('footer');
@@ -76,29 +77,42 @@
       const t = document.getElementById('tools'); if (t) t.remove();
     } else {
       listEl.innerHTML = items.map(card).join('');
+      // 条目很少时，搜索框和标签筛选只会添乱
+      if (items.length < 4) { const t = document.getElementById('tools'); if (t) t.remove(); }
       const tagsEl = document.getElementById('tagbar');
-      const search = document.getElementById('q');
-      const tags = [...new Set(items.flatMap(i => i.tags))];
-      let active = null;
-      tagsEl.innerHTML = `<button class="chip-btn on" data-t="">全部</button>` +
-        tags.map(t => `<button class="chip-btn" data-t="${esc(t)}">${esc(t)}</button>`).join('');
-      const apply = () => {
-        const q = search.value.trim().toLowerCase();
-        let shown = 0;
-        listEl.querySelectorAll('.item').forEach(el => {
-          const ok = (!q || el.dataset.search.includes(q)) && (!active || el.dataset.tags.split('|').includes(active));
-          el.style.display = ok ? '' : 'none'; shown += ok;
+      if (tagsEl) {
+        const search = document.getElementById('q');
+        const tags = [...new Set(items.flatMap(i => i.tags))];
+        let active = null;
+        tagsEl.innerHTML = `<button class="chip-btn on" data-t="">全部</button>` +
+          tags.map(t => `<button class="chip-btn" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+        const apply = () => {
+          const q = search.value.trim().toLowerCase();
+          let shown = 0;
+          listEl.querySelectorAll('.item').forEach(el => {
+            const ok = (!q || el.dataset.search.includes(q)) && (!active || el.dataset.tags.split('|').includes(active));
+            el.style.display = ok ? '' : 'none'; shown += ok;
+          });
+          document.getElementById('none').style.display = shown ? 'none' : '';
+        };
+        tagsEl.addEventListener('click', e => {
+          const b = e.target.closest('button'); if (!b) return;
+          active = b.dataset.t || null;
+          tagsEl.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+          apply();
         });
-        document.getElementById('none').style.display = shown ? 'none' : '';
-      };
-      tagsEl.addEventListener('click', e => {
-        const b = e.target.closest('button'); if (!b) return;
-        active = b.dataset.t || null;
-        tagsEl.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-        apply();
-      });
-      search.addEventListener('input', apply);
+        search.addEventListener('input', apply);
+      }
     }
+  }
+
+  // ---------- 专题子导航（手机上横向滑动）：当前项滚进视野，滑到头时去掉渐隐 ----------
+  const sl = document.querySelector('.snav-l');
+  if (sl) {
+    const on = sl.querySelector('a.on');
+    if (on) sl.scrollLeft = on.offsetLeft - sl.clientWidth / 2 + on.offsetWidth / 2;
+    const edge = () => sl.classList.toggle('end', sl.scrollLeft + sl.clientWidth >= sl.scrollWidth - 4);
+    sl.addEventListener('scroll', edge, { passive: true }); edge();
   }
 
   // ---------- 进场动画 ----------

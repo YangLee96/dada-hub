@@ -49,8 +49,9 @@ python3 -m http.server 8765 --directory .
 ```
 index.html              首页：分类 + 最近更新
 game/ research/ study/  三个分类页（搜索 + 标签筛选）
-research/subway/        地铁专题（每页顶部有子导航：概览 / 形态分析 / 车站知识库 / 站间距）
-  index.html            专题首页：车站搜索、站间距入口、形态目录、国家 × 形态矩阵、动态图解、数据与方法
+research/subway/        地铁专题（每页顶部有子导航：概览 / 形态图鉴 / 车站知识库 / 站间距 / 北京线网 / 纽约线网）
+  index.html            专题首页：车站搜索、四个入口、三分钟看懂（编号和常见词）、折叠的数据与方法
+  forms.html            形态图鉴：15 种形态目录、国家 × 形态矩阵、动态图解
   form.html?id=T4       形态详情页（一个模板渲染全部形态）
   spacing.html          站间距全景：各城市站距对比、分布 + 线路条形码
   stations.html         车站知识库：搜索

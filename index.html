@@ -5,41 +5,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>DADA.YOU 创意台</title>
-<meta name="description" content="dada.you 创意台：游戏、研究、学习，我在做的东西都放在这里。">
+<title>DADA.YOU 创意台 · 把地铁看明白</title>
+<meta name="description" content="dada.you 创意台：中国、日本、美国、英国 22 座城市的地铁线路形态、车站、站间距和时刻表，也有网页游戏。">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/site.css">
-<link rel="stylesheet" href="./assets/fun.css?v=4">
+<link rel="stylesheet" href="./assets/site.css?v=2">
+<link rel="stylesheet" href="./assets/fun.css?v=5">
 </head>
 <body data-root="./" data-page="home">
 <main class="wrap">
-  <section class="hero">
-    <p class="eyebrow reveal">DADA.YOU 创意台</p>
-    <h1 class="display reveal">做点好玩的，<br><span class="grad">也把问题想清楚。</span></h1>
-    <p class="lede reveal">游戏、研究、学习——我在做的东西都放在这里。</p>
-    <div class="ctas reveal">
-      <a class="btn-primary magnetic" href="research/">看看研究</a>
-      <a class="btn-link magnetic" href="https://game.dada.you/" target="_blank" rel="noopener noreferrer">去玩游戏 ›</a>
+  <section class="hero home-hero">
+    <p class="eyebrow reveal">DADA.YOU 创意台 · 地铁研究</p>
+    <h1 class="display reveal">把地铁，<br><span class="grad">看明白。</span></h1>
+    <p class="lede reveal">一条线是直的、环的还是分叉的？两站隔多远？几点有车？中国、日本、美国、英国 <b data-k="kb_cities">22</b> 座城市的地铁，都能在这里查到。</p>
+    <div class="home-q reveal">
+      <label class="sk-box" for="homeq">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+        <input id="homeq" type="search" autocomplete="off" spellcheck="false" placeholder="搜一个你熟悉的车站：西直门、新宿、Times Square" aria-label="搜索车站">
+        <button class="btn-primary" type="button" id="homego">搜索</button>
+      </label>
+      <div class="home-try"><span>试试：</span><a href="research/subway/station.html?id=bj-n5430462574">西直门</a><a href="research/subway/station.html?id=sh-w551373971">人民广场</a><a href="research/subway/station.html?id=tk-n2389826024">新宿</a><a href="research/subway/station.html?id=ny-n7613305939">Times Square</a><a href="research/subway/station.html?id=ln-n119274464">King&#39;s Cross</a></div>
     </div>
-    <div class="stats reveal" id="stats"></div>
   </section>
+
+  <section class="sec">
+    <div class="sec-h reveal"><h2>从这里开始。</h2><span class="crumb">四个入口，挑一个你感兴趣的</span></div>
+    <div class="go-grid">
+      <a class="go-card c-cyan reveal" href="research/subway/forms.html">
+        <svg class="go-art" viewBox="0 0 220 90" aria-hidden="true"><path d="M10 45H80" /><circle cx="110" cy="45" r="28"/><path d="M138 45H170L205 15M170 45L205 75"/><circle cx="10" cy="45" r="5"/><circle cx="80" cy="45" r="5"/><circle cx="205" cy="15" r="5"/><circle cx="205" cy="75" r="5"/></svg>
+        <span class="kicker">形态图鉴</span><h3>地铁线有几种形状？</h3>
+        <p>直线、环线、分叉、套索线、快慢车、超短区间……<b data-k="forms">15</b> 种，每种配真实线路地图。</p><span class="go">去看图鉴 ›</span></a>
+      <a class="go-card c-pink reveal" href="research/subway/stations.html">
+        <div class="go-num"><b data-k="kb_stations">5,627</b><span>个车站</span></div>
+        <span class="kicker">车站知识库</span><h3>我熟悉的那个站</h3>
+        <p>在哪几条线上、前后站多远、附近还有哪些站，<b data-k="kb_cities">22</b> 座城市全部车站。</p><span class="go">搜车站 ›</span></a>
+      <a class="go-card c-orange reveal" href="research/subway/spacing.html">
+        <div class="go-bars" aria-hidden="true"><i style="--h:30%"></i><i style="--h:55%"></i><i style="--h:90%"></i><i style="--h:70%"></i><i style="--h:42%"></i><i style="--h:25%"></i><i style="--h:18%"></i><i style="--h:12%"></i></div>
+        <span class="kicker">站间距</span><h3>站和站隔多远？</h3>
+        <p>哪座城市的站最密、哪条线有几公里不停车，22 城一张图对比。</p><span class="go">看站间距 ›</span></a>
+      <a class="go-card c-green reveal" href="research/subway/beijing.html">
+        <div class="go-dots" aria-hidden="true"><i style="--lc:#BE3631"></i><i style="--lc:#0F6192"></i><i style="--lc:#008994"></i><i style="--lc:#178ABB"></i><i style="--lc:#653279"></i><i style="--lc:#F9C374"></i><i style="--lc:#0039A6"></i><i style="--lc:#EE352E"></i><i style="--lc:#00933C"></i><i style="--lc:#FF6319"></i></div>
+        <span class="kicker">线网与时刻表</span><h3>几点有车？</h3>
+        <p>北京每条线的首末车和推算时刻表，纽约 25 条线的官方时刻表，每一班车都画出来。</p><span class="go">北京线网 ›</span></a>
+    </div>
+  </section>
+
   <section class="sec">
     <div class="sec-h reveal"><h2>此刻。</h2><span class="crumb">北京和纽约的地铁现在在干什么，每分钟更新</span></div>
     <div class="now-grid" id="now"></div>
   </section>
+
   <section class="sec">
-    <div class="sec-h reveal"><h2>三个方向。</h2></div>
-    <div class="bento" id="cats"></div>
-  </section>
-  <section class="sec">
-    <div class="sec-h reveal"><h2>最近更新。</h2><span class="crumb">像车站的发车牌一样，新东西从这里出发</span></div>
+    <div class="sec-h reveal"><h2>最近更新。</h2><span class="crumb">研究之外，也做游戏</span></div>
     <div class="board" id="board"></div>
   </section>
 </main>
 <script src="./data/content.js"></script>
-<script src="./assets/site.js"></script>
+<script src="./assets/site.js?v=2"></script>
 <script src="./assets/field.js"></script>
-<script src="./assets/home.js?v=2"></script>
+<script src="./assets/home.js?v=3"></script>
 </body>
 </html>

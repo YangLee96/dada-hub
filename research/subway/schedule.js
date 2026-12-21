@@ -101,7 +101,7 @@
       [h24 ? '24 小时' : `${hm(Math.min(...allT.map(t => t.pts[0][1])))}–${hm(Math.max(...allT.map(t => t.pts[t.pts.length - 1][1])))}`, h24 ? '通宵运营（深夜班次少、部分区段停驶）' : '运营时间（全线最早发车 / 最晚到达）']
     ];
     const v = T.source.valid.map(s => `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}`);
-    banner = `<div class="ln-banner ok" role="note"><b>官方时刻表</b>：每一站每一班车都来自 MTA 发布的排班数据（GTFS，版本 ${esc(T.source.version)}，适用 ${v[0]} 至 ${v[1]}），不是推算。遇到施工、改线时以 MTA 当日公告为准。</div>`;
+    banner = `<div class="ln-banner ok" role="note"><span class="tag-off">官方</span> 每一站、每一班车都来自 MTA 发布的时刻表（适用 ${v[0]} 至 ${v[1]}）。施工改线以 MTA 当日公告为准。</div>`;
     hero = `<span class="kicker">纽约 · ${n} 站 · ${esc(T.routes.map(r => r.long).join(' / '))}</span>
     <h1><i class="ln-dot"></i>${esc(label)}</h1>${banner}
     <div class="stats ln-facts">${facts.map(([a, b]) => `<div class="stat"><b>${esc(a)}</b><span>${b}</span></div>`).join('')}</div>
@@ -152,7 +152,7 @@
       return parts.map(([a, b]) => (b - a < 1 ? hm(a) : `${hm(a)}–${hm(b)}`)).join('，');
     };
     const rows = Object.values(route).sort((x, y) => x.dk.localeCompare(y.dk) || (y.c.weekday || 0) - (x.c.weekday || 0));
-    banner = `<div class="ln-banner" role="note"><b>推算时刻表</b>：${esc(ref)}站（参照站）${sups.length ? `和${sups.map(esc).join('、')}站（补充站）` : ''}的每一班车来自北京地铁官网的车站列车时刻表，各站首末车来自官网「首末车时间」，其他车站的时刻按官网站间距离推算站间运行时间得出。仅供研究，不是官方时刻表；乘车以现场广播和官方信息为准。</div>`;
+    banner = `<div class="ln-banner" role="note"><span class="tag-est">推算</span> 只有${esc(ref)}站${sups.length ? `和${sups.map(esc).join('、')}站` : ''}的班次来自北京地铁官网，其他车站是按站间距离算出来的。仅供研究，乘车以现场广播为准。</div>`;
     hero = `<span class="kicker">北京 · ${n} 站 · ${esc(S[0].n)} ⇄ ${esc(S[n - 1].n)}</span>
     <h1><i class="ln-dot"></i>${esc(label)}</h1>${banner}
     <div class="stats ln-facts">${facts.map(([a, b]) => `<div class="stat"><b>${esc(a)}</b><span>${b}</span></div>`).join('')}</div>
@@ -222,8 +222,10 @@
   </section>
 
   <section class="sec" id="method">
-    <div class="sec-h"><h2>${BJ ? '怎么推算的。' : '数据从哪来。'}</h2></div>
-    <div class="method two">${methodHTML}</div>
+    <details class="fold">
+      <summary><b>${BJ ? '怎么推算的' : '数据从哪来'}</b><span>${BJ ? '哪些数字是官方的、哪些是推算的，和官方首末车差多少；点开看' : 'MTA 官方静态 GTFS 时刻表；点开看版本和说明'}</span></summary>
+      <div class="method two">${methodHTML}</div>
+    </details>
   </section>`;
 
   const focus = S[T.trunk].osm ? [S[T.trunk].osm] : [];
