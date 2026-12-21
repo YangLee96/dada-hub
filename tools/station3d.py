@@ -60,16 +60,17 @@ def stop_lines(code, lines):
         g = os.path.join(ROOT, 'research', 'subway', 'geo', k + '.json')
         if not os.path.exists(g):
             continue
-        rid = json.load(open(g, encoding='utf-8')).get('osm')
-        if not rid:
+        rids = json.load(open(g, encoding='utf-8')).get('osm')
+        if not rids:
             continue
-        top = get(f'/relation/{rid}.json')[0]
-        ids = [m['ref'] for m in top['members'] if m['type'] == 'relation'] if top['tags'].get('type') == 'route_master' else [rid]
-        routes = get(f'/relations.json?relations={",".join(map(str, ids))}') if ids != [rid] else [top]
-        for r in routes:
-            for m in r['members']:
-                if m['type'] == 'node' and m['role'].startswith('stop'):
-                    out.setdefault(m['ref'], k)
+        for rid in (rids if isinstance(rids, list) else [rids]):  # 有的线由几个关系拼成（例如长沙）
+            top = get(f'/relation/{rid}.json')[0]
+            ids = [m['ref'] for m in top['members'] if m['type'] == 'relation'] if top['tags'].get('type') == 'route_master' else [rid]
+            routes = get(f'/relations.json?relations={",".join(map(str, ids))}') if ids != [rid] else [top]
+            for r in routes:
+                for m in r['members']:
+                    if m['type'] == 'node' and m['role'].startswith('stop'):
+                        out.setdefault(m['ref'], k)
     print('线路的停车位置', len(out))
     return out
 
