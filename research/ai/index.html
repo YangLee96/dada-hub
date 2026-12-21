@@ -6,29 +6,51 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>AI 行业全景 · 研究 · DADA.YOU 创意台</title>
-<meta name="description" content="AI 行业全球全景、垂直链路与产物图谱：6 大垂直层级、6 类核心产物、19 个细分赛道与 86 项全球代表产品。">
+<meta name="description" content="AI 行业全球全景、垂直链路与深度研究档案：6 大垂直层级、6 类核心产物、19 个赛道、86 项代表产品、28 个术语白话词典与 180+ 份一手官网论文资料。">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=3">
-<link rel="stylesheet" href="ai.css?v=1">
+<link rel="stylesheet" href="ai.css?v=2">
 </head>
 <body data-root="../../" data-page="ai">
-<nav class="snav" aria-label="AI 专题"><div class="wrap"><a class="snav-t" href="./">AI</a><div class="snav-l"><a href="./" class="on" aria-current="page">产业全景</a></div></div></nav>
+<nav class="snav" aria-label="AI 专题"><div class="wrap"><a class="snav-t" href="./">AI</a><div class="snav-l"><a href="./" class="on" aria-current="page">产业全景</a><a href="#guide" data-fold-tab="guide">三分钟看懂</a><a href="#glossary" data-fold-tab="glossary">术语词典</a></div></div></nav>
 
 <main class="wrap c-purple" id="top">
   <section class="page-h ai-hero">
     <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › AI</div>
     <h1 class="reveal"><span class="grad">AI 行业</span>全球全景</h1>
-    <p class="hero-subtitle reveal">跨越美、中、欧、英、日、韩、加、以、中东与大洋洲的全球 AI 产业全貌。上览「AI 到底产出什么」，下探从光刻算力、Neocloud 到物理世界的 6 层垂直传导。</p>
-    <p class="ai-stats reveal" id="statsBar">6 大垂直层级 · 6 类核心产物 · 19 个细分赛道 · 86 项全球代表产品 · 覆盖 16 个国家与地区</p>
+    <p class="hero-subtitle reveal">覆盖 16 个国家与地区的全球 AI 产业链。先看 AI 能产出什么，再从应用、模型、算力云追到芯片与光刻机；点进任意条目可查技术路线、上下游与官网论文。</p>
+    <p class="ai-stats reveal" id="statsBar">6 大垂直层级 · 6 类核心产物 · 19 个细分赛道 · 86 项研究档案 · 28 个核心术语</p>
   </section>
+
+  <!-- 新手导读折叠抽屉（默认收起，不挤占图谱首屏） -->
+  <details id="guideFold" class="ai-fold">
+    <summary>
+      <span class="ai-fold-tag">新手导读</span>
+      <span class="ai-fold-title">三分钟看懂 6 层产业链与 28 个术语</span>
+      <span class="ai-fold-sub">生活类比 · 问 AI 一句话背后的全链旅程 · 术语词典 · 来源说明</span>
+    </summary>
+    <div class="ai-fold-body" id="guide">
+      <div class="ai-fold-tabs">
+        <div class="ai-seg" role="tablist" aria-label="新手导读栏目">
+          <button type="button" role="tab" class="on" data-tab="guide" aria-selected="true">三分钟看懂</button>
+          <button type="button" role="tab" data-tab="glossary" aria-selected="false" id="glossary">术语词典</button>
+          <button type="button" role="tab" data-tab="scope" aria-selected="false">口径与来源图例</button>
+        </div>
+      </div>
+      <div id="guidePane" class="ai-fold-pane"></div>
+      <div id="glossaryPane" class="ai-fold-pane hidden"></div>
+      <div id="scopePane" class="ai-fold-pane hidden"></div>
+      <div class="ai-fold-foot"><button id="closeFoldBtn" type="button" class="ai-link-btn">收起新手导读 ↑</button></div>
+    </div>
+  </details>
 
   <!-- 控制条：搜索、阅读方向、全景截图模式、地区筛选 -->
   <section class="ai-bar" aria-label="图谱控制栏">
     <div class="ai-bar-row">
       <label class="ai-search-box" for="searchInput">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
-        <input id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="搜索公司、产品、国家或产物" aria-label="搜索公司、产品、国家或产物">
+        <input id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="搜索公司、产品、技术词或国家" aria-label="搜索公司、产品、技术词或国家">
         <button id="clearSearchBtn" type="button" class="ai-search-clear hidden" aria-label="清除搜索">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
@@ -36,8 +58,8 @@
 
       <div class="ai-controls">
         <div class="ai-seg" role="group" aria-label="产业链阅读顺序">
-          <button id="orderTopDownBtn" type="button" class="on" data-order="topDown"><span class="lbl-full">自顶向下 </span>L6→L1</button>
-          <button id="orderBottomUpBtn" type="button" data-order="bottomUp"><span class="lbl-full">自底向上 </span>L1→L6</button>
+          <button id="orderTopDownBtn" type="button" class="on" data-order="topDown"><span class="lbl-full">从成果追到底层 </span>L6→L1</button>
+          <button id="orderBottomUpBtn" type="button" data-order="bottomUp"><span class="lbl-full">从芯片搭到应用 </span>L1→L6</button>
         </div>
         <button id="compactToggleBtn" type="button" class="ai-btn-ghost">全景截图模式</button>
       </div>
@@ -51,7 +73,7 @@
 
   <!-- 全景截图模式提示条 -->
   <div id="compactNotice" class="ai-notice hidden" role="status">
-    <span>全景截图模式已开启：页面留白与次要描述已收紧，适合使用浏览器整页截图保存高清全景大图。</span>
+    <span>全景截图模式已开启：页面留白、导读与次要描述已收紧，适合使用浏览器整页截图保存高清全景大图。</span>
     <button id="exitCompactBtn" type="button" class="ai-link-btn">恢复标准视图</button>
   </div>
 
@@ -60,10 +82,10 @@
     <div class="ai-panel-head">
       <div>
         <div class="ai-head-title">
-          <h2>AI 六大核心产物矩阵</h2>
+          <h2>AI 能产出什么？六大核心产物</h2>
           <span class="ai-en">What AI Produces</span>
         </div>
-        <p class="ai-head-sub">点击任意产物卡片，高亮下方垂直链路中直接产出或支撑该产物的公司与产品。</p>
+        <p class="ai-head-sub">点击任意一类，下方图谱会区分高亮「直接产出」（实蓝框）与「底层支撑」（虚青框）的公司和产品。</p>
       </div>
       <div class="ai-head-acts">
         <button id="clearOutputFilterBtn" type="button" class="ai-pill-accent hidden">清除产物联动</button>
@@ -90,17 +112,17 @@
   <!-- 空状态 -->
   <div id="emptyState" class="empty ai-empty hidden">
     <b>当前筛选条件下无匹配产品</b>
-    <p>尝试切换地区筛选，或搜索 CoreWeave、ASML、Mistral、Synthesia、1X、Isomorphic 等关键词。</p>
+    <p>尝试切换地区筛选，或搜索 CoreWeave、ASML、Mistral、DeepSeek、Optimus、AlphaFold 等关键词。</p>
     <button id="emptyResetBtn" type="button" class="btn-primary">显示全部全球图谱</button>
   </div>
 
   <!-- 模块二：六大垂直产业链主体 -->
   <div id="layersContainer" class="ai-layers"></div>
 
-  <p class="ai-foot-note">点击任意卡片查看核心产物与上下游依赖 · 按 ESC 键关闭弹窗</p>
+  <p class="ai-foot-note">点击卡片速览并直达官网/论文，或按住 Ctrl / ⌘ 点击直接新标签打开完整深度研究页</p>
 </main>
 
-<!-- 详情弹窗 Modal -->
+<!-- 增强速览弹窗 Modal -->
 <div id="detailModal" class="ai-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalCompanyTitle">
   <div id="modalBackdrop" class="ai-modal-backdrop"></div>
   <div class="ai-modal-panel">
@@ -111,8 +133,8 @@
       <div class="ai-modal-head">
         <div class="ai-modal-meta">
           <span id="modalLayerMeta" class="ai-modal-layer"></span>
-          <span class="ai-sep">·</span>
           <span id="modalCountryMeta" class="ai-modal-country"></span>
+          <span id="modalStageMeta" class="ai-modal-stage"></span>
         </div>
         <h2 id="modalCompanyTitle"></h2>
         <p id="modalProductName" class="ai-modal-product"></p>
@@ -121,14 +143,14 @@
       <div class="ai-modal-divider"></div>
 
       <div class="ai-modal-sec">
-        <h3>核心定位</h3>
-        <p id="modalDescription"></p>
+        <h3>白话定位</h3>
+        <p id="modalPlain"></p>
       </div>
 
       <div class="ai-modal-box ai-modal-deliv">
         <div class="ai-modal-box-h">
           <span>核心产物（Deliverable）</span>
-          <small>具体产出</small>
+          <small id="modalTouchpoint"></small>
         </div>
         <p id="modalDeliverable"></p>
       </div>
@@ -136,26 +158,36 @@
       <div class="ai-modal-duo">
         <div class="ai-modal-box">
           <div class="ai-modal-box-h">
-            <span>上游依赖</span>
+            <span>真实上游依赖</span>
             <small>Upstream</small>
           </div>
-          <p id="modalUpstream"></p>
+          <div id="modalUpstream" class="ai-mini-chain"></div>
         </div>
         <div class="ai-modal-box">
           <div class="ai-modal-box-h">
-            <span>下游赋能</span>
+            <span>真实下游赋能</span>
             <small>Downstream</small>
           </div>
-          <p id="modalDownstream"></p>
+          <div id="modalDownstream" class="ai-mini-chain"></div>
         </div>
       </div>
+
+      <div class="ai-modal-refs-sec">
+        <h3>一手参考资料</h3>
+        <div id="modalLinks" class="ai-modal-links"></div>
+      </div>
+    </div>
+
+    <div class="ai-modal-foot">
+      <span class="ai-modal-foot-hint">完整档案含技术路线、护城河、瓶颈、术语与竞品对比</span>
+      <a id="modalFullLink" class="ai-modal-cta" href="item.html">阅读完整深度研究 ›</a>
     </div>
   </div>
 </div>
 
-<script src="../../data/content.js?v=2"></script>
+<script src="../../data/content.js?v=3"></script>
 <script src="../../assets/site.js?v=2"></script>
 <script src="../../assets/field.js"></script>
-<script src="ai.js?v=1"></script>
+<script src="ai.js?v=2"></script>
 </body>
 </html>

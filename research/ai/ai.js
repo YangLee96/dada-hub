@@ -1,12 +1,30 @@
-// ===== AI 行业全球全景专题 · 交互与渲染 =====
+// ===== AI 行业全球全景专题 · 交互、导读与增强速览 =====
 (function () {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const TYPE_LABEL = { official: '官网', paper: '论文', repo: '开源', docs: '文档' };
+  const GLOSS_GROUPS = [
+    { id: 'all', label: '全部术语' },
+    { id: 'hardware', label: '算力硬件' },
+    { id: 'cloud', label: '智算与推理' },
+    { id: 'model', label: '模型与架构' },
+    { id: 'app', label: '开发应用与具身' }
+  ];
 
   function highlight(text, query) {
     const safe = esc(text);
     if (!query) return safe;
     const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
     return safe.replace(re, '<mark class="ai-hl">$1</mark>');
+  }
+
+  function linkSummaryText(links) {
+    const seen = [];
+    (links || []).forEach(l => {
+      const lb = TYPE_LABEL[l.type];
+      if (lb && !seen.includes(lb)) seen.push(lb);
+    });
+    return seen.join(' · ');
   }
 
   const state = {
@@ -16,7 +34,9 @@
     activeOutput: null,
     order: 'topDown',
     isCompact: false,
-    outputsExpanded: true
+    outputsExpanded: true,
+    foldTab: 'guide',
+    glossGroup: 'all'
   };
 
   let DATA = null;
@@ -26,6 +46,10 @@
 
   const $ = id => document.getElementById(id);
   const statsBar = $('statsBar');
+  const guideFold = $('guideFold');
+  const guidePane = $('guidePane');
+  const glossaryPane = $('glossaryPane');
+  const scopePane = $('scopePane');
   const regionFilterBar = $('regionFilterBar');
   const layerFilterBar = $('layerFilterBar');
   const outputsGrid = $('outputsGrid');
@@ -49,7 +73,6 @@
   const modalBackdrop = $('modalBackdrop');
   const closeModalBtn = $('closeModalBtn');
 
-  // 解析 URL 初始筛选参数（如 ?level=3&region=cn&output=code&q=ASML）
   function applyUrlParams() {
     const p = new URLSearchParams(location.search);
     const r = p.get('region');
@@ -64,32 +87,109 @@
       searchInput.value = q;
       clearSearchBtn.classList.remove('hidden');
     }
+    if (location.hash === '#guide') openFoldTab('guide', false);
+    else if (location.hash === '#glossary') openFoldTab('glossary', false);
   }
 
   function initData() {
     let totalCategories = 0;
     let totalItems = 0;
+    let totalLinks = 0;
     const countries = new Set();
 
     DATA.outputs.forEach(o => outputTitleMap.set(o.id, o.title));
     DATA.layers.forEach(layer => {
       totalCategories += layer.categories.length;
-      layer.categories.forEach((cat, cIdx) => {
-        cat.items.forEach((item, iIdx) => {
-          const uid = `L${layer.level}-C${cIdx}-I${iIdx}`;
+      layer.categories.forEach(cat => {
+        cat.items.forEach(item => {
           const outNames = (item.outputs || []).map(id => outputTitleMap.get(id) || '').join(' ');
-          item._uid = uid;
-          item._search = `${layer.code} ${layer.title} ${layer.layerOutput} ${cat.name} ${item.company} ${item.product} ${item.countryCode} ${item.countryName} ${item.summary} ${item.deliverable} ${outNames}`.toLowerCase();
-          itemLookup.set(uid, { layer, categoryName: cat.name, item });
+          item._search = `${layer.code} ${layer.title} ${layer.layerOutput} ${cat.name} ${item.company} ${item.product} ${item.countryCode} ${item.countryName} ${item.summary} ${item.plain || ''} ${item.deliverable} ${outNames}`.toLowerCase();
+          itemLookup.set(item.id, { layer, categoryName: cat.name, item });
           item.countryCode.split('/').forEach(c => countries.add(c.trim()));
           totalItems++;
+          totalLinks += (item.links || []).length;
         });
       });
     });
 
-    statsBar.textContent = `${DATA.layers.length} 大垂直层级 · ${DATA.outputs.length} 类核心产物 · ${totalCategories} 个细分赛道 · ${totalItems} 项全球代表产品 · 覆盖 ${countries.size} 个国家与地区`;
+    statsBar.textContent = `${DATA.layers.length} 大垂直层级 · ${DATA.outputs.length} 类核心产物 · ${totalCategories} 个赛道 · ${totalItems} 项研究档案 · ${totalLinks} 份一手资料 · ${(DATA.glossary || []).length} 个术语 · 覆盖 ${countries.size} 个国家与地区`;
   }
 
+  // ---------- 折叠新手导读（三分钟看懂 / 术语词典 / 口径与图例） ----------
+  function renderGuideContent() {
+    const G = DATA.guide;
+    if (!G) return;
+
+    const layerMap = new Map(DATA.layers.map(l => [l.level, l]));
+    guidePane.innerHTML = `
+      <p class="ai-fold-intro">${esc(G.intro)}</p>
+      <h3 class="ai-journey-h">${esc(G.journeyTitle)}</h3>
+      <div class="ai-journey">${G.journey.map((s, i) => `
+        <div class="ai-jstep" data-level="${esc(s.code.slice(1))}">
+          <div class="ai-jstep-top"><span class="ai-jstep-code">0${i + 1} · ${esc(s.code)}</span><strong>${esc(s.title)}</strong></div>
+          <p>${esc(s.text)}</p>
+        </div>`).join('')}
+      </div>
+      <h3 class="ai-journey-h">6 层白话速览（点击直达该层）</h3>
+      <div class="ai-analogies">${G.layerAnalogies.map(a => {
+        const ly = layerMap.get(a.level);
+        return `<button type="button" class="ai-analogy" data-jump-level="${a.level}" data-level="${a.level}">
+          <div class="ai-analogy-top"><b>${esc(ly ? ly.code : 'L' + a.level)}</b><span>${esc(ly ? ly.title : '')}</span></div>
+          <strong>${esc(a.analogy)}</strong>
+          <small>${esc(a.example)}</small>
+        </button>`;
+      }).join('')}
+      </div>
+      <div class="ai-faq">${G.faq.map(f => `
+        <div class="ai-faq-item"><b>${esc(f.q)}</b><p>${esc(f.a)}</p></div>`).join('')}
+      </div>`;
+
+    scopePane.innerHTML = `
+      <p class="ai-fold-intro">${esc(G.scope.criteria)}（最近核验：${esc(G.scope.verifiedAt)}）</p>
+      <div class="ai-scope-grid">${G.scope.legend.map(x => `
+        <div class="ai-scope-row"><span class="ai-badge t-${esc(x.type)}">${esc(x.label)}</span><span>${esc(x.desc)}</span></div>`).join('')}
+      </div>`;
+
+    renderGlossaryPane();
+  }
+
+  function renderGlossaryPane() {
+    const list = (DATA.glossary || []).filter(g => state.glossGroup === 'all' || g.group === state.glossGroup);
+    glossaryPane.innerHTML = `
+      <div class="ai-gloss-bar">${GLOSS_GROUPS.map(g =>
+        `<button type="button" data-gloss="${esc(g.id)}" class="ai-pill ${state.glossGroup === g.id ? 'on' : ''}">${esc(g.label)}</button>`
+      ).join('')}</div>
+      <dl class="ai-gloss-dl">${list.map(t => `
+        <div class="ai-gloss-item">
+          <dt><strong>${esc(t.term)}</strong><span>${esc(t.en)}</span><em>${esc(t.layer)}</em></dt>
+          <dd>${esc(t.plain)}</dd>
+          ${t.exampleIds && t.exampleIds.length ? `<div class="ai-gloss-ex">${t.exampleIds.map(id => {
+            const rec = itemLookup.get(id);
+            return rec ? `<a href="item.html?id=${encodeURIComponent(id)}">${esc(rec.item.company)} ›</a>` : '';
+          }).join('')}</div>` : ''}
+        </div>`).join('')}
+      </dl>`;
+  }
+
+  function setFoldTab(tab) {
+    state.foldTab = tab;
+    guideFold.querySelectorAll('[role="tab"]').forEach(btn => {
+      const on = btn.dataset.tab === tab;
+      btn.classList.toggle('on', on);
+      btn.setAttribute('aria-selected', String(on));
+    });
+    guidePane.classList.toggle('hidden', tab !== 'guide');
+    glossaryPane.classList.toggle('hidden', tab !== 'glossary');
+    scopePane.classList.toggle('hidden', tab !== 'scope');
+  }
+
+  function openFoldTab(tab, scroll = true) {
+    guideFold.open = true;
+    setFoldTab(tab);
+    if (scroll) guideFold.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ---------- 筛选与渲染 ----------
   function renderRegionFilters() {
     regionFilterBar.innerHTML = DATA.regions.map(r =>
       `<button type="button" data-region="${esc(r.id)}" class="ai-pill ${state.activeRegion === r.id ? 'on' : ''}">${esc(r.label)}</button>`
@@ -117,7 +217,7 @@
     ).join('');
   }
 
-  function updateStatusBanner(visibleCount, highlightedCount) {
+  function updateStatusBanner(visibleCount, directCount, supportCount) {
     const parts = [];
     if (state.activeRegion !== 'all') {
       const reg = DATA.regions.find(r => r.id === state.activeRegion);
@@ -125,7 +225,7 @@
     }
     if (state.activeOutput) {
       const title = outputTitleMap.get(state.activeOutput);
-      if (title) parts.push(`产物联动：「${esc(title)}」（高亮 ${highlightedCount} 项）`);
+      if (title) parts.push(`产物联动：「${esc(title)}」（直接产出 ${directCount} 项 · 底层支撑 ${supportCount} 项）`);
     }
     if (state.searchQuery.trim()) {
       parts.push(`搜索：「${esc(state.searchQuery.trim())}」（命中 ${visibleCount} 项）`);
@@ -144,14 +244,15 @@
 
   function renderLayers() {
     const q = state.searchQuery.trim().toLowerCase();
-    const hasHighlight = q !== '' || state.activeOutput !== null;
+    const outId = state.activeOutput;
 
     let layers = DATA.layers.slice();
     if (state.order === 'bottomUp') layers.reverse();
     if (state.activeLevel !== 'all') layers = layers.filter(l => String(l.level) === state.activeLevel);
 
     let totalVisible = 0;
-    let totalHighlighted = 0;
+    let totalDirect = 0;
+    let totalSupport = 0;
     const blocks = [];
 
     layers.forEach(layer => {
@@ -168,27 +269,50 @@
         const cardsHtml = matched.map(item => {
           layerVisible++;
           totalVisible++;
-          const matchesOutput = !state.activeOutput || (item.outputs && item.outputs.includes(state.activeOutput));
+
           let cls = '';
-          if (hasHighlight) {
-            if (matchesOutput) { cls = 'is-highlighted'; totalHighlighted++; }
-            else cls = 'is-dimmed';
+          let roleBadge = '';
+          if (outId) {
+            const isDirect = (item.primaryOutputs || []).includes(outId);
+            const isAny = (item.outputs || []).includes(outId);
+            if (isDirect) {
+              cls = 'is-highlighted';
+              roleBadge = '<span class="ai-role-tag direct">直接产出</span>';
+              totalDirect++;
+            } else if (isAny) {
+              cls = 'is-support';
+              roleBadge = '<span class="ai-role-tag support">底层支撑</span>';
+              totalSupport++;
+            } else {
+              cls = 'is-dimmed';
+            }
+          } else if (q) {
+            cls = 'is-highlighted';
           }
-          return `<button type="button" data-uid="${esc(item._uid)}" class="ai-card ${cls}">
+
+          return `<a href="item.html?id=${encodeURIComponent(item.id)}" data-id="${esc(item.id)}" class="ai-card ${cls}">
             <div>
               <div class="ai-card-top">
                 <span class="ai-country" title="${esc(item.countryName)}">${highlight(item.countryCode, q)} · ${highlight(item.countryName, q)}</span>
-                <svg class="ai-card-arrow" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                ${roleBadge}
               </div>
               <div class="ai-card-company">${highlight(item.company, q)}</div>
               <div class="ai-card-product">${highlight(item.product, q)}</div>
+              <p class="ai-card-desc">${highlight(item.summary, q)}</p>
             </div>
-            <p class="ai-card-desc">${highlight(item.summary, q)}</p>
-          </button>`;
+            <div class="ai-card-foot">
+              <span class="ai-card-srcs">${esc(linkSummaryText(item.links))}</span>
+              <span class="ai-card-go">详情 ›</span>
+            </div>
+          </a>`;
         }).join('');
 
         return `<div class="ai-cat">
-          <div class="ai-cat-head"><h3>${highlight(cat.name, q)}</h3><span>${matched.length}</span></div>
+          <div class="ai-cat-head">
+            <h3>${highlight(cat.name, q)}</h3>
+            <span class="ai-cat-n">${matched.length}</span>
+            ${cat.plain ? `<span class="ai-cat-plain">· ${esc(cat.plain)}</span>` : ''}
+          </div>
           <div class="ai-cards">${cardsHtml}</div>
         </div>`;
       }).filter(Boolean).join('');
@@ -198,10 +322,13 @@
         layer,
         html: `<section class="ai-layer" data-level="${layer.level}">
           <div class="ai-layer-head">
-            <div class="ai-layer-title-row">
-              <span class="ai-layer-num">${esc(layer.num)} / ${esc(layer.code)}</span>
-              <h2>${esc(layer.title)}</h2>
-              <span class="ai-en">${esc(layer.enTitle)}</span>
+            <div class="ai-layer-head-l">
+              <div class="ai-layer-title-row">
+                <span class="ai-layer-num">${esc(layer.num)} / ${esc(layer.code)}</span>
+                <h2>${esc(layer.title)}</h2>
+                <span class="ai-en">${esc(layer.enTitle)}</span>
+              </div>
+              ${layer.plain ? `<p class="ai-layer-plain">${esc(layer.plain)}</p>` : ''}
             </div>
             <div class="ai-layer-output"><b>本层产物</b><i></i><span>${highlight(layer.layerOutput, q)}</span></div>
           </div>
@@ -210,7 +337,7 @@
       });
     });
 
-    updateStatusBanner(totalVisible, totalHighlighted);
+    updateStatusBanner(totalVisible, totalDirect, totalSupport);
 
     if (!blocks.length) {
       layersContainer.innerHTML = '';
@@ -227,8 +354,8 @@
       const curr = b.layer;
       const next = blocks[idx + 1].layer;
       const label = isBottomUp
-        ? `${curr.code} → ${next.code} · ${curr.flowTextUp}`
-        : `${next.code} → ${curr.code} · ${next.flowTextUp}`;
+        ? `${curr.code} 驱动 ${next.code} · ${curr.flowTextUp}`
+        : `由 ${next.code} 支撑 ${curr.code} · ${next.flowTextUp}`;
       return `${b.html}<div class="ai-flow" aria-hidden="true">
         <div class="ai-flow-line"></div>
         <div class="ai-flow-pill"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${arrowPath}"/></svg><span>${esc(label)}</span></div>
@@ -237,19 +364,53 @@
     }).join('');
   }
 
-  function openModal(uid, triggerEl) {
-    const rec = itemLookup.get(uid);
+  // ---------- 增强速览弹窗 ----------
+  function renderMiniChain(list) {
+    if (!list || !list.length) return '<div class="ai-mini-node is-static"><div class="ai-mini-main"><span>暂无记录</span></div></div>';
+    return list.slice(0, 3).map(entry => {
+      if (entry.id && itemLookup.has(entry.id)) {
+        const rec = itemLookup.get(entry.id);
+        return `<a class="ai-mini-node" href="item.html?id=${encodeURIComponent(entry.id)}" data-level="${rec.layer.level}">
+          <div class="ai-mini-main">
+            <span class="ai-mini-name"><b>${esc(rec.layer.code)}</b>${esc(rec.item.company)} · ${esc(rec.item.product)}</span>
+            ${entry.note ? `<small class="ai-mini-note">${esc(entry.note)}</small>` : ''}
+          </div>
+          <i>›</i>
+        </a>`;
+      }
+      return `<div class="ai-mini-node is-static">
+        <div class="ai-mini-main">
+          <span class="ai-mini-name">${esc(entry.label || '')}</span>
+          ${entry.note ? `<small class="ai-mini-note">${esc(entry.note)}</small>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function openModal(id, triggerEl) {
+    const rec = itemLookup.get(id);
     if (!rec) return;
     lastTrigger = triggerEl || null;
     const { layer, categoryName, item } = rec;
     $('modalLayerMeta').textContent = `${layer.code} ${layer.title} · ${categoryName}`;
     $('modalCountryMeta').textContent = `${item.countryCode} · ${item.countryName}`;
+    $('modalStageMeta').textContent = item.stage || '';
+    $('modalStageMeta').classList.toggle('hidden', !item.stage);
     $('modalCompanyTitle').textContent = item.company;
     $('modalProductName').textContent = item.product;
-    $('modalDescription').textContent = item.summary;
+    $('modalPlain').textContent = item.plain || item.summary;
+    $('modalTouchpoint').textContent = item.touchpoint || '具体产出';
     $('modalDeliverable').textContent = item.deliverable || layer.layerOutput;
-    $('modalUpstream').textContent = item.upstream || layer.upstreamDefault;
-    $('modalDownstream').textContent = item.downstream || layer.downstreamDefault;
+    $('modalUpstream').innerHTML = renderMiniChain(item.upstream);
+    $('modalDownstream').innerHTML = renderMiniChain(item.downstream);
+    $('modalLinks').innerHTML = (item.links || []).slice(0, 4).map(lk =>
+      `<a class="ai-modal-link" href="${esc(lk.url)}" target="_blank" rel="noopener noreferrer">
+        <span class="ai-badge t-${esc(lk.type)}">${esc(TYPE_LABEL[lk.type] || '参考')}</span>
+        <span class="t">${esc(lk.title)}</span><em>↗</em>
+      </a>`
+    ).join('');
+    $('modalFullLink').href = `item.html?id=${encodeURIComponent(item.id)}`;
+
     detailModal.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
     closeModalBtn.focus();
@@ -289,7 +450,36 @@
     renderLayers();
   }
 
-  // 统一事件委托
+  // ---------- 事件绑定 ----------
+  document.querySelectorAll('[data-fold-tab]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      openFoldTab(a.dataset.foldTab, true);
+    });
+  });
+
+  const closeFoldBtn = $('closeFoldBtn');
+  if (closeFoldBtn) {
+    closeFoldBtn.addEventListener('click', () => {
+      guideFold.open = false;
+      guideFold.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  }
+
+  guideFold.addEventListener('click', e => {
+    const tabBtn = e.target.closest('[role="tab"]');
+    if (tabBtn) { setFoldTab(tabBtn.dataset.tab); return; }
+    const glossBtn = e.target.closest('[data-gloss]');
+    if (glossBtn) { state.glossGroup = glossBtn.dataset.gloss; renderGlossaryPane(); return; }
+    const jumpBtn = e.target.closest('[data-jump-level]');
+    if (jumpBtn) {
+      state.activeLevel = jumpBtn.dataset.jumpLevel;
+      renderLayerFilters();
+      renderLayers();
+      layersContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+
   regionFilterBar.addEventListener('click', e => {
     const btn = e.target.closest('[data-region]');
     if (!btn) return;
@@ -315,9 +505,13 @@
     renderLayers();
   });
 
+  // 卡片点击：普通左键开增强速览弹窗；按住 Ctrl/Meta/Shift 或中键走原生链接直达 item.html
   layersContainer.addEventListener('click', e => {
-    const card = e.target.closest('.ai-card[data-uid]');
-    if (card) openModal(card.dataset.uid, card);
+    const card = e.target.closest('a.ai-card[data-id]');
+    if (!card) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    openModal(card.dataset.id, card);
   });
 
   searchInput.addEventListener('input', e => {
@@ -364,6 +558,7 @@
     .then(data => {
       DATA = data;
       initData();
+      renderGuideContent();
       applyUrlParams();
       renderRegionFilters();
       renderOutputsMatrix();
