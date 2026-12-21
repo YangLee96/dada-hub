@@ -121,7 +121,10 @@ python3 tools/station_sources.py
 python3 tools/station3d.py bj --all            # 北京全部车站；已经抓过的跳过，中断后再运行会接着抓
 python3 tools/station3d.py bj --all --force    # 全部重抓
 python3 tools/station3d.py bj bj-n6617849503   # 只抓指定车站
+python3 tools/station3d.py bj --renorm          # 不下载，按新规则重新整理已有数据里的出入口编号
 ```
+
+出入口编号由 `normalize()` 整理：「C口」「C 出口」「Entrance C」都认成 C，「B1 (停用)」记成编号 B1 加说明「停用」，「垂梯」记成电梯；认不出编号就是没有编号，不猜。原始写法留在 `ref_osm`。标签放不下时页面只画点，完整列表在出入口表里。
 
 脚本请求 OSM 主 API，每次间隔 1 秒以上，每 20 个站存一次。OSM 里没有 stop_area、或者 stop_area 里既没有出入口也没有站台的车站记在 `skipped` 里，车站页会说明。新城市要在 `stations-lib.js` 的 `STATION3D_CITIES` 里登记。
 

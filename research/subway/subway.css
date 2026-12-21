@@ -568,3 +568,11 @@ details.fold .method .panel { background: var(--surface-2); }
 /* 统计数字统一用正文色：颜色只留给线路和「官方 / 推算」这类有含义的地方 */
 .page-h .stats .stat b { color: var(--text); }
 .s3-none p { max-width: 760px; }
+/* 出入口：电梯、停用 / 在建、放不下标签的 */
+.s3-ent.lift rect { fill: #a6e3ff; }
+.s3-ent.off { opacity: .55; }
+.s3-ent.off path { stroke-dasharray: 3 3; }
+.s3-ent.hid circle { fill: rgba(245, 245, 247, .75); }
+.s3-hidnote { text-anchor: start; }
+.s3-table tr.s3-off td { color: var(--mute); }
+.s3-note-tag { color: #ff9f0a; font-weight: 600; }

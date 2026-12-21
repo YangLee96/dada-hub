@@ -2,6 +2,7 @@
 
 用法: python3 tools/station3d.py bj <车站 id> [<车站 id> ...]
       python3 tools/station3d.py bj --all [--force]   # 全城车站；默认跳过已经有的，--force 全部重抓
+      python3 tools/station3d.py bj --renorm          # 不下载，按 normalize() 重新整理已有数据里的出入口编号
 输出: research/subway/data/station3d/<城市>.json（已有的车站保留，同名车站覆盖；每 40 个站存一次）
 
 数据从哪里来（OSM 主 API，每次请求间隔 1 秒以上）：
@@ -48,6 +49,50 @@ def local(ll, c):
     return [round((ll[1] - c[1]) * 111320 * math.cos(math.radians(c[0])), 1), round((ll[0] - c[0]) * 110540, 1)]
 
 
+# ---- 出入口编号的写法整理：OSM 里同一种信息有很多写法（「C口」「C 出口」「Entrance C」「B1 (停用)」「垂梯」…） ----
+FW = str.maketrans('ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ０１２３４５６７８９；，（）', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789;,()')
+CODE = r'(?:[A-Za-z]{1,2}\d{0,2}[a-z]?(?:-\d{1,2}|\(\d\))?|\d{1,2}[A-Za-z]?(?:-\d{1,2})?|[东南西北]\d{0,2}(?:\([东南西北]\))?)'
+GATE = r'[\u3040-\u30ff\u4e00-\u9fff]{1,4}口\d{0,2}'  # 「東口」「中央口」「北口1」「河田口」本身就是出口名
+STATUS = {'停用': '停用', '封闭': '封闭', '关闭': '封闭', '閉鎖中': '封闭', '閉鎖': '封闭', '在建': '在建', '未开通': '未开通', '未开放': '未开放', '仅垂梯': '只有垂直电梯', 'closed': '封闭'}
+LIFT = re.compile(r'垂梯|垂直电梯|无障碍电梯|电梯|エレベーター|EV専用|^EV$|elevator|lift', re.I)
+
+def normalize(ref, name):
+    """OSM 出入口的 ref / name → (编号, 说明, 是否电梯)。只整理写法，不猜：认不出编号就是没有编号"""
+    note, lift = [], False
+    def status(s):
+        for k, v in STATUS.items():
+            if k.lower() in s.lower():
+                note.append(v); s = re.sub(r'[\(（]?\s*' + k + r'\s*[\)）]?', '', s, flags=re.I)
+        return s.strip()
+    code = None
+    r = (ref or '').translate(FW).strip()
+    if r:
+        r = status(r)
+        if LIFT.search(r):
+            lift = True; r = LIFT.sub('', r).strip()
+        r = r.lstrip('=').strip()
+        r = re.sub(r'\s+(North|South|East|West)$', '', r)            # 「北 North」
+        parts = [p.strip() for p in re.split(r'[;,/、]', r) if p.strip()]
+        if parts and all(re.fullmatch(CODE, p) for p in parts):
+            code = '/'.join(p[0].upper() + p[1:] for p in parts)
+        elif re.fullmatch(GATE, r):
+            code = r
+        elif re.fullmatch(r'[\u4e00-\u9fff]\d\([\u4e00-\u9fff]\)', r):  # 成都「东1（北）」
+            code = r
+    if not code and name:
+        n = name.translate(FW).strip()
+        if not note: status(n)
+        if LIFT.search(n): lift = True
+        pats = [r'(?:站|^|[\s\-(（])(' + CODE + r')\s*(?:号)?\s*(?:口|出口|出入口|入口)',
+                r'^(?:Entrance|Exit|出口|入口)\s*(' + CODE + r')\b',
+                r'(?:^|[\u4e00-\u9fff\s])([A-Z]\d{1,2}[a-z]?|[A-Z])$']  # 「花园桥D1」「Lanxinzhuang D」；不会把「86th St」认成 St
+        for pat in pats:
+            m = re.search(pat, n)
+            if m:
+                code = m.group(1); break
+    return code, ('，'.join(dict.fromkeys(note)) or None), lift
+
+
 def bearing_cn(x, y):
     a = (math.degrees(math.atan2(x, y)) + 360) % 360
     return ['北', '东北', '东', '东南', '南', '西南', '西', '西北'][int((a + 22.5) // 45) % 8]
@@ -73,6 +118,41 @@ def stop_lines(code, lines):
                         out.setdefault(m['ref'], k)
     print('线路的停车位置', len(out))
     return out
+
+
+def tidy(en):
+    """出入口：整理编号，记下「电梯」和状态（停用、在建…）；原始 OSM 写法留在 ref_osm"""
+    code, note, lift = normalize(en.get('ref_osm'), en.get('name'))
+    en['ref'] = code
+    en['lift'] = bool(lift or en.pop('lift_tag', False)) or None
+    en['note'] = note
+    for k in ('lift', 'note'):
+        if en[k] is None:
+            del en[k]
+    return en
+
+
+def ent_key(e):
+    """出入口排序：有编号的在前，按「字母 + 数字」自然顺序（A2 在 A10 前面）"""
+    r = e.get('ref')
+    if not r:
+        return (1, [], e['osm'])
+    return (0, [(0, int(x), '') if x.isdigit() else (1, 0, x) for x in re.findall(r'\d+|\D+', r)], e['osm'])
+
+
+def renorm(code):
+    """不重新下载：按现在的规则重新整理已抓数据里的出入口编号"""
+    path = os.path.join(ROOT, 'research', 'subway', 'data', 'station3d', code + '.json')
+    out = json.load(open(path, encoding='utf-8'))
+    for s in out['stations'].values():
+        for e in s['entrances']:
+            if 'ref_osm' not in e:  # 旧数据：ref 是 OSM 原样（或之前从 name 里取的编号）
+                e['ref_osm'] = e.get('ref')
+            e.pop('lift', None); e.pop('note', None)
+            tidy(e)
+        s['entrances'].sort(key=ent_key)
+    json.dump(out, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('整理', code, sum(len(s['entrances']) for s in out['stations'].values()), '个出入口')
 
 
 def fetch_many(kind, ids):
@@ -123,11 +203,12 @@ def build_chunk(sids, st, SL):
                     continue
                 t = e.get('tags', {})
                 if m['type'] == 'node' and t.get('railway') == 'subway_entrance':
-                    ref = (t.get('ref') or '').strip() or None
-                    if not ref and re.fullmatch(r'[A-Z]\d{0,2}', (t.get('name') or '').strip()):
-                        ref = t['name'].strip()  # 编号只写在 name 里（例如国贸 E2）
-                    ent[e['id']] = {'osm': e['id'], 'ref': ref, 'name': t.get('name'), 'xy': local([e['lat'], e['lon']], c),
-                                    'wheelchair': t.get('wheelchair'), 'level': t.get('level')}
+                    en = {'osm': e['id'], 'ref_osm': (t.get('ref') or '').strip() or None, 'name': t.get('name'), 'xy': local([e['lat'], e['lon']], c),
+                          'wheelchair': t.get('wheelchair'), 'level': t.get('level')}
+                    if t.get('highway') == 'elevator' or t.get('elevator') == 'yes':
+                        en['lift_tag'] = True
+                    tidy(en)
+                    ent[e['id']] = en
                 elif m['type'] == 'node' and m['role'].startswith('stop'):
                     stops[e['id']] = local([e['lat'], e['lon']], c)
                     area_stops.setdefault(rid, set()).add(e['id'])
@@ -157,7 +238,7 @@ def build_chunk(sids, st, SL):
         plats = [p for p in plats if p['line']]
         for p in plats:
             del p['sa']
-        E = sorted(ent.values(), key=lambda e: (e['ref'] is None, e['ref'] or '', e['osm']))
+        E = sorted(ent.values(), key=ent_key)
         for e in E:
             e['where'] = f"{bearing_cn(*e['xy'])}侧约 {round(math.hypot(*e['xy']), -1):.0f} 米"
         print(sid, s['n'], f'出入口 {len(E)}（有编号 {sum(1 for e in E if e["ref"])}），站台 {len(plats)}')
@@ -170,6 +251,8 @@ def build_chunk(sids, st, SL):
 def main():
     args = sys.argv[1:]
     code = args[0]
+    if '--renorm' in args:
+        return renorm(code)
     force, every = '--force' in args, '--all' in args
     D = json.load(open(os.path.join(ROOT, 'research', 'subway', 'data', 'stations', code + '.json'), encoding='utf-8'))
     out_dir = os.path.join(ROOT, 'research', 'subway', 'data', 'station3d')

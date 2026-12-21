@@ -112,16 +112,35 @@ window.STATION3D = (function () {
       const [sx, sy] = P([0, 0], 0);
       out += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="3" class="s3-center"><title>OSM 车站点</title></circle>`;
 
-      // 3. 出入口：立柱 + 编号，按离镜头远近排序
-      const ents = M.entrances.map(en => ({ en, d: proj(en.xy, 0)[1] })).sort((a, b) => a.d - b.d);
-      ents.forEach(({ en }) => {
-        const [bx, by] = P(en.xy, 0), [tx, ty] = P(en.xy, PILLAR);
-        const cls = en.ref ? 's3-ent' : 's3-ent none';
-        out += `<g class="${cls}"><title>${esc(en.ref ? en.ref + ' 口' : '没写编号的出入口')} · ${esc(en.where)}${en.wheelchair === 'yes' ? ' · 无障碍' : ''}</title>
-          <path d="M${bx.toFixed(1)},${by.toFixed(1)}L${tx.toFixed(1)},${ty.toFixed(1)}"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="3"/>
-          ${(lab => { const w = Math.max(30, [...lab].reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? 14 : 8.5), 0) + 14);
-            return `<rect x="${(tx - w / 2).toFixed(1)}" y="${(ty - 21).toFixed(1)}" width="${w.toFixed(1)}" height="20" rx="6"/><text x="${tx.toFixed(1)}" y="${(ty - 7).toFixed(1)}">${esc(lab)}</text>`; })(en.ref || '出入口')}</g>`;
+      // 3. 出入口：立柱 + 编号。先排标签：有编号的优先；和已排好的标签重叠就把立柱加高一点再试，
+      //    三次都放不下就只画一个点（标签省略，列表里都有），最后按离镜头远近从后往前画
+      const label = en => en.ref || (en.lift ? '电梯' : '出入口');
+      const tw = t => Math.max(30, [...t].reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? 14 : 8.5), 0) + 14);
+      const placed = [], pins = M.entrances.map(en => ({ en, d: proj(en.xy, 0)[1], b: P(en.xy, 0), t: P(en.xy, PILLAR), lab: label(en) }));
+      const hit = r => placed.some(q => r.x0 < q.x1 + 3 && q.x0 < r.x1 + 3 && r.y0 < q.y1 + 2 && q.y0 < r.y1 + 2);
+      pins.slice().sort((a, b) => (!a.en.ref - !b.en.ref) || (b.d - a.d)).forEach(p => {
+        const w = tw(p.lab);
+        for (let k = 0; k < 4; k++) {
+          const ty = p.t[1] - k * 22, r = { x0: p.t[0] - w / 2, x1: p.t[0] + w / 2, y0: ty - 21, y1: ty - 1 };
+          if (!hit(r)) { placed.push(r); p.ty = ty; p.w = w; return; }
+        }
+        p.hidden = true;
       });
+      let nHidden = 0;
+      pins.sort((a, b) => a.d - b.d).forEach(p => {
+        const { en } = p, [bx, by] = p.b, tx = p.t[0];
+        const cls = ['s3-ent', en.ref ? '' : 'none', en.lift ? 'lift' : '', en.note ? 'off' : '', p.hidden ? 'hid' : ''].filter(Boolean).join(' ');
+        const tip = `${en.ref ? en.ref + ' 口' : en.lift ? '垂直电梯' : '没写编号的出入口'}${en.ref && en.lift ? '（垂直电梯）' : ''} · ${en.where}${en.note ? ' · ' + en.note : ''}${en.wheelchair === 'yes' ? ' · 无障碍' : ''}`;
+        if (p.hidden) {
+          nHidden++;
+          out += `<g class="${cls}"><title>${esc(tip)}</title><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="3.5"/></g>`;
+          return;
+        }
+        out += `<g class="${cls}"><title>${esc(tip)}</title>
+          <path d="M${bx.toFixed(1)},${by.toFixed(1)}L${tx.toFixed(1)},${p.ty.toFixed(1)}"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="3"/>
+          <rect x="${(tx - p.w / 2).toFixed(1)}" y="${(p.ty - 21).toFixed(1)}" width="${p.w.toFixed(1)}" height="20" rx="6"/><text x="${tx.toFixed(1)}" y="${(p.ty - 7).toFixed(1)}">${esc(p.lab)}</text></g>`;
+      });
+      if (nHidden) out += `<text x="24" y="${H - 52}" class="s3-bartx s3-hidnote">${nHidden} 个出入口太挤，只画了点；完整列表在下面</text>`;
       // 比例尺（地面上的 100 米）
       const bar = 100 * s;
       out += `<path d="M24,${H - 22}h${bar.toFixed(1)}" class="s3-bar"/><text x="${(24 + bar / 2).toFixed(1)}" y="${H - 30}" class="s3-bartx">100 米（地面）</text>`;
@@ -157,10 +176,10 @@ window.STATION3D = (function () {
   // 出入口表 + 说明
   function table(M, LM, colour) {
     const wc = { yes: '有', no: '没有', limited: '部分' };
-    const rows = M.entrances.map(e => `<tr><td>${e.ref ? `<b>${esc(e.ref)}</b>` : '<span class="mute">没写编号</span>'}</td><td>${esc(e.where)}</td>
+    const rows = M.entrances.map(e => `<tr${e.note ? ' class="s3-off"' : ''}><td>${e.ref ? `<b>${esc(e.ref)}</b>` : `<span class="mute">${e.lift ? '电梯' : '没写编号'}</span>`}</td><td>${esc(e.where)}${e.lift ? ' · 垂直电梯' : ''}${e.note ? ` · <b class="s3-note-tag">${esc(e.note)}</b>` : ''}</td>
       <td>${e.wheelchair ? esc(wc[e.wheelchair] || e.wheelchair) : '<span class="mute">没标</span>'}</td>
       <td><a class="inline" href="https://www.openstreetmap.org/node/${e.osm}" target="_blank" rel="noopener noreferrer">${e.osm} ↗</a></td></tr>`).join('');
-    const nNo = M.entrances.filter(e => !e.ref).length;
+    const nNo = M.entrances.filter(e => !e.ref && !e.lift).length;
     const lv = {};
     M.platforms.forEach(p => { lv[p.line] = p.layer; });
     const order = Object.entries(lv).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0));
