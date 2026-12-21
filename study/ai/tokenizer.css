@@ -1,16 +1,34 @@
-/* ===== AI 基础 · 词元大全（一屏紧凑对照矩阵版） ===== */
+/* ===== AI 基础 · 词元大全（单页切换 · 一屏零滚动） ===== */
 
 :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 
-/* 紧凑单行页头 */
+body[data-page="ai-tokenizer"] {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+body[data-page="ai-tokenizer"] .tok-main {
+  flex: 1 0 auto;
+  width: 100%;
+  padding-bottom: 10px;
+}
+body[data-page="ai-tokenizer"] .foot-bar {
+  margin-top: auto;
+  padding: 12px 0;
+  font-size: 12.5px;
+}
+
+.tok-panel[hidden] { display: none; }
+
+/* 统一三视图紧凑单行页头（完全同级字号） */
 .tok-head {
-  padding: 10px 0 8px; display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 0 8px;
+  display: flex; align-items: center; justify-content: space-between;
   gap: 10px; flex-wrap: wrap;
 }
-.tok-head-l { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.tok-head h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.028em; line-height: 1.15; }
-.tok-load-status { font-size: 12px; color: var(--mute); font-variant-numeric: tabular-nums; }
-.tok-load-status.ready { color: var(--green); }
+.tok-head h1 {
+  margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.028em; line-height: 1.15;
+}
 
 .tok-samples { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .tok-chip-btn {
@@ -57,7 +75,7 @@
 }
 .tok-check input { accent-color: var(--link); width: 14px; height: 14px; margin: 0; cursor: pointer; }
 
-/* 元信息 + 7 模型切换 + 迷你图例 合并单行 */
+/* 元信息 + 7 模型切换 + 迷你图例 */
 .tok-meta-bar {
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   padding-top: 6px; border-top: 1px solid var(--hair);
@@ -83,7 +101,7 @@
 .dot-ok { background: var(--green); }
 .dot-broken { background: var(--pink); }
 
-/* ========== 7 大模型同屏对照矩阵（核心：7 家一屏全览） ========== */
+/* ========== 视图 ①：7 大模型同屏对照矩阵 ========== */
 .tok-matrix {
   border-radius: 16px; overflow: hidden;
   background: var(--surface); border: 1px solid var(--hair-2);
@@ -129,7 +147,7 @@
 }
 .tok-copy-btn:hover { color: var(--text); border-color: var(--hair-2); }
 
-/* 6 组暗黑极简高对比柔和色板 */
+/* 6 组柔和对比色板 */
 .tc-0 { --tb: rgba(41, 151, 255, .16); --td: rgba(41, 151, 255, .44); }
 .tc-1 { --tb: rgba(48, 209, 88, .15); --td: rgba(48, 209, 88, .42); }
 .tc-2 { --tb: rgba(191, 90, 242, .16); --td: rgba(191, 90, 242, .44); }
@@ -137,7 +155,7 @@
 .tc-4 { --tb: rgba(100, 210, 255, .15); --td: rgba(100, 210, 255, .44); }
 .tc-5 { --tb: rgba(255, 214, 10, .14); --td: rgba(255, 214, 10, .40); }
 
-/* 视图 A：紧凑积木标注 */
+/* 积木模式 */
 .tok-blocks { display: flex; flex-wrap: wrap; gap: 4px; align-items: stretch; }
 .tok-blk {
   display: inline-flex; flex-direction: column; justify-content: center; align-items: center;
@@ -160,10 +178,10 @@
 .tok-blk.is-broken .tok-blk-sub { color: #ff9eb0; }
 .tok-ws { color: var(--mute); font-weight: 500; }
 
-/* 视图 B：连续高亮模式（Tiktokenizer 风） */
+/* 连续模式 */
 .tok-inline {
   padding: 6px 10px; border-radius: 10px; background: #09090b; border: 1px solid var(--hair);
-  font-size: 16.5px; line-height: 1.7; white-space: pre-wrap; word-break: break-all;
+  font-size: 16px; line-height: 1.65; white-space: pre-wrap; word-break: break-all;
 }
 .tok-span {
   display: inline; padding: 1px 3px; margin: 0 1px; border-radius: 4px;
@@ -172,46 +190,43 @@
 .tok-span.is-multi { border-bottom: 2px solid var(--cyan); font-weight: 600; }
 .tok-span.is-broken {
   background: rgba(255, 55, 95, .2); border-bottom: 2px dashed #ff5d7d; color: #ff9eb0;
-  font-size: 12.5px; font-family: ui-monospace, monospace; padding: 1px 4px;
+  font-size: 12px; font-family: ui-monospace, monospace; padding: 1px 4px;
 }
 .tok-inline-ids {
-  margin-top: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11.5px; color: var(--mute); font-variant-numeric: tabular-nums; word-break: break-all;
+  margin-top: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px; color: var(--mute); font-variant-numeric: tabular-nums; word-break: break-all;
 }
-.tok-empty-tip { color: var(--mute); font-size: 13.5px; margin: 0; }
+.tok-empty-tip { color: var(--mute); font-size: 13px; margin: 0; }
 
-/* ---------- 模块 ②：中英文基因占比横评 ---------- */
-.tok-sec { padding: 36px 0 8px; }
-.tok-sec-h { align-items: center; margin-bottom: 18px; }
-.tok-sort { margin-left: auto; }
+/* ========== 视图 ②：中英文占比分布 ========== */
 .tok-dist-card {
-  border-radius: 20px; padding: 18px 22px; background: var(--surface); border: 1px solid var(--hair);
+  border-radius: 16px; padding: 14px 18px; background: var(--surface); border: 1px solid var(--hair-2);
 }
 .tok-dist-legend {
-  display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; font-size: 13px; color: var(--sub);
+  display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; font-size: 12.5px; color: var(--sub);
 }
-.tok-dist-legend span { display: inline-flex; align-items: center; gap: 7px; }
-.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.tok-dist-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
 .sw-en { background: #2997ff; }
 .sw-zh { background: #30d158; }
 .sw-ot { background: #48484f; }
 
 .tok-dist-row {
-  display: grid; grid-template-columns: 210px minmax(0, 1fr) 210px; gap: 16px; align-items: center;
-  padding: 11px 0; border-bottom: 1px solid var(--hair);
+  display: grid; grid-template-columns: 205px minmax(0, 1fr) 205px; gap: 14px; align-items: center;
+  padding: 9px 0; border-bottom: 1px solid var(--hair);
 }
 .tok-dist-row:last-child { border-bottom: 0; padding-bottom: 2px; }
-.tok-dist-name b { display: block; font-size: 15px; color: var(--text); }
-.tok-dist-name small { font-size: 12px; color: var(--mute); font-variant-numeric: tabular-nums; }
+.tok-dist-name b { display: block; font-size: 14.5px; color: var(--text); }
+.tok-dist-name small { font-size: 11.5px; color: var(--mute); font-variant-numeric: tabular-nums; }
 .tok-era {
-  display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600;
+  display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 600;
 }
 .tok-era.legacy { color: var(--orange); background: rgba(255, 159, 10, .14); }
 .tok-era.modern { color: var(--cyan); background: rgba(100, 210, 255, .12); }
 
 .tok-bar-stack {
-  display: flex; height: 26px; border-radius: 8px; overflow: hidden;
-  background: var(--surface-2); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+  display: flex; height: 24px; border-radius: 7px; overflow: hidden;
+  background: var(--surface-2); font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums;
 }
 .tok-seg-bar {
   display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; padding: 0 4px;
@@ -220,85 +235,67 @@
 .tok-seg-zh { background: #30d158; color: #051b0c; }
 .tok-seg-ot { background: #3a3a42; color: #d2d2d7; }
 
-.tok-dist-num { text-align: right; font-size: 12.5px; color: var(--sub); font-variant-numeric: tabular-nums; line-height: 1.45; }
+.tok-dist-num { text-align: right; font-size: 12px; color: var(--sub); font-variant-numeric: tabular-nums; line-height: 1.4; }
 .tok-dist-num .zh { color: var(--green); font-weight: 700; }
 .tok-dist-num .mu { color: var(--cyan); font-weight: 600; }
 
-/* ---------- 模块 ③：词典原生收录反查（折叠抽屉） ---------- */
-.tok-fold {
-  border-radius: 18px; background: var(--surface); border: 1px solid var(--hair); overflow: hidden;
+/* ========== 视图 ③：词典原生收录反查 ========== */
+.tok-lookup-card {
+  border-radius: 16px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--hair-2);
 }
-.tok-fold > summary {
-  list-style: none; cursor: pointer; position: relative; padding: 16px 50px 16px 20px;
-  display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
-}
-.tok-fold > summary::-webkit-details-marker { display: none; }
-.tok-fold > summary b { font-size: 16px; color: var(--text); }
-.tok-fold > summary span { font-size: 13px; color: var(--mute); }
-.tok-fold > summary::after {
-  content: "+"; position: absolute; right: 18px; top: 50%; transform: translateY(-50%);
-  width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--hair-2);
-  display: inline-grid; place-items: center; font-size: 16px; color: var(--sub); transition: transform .2s;
-}
-.tok-fold[open] > summary::after { transform: translateY(-50%) rotate(45deg); color: var(--text); }
-.tok-fold-body { padding: 16px 20px 20px; border-top: 1px solid var(--hair); }
-
-.tok-lookup-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.tok-lookup-bar { margin-bottom: 10px; }
 .tok-lookup-bar input[type="search"] {
-  flex: 1 1 240px; background: var(--surface-2); border: 1px solid var(--hair); color: var(--text);
-  border-radius: 11px; padding: 8px 13px; font: inherit; font-size: 14px; outline: none;
+  width: 100%; background: #09090b; border: 1px solid var(--hair-2); color: var(--text);
+  border-radius: 10px; padding: 7px 12px; font: inherit; font-size: 14.5px; outline: none;
 }
 .tok-lookup-bar input[type="search"]:focus { border-color: var(--link); }
 
-.tok-exact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.tok-exact-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; margin-bottom: 10px; }
+.tok-exact-grid:empty { display: none; }
 .tok-exact-item {
-  padding: 8px 10px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--hair);
-  font-size: 12px; display: flex; flex-direction: column; gap: 2px;
+  padding: 6px 8px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--hair);
+  font-size: 11.5px; display: flex; flex-direction: column; gap: 1px; min-width: 0;
 }
 .tok-exact-item.hit { border-color: rgba(48, 209, 88, .4); background: rgba(48, 209, 88, .08); }
-.tok-exact-item b { color: var(--text); font-size: 12.5px; }
-.tok-exact-item span { color: var(--mute); font-family: ui-monospace, monospace; font-size: 11px; }
+.tok-exact-item b { color: var(--text); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tok-exact-item span { color: var(--mute); font-family: ui-monospace, monospace; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tok-exact-item.hit span { color: var(--green); }
 
-.tok-lookup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.tok-lookup-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .tok-lookup-col {
-  border-radius: 14px; padding: 12px; background: #09090b; border: 1px solid var(--hair); min-width: 0;
+  border-radius: 12px; padding: 10px 12px; background: #09090b; border: 1px solid var(--hair); min-width: 0;
 }
-.tok-lookup-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.tok-lookup-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
 .tok-lookup-head select {
   background: var(--surface-2); color: var(--text); border: 1px solid var(--hair-2);
-  border-radius: 8px; padding: 4px 9px; font: inherit; font-size: 13px;
+  border-radius: 8px; padding: 3px 8px; font: inherit; font-size: 12.5px;
 }
-.tok-lookup-head span { font-size: 12px; color: var(--mute); font-variant-numeric: tabular-nums; }
+.tok-lookup-head span { font-size: 11.5px; color: var(--mute); font-variant-numeric: tabular-nums; }
 .tok-dict-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px;
-  max-height: 300px; overflow-y: auto;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px;
+  height: clamp(200px, calc(100vh - 390px), 400px); overflow-y: auto; align-content: start;
 }
 .tok-dict-cell {
-  padding: 6px 8px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--hair); min-width: 0;
+  padding: 5px 8px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--hair); min-width: 0;
 }
-.tok-dict-cell b { display: block; font-size: 14.5px; color: var(--text); overflow-wrap: anywhere; }
-.tok-dict-cell small { display: block; font-size: 10.5px; color: var(--mute); font-family: ui-monospace, monospace; margin-top: 1px; }
-
-@media (prefers-reduced-motion: reduce) {
-  .tok-fold > summary::after { transition: none; }
-}
+.tok-dict-cell b { display: block; font-size: 14px; color: var(--text); overflow-wrap: anywhere; }
+.tok-dict-cell small { display: block; font-size: 10px; color: var(--mute); font-family: ui-monospace, monospace; margin-top: 1px; }
 
 /* 响应式 */
 @media (max-width: 900px) {
   .tok-input-row { flex-direction: column; align-items: stretch; }
   .tok-opts { justify-content: space-between; }
   .tok-legend { margin-left: 0; }
-  .tok-row { grid-template-columns: 1fr auto; grid-template-areas: "name stat" "body body"; gap: 8px 10px; padding: 11px 14px; }
+  .tok-row { grid-template-columns: 1fr auto; grid-template-areas: "name stat" "body body"; gap: 8px 10px; padding: 10px 12px; }
   .tok-row-name { grid-area: name; }
   .tok-row-stat { grid-area: stat; }
   .tok-row-body { grid-area: body; }
-  .tok-dist-row { grid-template-columns: 1fr; gap: 8px; }
+  .tok-dist-row { grid-template-columns: 1fr; gap: 6px; }
   .tok-dist-num { text-align: left; }
+  .tok-exact-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
   .tok-lookup-cols { grid-template-columns: 1fr; }
 }
 @media (max-width: 600px) {
-  .tok-head { padding: 10px 0 8px; }
-  .tok-head h1 { font-size: 22px; }
-  .tok-sort { margin-left: 0; }
+  .tok-head { padding: 8px 0 6px; }
+  .tok-head h1 { font-size: 21px; }
 }

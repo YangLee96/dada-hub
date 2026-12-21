@@ -6,34 +6,39 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>词元大全 · AI 基础 · 学习 · DADA.YOU 创意台</title>
-<meta name="description" content="输入任意文字，同屏实时对比 GPT-2、GPT-4、Llama-3.1、GPT-4o、Gemma 2、DeepSeek-V3、Qwen2.5 七大官方模型词典的分词切分、Token ID 与中英文占比分布。">
+<meta name="description" content="输入任意文字，同屏对比 GPT-2、GPT-4、Llama-3.1、GPT-4o、Gemma 2、DeepSeek-V3、Qwen2.5 七大官方词典的实时分词、中英文占比分布与原生收录反查。">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=3">
-<link rel="stylesheet" href="tokenizer.css?v=2">
+<link rel="stylesheet" href="tokenizer.css?v=3">
 </head>
 <body data-root="../../" data-page="ai-tokenizer">
-<nav class="snav" aria-label="AI 基础学习"><div class="wrap"><a class="snav-t" href="./">AI 基础</a><div class="snav-l"><a href="./" class="on" aria-current="page">词元大全</a><a href="#dist">中英文占比</a><a href="#lookup">词典反查</a></div></div></nav>
+<nav class="snav" aria-label="AI 基础学习">
+  <div class="wrap">
+    <a class="snav-t" href="#tok" data-tab="tok">AI 基础</a>
+    <div class="snav-l" role="tablist" aria-label="词元工具切换">
+      <a href="#tok" class="on" data-tab="tok" role="tab" aria-selected="true" aria-current="page">词元大全</a>
+      <a href="#dist" data-tab="dist" role="tab" aria-selected="false">中英文占比</a>
+      <a href="#lookup" data-tab="lookup" role="tab" aria-selected="false">词典反查</a>
+    </div>
+  </div>
+</nav>
 
-<main class="wrap c-yellow" id="top">
-  <!-- 紧凑单行顶栏：标题 + 示例一键填入 + 就绪状态 -->
-  <section class="tok-head">
-    <div class="tok-head-l">
+<main class="wrap c-yellow tok-main">
+  <!-- 视图 ①：词元大全（一屏 7 词典实时对照） -->
+  <section class="tok-panel" data-panel="tok" role="tabpanel" aria-label="词元大全">
+    <header class="tok-head">
       <h1><span class="grad">词元</span>大全</h1>
-      <span class="tok-load-status" id="loadStatus">加载词典…</span>
-    </div>
-    <div class="tok-samples" id="sampleBar" role="group" aria-label="快速试一试">
-      <button type="button" class="tok-chip-btn" data-sample="你好">你好</button>
-      <button type="button" class="tok-chip-btn" data-sample="人工智能">人工智能</button>
-      <button type="button" class="tok-chip-btn" data-sample="饕餮">饕餮</button>
-      <button type="button" class="tok-chip-btn" data-sample="你好，人工智能！饕餮">三合一</button>
-      <button type="button" class="tok-chip-btn" data-sample="小猫跳上桌子，因为它饿了">小猫饿了</button>
-      <button type="button" class="tok-chip-btn" data-sample="RTX 5080 跑 Qwen2.5 速度 175 tok/s！">中英混排</button>
-    </div>
-  </section>
+      <div class="tok-samples" id="sampleBar" role="group" aria-label="示例">
+        <button type="button" class="tok-chip-btn" data-sample="你好">你好</button>
+        <button type="button" class="tok-chip-btn" data-sample="人工智能">人工智能</button>
+        <button type="button" class="tok-chip-btn" data-sample="饕餮">饕餮</button>
+        <button type="button" class="tok-chip-btn" data-sample="你好，人工智能！饕餮">三合一</button>
+        <button type="button" class="tok-chip-btn" data-sample="小猫跳上桌子，因为它饿了">小猫饿了</button>
+        <button type="button" class="tok-chip-btn" data-sample="RTX 5080 跑 Qwen2.5 速度 175 tok/s！">中英混排</button>
+      </div>
+    </header>
 
-  <!-- 核心模块 ①：紧凑一屏实时输入 + 7 词典对照矩阵 -->
-  <section class="tok-stage" aria-label="实时分词对比">
     <div class="tok-input-card">
       <div class="tok-input-row">
         <textarea
@@ -41,7 +46,7 @@
           class="tok-textarea"
           rows="1"
           spellcheck="false"
-          placeholder="输入任意文字，同屏查看 7 大官方词典实时切分（如：你好、人工智能、饕餮）"
+          placeholder="输入文字，实时对比 7 套词典分词"
           aria-label="输入要分词的文字"
         >你好，人工智能！饕餮</textarea>
         <div class="tok-opts">
@@ -57,8 +62,8 @@
 
       <div class="tok-meta-bar">
         <span class="tok-input-meta" id="inputMeta">10 字 · 30B</span>
-        <div class="tok-model-picker" id="modelPicker" role="group" aria-label="选择要显示的官方词典"></div>
-        <div class="tok-legend" aria-label="标注说明">
+        <div class="tok-model-picker" id="modelPicker" role="group" aria-label="选择词典"></div>
+        <div class="tok-legend" aria-label="图例">
           <span><i class="dot dot-multi"></i>整词</span>
           <span><i class="dot dot-ok"></i>单字/词</span>
           <span><i class="dot dot-broken"></i>碎字节</span>
@@ -69,59 +74,56 @@
     <div id="resultsList" class="tok-matrix" aria-live="polite"></div>
   </section>
 
-  <!-- 核心模块 ②：7 大官方词典中英文基因占比分布 -->
-  <section class="sec tok-sec" id="dist">
-    <div class="sec-h tok-sec-h">
-      <h2>各词典中英文占比分布</h2>
-      <span class="crumb">按统一 UTF-8 合法解码口径全量扫描 7 套官方词表</span>
-      <div class="tok-seg tok-sort" role="group" aria-label="排序方式">
-        <button type="button" class="on" data-sort="era">按年代演进</button>
-        <button type="button" data-sort="zh">按中文占比</button>
-        <button type="button" data-sort="total">按词表大小</button>
+  <!-- 视图 ②：中英文占比（点击切换按需加载） -->
+  <section class="tok-panel" data-panel="dist" role="tabpanel" aria-label="中英文占比" hidden>
+    <header class="tok-head">
+      <h1><span class="grad">中英文</span>占比</h1>
+      <div class="tok-seg" role="group" aria-label="排序方式">
+        <button type="button" class="on" data-sort="era">年代</button>
+        <button type="button" data-sort="zh">中文占比</button>
+        <button type="button" data-sort="total">词表大小</button>
       </div>
-    </div>
+    </header>
 
     <div class="tok-dist-card">
       <div class="tok-dist-legend">
-        <span><i class="sw sw-en"></i>纯英文 / ASCII 词条</span>
-        <span><i class="sw sw-zh"></i>完整含中文词条</span>
-        <span><i class="sw sw-ot"></i>其他语种 / 碎字节 / 控制符</span>
+        <span><i class="sw sw-en"></i>英文 / ASCII</span>
+        <span><i class="sw sw-zh"></i>含中文</span>
+        <span><i class="sw sw-ot"></i>其他 / 碎字节</span>
       </div>
       <div id="distList" class="tok-dist-list"></div>
     </div>
   </section>
 
-  <!-- 模块 ③：可折叠原生词典反查 -->
-  <section class="sec tok-sec" id="lookup">
-    <details class="tok-fold" id="lookupFold">
-      <summary>
-        <b>词典原生收录反查</b>
-        <span>查某个词（如「人工智能」「奶茶」「饕餮」）在 7 套词典里有没有作为一个原生整词被收录</span>
-      </summary>
-      <div class="tok-fold-body">
-        <div class="tok-lookup-bar">
-          <input id="dictQuery" type="search" autocomplete="off" spellcheck="false" placeholder="输入词语或 Token ID，例如：人工智能、你好、火锅、量子" aria-label="搜索官方词典收录">
-          <label class="tok-check"><input type="checkbox" id="dictMultiOnly" checked><span>只看多字中文整词</span></label>
+  <!-- 视图 ③：词典反查（点击切换按需加载） -->
+  <section class="tok-panel" data-panel="lookup" role="tabpanel" aria-label="词典反查" hidden>
+    <header class="tok-head">
+      <h1><span class="grad">词典</span>反查</h1>
+      <label class="tok-check"><input type="checkbox" id="dictMultiOnly" checked><span>只看多字中文整词</span></label>
+    </header>
+
+    <div class="tok-lookup-card">
+      <div class="tok-lookup-bar">
+        <input id="dictQuery" type="search" autocomplete="off" spellcheck="false" placeholder="输入词语或 Token ID（如：人工智能、你好、饕餮）" aria-label="搜索官方词典收录">
+      </div>
+      <div id="dictExactRow" class="tok-exact-grid"></div>
+      <div class="tok-lookup-cols">
+        <div class="tok-lookup-col">
+          <div class="tok-lookup-head">
+            <select id="selLeft" aria-label="左侧词典"></select>
+            <span id="leftCount"></span>
+          </div>
+          <div id="leftGrid" class="tok-dict-grid"></div>
         </div>
-        <div id="dictExactRow" class="tok-exact-grid"></div>
-        <div class="tok-lookup-cols">
-          <div class="tok-lookup-col">
-            <div class="tok-lookup-head">
-              <select id="selLeft" aria-label="左侧词典"></select>
-              <span id="leftCount"></span>
-            </div>
-            <div id="leftGrid" class="tok-dict-grid"></div>
+        <div class="tok-lookup-col">
+          <div class="tok-lookup-head">
+            <select id="selRight" aria-label="右侧词典"></select>
+            <span id="rightCount"></span>
           </div>
-          <div class="tok-lookup-col">
-            <div class="tok-lookup-head">
-              <select id="selRight" aria-label="右侧词典"></select>
-              <span id="rightCount"></span>
-            </div>
-            <div id="rightGrid" class="tok-dict-grid"></div>
-          </div>
+          <div id="rightGrid" class="tok-dict-grid"></div>
         </div>
       </div>
-    </details>
+    </div>
   </section>
 </main>
 
@@ -129,6 +131,6 @@
 <script src="../../assets/site.js?v=2"></script>
 <script src="../../assets/field.js"></script>
 <script src="bpe.js?v=1"></script>
-<script src="tokenizer.js?v=2"></script>
+<script src="tokenizer.js?v=3"></script>
 </body>
 </html>
