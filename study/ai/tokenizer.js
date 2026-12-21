@@ -11,13 +11,15 @@
   const DATA_SHA = '4619f20';
   const CACHE_NAME = 'dada-tok-' + DATA_VER;
   const IS_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
-  // Cloudflare / Fastly / Gcore / 国内直连镜像 + 同源兜底（均锁定不可变数据提交享长期边缘强缓存）
-  const CDN_BASES = IS_LOCAL ? [''] : [
+  // 主高速池：Cloudflare / Fastly / Gcore + 同源；国内限速镜像仅在主池全失败时作为兜底
+  const PRIMARY_BASES = IS_LOCAL ? [''] : [
     `https://testingcf.jsdelivr.net/gh/YangLee96/dada-hub@${DATA_SHA}/study/ai/`,
     `https://fastly.jsdelivr.net/gh/YangLee96/dada-hub@${DATA_SHA}/study/ai/`,
     `https://gcore.jsdelivr.net/gh/YangLee96/dada-hub@${DATA_SHA}/study/ai/`,
-    `https://cdn.jsdmirror.com/gh/YangLee96/dada-hub@${DATA_SHA}/study/ai/`,
     ''
+  ];
+  const FALLBACK_BASES = IS_LOCAL ? [] : [
+    `https://cdn.jsdmirror.com/gh/YangLee96/dada-hub@${DATA_SHA}/study/ai/`
   ];
 
   const state = {
@@ -25,7 +27,7 @@
     models: [],
     vocabs: new Map(),
     loadInfo: new Map(), // key -> { state: 'queued'|'loading'|'ready'|'err', pct: 0, msg: '' }
-    fastBases: CDN_BASES.slice(),
+    fastBases: PRIMARY_BASES.slice(),
     enabled: new Set(),
     viewMode: 'blocks', // 'blocks' | 'inline'
     showIds: true,
@@ -118,29 +120,29 @@
   }
 
   function probeFastBases() {
-    if (CDN_BASES.length <= 1) return Promise.resolve(CDN_BASES.slice());
+    if (PRIMARY_BASES.length <= 1) return Promise.resolve(PRIMARY_BASES.slice());
     return new Promise(resolve => {
       const ok = [];
       let done = false;
       const finish = () => {
         if (done) return;
         done = true;
-        const rest = CDN_BASES.filter(b => !ok.includes(b));
+        const rest = PRIMARY_BASES.filter(b => !ok.includes(b));
         state.fastBases = ok.concat(rest);
         resolve(state.fastBases);
       };
-      // 最多等 800ms 或前 2 个最快节点到达即立刻开始下载，绝不被不通的节点拖慢
-      const capTimer = setTimeout(finish, 800);
-      CDN_BASES.forEach(base => {
+      // 最多等 600ms 或前 2 个高速节点到达即立刻启动下载，绝不被不通的节点拖慢
+      const capTimer = setTimeout(finish, 600);
+      PRIMARY_BASES.forEach(base => {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 2800);
+        const timer = setTimeout(() => ctrl.abort(), 2200);
         const url = base ? `${base}data/meta.json` : `data/meta.json?${DATA_VER}`;
         fetch(url, { method: 'HEAD', signal: ctrl.signal })
           .then(resp => {
             clearTimeout(timer);
             if (!resp.ok) return;
             ok.push(base);
-            state.fastBases = ok.concat(CDN_BASES.filter(b => !ok.includes(b)));
+            state.fastBases = ok.concat(PRIMARY_BASES.filter(b => !ok.includes(b)));
             if (ok.length >= 2) { clearTimeout(capTimer); finish(); }
           })
           .catch(() => clearTimeout(timer));
@@ -190,12 +192,11 @@
       } catch {}
     }
 
-    // 多源跨域名轮询：将不同词表分散到最快的前 3 个边缘节点，失败时自动无缝切换备用源
-    const bases = state.fastBases.length ? state.fastBases : CDN_BASES;
-    const spread = Math.min(3, bases.length);
+    // 多源跨域名轮询：将不同词表分散到高速主池（Cloudflare / Fastly / Gcore / 同源），全部失败再走国内限速兜底
+    const bases = state.fastBases.length ? state.fastBases : PRIMARY_BASES;
+    const spread = Math.min(4, bases.length);
     const startIdx = spread > 1 ? (preferredSlot % spread) : 0;
-    const ordered = bases.slice(startIdx).concat(bases.slice(0, startIdx));
-    // 本地单源模式保留 3 次重试；多源模式遍历全部源（确保覆盖 CDN + 同源兜底）
+    const ordered = bases.slice(startIdx).concat(bases.slice(0, startIdx)).concat(FALLBACK_BASES);
     const attempts = ordered.length === 1 ? [ordered[0], ordered[0], ordered[0]] : ordered;
 
     let lastErr = null;
