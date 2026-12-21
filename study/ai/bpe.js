@@ -1,4 +1,4 @@
-// ===== 纯原生零依赖 BPE 分词引擎（支持全部 7 大官方词表，浏览器 & Node 双端通用） =====
+// ===== 纯原生零依赖 BPE 分词引擎（支持全部 10 套官方词表，浏览器 & Node 双端通用） =====
 (function (root) {
   const TD = new TextDecoder('utf-8', { fatal: false });
   const TD_FATAL = new TextDecoder('utf-8', { fatal: true });
@@ -11,6 +11,7 @@
     llama3: [new RegExp(`${CONTRACTION}|[^\\r\\n\\p{L}\\p{N}]?\\p{L}+|\\p{N}{1,3}| ?[^\\s\\p{L}\\p{N}]+[\\r\\n]*|\\s*[\\r\\n]+|\\s+(?!\\S)|\\s+`, 'gu')],
     o200k: [new RegExp(`[^\\r\\n\\p{L}\\p{N}]?[\\p{Lu}\\p{Lt}\\p{Lm}\\p{Lo}\\p{M}]*[\\p{Ll}\\p{Lm}\\p{Lo}\\p{M}]+(?:${CONTRACTION})?|[^\\r\\n\\p{L}\\p{N}]?[\\p{Lu}\\p{Lt}\\p{Lm}\\p{Lo}\\p{M}]+[\\p{Ll}\\p{Lm}\\p{Lo}\\p{M}]*(?:${CONTRACTION})?|\\p{N}{1,3}| ?[^\\s\\p{L}\\p{N}]+[\\r\\n/]*|\\s*[\\r\\n]+|\\s+(?!\\S)|\\s+`, 'gu')],
     qwen: [new RegExp(`${CONTRACTION}|[^\\r\\n\\p{L}\\p{N}]?\\p{L}+|\\p{N}| ?[^\\s\\p{L}\\p{N}]+[\\r\\n]*|\\s*[\\r\\n]+|\\s+(?!\\S)|\\s+`, 'gu')],
+    kimi: [new RegExp(`[\\p{sc=Han}]+|[^\\r\\n\\p{L}\\p{N}]?(?:(?!\\p{sc=Han})[\\p{Lu}\\p{Lt}\\p{Lm}\\p{Lo}\\p{M}])*(?:(?!\\p{sc=Han})[\\p{Ll}\\p{Lm}\\p{Lo}\\p{M}])+(?:${CONTRACTION})?|[^\\r\\n\\p{L}\\p{N}]?(?:(?!\\p{sc=Han})[\\p{Lu}\\p{Lt}\\p{Lm}\\p{Lo}\\p{M}])+(?:(?!\\p{sc=Han})[\\p{Ll}\\p{Lm}\\p{Lo}\\p{M}])*(?:${CONTRACTION})?|\\p{N}{1,3}| ?[^\\s\\p{L}\\p{N}]+[\\r\\n]*|\\s*[\\r\\n]+|\\s+(?!\\S)|\\s+`, 'gu')],
     deepseek: [
       /\p{N}{1,3}/gu,
       /[\u4e00-\u9fa5\u3040-\u309f\u30a0-\u30ff]+/gu,

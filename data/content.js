@@ -46,8 +46,8 @@ window.DADA = {
     },
     {
       id: 'ai-tokenizer', cat: 'study', status: 'live', date: '2026-12-21',
-      title: '词元大全', sub: 'AI 基础 · 7 大官方词典实时分词',
-      desc: '输入任意中英文、生僻字或代码，离线实时对比 GPT-2、GPT-4、Llama-3.1、GPT-4o、Gemma 2、DeepSeek-V3 与 Qwen2.5 的精确分词切分、Token ID 与中英文占比。',
+      title: '词元大全', sub: 'AI 基础 · 10 套官方词典实时分词',
+      desc: '输入任意中英文、生僻字或代码，离线实时对比 GPT-2、GPT-4、Llama-3.1、GPT-4o、Gemma 2、DeepSeek-V3、Qwen2.5、Gemma 3、Llama 4 与 Kimi K2 的精确分词切分、Token ID 与中英文占比。',
       tags: ['AI 基础', '词元', 'Tokenizer', 'BPE', '中英文占比'],
       cover: 'study/ai/cover.svg',
       href: 'study/ai/'

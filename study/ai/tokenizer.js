@@ -1,4 +1,4 @@
-// ===== AI 基础 · 词元大全（单页三视图切换 + 7 套官方词典离线分词） =====
+// ===== AI 基础 · 词元大全（单页三视图切换 + 10 套官方词典离线分词） =====
 (function () {
   const BPE = window.DADA_BPE;
   if (!BPE) return;
@@ -39,7 +39,7 @@
 
   function autoResize() {
     tokInput.style.height = 'auto';
-    tokInput.style.height = Math.min(Math.max(tokInput.scrollHeight, 36), 132) + 'px';
+    tokInput.style.height = Math.min(Math.max(tokInput.scrollHeight, 32), 120) + 'px';
   }
 
   function formatVisible(str, isInline) {
@@ -360,7 +360,7 @@
         selRight.add(new Option(`${m.name} (${m.zh_cnt.toLocaleString()} 中文)`, m.key));
       });
       selLeft.value = 'gpt4o';
-      selRight.value = 'deepseek';
+      selRight.value = 'kimi_k2';
 
       renderModelPicker();
       if (state.tab === 'tok') renderResults();
