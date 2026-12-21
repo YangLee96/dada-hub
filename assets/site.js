@@ -19,8 +19,7 @@
     <a class="logo" href="${ROOT}"><i></i>DADA.YOU <small>创意台</small></a>
     <nav class="nav">
       <a href="${ROOT}" class="${PAGE === 'home' ? 'on' : ''}">首页</a>
-      <a href="${ROOT}research/subway/" class="${PAGE === 'subway' ? 'on' : ''}">地铁</a>
-      ${Object.entries(D.CATS).filter(([k]) => k === curCat || D.ITEMS.some(i => i.cat === k)).map(([k, c]) => `<a href="${ROOT}${c.href}" class="${curCat === k && PAGE !== 'subway' ? 'on' : ''}">${c.name}</a>`).join('')}
+      ${Object.entries(D.CATS).filter(([k]) => k === curCat || D.ITEMS.some(i => i.cat === k)).map(([k, c]) => `<a href="${ROOT}${c.href}" class="${curCat === k ? 'on' : ''}">${c.name}</a>`).join('')}
     </nav></div>`;
   body.prepend(top);
   const foot = document.createElement('footer');

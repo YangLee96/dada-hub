@@ -22,6 +22,10 @@
     hq.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
     document.getElementById('homego').addEventListener('click', go);
   }
+  document.querySelectorAll('[data-date]').forEach(el => {
+    const it = D.ITEMS.find(i => i.id === el.dataset.date);
+    if (it) el.textContent = '更新于 ' + it.date;
+  });
   Promise.all([
     fetch('research/subway/data/meta.json').then(r => (r.ok ? r.json() : {})),
     fetch('research/subway/data/forms.json').then(r => (r.ok ? r.json() : null))
