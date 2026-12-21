@@ -524,7 +524,7 @@ html { scroll-padding-top: 110px; }
 
 /* ===== 专题首页：搜索、入口、三分钟看懂、折叠的数据说明 ===== */
 .hub-entry1 .hub-search { padding: 26px 28px; }
-.hub-entry1 .hub-q { display: flex; gap: 12px; align-items: center; }
+.hub-entry1 .hub-q { display: flex; gap: 12px; align-items: stretch; }
 .hub-entry1 .hub-q .sk-box { flex: 1; margin-bottom: 0; }
 .hub-entry1 .sk-examples { margin-top: 18px; }
 .go-two .go-links { margin-top: auto; padding-top: 14px; display: flex; gap: 22px; font-size: 16px; }

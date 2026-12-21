@@ -16,7 +16,7 @@
 <body>
 <script>if (/[?&]capture/.test(location.search)) document.body.classList.add('mt-capture');</script>
 <div class="mt1-stage mt-stage">
-  <svg id="mt1-svg" viewBox="0 0 3840 2160" xmlns="http://www.w3.org/2000/svg" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',system-ui,sans-serif" role="img" aria-label="地铁线路拓扑形态 6 种：线性链、双向环线、单向环、分叉、快慢车、大小交路"></svg>
+  <svg id="mt1-svg" viewBox="0 0 3840 2160" xmlns="http://www.w3.org/2000/svg" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',system-ui,sans-serif" role="img" aria-label="地铁线路拓扑形态 8 种：线性链、双向环线、单向环、分叉、快慢车、大小交路、套索线、穿梭线"></svg>
 </div>
 <script>
 (function () {
@@ -247,11 +247,13 @@ function createKit(svg, id) {
     const br = el('rect', { x: 64, y: 52, width: bw, height: 62, rx: 18, fill: cfg.color }, g); g.insertBefore(br, bt);
     bt.setAttribute('x', 64 + bw / 2);
     const tt = txt(g, 64 + bw + 26, 103, cfg.title, 54, C.text, { w: 700 });
-    if (cfg.sub) txt(g, 64 + bw + 26 + tt.getComputedTextLength() + 18, 101, cfg.sub, 33, C.sub);
+    const st = cfg.sub ? txt(g, 64 + bw + 26 + tt.getComputedTextLength() + 18, 101, cfg.sub, 33, C.sub) : null;
     if (cfg.pill) {
       const pr = el('rect', {}, g);
       const pt = txt(g, W - 64 - 26, 95, cfg.pill, 30, cfg.pillColor || cfg.color, { w: 600, a: 'end' });
       const pw = pt.getComputedTextLength();
+      // 卡片窄时副标题和右上角标签会撞上：撞上就不显示副标题
+      if (st && 64 + bw + 26 + tt.getComputedTextLength() + 18 + st.getComputedTextLength() > W - 64 - pw - 52 - 16) st.remove();
       setA(pr, { x: W - 64 - pw - 52, y: 54, width: pw + 52, height: 58, rx: 29, fill: cfg.pillColor || cfg.color, 'fill-opacity': 0.13, stroke: cfg.pillColor || cfg.color, 'stroke-opacity': 0.5, 'stroke-width': 2 });
     }
     const d = el('g', cfg.dTransform ? { transform: cfg.dTransform } : {}, g);
@@ -343,19 +345,20 @@ function build(K) {
 
   K.header({
     tag: '地铁形态图谱 · 第 1 层 / 共 3 层', meta: '线路怎么连 · 示意图非实际比例',
-    title: '线路拓扑形态', titleNum: '6 种',
-    subtitle: '一条线的车站怎样连起来：直线、环线、单向环、分叉、快慢车、中途折返',
+    title: '线路拓扑形态', titleNum: '8 种',
+    subtitle: '一条线的车站怎样连起来：直线、环线、单向环、分叉、快慢车、中途折返、套索线、穿梭线',
     kpis: [
-      { n: '6 种', label: '拓扑形态', dark: true },
+      { n: '8 种', label: '拓扑形态', dark: true },
       { n: '2 种', label: '没有终点的环', color: A.orange },
       { n: '1 种', label: '单向行驶', color: A.purple },
       { n: '1 种', label: '快车跳站', color: A.teal }
     ]
   });
 
-  const PW = 1160, PH = 770;
-  const k = 0.92, DT = `translate(${r2(580 * (1 - k))},${r2(356 - 395 * k)}) scale(${k})`;
-  const P = (i, cfg) => K.panel(Object.assign({ x: 120 + (i % 3) * (PW + 60), y: 340 + Math.floor(i / 3) * (PH + 40), w: PW, h: PH, chipsY: 605, painY: 690, dTransform: DT }, cfg));
+  // 4 列 × 2 行；示意图按 1160 宽画，缩放后放进卡片中间
+  const PW = 864, PH = 770, GAP = 48;
+  const k = 0.78, DT = `translate(${r2(PW / 2 - 580 * k)},${r2(352 - 395 * k)}) scale(${k})`;
+  const P = (i, cfg) => K.panel(Object.assign({ x: 120 + (i % 4) * (PW + GAP), y: 340 + Math.floor(i / 4) * (PH + 40), w: PW, h: PH, chipsY: 605, painY: 690, dTransform: DT }, cfg));
 
   // T1 线性链
   function T1(d, col) {
@@ -545,20 +548,67 @@ function build(K) {
     };
   }
 
+  // T7 套索线：一段直线接一个大环，列车绕环一圈回到交接站终到
+  function T7(d, col) {
+    const yB = 560, R = 205, xj = 660, cy = yB - R;
+    const p = new Path(110, yB, 0).lineTo(xj, yB).turn(R, -2 * Math.PI);
+    el('path', { d: p.d(), fill: 'none', stroke: col, 'stroke-width': 12, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, d);
+    const loopA = [-60, -120, 180, 120, 60, 0].map(a => a * Math.PI / 180);  // 环上车站（角度从圆心量，y 向下）
+    [-90, 30, 150].forEach(a => { const th = a * Math.PI / 180; arrowHead(d, xj + R * Math.cos(th + 0.25), cy + R * Math.sin(th + 0.25), th + 0.25 - Math.PI / 2, 22, col); });
+    [110, 290, 470].forEach((x, i) => dot(d, x, yB, i === 0));
+    loopA.forEach(th => dot(d, xj + R * Math.cos(th), cy + R * Math.sin(th), false));
+    el('circle', { cx: xj, cy: yB, r: 24, fill: C.card, stroke: col, 'stroke-width': 9 }, d);
+    txt(d, xj, cy + 2, '绕一整圈', 44, col, { a: 'middle', w: 700 });
+    txt(d, xj, cy + 48, '回到交接站终到', 28, C.sub, { a: 'middle' });
+    txt(d, 110, yB + 66, '光が丘', 34, C.label, { a: 'middle' });
+    txt(d, xj, yB + 70, '都庁前（交接站）', 36, C.text, { a: 'middle', w: 700 });
+    const stops = [{ s: 0, d: 0.45 }, { s: 180, d: 0.25 }, { s: 360, d: 0.25 }, { s: p.nearest(xj, yB), d: 0.3 },
+      ...loopA.map(th => ({ s: p.nearest(xj + R * Math.cos(th), cy + R * Math.sin(th)) + (th === loopA[0] ? 0 : 0), d: 0.22 })).sort((a, b) => a.s - b.s).filter(x => x.s > p.nearest(xj, yB) + 5),
+      { s: p.len, d: 0.5 }];
+    const TT = 7.4, tr = makeTrip(p, stops, TT, false), tn = Train(d, col);
+    return t => { const tau = mod(t, PERIOD); if (tau >= TT) { tn.update(p, 0, 0, 0, false); return; } const r = evalTrip(tr, tau); tn.update(p, r.s, r.v, tripOpacity(tau, TT), false); };
+  }
+
+  // T8 穿梭线：全线两三站，列车在两端之间来回
+  function T8(d, col) {
+    const yc = 400, o = 17, xs = [230, 580, 930];
+    const p = new Path(xs[0], yc - o, 0).lineTo(xs[2], yc - o).turn(o, Math.PI).lineTo(xs[0], yc + o).turn(o, Math.PI);
+    el('path', { d: p.d(), fill: 'none', stroke: col, 'stroke-width': 10, 'stroke-linejoin': 'round' }, d);
+    xs.forEach((x, i) => pill(d, x, yc, o, i !== 1));
+    txt(d, xs[0], 500, '草桥', 36, C.label, { a: 'middle' });
+    txt(d, xs[1], 500, '大兴新城', 36, C.label, { a: 'middle' });
+    txt(d, xs[2], 500, '大兴机场', 36, C.label, { a: 'middle' });
+    bubble(d, xs[1], yc - o - 22, '全线只有 3 站', col);
+    // 两端的「来回」箭头
+    [[xs[0] - 70, Math.PI], [xs[2] + 70, 0]].forEach(([x, h]) => {
+      el('path', { d: `M${x} ${yc - 34} A34 34 0 1 ${h ? 0 : 1} ${x} ${yc + 34}`, fill: 'none', stroke: C.gray, 'stroke-width': 5, 'stroke-dasharray': '10 8' }, d);
+    });
+    txt(d, 580, 580, '两端之间来回开，没有别的去向', 30, C.sub, { a: 'middle' });
+    const stops = [
+      ...xs.map(x => ({ s: p.nearest(x, yc - o), d: x === xs[2] ? 0.25 : 0.35 })),
+      ...xs.slice().reverse().map(x => ({ s: p.nearest(x, yc + o), d: x === xs[0] ? 0.25 : (x === xs[2] ? 0.45 : 0.35) }))
+    ];
+    stops[0].d = 0.45;
+    const tr = makeTrip(p, stops, PERIOD, true), tn = Train(d, col);
+    return t => { const r = evalTrip(tr, mod(t, PERIOD)); tn.update(p, r.s, r.v, 1, true); };
+  }
+
   const cfgs = [
-    { id: 'T1', title: '线性链', sub: '双向直线', pill: '两个终点', color: A.red, examples: ['北京 1 号线', '上海 1 号线', '深圳 1 号线'], pain: '上下行各一条轨道，列车在两端终点折返', b: T1 },
-    { id: 'T2', title: '双向环线', sub: '内环 / 外环', pill: '没有终点 · 内外环', color: A.blue, examples: ['北京 2 / 10 号线', '上海 4 号线', '广州 11 号线'], pain: '列车分内环、外环两个方向一直绕圈', b: T2 },
-    { id: 'T3', title: '单向环', sub: '灯泡线', pill: '环内单向行驶', color: A.purple, examples: ['北京首都机场线'], pain: '开到线路末端后沿环单向绕一圈（T3→T2），再原路返回', b: T3 },
-    { id: 'T4', title: '分叉', sub: '支线 / 共线 / 贯通', pill: '分叉站 · 两个去向', color: A.orange, examples: ['广州 3 号线', '上海 10 号线', '上海 3/4 号线共线'], pain: '过了分叉站，列车开往两条支线中的一条', b: T4 },
-    { id: 'T5', title: '快慢车', sub: '越站运行', pill: '快车跳站', color: A.teal, examples: ['上海 16 号线', '广州 14 号线', '北京 1 号线临时封站'], pain: '快车从 A 直达 D，中间小站不停；慢车站站停', b: T5 },
-    { id: 'T6', title: '大小交路', sub: '中途折返', pill: '部分列车中途折返', color: A.green, examples: ['上海 2 号线', '各城市末班车 / 回段车'], pain: '小交路列车不开到终点，在中途站折返', b: T6 }
+    { id: 'T1', title: '线性链', sub: '双向直线', pill: '两个终点', color: A.red, examples: ['北京 1 号线', '上海 1 号线'], pain: '列车在两端终点折返', b: T1 },
+    { id: 'T2', title: '双向环线', sub: '内 / 外环', pill: '没有终点', color: A.blue, examples: ['北京 2 / 10 号线', '上海 4 号线'], pain: '分内环、外环两个方向一直绕', b: T2 },
+    { id: 'T3', title: '单向环', sub: '灯泡线', pill: '单向绕行', color: A.purple, examples: ['北京首都机场线'], pain: '末端沿环单向绕一圈，再原路返回', b: T3 },
+    { id: 'T4', title: '分叉', sub: '支线', pill: '两个去向', color: A.orange, examples: ['广州 3 号线', '上海 10 号线'], pain: '过了分叉站，开往两条支线之一', b: T4 },
+    { id: 'T5', title: '快慢车', sub: '越站', pill: '快车跳站', color: A.teal, examples: ['上海 16 号线', '广州 14 号线'], pain: '快车跳过小站，慢车站站停', b: T5 },
+    { id: 'T6', title: '大小交路', sub: '中途折返', pill: '中途折返', color: A.green, examples: ['上海 2 号线', '北京 15 号线'], pain: '小交路列车不到终点就折返', b: T6 },
+    { id: 'T7', title: '套索线', sub: '6 字形', pill: '直线接环', color: A.pink, examples: ['东京 大江户线', '伦敦 Circle 线'], pain: '开进环里绕一圈，回到交接站终到', b: T7 },
+    { id: 'T8', title: '穿梭线', sub: '两三站', pill: '来回开', color: A.amber, examples: ['北京大兴机场线', '伦敦 W&C 线'], pain: '全线两三站，在两端之间来回', b: T8 }
   ];
   const ups = cfgs.map((c, i) => c.b(P(i, c), c.color));
 
   K.conclusion({
     x: 120, y: 1955, w: 2560, h: 135, color: A.blue, lines: [
       [['看线路形态：', 1], ['同一个「几号线」可能是直线、环、分叉的组合；'], ['分叉（T4）', 1], ['和'], ['中途折返（T6）', 1], ['让同一条线上的列车开往不同的终点；']],
-      [['单向环（T3）', 1], ['只朝一个方向绕，'], ['快慢车（T5）', 1], ['让一部分列车不停小站；环线（T2）没有起点和终点。']]
+      [['单向环（T3）', 1], ['只朝一个方向绕，'], ['套索线（T7）', 1], ['绕一圈回到交接站；'], ['快慢车（T5）', 1], ['让一部分列车不停小站；环线（T2）没有终点，'], ['穿梭线（T8）', 1], ['只在两三站间来回。']]
     ]
   });
   K.legend({
