@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>AI 行业全景 · 研究 · DADA.YOU 创意台</title>
+<meta name="description" content="AI 行业全球全景、垂直链路与产物图谱：6 大垂直层级、6 类核心产物、19 个细分赛道与 86 项全球代表产品。">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=3">
+<link rel="stylesheet" href="ai.css?v=1">
+</head>
+<body data-root="../../" data-page="ai">
+<nav class="snav" aria-label="AI 专题"><div class="wrap"><a class="snav-t" href="./">AI</a><div class="snav-l"><a href="./" class="on" aria-current="page">产业全景</a></div></div></nav>
+
+<main class="wrap c-purple" id="top">
+  <section class="page-h ai-hero">
+    <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › AI</div>
+    <h1 class="reveal"><span class="grad">AI 行业</span>全球全景</h1>
+    <p class="hero-subtitle reveal">跨越美、中、欧、英、日、韩、加、以、中东与大洋洲的全球 AI 产业全貌。上览「AI 到底产出什么」，下探从光刻算力、Neocloud 到物理世界的 6 层垂直传导。</p>
+    <p class="ai-stats reveal" id="statsBar">6 大垂直层级 · 6 类核心产物 · 19 个细分赛道 · 86 项全球代表产品 · 覆盖 16 个国家与地区</p>
+  </section>
+
+  <!-- 控制条：搜索、阅读方向、全景截图模式、地区筛选 -->
+  <section class="ai-bar" aria-label="图谱控制栏">
+    <div class="ai-bar-row">
+      <label class="ai-search-box" for="searchInput">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+        <input id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="搜索公司、产品、国家或产物" aria-label="搜索公司、产品、国家或产物">
+        <button id="clearSearchBtn" type="button" class="ai-search-clear hidden" aria-label="清除搜索">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </label>
+
+      <div class="ai-controls">
+        <div class="ai-seg" role="group" aria-label="产业链阅读顺序">
+          <button id="orderTopDownBtn" type="button" class="on" data-order="topDown"><span class="lbl-full">自顶向下 </span>L6→L1</button>
+          <button id="orderBottomUpBtn" type="button" data-order="bottomUp"><span class="lbl-full">自底向上 </span>L1→L6</button>
+        </div>
+        <button id="compactToggleBtn" type="button" class="ai-btn-ghost">全景截图模式</button>
+      </div>
+    </div>
+
+    <div class="ai-bar-regions">
+      <span class="ai-bar-label">国家与地区</span>
+      <div id="regionFilterBar" class="ai-pills" role="group" aria-label="国家与地区筛选"></div>
+    </div>
+  </section>
+
+  <!-- 全景截图模式提示条 -->
+  <div id="compactNotice" class="ai-notice hidden" role="status">
+    <span>全景截图模式已开启：页面留白与次要描述已收紧，适合使用浏览器整页截图保存高清全景大图。</span>
+    <button id="exitCompactBtn" type="button" class="ai-link-btn">恢复标准视图</button>
+  </div>
+
+  <!-- 模块一：AI 六大核心产物矩阵 -->
+  <section class="ai-panel ai-outputs-sec" id="outputs">
+    <div class="ai-panel-head">
+      <div>
+        <div class="ai-head-title">
+          <h2>AI 六大核心产物矩阵</h2>
+          <span class="ai-en">What AI Produces</span>
+        </div>
+        <p class="ai-head-sub">点击任意产物卡片，高亮下方垂直链路中直接产出或支撑该产物的公司与产品。</p>
+      </div>
+      <div class="ai-head-acts">
+        <button id="clearOutputFilterBtn" type="button" class="ai-pill-accent hidden">清除产物联动</button>
+        <button id="toggleOutputsBtn" type="button" class="ai-btn-subtle" aria-expanded="true">
+          <span id="toggleOutputsLabel">收起矩阵</span>
+          <svg id="toggleOutputsIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 15.75l7.5-7.5 7.5 7.5"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="outputsGrid" class="ai-outputs-grid"></div>
+  </section>
+
+  <!-- 层级快捷筛选与状态提示 -->
+  <section class="ai-filter-wrap">
+    <nav class="ai-layer-nav" aria-label="产业链层级筛选">
+      <div id="layerFilterBar" class="ai-pills"></div>
+    </nav>
+    <div id="activeStatusBanner" class="ai-status hidden" role="status">
+      <div id="activeStatusText" class="ai-status-text"></div>
+      <button id="clearAllFiltersBtn" type="button" class="ai-link-btn">重置全部筛选</button>
+    </div>
+  </section>
+
+  <!-- 空状态 -->
+  <div id="emptyState" class="empty ai-empty hidden">
+    <b>当前筛选条件下无匹配产品</b>
+    <p>尝试切换地区筛选，或搜索 CoreWeave、ASML、Mistral、Synthesia、1X、Isomorphic 等关键词。</p>
+    <button id="emptyResetBtn" type="button" class="btn-primary">显示全部全球图谱</button>
+  </div>
+
+  <!-- 模块二：六大垂直产业链主体 -->
+  <div id="layersContainer" class="ai-layers"></div>
+
+  <p class="ai-foot-note">点击任意卡片查看核心产物与上下游依赖 · 按 ESC 键关闭弹窗</p>
+</main>
+
+<!-- 详情弹窗 Modal -->
+<div id="detailModal" class="ai-modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalCompanyTitle">
+  <div id="modalBackdrop" class="ai-modal-backdrop"></div>
+  <div class="ai-modal-panel">
+    <button id="closeModalBtn" type="button" class="ai-modal-close" aria-label="关闭详情">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+    <div class="ai-modal-body">
+      <div class="ai-modal-head">
+        <div class="ai-modal-meta">
+          <span id="modalLayerMeta" class="ai-modal-layer"></span>
+          <span class="ai-sep">·</span>
+          <span id="modalCountryMeta" class="ai-modal-country"></span>
+        </div>
+        <h2 id="modalCompanyTitle"></h2>
+        <p id="modalProductName" class="ai-modal-product"></p>
+      </div>
+
+      <div class="ai-modal-divider"></div>
+
+      <div class="ai-modal-sec">
+        <h3>核心定位</h3>
+        <p id="modalDescription"></p>
+      </div>
+
+      <div class="ai-modal-box ai-modal-deliv">
+        <div class="ai-modal-box-h">
+          <span>核心产物（Deliverable）</span>
+          <small>具体产出</small>
+        </div>
+        <p id="modalDeliverable"></p>
+      </div>
+
+      <div class="ai-modal-duo">
+        <div class="ai-modal-box">
+          <div class="ai-modal-box-h">
+            <span>上游依赖</span>
+            <small>Upstream</small>
+          </div>
+          <p id="modalUpstream"></p>
+        </div>
+        <div class="ai-modal-box">
+          <div class="ai-modal-box-h">
+            <span>下游赋能</span>
+            <small>Downstream</small>
+          </div>
+          <p id="modalDownstream"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../../data/content.js?v=2"></script>
+<script src="../../assets/site.js?v=2"></script>
+<script src="../../assets/field.js"></script>
+<script src="ai.js?v=1"></script>
+</body>
+</html>

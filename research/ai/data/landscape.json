@@ -1,0 +1,1565 @@
+{
+  "outputs": [
+    {
+      "id": "text",
+      "title": "文本与知识产物",
+      "en": "Text & Knowledge",
+      "desc": "深度研报、长文写作、母语级精准翻译、财报与文献结构化抽取。",
+      "iconPath": "M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"
+    },
+    {
+      "id": "visual",
+      "title": "视觉与空间产物",
+      "en": "Visual & Spatial",
+      "desc": "商业级摄影图像、电影级可控视频、企业数字人播报与 3D 空间场景。",
+      "iconPath": "M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z"
+    },
+    {
+      "id": "audio",
+      "title": "听觉与音频产物",
+      "en": "Audio & Speech",
+      "desc": "高保真多语种语音克隆、影视级情感配音、广播级完整歌曲与拟真音效。",
+      "iconPath": "M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z"
+    },
+    {
+      "id": "code",
+      "title": "代码与软件产物",
+      "en": "Code & Software",
+      "desc": "全栈生产级代码库、自动化单元测试、架构重构与一键部署的独立应用/网页。",
+      "iconPath": "M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5"
+    },
+    {
+      "id": "agent",
+      "title": "行动与工作流产物",
+      "en": "Agents & Workflows",
+      "desc": "自主调用工具与操作软件的 AI 智能体、跨系统自动化审批与业务闭环。",
+      "iconPath": "M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"
+    },
+    {
+      "id": "physical",
+      "title": "物理与科学产物",
+      "en": "Physical & Scientific",
+      "desc": "人形机器人灵巧动作、端到端自动驾驶轨迹、新药分子结构与新材料配方。",
+      "iconPath": "M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"
+    }
+  ],
+  "regions": [
+    {
+      "id": "all",
+      "label": "全部地区"
+    },
+    {
+      "id": "us",
+      "label": "美国"
+    },
+    {
+      "id": "cn",
+      "label": "中国"
+    },
+    {
+      "id": "eu_uk",
+      "label": "欧洲与英国"
+    },
+    {
+      "id": "other",
+      "label": "日韩台及其他"
+    }
+  ],
+  "layers": [
+    {
+      "level": 6,
+      "num": "06",
+      "code": "L6",
+      "shortLabel": "L6 行业与物理世界",
+      "title": "行业垂直与物理世界",
+      "enTitle": "Physical AI & Verticals",
+      "layerOutput": "实体机器动作、自动驾驶决策、新药分子与科研突破",
+      "flowTextUp": "进入实体经济与物理规律闭环",
+      "upstreamDefault": "依赖 L5 的多模态交互与智能体规划、L3 的世界模型与科学基座权重，以及 L1/L2 的大规模仿真与边缘推理算力。",
+      "downstreamDefault": "直接交付给制造工厂、家庭服务、城市出行网络、生物医药研发机构与新材料工业企业。",
+      "categories": [
+        {
+          "name": "具身智能与人形机器人",
+          "items": [
+            {
+              "company": "Tesla",
+              "product": "Optimus 人形机器人",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "复用纯视觉端到端神经网络与自研执行器的通用人形机器人。",
+              "deliverable": "工厂产线搬运、精密分拣与可泛化的实体物理操作动作。",
+              "outputs": [
+                "physical"
+              ]
+            },
+            {
+              "company": "Figure AI",
+              "product": "Figure 商业人形机器人",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "融合视觉语言动作（VLA）模型与高自由度灵巧手的商业化机器人。",
+              "deliverable": "听懂自然语言指令并在真实工业车间自主协同执行的物理任务。",
+              "outputs": [
+                "physical",
+                "agent"
+              ]
+            },
+            {
+              "company": "宇树科技 Unitree",
+              "product": "G1 / H1 人形机器人",
+              "countryCode": "CN",
+              "countryName": "中国",
+              "regions": [
+                "cn"
+              ],
+              "summary": "以高动态全身运动控制与极致量产性价比著称的国产具身本体。",
+              "deliverable": "高敏捷双足行走、跳跃、灵巧抓取与开放式科研具身硬件平台。",
+              "outputs": [
+                "physical"
+              ]
+            },
+            {
+              "company": "智元机器人 AgiBot",
+              "product": "远征系列具身机器人",
+              "countryCode": "CN",
+              "countryName": "中国",
+              "regions": [
+                "cn"
+              ],
+              "summary": "聚焦工业制造、商业服务与真机数据采集开源生态的具身智能企业。",
+              "deliverable": "面向柔性产线与交互服务场景的通用人形机器人及百万级真机数据集。",
+              "outputs": [
+                "physical"
+              ]
+            },
+            {
+              "company": "1X Technologies",
+              "product": "NEO 家用人形机器人",
+              "countryCode": "NO",
+              "countryName": "挪威",
+              "regions": [
+                "eu_uk"
+              ],
+              "summary": "北欧先驱具身团队，采用仿生柔性肌腱驱动，主打安全走进家庭场景。",
+              "deliverable": "安全、低噪音的家务整理与日常居家辅助实体动作。",
+              "outputs": [
+                "physical"
+              ]
+            },
+            {
+              "company": "Neura Robotics",
+              "product": "4NE-1 认知机器人",
+              "countryCode": "DE",
+              "countryName": "德国",
+              "regions": [
+                "eu_uk"
+              ],
+              "summary": "德国工业级认知机器人领军者，融合触觉、声学与视觉多模态感知。",
+              "deliverable": "可与人类安全近距协作的精密工业装配与智能服务动作。",
+              "outputs": [
+                "physical"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "自动驾驶与出行",
+          "items": [
+            {
+              "company": "Waymo",
+              "product": "Waymo Driver",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "全球商业化落地最成熟的 L4 级全无人驾驶出行技术平台。",
+              "deliverable": "全天候、无安全员的城市级安全自动驾驶轨迹与 Robotaxi 出行服务。",
+              "outputs": [
+                "physical"
+              ]
+            },
+            {
+              "company": "Tesla",
+              "product": "FSD 端到端智驾",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "由全球海量真实行车视频数据驱动的纯视觉端到端自动驾驶系统。",
+              "deliverable": "光子输入直出车辆转向与加减速控制的通用城市领航驾驶决策。",
+              "outputs": [
+                "physical"
+              ]
+            },
+            {
+              "company": "Wayve",
+              "product": "AV2.0 端到端具身智驾",
+              "countryCode": "UK",
+              "countryName": "英国",
+              "regions": [
+                "eu_uk"
+              ],
+              "summary": "欧洲最具代表性的具身驾驶模型公司，摆脱对高精地图的依赖。",
+              "deliverable": "具备跨城市零样本泛化能力的通用驾驶基础模型与行车决策。",
+              "outputs": [
+                "physical"
+              ]
+            },
+            {
+              "company": "Mobileye",
+              "product": "EyeQ / SuperVision 智驾方案",
+              "countryCode": "IL",
+              "countryName": "以色列",
+              "regions": [
+                "other"
+              ],
+              "summary": "全球领先的车规级视觉感知芯片与量产辅助驾驶系统供应商。",
+              "deliverable": "覆盖全球主流车企的视觉感知计算、众包道路测绘与高阶智驾控制。",
+              "outputs": [
+                "physical"
+              ]
+            },
+            {
+              "company": "华为乾崑",
+              "product": "ADS 高阶智驾",
+              "countryCode": "CN",
+              "countryName": "中国",
+              "regions": [
+                "cn"
+              ],
+              "summary": "结合端到端网络与云端世界模型仿真的全场景领航辅助驾驶系统。",
+              "deliverable": "面向中国复杂城市路况的“车位到车位”全流程自动领航驾驶。",
+              "outputs": [
+                "physical"
+              ]
+            },
+            {
+              "company": "萝卜快跑 Apollo Go",
+              "product": "全无人自动驾驶出行",
+              "countryCode": "CN",
+              "countryName": "中国",
+              "regions": [
+                "cn"
+              ],
+              "summary": "国内运营规模领先的 L4 级自动驾驶网约车商业化服务平台。",
+              "deliverable": "面向城市大众的规模化全无人自动驾驶安全出行服务。",
+              "outputs": [
+                "physical"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "AI4S 科学研究与生命科学",
+          "items": [
+            {
+              "company": "Isomorphic Labs",
+              "product": "AlphaFold AI 制药",
+              "countryCode": "UK",
+              "countryName": "英国",
+              "regions": [
+                "eu_uk"
+              ],
+              "summary": "由 DeepMind 孵化，将 AlphaFold 3 等前沿生物模型全面投入创新药研发。",
+              "deliverable": "高精度生物分子复合物三维结构预测与全新先导药物分子设计。",
+              "outputs": [
+                "physical"
+              ]
+            },
+            {
+              "company": "Preferred Networks",
+              "product": "Matlantis 工业与新材料 AI",
+              "countryCode": "JP",
+              "countryName": "日本",
+              "regions": [
+                "other"
+              ],
+              "summary": "日本顶级深度学习与科学计算企业，深耕原子级材料模拟与工业机器人。",
+              "deliverable": "加速电池、催化剂与半导体新材料发现的高速通用原子模拟配方。",
+              "outputs": [
+                "physical"
+              ]
+            },
+            {
+              "company": "深势科技 DP Technology",
+              "product": "AI4S 微尺度科学计算平台",
+              "countryCode": "CN",
+              "countryName": "中国",
+              "regions": [
+                "cn"
+              ],
+              "summary": "以“AI + 物理建模”微尺度工业设计平台赋能生物医药与新能源材料。",
+              "deliverable": "高精度分子动力学模拟、药物筛选与新能源电池电解液研发方案。",
+              "outputs": [
+                "physical"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "num": "05",
+      "code": "L5",
+      "shortLabel": "L5 智能应用与 AIGC",
+      "title": "C端/B端智能应用与 AIGC",
+      "enTitle": "Applications & AIGC",
+      "layerOutput": "图文、视频、语音、音乐、代码与自动化执行",
+      "flowTextUp": "直接面向用户的多模态内容与生产力交付",
+      "upstreamDefault": "直接调用 L3 基础大模型与多模态基座 API，并基于 L4 的 Agent 编排、RAG 检索与数据工程框架构建完整交互。",
+      "downstreamDefault": "服务全球个人创作者、软件工程师、设计团队与企业白领，同时也成为 L6 垂直行业的人机交互入口。",
+      "categories": [
+        {
+          "name": "文本、搜索与翻译应用",
+          "items": [
+            {
+              "company": "OpenAI",
+              "product": "ChatGPT",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "集深度研究、语音视频交互、写作与代码执行于一体的国民级 AI 助手。",
+              "deliverable": "高质量深度报告、结构化知识总结、实时问答与跨模态辅助创作。",
+              "outputs": [
+                "text",
+                "code",
+                "agent",
+                "visual"
+              ]
+            },
+            {
+              "company": "Perplexity",
+              "product": "AI 搜索引擎",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "重构搜索范式的对话式答案引擎，每次回答均附带实时可溯源信源。",
+              "deliverable": "带精准引用来源的结构化研究简报与实时全网信息综合答案。",
+              "outputs": [
+                "text"
+              ]
+            },
+            {
+              "company": "DeepL",
+              "product": "DeepL 神经机器翻译",
+              "countryCode": "DE",
+              "countryName": "德国",
+              "regions": [
+                "eu_uk"
+              ],
+              "summary": "欧洲顶流 AI 语言技术公司，以极高语境地道度与专业术语准确性闻名。",
+              "deliverable": "接近母语专家水准的多语种商务文档翻译与风格润色文本。",
+              "outputs": [
+                "text"
+              ]
+            },
+            {
+              "company": "月之暗面",
+              "product": "Kimi 智能助手",
+              "countryCode": "CN",
+              "countryName": "中国",
+              "regions": [
+                "cn"
+              ],
+              "summary": "擅长超长上下文无损阅读、深度学术文献与财报资料梳理的中文助手。",
+              "deliverable": "百万字级长文档要点提炼、跨文件比对分析与结构化知识输出。",
+              "outputs": [
+                "text"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "图像、视频与数字人创作",
+          "items": [
+            {
+              "company": "Midjourney",
+              "product": "Midjourney 视觉创作",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "凭借卓越艺术审美、光影构图与风格一致性引领行业的 AI 绘图平台。",
+              "deliverable": "商业海报、概念艺术原画、工业设计渲染图与品牌视觉资产。",
+              "outputs": [
+                "visual"
+              ]
+            },
+            {
+              "company": "Runway",
+              "product": "Runway 视频创作套件",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "面向影视与广告创作者的专业级可控 AI 视频生成与后期工具。",
+              "deliverable": "支持运镜控制、动作笔刷与风格迁移的电影级 AI 视频素材。",
+              "outputs": [
+                "visual"
+              ]
+            },
+            {
+              "company": "Synthesia",
+              "product": "AI 数字人视频平台",
+              "countryCode": "UK",
+              "countryName": "英国",
+              "regions": [
+                "eu_uk"
+              ],
+              "summary": "欧洲估值领先的企业级 AI 视频生成平台，无需摄影棚即可批量制作口播。",
+              "deliverable": "多语种唇形精准同步的企业培训、产品宣讲与营销数字人视频。",
+              "outputs": [
+                "visual",
+                "audio"
+              ]
+            },
+            {
+              "company": "Canva",
+              "product": "Magic Studio AI 设计",
+              "countryCode": "AU",
+              "countryName": "澳大利亚",
+              "regions": [
+                "other"
+              ],
+              "summary": "服务全球数亿用户的视觉设计平台，将全套生成式 AI 融入平面与演示工作流。",
+              "deliverable": "一键生成的演示文稿、社交媒体排版、智能抠图与多尺寸营销物料。",
+              "outputs": [
+                "visual",
+                "text"
+              ]
+            },
+            {
+              "company": "Photoroom",
+              "product": "AI 电商视觉工作室",
+              "countryCode": "FR",
+              "countryName": "法国",
+              "regions": [
+                "eu_uk"
+              ],
+              "summary": "源自法国、风靡全球电商卖家的 AI 商品棚拍与视觉批处理应用。",
+              "deliverable": "自动布光、无缝换景的高转化率电商商品主图与广告素材。",
+              "outputs": [
+                "visual"
+              ]
+            },
+            {
+              "company": "字节跳动",
+              "product": "即梦 Dreamina",
+              "countryCode": "CN",
+              "countryName": "中国",
+              "regions": [
+                "cn"
+              ],
+              "summary": "深度契合中文创意语境的一站式 AI 生图、生视频与智能画布创作平台。",
+              "deliverable": "高审美中文海报、国风视觉、动态分镜与短视频创意成片。",
+              "outputs": [
+                "visual"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "语音与音乐创作",
+          "items": [
+            {
+              "company": "ElevenLabs",
+              "product": "AI 语音克隆与配音",
+              "countryCode": "UK/PL",
+              "countryName": "英国 / 波兰团队",
+              "regions": [
+                "eu_uk"
+              ],
+              "summary": "全球表现最自然的 AI 语音合成与跨语种自动译制配音标杆平台。",
+              "deliverable": "极具呼吸感与情感张力的有声书配音、角色声音克隆与低延迟对话语音。",
+              "outputs": [
+                "audio"
+              ]
+            },
+            {
+              "company": "Suno",
+              "product": "Suno AI 音乐生成",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "让普通用户通过文字提示即可一键生成人声演唱与完整编曲的音乐引擎。",
+              "deliverable": "涵盖流行、爵士、摇滚与电子等曲风的完整广播级歌曲与配乐。",
+              "outputs": [
+                "audio"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "AI 编程与软件工程",
+          "items": [
+            {
+              "company": "Cursor",
+              "product": "AI 原生代码编辑器",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "围绕大模型深度重构的新一代 IDE，具备全代码库索引与多文件自主编排能力。",
+              "deliverable": "可直接运行的完整功能模块、跨文件架构重构与自动化 Bug 修复。",
+              "outputs": [
+                "code",
+                "agent"
+              ]
+            },
+            {
+              "company": "GitHub",
+              "product": "GitHub Copilot",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "深度集成于全球最大代码托管生态与主流编辑器的开发者智能副驾驶。",
+              "deliverable": "实时行级代码补全、单元测试生成、PR 代码审查与多模型协同编程。",
+              "outputs": [
+                "code"
+              ]
+            },
+            {
+              "company": "Lovable",
+              "product": "AI 全栈应用生成平台",
+              "countryCode": "SE",
+              "countryName": "瑞典",
+              "regions": [
+                "eu_uk"
+              ],
+              "summary": "来自瑞典的现象级 AI 软件工程产品，用自然语言对话直接构建上线级应用。",
+              "deliverable": "包含前后端逻辑、数据库集成与精美 UI 的可一键部署独立 Web 应用。",
+              "outputs": [
+                "code",
+                "agent"
+              ]
+            },
+            {
+              "company": "字节跳动",
+              "product": "Trae AI IDE",
+              "countryCode": "CN",
+              "countryName": "中国",
+              "regions": [
+                "cn"
+              ],
+              "summary": "面向中文与全球开发者的原生 AI 编程开发环境，强化 Builder 端到端构建体验。",
+              "deliverable": "从自然语言需求拆解到工程级代码生成与自动调试的软件产物。",
+              "outputs": [
+                "code",
+                "agent"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "num": "04",
+      "code": "L4",
+      "shortLabel": "L4 框架与中间件",
+      "title": "开发框架、开源生态与中间件",
+      "enTitle": "Frameworks & Middleware",
+      "layerOutput": "模型仓库、RAG 知识引擎、Agent 编排工作流",
+      "flowTextUp": "模型封装、私有数据连接与 Agent 编排",
+      "upstreamDefault": "对接 L3 的闭源大模型 API 与开源权重，运行部署在 L2 智算云与容器基础设施之上。",
+      "downstreamDefault": "为 L5 与 L6 的应用团队提供标准化的模型分发、RAG 长期记忆、高质量微调数据与多智能体工作流引擎。",
+      "categories": [
+        {
+          "name": "开源模型社区与数据",
+          "items": [
+            {
+              "company": "Hugging Face",
+              "product": "全球开源模型与数据集社区",
+              "countryCode": "FR/US",
+              "countryName": "法国 / 美国",
+              "regions": [
+                "eu_uk",
+                "us"
+              ],
+              "summary": "全球 AI 开源生态的核心枢纽，汇聚百万级开源模型权重、数据集与演示应用。",
+              "deliverable": "开放托管的模型仓库、公开评测基准与行业通用的 Transformers 开发标准。",
+              "outputs": [
+                "text",
+                "visual",
+                "audio",
+                "code"
+              ]
+            },
+            {
+              "company": "Scale AI",
+              "product": "数据标注、对齐与评测平台",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "为前沿大模型与自动驾驶实验室提供博士级专家数据与 RLHF 对齐服务。",
+              "deliverable": "高纯度精标训练语料、人类偏好反馈数据集与模型安全红队评测报告。",
+              "outputs": [
+                "text",
+                "physical",
+                "code"
+              ]
+            },
+            {
+              "company": "ModelScope 魔搭",
+              "product": "开源模型社区",
+              "countryCode": "CN",
+              "countryName": "中国",
+              "regions": [
+                "cn"
+              ],
+              "summary": "国内规模领先的 AI 模型开源社区，降低开发者获取与体验开源模型的门槛。",
+              "deliverable": "一站式中文及多模态开源模型托管、免费算力体验空间与微调工具链。",
+              "outputs": [
+                "text",
+                "visual",
+                "audio"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Agent 框架与工作流编排",
+          "items": [
+            {
+              "company": "LangChain",
+              "product": "LangChain / LangGraph",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "全球使用最广泛的开源大模型应用开发框架与可控多智能体状态机引擎。",
+              "deliverable": "标准化的工具调用链路、长程记忆状态机与可观测性追踪（LangSmith）。",
+              "outputs": [
+                "agent",
+                "code"
+              ]
+            },
+            {
+              "company": "CrewAI",
+              "product": "多智能体角色协同框架",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "主打“多角色分工协作”的轻量化开源 AI Agent 编排框架。",
+              "deliverable": "可自主拆解任务、分工调研、撰写与审校的多智能体协作工作流。",
+              "outputs": [
+                "agent"
+              ]
+            },
+            {
+              "company": "n8n",
+              "product": "开源工作流自动化平台",
+              "countryCode": "DE",
+              "countryName": "德国",
+              "regions": [
+                "eu_uk"
+              ],
+              "summary": "源自德国、极受极客与企业青睐的公平代码可视化工作流与 AI 节点连接器。",
+              "deliverable": "打通数百款 SaaS 软件与大模型的跨系统自动化触发与执行管道。",
+              "outputs": [
+                "agent"
+              ]
+            },
+            {
+              "company": "Dify",
+              "product": "开源 LLMOps 开发平台",
+              "countryCode": "CN",
+              "countryName": "中国",
+              "regions": [
+                "cn"
+              ],
+              "summary": "融合可视化 Agent 工作流、RAG 知识库与模型网关的企业级开源平台。",
+              "deliverable": "可拖拽编排并一键发布为生产级 API 或 Web 应用的 AI 业务流。",
+              "outputs": [
+                "agent",
+                "text"
+              ]
+            },
+            {
+              "company": "字节跳动",
+              "product": "Coze 扣子",
+              "countryCode": "CN",
+              "countryName": "中国",
+              "regions": [
+                "cn"
+              ],
+              "summary": "低代码 AI 智能体搭建平台，内置海量插件商店与多模态工作流画布。",
+              "deliverable": "可快速分发至社交、办公与硬件终端的定制化 AI Bot 与数字员工。",
+              "outputs": [
+                "agent",
+                "text"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "向量数据库与检索",
+          "items": [
+            {
+              "company": "Qdrant",
+              "product": "Rust 高性能向量数据库",
+              "countryCode": "DE",
+              "countryName": "德国",
+              "regions": [
+                "eu_uk"
+              ],
+              "summary": "基于 Rust 语言打造的欧洲开源向量检索引擎，以高吞吐与低内存占用著称。",
+              "deliverable": "高并发语义相似度检索与标量过滤索引，支撑企业级 RAG 知识库。",
+              "outputs": [
+                "text",
+                "agent"
+              ]
+            },
+            {
+              "company": "Pinecone",
+              "product": "云原生 Serverless 向量库",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "开箱即用的全托管云端向量数据库，免去底层索引运维负担。",
+              "deliverable": "弹性伸缩的毫秒级高维向量检索服务与大模型外部长期记忆库。",
+              "outputs": [
+                "text",
+                "agent"
+              ]
+            },
+            {
+              "company": "Zilliz",
+              "product": "Milvus 开源向量数据库",
+              "countryCode": "CN",
+              "countryName": "中国",
+              "regions": [
+                "cn"
+              ],
+              "summary": "全球领先的云原生开源向量数据库，支持十亿级非结构化多模态数据检索。",
+              "deliverable": "存算分离架构的大规模多模态语义检索与企业级 RAG 数据底座。",
+              "outputs": [
+                "text",
+                "visual",
+                "agent"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "num": "03",
+      "code": "L3",
+      "shortLabel": "L3 基础大模型",
+      "title": "基础大模型与世界模型",
+      "enTitle": "Foundation & World Models",
+      "layerOutput": "通用推理权重、多模态基座与物理规律表征",
+      "flowTextUp": "通用认知推理与原生多模态基座赋能",
+      "upstreamDefault": "高度依赖 L2 提供的万卡级分布式智算云调度与极速推理服务，以及 L1 的高端 GPU/TPU 算力底座。",
+      "downstreamDefault": "以闭源 API 或开源模型权重形式，向 L4 中间件、L5 各类应用及 L6 具身/科研系统输出核心智能。",
+      "categories": [
+        {
+          "name": "通用大语言模型（美 / 中）",
+          "items": [
+            {
+              "company": "OpenAI",
+              "product": "GPT / o 推理系列",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "定义通用大语言模型与测试时强化学习慢思考推理范式的行业先驱。",
+              "deliverable": "具备复杂数理推理、代码生成与原生全模态理解的旗舰通用模型权重与 API。",
+              "outputs": [
+                "text",
+                "code",
+                "agent"
+              ]
+            },
+            {
+              "company": "Anthropic",
+              "product": "Claude 系列",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "以卓越代码工程能力、细腻文本表达与安全可控 Agent 操作著称的旗舰模型。",
+              "deliverable": "高可靠性软件工程推理、计算机操作（Computer Use）与长文本认知能力。",
+              "outputs": [
+                "text",
+                "code",
+                "agent"
+              ]
+            },
+            {
+              "company": "Google DeepMind",
+              "product": "Gemini 系列",
+              "countryCode": "UK/US",
+              "countryName": "英国 / 美国",
+              "regions": [
+                "eu_uk",
+                "us"
+              ],
+              "summary": "源自英美联合顶级研究团队的原生多模态模型，具备超长上下文处理优势。",
+              "deliverable": "可同时消化长视频、音频、代码库与百万字文档的统一多模态推理基座。",
+              "outputs": [
+                "text",
+                "visual",
+                "audio",
+                "code"
+              ]
+            },
+            {
+              "company": "深度求索 DeepSeek",
+              "product": "DeepSeek-R1 / V3",
+              "countryCode": "CN",
+              "countryName": "中国",
+              "regions": [
+                "cn"
+              ],
+              "summary": "以极致算法工程效率、极低训练成本与全量开源推理能力震撼全球的国产标杆。",
+              "deliverable": "可自由私有化部署的顶尖深度推理与通用开源大模型权重。",
+              "outputs": [
+                "text",
+                "code",
+                "agent"
+              ]
+            },
+            {
+              "company": "阿里通义",
+              "product": "Qwen 通义千问系列",
+              "countryCode": "CN",
+              "countryName": "中国",
+              "regions": [
+                "cn"
+              ],
+              "summary": "覆盖端侧小参数至旗舰级 MoE 的全尺寸开源与商业模型家族，全球衍生生态领先。",
+              "deliverable": "覆盖多语种、代码、数学与视觉理解的全谱系开源基座模型。",
+              "outputs": [
+                "text",
+                "code",
+                "visual"
+              ]
+            },
+            {
+              "company": "字节跳动",
+              "product": "豆包大模型",
+              "countryCode": "CN",
+              "countryName": "中国",
+              "regions": [
+                "cn"
+              ],
+              "summary": "历经亿级高并发场景打磨的高性价比全模态基础模型矩阵。",
+              "deliverable": "低延迟、低成本的企业级语言、语音、视觉与视频多模态推理接口。",
+              "outputs": [
+                "text",
+                "visual",
+                "audio"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "全球主力大模型（欧 / 加 / 日 / 韩 / 中东）",
+          "items": [
+            {
+              "company": "Mistral AI",
+              "product": "Mistral / Mixtral 系列",
+              "countryCode": "FR",
+              "countryName": "法国",
+              "regions": [
+                "eu_uk"
+              ],
+              "summary": "欧洲最具代表性的基础模型旗舰，以高能效稀疏 MoE 架构与多语种能力见长。",
+              "deliverable": "兼顾欧洲数据主权、高推理性价比的开源与商用大语言及代码模型。",
+              "outputs": [
+                "text",
+                "code"
+              ]
+            },
+            {
+              "company": "Cohere",
+              "product": "Command / Embed 企业级模型",
+              "countryCode": "CA",
+              "countryName": "加拿大",
+              "regions": [
+                "other"
+              ],
+              "summary": "由 Transformer 核心作者联合创立，专注企业级 RAG 检索与私有化部署。",
+              "deliverable": "专为企业精准知识检索与安全合规打造的 Command 生成与 Rerank 重排模型。",
+              "outputs": [
+                "text",
+                "agent"
+              ]
+            },
+            {
+              "company": "AI21 Labs",
+              "product": "Jamba 混合架构模型",
+              "countryCode": "IL",
+              "countryName": "以色列",
+              "regions": [
+                "other"
+              ],
+              "summary": "以色列头部 AI 实验室，首创 Transformer 与 Mamba 状态空间混合大模型架构。",
+              "deliverable": "超高吞吐、超长上下文且显存占用极低的企业级长文档推理模型。",
+              "outputs": [
+                "text"
+              ]
+            },
+            {
+              "company": "Sakana AI",
+              "product": "进化算法模型融合",
+              "countryCode": "JP",
+              "countryName": "日本",
+              "regions": [
+                "other"
+              ],
+              "summary": "扎根东京的前沿实验室，探索仿自然界“群体智能与进化融合”打造高效模型。",
+              "deliverable": "无需从零巨额算力训练即可自动融合演化的轻量化专精模型与 AI 科学家系统。",
+              "outputs": [
+                "text",
+                "physical"
+              ]
+            },
+            {
+              "company": "Naver",
+              "product": "HyperCLOVA X",
+              "countryCode": "KR",
+              "countryName": "韩国",
+              "regions": [
+                "other"
+              ],
+              "summary": "韩国国民级互联网巨头打造的韩语与本土文化主权大模型体系。",
+              "deliverable": "深度理解韩语语境、法律与商业生态的本土化通用及行业基座模型。",
+              "outputs": [
+                "text"
+              ]
+            },
+            {
+              "company": "TII 技术创新研究院",
+              "product": "Falcon 开源大模型",
+              "countryCode": "UAE",
+              "countryName": "阿联酋",
+              "regions": [
+                "other"
+              ],
+              "summary": "阿布扎比主权科研机构推出的全球知名高性能开源大语言模型家族。",
+              "deliverable": "面向全球开发者免费开放的英文与阿拉伯语高性能开源基座权重。",
+              "outputs": [
+                "text"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "多模态与世界模型基座",
+          "items": [
+            {
+              "company": "Black Forest Labs",
+              "product": "FLUX 图像生成基座",
+              "countryCode": "DE",
+              "countryName": "德国",
+              "regions": [
+                "eu_uk"
+              ],
+              "summary": "由 Stable Diffusion 原班核心成员在德国创立，迅速成为全球开源生图顶流。",
+              "deliverable": "具备顶级文字渲染、写实人像质感与复杂构图遵循能力的图像生成权重。",
+              "outputs": [
+                "visual"
+              ]
+            },
+            {
+              "company": "Stability AI",
+              "product": "Stable Diffusion 系列",
+              "countryCode": "UK",
+              "countryName": "英国",
+              "regions": [
+                "eu_uk"
+              ],
+              "summary": "引爆全球开源视觉生成革命的英国先驱团队，催生庞大插件与微调生态。",
+              "deliverable": "可本地私有化部署与深度微调的开源图像、视频与 3D 扩散模型基座。",
+              "outputs": [
+                "visual"
+              ]
+            },
+            {
+              "company": "OpenAI",
+              "product": "Sora 视频基座模型",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "采用 Diffusion Transformer 架构探索物理时空模拟的标志性视频生成基座。",
+              "deliverable": "高时空连贯性、具备镜头语言与三维光影一致性的高清生成视频。",
+              "outputs": [
+                "visual"
+              ]
+            },
+            {
+              "company": "Google DeepMind",
+              "product": "Veo 视频与音画基座",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "支持电影级画面质感与原生音画同步生成的新一代视频大模型。",
+              "deliverable": "符合真实物理运动规律、自带环境音效与对白的高分辨率影视视频。",
+              "outputs": [
+                "visual",
+                "audio"
+              ]
+            },
+            {
+              "company": "快手",
+              "product": "可灵 Kling 视频基座",
+              "countryCode": "CN",
+              "countryName": "中国",
+              "regions": [
+                "cn"
+              ],
+              "summary": "在大幅度复杂物理运动模拟与电影级画质表现上跻身全球第一梯队的国产视频基座。",
+              "deliverable": "高帧率、动作流畅自然且支持精细运镜与首尾帧控制的生成视频。",
+              "outputs": [
+                "visual"
+              ]
+            },
+            {
+              "company": "MiniMax",
+              "product": "海螺视频 / 语音基座",
+              "countryCode": "CN",
+              "countryName": "中国",
+              "regions": [
+                "cn"
+              ],
+              "summary": "国内领先的全模态大模型企业，其海螺视频与超拟真语音模型在海内外广受欢迎。",
+              "deliverable": "高表现力人物情绪视频生成与多语种超拟真语音合成 API。",
+              "outputs": [
+                "visual",
+                "audio"
+              ]
+            },
+            {
+              "company": "World Labs",
+              "product": "空间智能世界模型",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "由李飞飞教授联合创立，专注让 AI 理解并生成可交互的三维物理世界。",
+              "deliverable": "由单张图像即可推演生成的可自由探索 3D 空间场景与空间智能表征。",
+              "outputs": [
+                "visual",
+                "physical"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "num": "02",
+      "code": "L2",
+      "shortLabel": "L2 智算云与 Neocloud",
+      "title": "智算云、Neocloud 与推理加速",
+      "enTitle": "Cloud, Neocloud & Inference",
+      "layerOutput": "万卡弹性算力集群、低延迟 Token API",
+      "flowTextUp": "将底层芯片集群化、弹性化与低成本 Token 化",
+      "upstreamDefault": "大规模采购 L1 的 GPU/ASIC 算力芯片、HBM 显存服务器、高速交换机与光模块，建设高密度液冷智算数据中心。",
+      "downstreamDefault": "为 L3 基础模型实验室提供高稳定性万卡训练集群，并为 L4/L5 应用提供高并发、低延迟的托管推理 API。",
+      "categories": [
+        {
+          "name": "AI 专属算力云（Neocloud）",
+          "items": [
+            {
+              "company": "CoreWeave",
+              "product": "AI 专属 GPU 智算云",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "全球最具代表性的 Neocloud 领军者，深度绑定 NVIDIA 优先获取最新旗舰 GPU 集群。",
+              "deliverable": "专为大模型预训练与推理调优的裸金属级超大规模 GPU 弹性算力集群。",
+              "outputs": [
+                "text",
+                "visual",
+                "audio",
+                "code",
+                "agent",
+                "physical"
+              ]
+            },
+            {
+              "company": "Lambda",
+              "product": "开发者 GPU 云平台",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "深受 AI 工程师与研究团队喜爱的垂直 GPU 云，兼顾按需租赁与专属超算集群。",
+              "deliverable": "开箱即用、性价比极高的预配置深度学习 GPU 实例与推理集群。",
+              "outputs": [
+                "text",
+                "visual",
+                "code"
+              ]
+            },
+            {
+              "company": "Nebius",
+              "product": "欧洲 AI 算力基础设施",
+              "countryCode": "NL",
+              "countryName": "荷兰 / 欧洲",
+              "regions": [
+                "eu_uk"
+              ],
+              "summary": "总部位于阿姆斯特丹的欧洲头部全栈 Neocloud，自研服务器架构与绿色能源数据中心。",
+              "deliverable": "符合欧洲数据合规标准的超大规模绿色 GPU 智算集群与云平台。",
+              "outputs": [
+                "text",
+                "visual",
+                "code",
+                "physical"
+              ]
+            },
+            {
+              "company": "Crusoe",
+              "product": "清洁能源 AI 数据中心",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "以“能源优先”模式著称的 AI 算力云，利用伴生气与可再生能源化解 AI 电力瓶颈。",
+              "deliverable": "低碳、低电价成本的吉瓦级超大规模 AI 训练数据中心与云算力。",
+              "outputs": [
+                "text",
+                "visual",
+                "physical"
+              ]
+            },
+            {
+              "company": "G42",
+              "product": "中东主权 AI 算力底座",
+              "countryCode": "UAE",
+              "countryName": "阿联酋",
+              "regions": [
+                "other"
+              ],
+              "summary": "阿联酋核心 AI 产业集团，联合全球巨头打造辐射中东与全球的主权智算基础设施。",
+              "deliverable": "国家级主权 AI 超级计算中心、行业云平台与大规模模型托管底座。",
+              "outputs": [
+                "text",
+                "physical"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "超大规模公有云",
+          "items": [
+            {
+              "company": "AWS",
+              "product": "Bedrock / SageMaker",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "全球云基础设施巨头，通过 Bedrock 聚合多家旗舰模型，并自研 Trainium 芯片降本。",
+              "deliverable": "企业级安全合规的多模型统一调用接口与全生命周期机器学习云底座。",
+              "outputs": [
+                "text",
+                "code",
+                "agent"
+              ]
+            },
+            {
+              "company": "Microsoft Azure",
+              "product": "Azure AI 平台",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "深度承载前沿闭源模型超算集群与全球企业级 AI 落地的核心公有云平台。",
+              "deliverable": "覆盖全球区域的万卡级智算集群、模型目录与企业级安全治理服务。",
+              "outputs": [
+                "text",
+                "code",
+                "agent"
+              ]
+            },
+            {
+              "company": "Google Cloud",
+              "product": "Vertex AI",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "整合自研 TPU 算力与 GPU 集群的统一企业级 AI 研发与托管平台。",
+              "deliverable": "高能效 TPU 弹性算力、多模态模型微调管线与生产级高可用部署服务。",
+              "outputs": [
+                "text",
+                "visual",
+                "code",
+                "agent"
+              ]
+            },
+            {
+              "company": "阿里云",
+              "product": "PAI / 百炼智算平台",
+              "countryCode": "CN",
+              "countryName": "中国",
+              "regions": [
+                "cn"
+              ],
+              "summary": "国内规模领先的云原生人工智能平台与灵骏超大规模智算集群底座。",
+              "deliverable": "千亿参数大模型分布式训练集群与一站式企业级模型调用及应用构建平台。",
+              "outputs": [
+                "text",
+                "visual",
+                "code",
+                "agent"
+              ]
+            },
+            {
+              "company": "火山引擎",
+              "product": "方舟大模型平台",
+              "countryCode": "CN",
+              "countryName": "中国",
+              "regions": [
+                "cn"
+              ],
+              "summary": "承接字节系海量高并发推理实战经验的企业级大模型服务与算力平台。",
+              "deliverable": "极低延迟、超高并发吞吐的多模型推理 API 与安全互信计算服务。",
+              "outputs": [
+                "text",
+                "visual",
+                "audio"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "推理加速与模型托管",
+          "items": [
+            {
+              "company": "Together AI",
+              "product": "开源模型极速推理云",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "专注前沿开源大模型系统级内核优化与低成本托管的明星推理基础设施。",
+              "deliverable": "极高性价比、高吞吐的开源旗舰模型无服务器（Serverless）Token API。",
+              "outputs": [
+                "text",
+                "code",
+                "visual"
+              ]
+            },
+            {
+              "company": "Fireworks AI",
+              "product": "超低延迟多模态推理引擎",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "由 PyTorch 核心工程专家创立，主打极致首字延迟（TTFT）与函数调用优化。",
+              "deliverable": "面向实时交互与复杂 Agent 场景的超低延迟生产级模型推理 API。",
+              "outputs": [
+                "text",
+                "agent",
+                "code"
+              ]
+            },
+            {
+              "company": "SiliconFlow 硅基流动",
+              "product": "一站式大模型推理云",
+              "countryCode": "CN",
+              "countryName": "中国",
+              "regions": [
+                "cn"
+              ],
+              "summary": "国内领先的 AI 推理引擎与模型云服务商，通过底层算子优化大幅压降 Token 成本。",
+              "deliverable": "汇聚海内外主流开源语言、生图与视频模型的高速低价 API 服务。",
+              "outputs": [
+                "text",
+                "visual",
+                "audio",
+                "code"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "num": "01",
+      "code": "L1",
+      "shortLabel": "L1 硬件与芯片",
+      "title": "硬件算力、光刻与底层芯片",
+      "enTitle": "Silicon, Lithography & Hardware",
+      "layerOutput": "先进晶圆、算力芯片、HBM 显存与高速互联",
+      "flowTextUp": "硅基物理算力供给与硬件底座",
+      "upstreamDefault": "扎根于人类最精密的半导体物理极限、极紫外光学仪器、EDA 设计软件与高纯度晶圆材料科学。",
+      "downstreamDefault": "直接交付给 L2 全球超大规模公有云、CoreWeave 等 Neocloud 算力云与前沿模型实验室，决定整个 AI 时代的算力上限。",
+      "categories": [
+        {
+          "name": "光刻与晶圆制造",
+          "items": [
+            {
+              "company": "ASML",
+              "product": "EUV 极紫外光刻机",
+              "countryCode": "NL",
+              "countryName": "荷兰",
+              "regions": [
+                "eu_uk"
+              ],
+              "summary": "全球唯一掌握先进制程极紫外光刻设备制造能力的欧洲半导体核心垄断者。",
+              "deliverable": "可在硅片上蚀刻纳米级电路的 EUV / High-NA EUV 核心光刻母机。",
+              "outputs": [
+                "text",
+                "visual",
+                "audio",
+                "code",
+                "agent",
+                "physical"
+              ]
+            },
+            {
+              "company": "TSMC 台积电",
+              "product": "先进制程与 CoWoS 封装",
+              "countryCode": "TW",
+              "countryName": "中国台湾",
+              "regions": [
+                "other"
+              ],
+              "summary": "承接全球绝大多数顶级 AI 加速芯片制造与 2.5D 先进封装的晶圆代工霸主。",
+              "deliverable": "3nm/2nm 先进制程晶圆与将计算芯片和 HBM 紧耦合的 CoWoS 封装成品。",
+              "outputs": [
+                "text",
+                "visual",
+                "audio",
+                "code",
+                "agent",
+                "physical"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "AI 算力芯片与架构",
+          "items": [
+            {
+              "company": "NVIDIA",
+              "product": "Blackwell / Hopper GPU & CUDA",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "凭借顶尖并行算力、NVLink 机柜互联与 CUDA 软件生态构筑绝对护城河的霸主。",
+              "deliverable": "全球大模型训练与推理的黄金标准 GPU 算力卡、机柜超算系统与 CUDA 栈。",
+              "outputs": [
+                "text",
+                "visual",
+                "audio",
+                "code",
+                "agent",
+                "physical"
+              ]
+            },
+            {
+              "company": "AMD",
+              "product": "Instinct MI 系列加速卡",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "以超大 HBM 显存容量与开放 ROCm 软件生态切入智算中心的核心算力替代者。",
+              "deliverable": "面向超大规模推理与多元算力集群的高显存带宽 AI 加速芯片。",
+              "outputs": [
+                "text",
+                "visual",
+                "code"
+              ]
+            },
+            {
+              "company": "Google",
+              "product": "TPU 定制张量芯片",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "全球最早规模化商用、专为神经网络矩阵运算量身定制的专用 ASIC 芯片。",
+              "deliverable": "超高能效比的 TPU 超级算力集群，全面支撑 Gemini 训练与全球推理。",
+              "outputs": [
+                "text",
+                "visual",
+                "audio",
+                "code"
+              ]
+            },
+            {
+              "company": "华为昇腾",
+              "product": "Ascend 昇腾芯片与超节点",
+              "countryCode": "CN",
+              "countryName": "中国",
+              "regions": [
+                "cn"
+              ],
+              "summary": "构建国内自主可控智算底座的核心 AI 处理器、CANN 架构与高速互联超节点。",
+              "deliverable": "面向国产大模型训练与政企智算中心的自主 AI 计算芯片与集群方案。",
+              "outputs": [
+                "text",
+                "visual",
+                "physical"
+              ]
+            },
+            {
+              "company": "Arm",
+              "product": "Arm 芯片指令集架构",
+              "countryCode": "UK",
+              "countryName": "英国",
+              "regions": [
+                "eu_uk"
+              ],
+              "summary": "源自英国的全球计算架构基石，横跨端侧 AI 手机与云端高能效服务器 CPU。",
+              "deliverable": "为英伟达 Grace CPU、苹果芯片及全球端侧 AI 终端提供底层低功耗架构授权。",
+              "outputs": [
+                "physical",
+                "agent",
+                "text"
+              ]
+            },
+            {
+              "company": "Groq",
+              "product": "LPU 专用推理芯片",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "采用片上大 SRAM 与确定性编译器架构，打破显存带宽限制的专用推理芯片。",
+              "deliverable": "实现每秒数百 Token 瞬时响应的超低延迟大模型推理硬件与云服务。",
+              "outputs": [
+                "text",
+                "audio",
+                "agent"
+              ]
+            },
+            {
+              "company": "Cerebras",
+              "product": "WSE 晶圆级 AI 芯片",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "将整块 12 英寸硅晶圆打造为单一巨型芯片，消除芯片间通信瓶颈。",
+              "deliverable": "具备极速内存带宽与超高推理吞吐的晶圆级 AI 超级计算系统。",
+              "outputs": [
+                "text",
+                "code",
+                "physical"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "存力与高速互联",
+          "items": [
+            {
+              "company": "SK Hynix SK海力士",
+              "product": "HBM 高带宽内存",
+              "countryCode": "KR",
+              "countryName": "韩国",
+              "regions": [
+                "other"
+              ],
+              "summary": "全球 HBM3 / HBM3e 市场的绝对领军者，直接化解万亿参数模型的“内存墙”瓶颈。",
+              "deliverable": "通过 3D 垂直堆叠实现超高数据吞吐的高带宽显存芯片。",
+              "outputs": [
+                "text",
+                "visual",
+                "code",
+                "physical"
+              ]
+            },
+            {
+              "company": "Samsung 三星",
+              "product": "HBM 存力与先进晶圆代工",
+              "countryCode": "KR",
+              "countryName": "韩国",
+              "regions": [
+                "other"
+              ],
+              "summary": "全球半导体存储与制造巨头，全面布局 HBM 高带宽内存、DDR5 与先进代工。",
+              "deliverable": "支撑全球数据中心运转的高容量高带宽存储芯片与定制晶圆代工服务。",
+              "outputs": [
+                "text",
+                "visual",
+                "physical"
+              ]
+            },
+            {
+              "company": "Broadcom 博通",
+              "product": "定制 ASIC 与高速以太网交换芯片",
+              "countryCode": "US",
+              "countryName": "美国",
+              "regions": [
+                "us"
+              ],
+              "summary": "云巨头自研 AI 芯片的核心设计伙伴，以及万卡集群高速交换网络的隐形冠军。",
+              "deliverable": "面向超大规模数据中心的定制 AI ASIC 芯片与无阻塞高速以太网交换矩阵。",
+              "outputs": [
+                "text",
+                "visual",
+                "agent",
+                "physical"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

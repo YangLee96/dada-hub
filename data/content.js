@@ -35,6 +35,14 @@ window.DADA = {
       tags: ['地铁', '线路形态', '车站', '站间距', 'OpenStreetMap', 'Wikidata', '中国', '日本', '美国', '英国'],
       cover: 'research/subway/figures/subway-cover.jpg',
       href: 'research/subway/'
+    },
+    {
+      id: 'ai', cat: 'research', status: 'live', date: '2026-12-21',
+      title: 'AI 行业全景', sub: '六层垂直链路 · 六大产物 · 86 项全球代表',
+      desc: '把全球 AI 产业链拆成从光刻芯片、智算云、大模型到应用与物理世界的 6 层垂直传导，外加 6 类核心产物联动与 16 个国家地区的 86 项代表产品。',
+      tags: ['AI', '产业链', '大模型', '算力芯片', '具身智能', '全球图谱'],
+      cover: 'research/ai/cover.svg',
+      href: 'research/ai/'
     }
   ]
 };

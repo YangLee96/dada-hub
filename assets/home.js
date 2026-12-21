@@ -28,16 +28,25 @@
   });
   Promise.all([
     fetch('research/subway/data/meta.json').then(r => (r.ok ? r.json() : {})),
-    fetch('research/subway/data/forms.json').then(r => (r.ok ? r.json() : null))
-  ]).then(([m, f]) => {
-    const v = { kb_cities: m.kb_cities, kb_stations: m.kb_stations && m.kb_stations.toLocaleString('en-US'), forms: f && f.forms.length };
+    fetch('research/subway/data/forms.json').then(r => (r.ok ? r.json() : null)),
+    fetch('research/ai/data/landscape.json').then(r => (r.ok ? r.json() : null))
+  ]).then(([m, f, ai]) => {
+    const aiItems = ai && ai.layers ? ai.layers.reduce((s, l) => s + l.categories.reduce((c, g) => c + g.items.length, 0), 0) : null;
+    const v = {
+      kb_cities: m.kb_cities,
+      kb_stations: m.kb_stations && m.kb_stations.toLocaleString('en-US'),
+      forms: f && f.forms.length,
+      ai_layers: ai && ai.layers && ai.layers.length,
+      ai_outputs: ai && ai.outputs && ai.outputs.length,
+      ai_items: aiItems
+    };
     document.querySelectorAll('[data-k]').forEach(el => { if (v[el.dataset.k] != null) el.textContent = v[el.dataset.k]; });
   }).catch(() => {});
 
   // ---------- 发车牌 ----------
   const board = document.getElementById('board');
   const STATUS = { live: '已到站', wip: '正在发车', planned: '筹备中' };
-  const CJK = '地铁站线环岔快慢车研究游戏学习北京纽约东京伦敦上下行发到停开往终点换乘方向';
+  const CJK = '地铁站线环岔快慢车研究游戏学习北京纽约东京伦敦上下行发到停开往终点换乘方向行业全景链路产物模型芯片';
   const LAT = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
   // 每个字一块牌；按词分组，换行只发生在词与词之间
   const flaps = s => `<span class="flaps" aria-hidden="true">${s.split(' ').map(w => `<span class="w">${[...w].map(ch => `<i class="fl" data-c="${esc(ch)}">${esc(ch)}</i>`).join('')}</span>`).join('')}</span>`;

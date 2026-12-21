@@ -37,6 +37,7 @@ main, .foot-bar { position: relative; z-index: 1; }
 .c-yellow { --c: var(--yellow); }
 .c-green { --c: var(--green); }
 .c-orange { --c: var(--orange); }
+.c-purple { --c: var(--purple); }
 
 /* 磁力波纹背景 */
 #field { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; display: block; }
@@ -263,4 +264,29 @@ main, .foot-bar { position: relative; z-index: 1; }
 @media (max-width: 760px) {
   .go-grid { grid-template-columns: minmax(0, 1fr); }
   .go-card { padding: 24px 22px; }
+}
+
+/* ===== 专题子导航（各研究专题通用） ===== */
+.snav {
+  position: sticky; top: 52px; z-index: 29; height: 46px;
+  background: rgba(0, 0, 0, .55); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--hair);
+}
+.snav .wrap { display: flex; align-items: center; gap: 18px; height: 100%; }
+.snav-t { font-weight: 600; font-size: 17px; letter-spacing: -.01em; flex: none; }
+.snav-l { display: flex; gap: 2px; margin-left: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.snav-l::-webkit-scrollbar { display: none; }
+.snav-l a { padding: 5px 12px; border-radius: 999px; color: var(--sub); font-size: 14px; white-space: nowrap; flex: none; transition: color .2s, background .2s; }
+.snav-l a:hover { color: var(--text); }
+.snav-l a.on { color: var(--text); background: rgba(255, 255, 255, .1); }
+.snav ~ main .page-h { padding-top: 64px; }
+html { scroll-padding-top: 110px; }
+@media (max-width: 760px) {
+  .snav-l { mask-image: linear-gradient(to right, #000 82%, transparent); -webkit-mask-image: linear-gradient(to right, #000 82%, transparent); padding-right: 24px; }
+  .snav-l.end { mask-image: none; -webkit-mask-image: none; }
+}
+@media (max-width: 520px) {
+  .snav .wrap { gap: 10px; padding: 0 12px 0 16px; }
+  .snav-l a { padding: 5px 9px; font-size: 13.5px; }
+  .snav ~ main .page-h { padding-top: 44px; }
 }
