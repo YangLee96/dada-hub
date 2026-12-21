@@ -14,12 +14,16 @@ window.ST = (function () {
   // 线路短名：去掉城市 / 公司前缀
   const short = label => String(label)
     .replace(/^[\u4e00-\u9fff]{2}(地铁|轨道交通)\s*/, '').replace(/^東京メトロ/, '').replace(/^NYC Subway\s*/, '').replace(/\s+line$/, '');
-  // 太暗的线路色在深色背景上提亮
+  // 太暗的线路色在深色背景上提亮：往白色里掺，保留色相（5 号线的紫红还是紫红，不变成灰色）
   function colour(hex) {
     const m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
     if (!m) return '#c7c7cc';
-    const n = parseInt(m[1], 16), L = (0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
-    return L < 0.22 ? '#d1d1d6' : '#' + m[1];
+    const n = parseInt(m[1], 16), c = [n >> 16, (n >> 8) & 255, n & 255];
+    const lum = v => (0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]) / 255;
+    if (lum(c) >= 0.22) return '#' + m[1];
+    let t = 0, v = c;
+    while (lum(v) < 0.4 && t < 0.9) { t += 0.05; v = c.map(x => Math.round(x + (255 - x) * t)); }
+    return '#' + v.map(x => x.toString(16).padStart(2, '0')).join('');
   }
   const badge = (label, hex) => `<span class="lb"><i style="background:${colour(hex)}"></i>${esc(short(label))}</span>`;
   const dist = m => (m >= 1000 ? (m / 1000).toFixed(m >= 10000 ? 0 : 1) + ' km' : Math.round(m / 10) * 10 + ' m');

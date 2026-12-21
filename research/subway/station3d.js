@@ -1,6 +1,7 @@
 // ===== 地铁 · 车站结构示意（3D）：出入口、各线站台的上下层次 =====
 // 数据由 tools/station3d.py 从 OpenStreetMap 生成（research/subway/data/station3d/<城市>.json）。
 // 平面位置是真实坐标（米）；上下只表示 OSM 标注的层次顺序，不是实际深度。站厅、通道没有公开数据，不画。
+// 地面铺 OSM 地图瓦片：俯仰、旋转都是线性变换，整组瓦片用一个 matrix() 摆到地面上，转动时只改矩阵。
 window.STATION3D = (function () {
   // 上下方向是示意：最深的一层画在地面圆盘半径的一半处，其他层按 OSM layer 等比例排开
   // 画布按面板的实际像素宽度建（文字不会被缩小），窄屏用更高的比例
@@ -11,7 +12,7 @@ window.STATION3D = (function () {
     // 画面范围：出入口和站台的最远点
     const pts = [...M.entrances.map(e => e.xy), ...M.platforms.flatMap(p => p.pts)];
     const R = Math.max(150, ...pts.map(([x, y]) => Math.hypot(x, y))) * 1.18;
-    const deep = Math.max(1, ...M.platforms.map(p => -(p.layer || 0)));
+    const deep = Math.max(1, ...M.platforms.map(p => Math.abs(p.layer || 0)));
     const ZS = R * 0.5 / deep, PILLAR = R * 0.07;
     const zOf = p => (p.layer == null ? 0 : p.layer * ZS);
     // 按「线 + 层」分组，一组一块示意楼板
@@ -21,7 +22,7 @@ window.STATION3D = (function () {
       (groups[k] = groups[k] || { line: p.line, layer: p.layer, z: zOf(p), plats: [] }).plats.push(p);
     });
     const G = Object.values(groups).sort((a, b) => a.z - b.z);
-    const zMin = Math.min(0, ...G.map(g => g.z));
+    const zMin = Math.min(0, ...G.map(g => g.z)), zMax = Math.max(0, ...G.map(g => g.z));
     const view = { yaw: -25, el: 32 };
 
     const size = () => {
@@ -32,8 +33,26 @@ window.STATION3D = (function () {
     box.innerHTML = `<div class="s3-tools">
         <button type="button" data-v="tilt" class="on">斜视</button><button type="button" data-v="top">俯视</button><button type="button" data-v="side">侧视</button>
         <span class="s3-hint">拖动画面可以旋转</span></div>
-      <svg class="s3-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(M.n)}站结构示意：${M.entrances.length} 个出入口，${G.length} 层站台"></svg>`;
-    const svg = box.querySelector('svg');
+      <svg class="s3-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(M.n)}站结构示意：${M.entrances.length} 个出入口，${G.length} 层站台">
+        <defs><clipPath id="s3clip"><path/></clipPath></defs><g class="s3-under"></g><g clip-path="url(#s3clip)"><g class="s3-tiles"></g></g><g class="s3-over"></g>
+      </svg>`;
+    const svg = box.querySelector('svg'), gUnder = svg.querySelector('.s3-under'), gOver = svg.querySelector('.s3-over'), gTiles = svg.querySelector('.s3-tiles');
+    const clip = svg.querySelector('#s3clip path');
+
+    // OSM 瓦片：覆盖地面圆盘的那几张，坐标换算成以车站为原点的米（和 tools/station3d.py 的 local() 一样）
+    (function tiles() {
+      const [lat0, lon0] = M.ll, z = R > 420 ? 16 : 17, n = 2 ** z, kx = 111320 * Math.cos(lat0 * Math.PI / 180), ky = 110540;
+      const tx = lon => Math.floor((lon + 180) / 360 * n);
+      const ty = lat => { const r = lat * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n); };
+      const lonOf = x => x / n * 360 - 180, latOf = y => Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI;
+      const x0 = tx(lon0 - R / kx), x1 = tx(lon0 + R / kx), y0 = ty(lat0 + R / ky), y1 = ty(lat0 - R / ky);
+      let h = '';
+      for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) {
+        const u0 = (lonOf(x) - lon0) * kx, u1 = (lonOf(x + 1) - lon0) * kx, v0 = -(latOf(y) - lat0) * ky, v1 = -(latOf(y + 1) - lat0) * ky;
+        h += `<image href="https://tile.openstreetmap.org/${z}/${x}/${y}.png" x="${u0.toFixed(1)}" y="${v0.toFixed(1)}" width="${(u1 - u0 + 0.6).toFixed(1)}" height="${(v1 - v0 + 0.6).toFixed(1)}" preserveAspectRatio="none"/>`;
+      }
+      gTiles.innerHTML = h;
+    })();
 
     function proj([x, y], z) {
       const t = view.yaw * Math.PI / 180, e = view.el * Math.PI / 180;
@@ -45,52 +64,46 @@ window.STATION3D = (function () {
       // 缩放：让地面圆盘和最深一层都放得下
       const e = view.el * Math.PI / 180;
       // 地面圆盘绕竖轴转不变，所以只要放下「圆盘上沿 + 立柱」到「圆盘下沿或最深一层」这段高度
-      const top = -R * Math.sin(e) - PILLAR * Math.cos(e) - R * 0.06, bottom = R * Math.sin(e) - zMin * Math.cos(e) + R * 0.04;
+      const top = -R * Math.sin(e) - Math.max(PILLAR, zMax + PILLAR * 0.5) * Math.cos(e) - R * 0.06, bottom = R * Math.sin(e) - zMin * Math.cos(e) + R * 0.04;
       const s = Math.min((W - (W < 640 ? 24 : 80)) / (2 * R), (H - 40) / (bottom - top));
       const oy = H / 2 - (top + bottom) / 2 * s;
       const P = (xy, z) => { const [a, b] = proj(xy, z); return [W / 2 + a * s, oy + b * s]; };
       const path = (arr, z, close) => arr.map((p, i) => (i ? 'L' : 'M') + P(p, z).map(v => v.toFixed(1)).join(',')).join('') + (close ? 'Z' : '');
       const circle = (r, z) => Array.from({ length: 73 }, (_, i) => [r * Math.cos(i * Math.PI / 36), r * Math.sin(i * Math.PI / 36)]);
-      let out = `<defs><clipPath id="s3clip"><path d="${path(circle(R), 0, true)}"/></clipPath></defs>`;
+      clip.setAttribute('d', path(circle(R), 0, true));
+      const t = view.yaw * Math.PI / 180, se = Math.sin(e);
+      gTiles.setAttribute('transform', `matrix(${s * Math.cos(t)} ${-s * se * Math.sin(t)} ${s * Math.sin(t)} ${s * se * Math.cos(t)} ${W / 2} ${oy})`);
+      let out = '', over = '', labels = '';
 
-      // 1. 地下：每组站台一块楼板（站台外扩 25 米的矩形），从深到浅
+      // 1. 站台：每组一块楼板（站台外扩 25 米的矩形）。地下的画在地图下面，地面和高架的画在上面
       G.forEach(g => {
+        let o = '';
         const col = colour(LM[g.line].colour);
         const xs = g.plats.flatMap(p => p.pts.map(q => q[0])), ys = g.plats.flatMap(p => p.pts.map(q => q[1]));
         const pad = 25, x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad;
         const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
         // 竖线：从地面到这一层
-        out += `<path d="${path([[cx, cy], [cx, cy]], 0).split('L')[0]}L${P([cx, cy], g.z).map(v => v.toFixed(1)).join(',')}" class="s3-drop" stroke="${col}"/>`;
+        if (g.z) o += `<path d="M${P([cx, cy], 0).map(v => v.toFixed(1)).join(',')}L${P([cx, cy], g.z).map(v => v.toFixed(1)).join(',')}" class="s3-drop" stroke="${col}"/>`;
         const rect = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-        if (g.z < 0) out += rect.map(q => `<path d="M${P(q, 0).map(v => v.toFixed(1)).join(',')}L${P(q, g.z).map(v => v.toFixed(1)).join(',')}" class="s3-edge" stroke="${col}"/>`).join('');
-        out += `<path d="${path(rect, g.z, true)}" class="s3-slab" fill="${col}" stroke="${col}"/>`;
+        if (g.z) o += rect.map(q => `<path d="M${P(q, 0).map(v => v.toFixed(1)).join(',')}L${P(q, g.z).map(v => v.toFixed(1)).join(',')}" class="s3-edge" stroke="${col}"/>`).join('');
+        o += `<path d="${path(rect, g.z, true)}" class="s3-slab" fill="${col}" stroke="${col}"/>`;
         g.plats.forEach(p => {
-          out += p.area
+          o += p.area
             ? `<path d="${path(p.pts, g.z, true)}" class="s3-plat-a" fill="${col}"><title>${esc(LM[g.line].label)} 站台</title></path>`
             : `<path d="${path(p.pts, g.z)}" class="s3-plat" stroke="${col}" stroke-width="${Math.max(3, 9 * s).toFixed(1)}"><title>${esc(LM[g.line].label)} 站台</title></path>`;
         });
         const [lx, ly] = P([x1, y0], g.z), narrow = W < 640;
-        const lt = `${LM[g.line].label.replace(/^北京地铁\s*/, '')} · ${g.layer == null ? (narrow ? '没标层次' : 'OSM 没标层次（按地面画）') : (narrow ? 'layer ' : 'OSM layer ') + g.layer}`;
+        const lt = `${LM[g.line].label.replace(/^北京地铁\s*/, '')} · ${g.layer == null ? (narrow ? '没标层次' : 'OSM 没标层次（按地面画）') : (narrow ? 'layer ' : 'OSM layer ') + g.layer}${g.layer > 0 ? '（高架）' : ''}`;
         const tw = [...lt].reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? 15 : 8.5), 0);
-        out += `<text x="${Math.max(6, Math.min(lx + 8, W - 6 - tw)).toFixed(1)}" y="${(ly + 4).toFixed(1)}" class="s3-lvl" fill="${col}">${esc(lt)}</text>`;
+        // 层次标签一律画在地图上面，地下的也看得清
+        labels += `<text x="${Math.max(6, Math.min(lx + 8, W - 6 - tw)).toFixed(1)}" y="${(ly + 4).toFixed(1)}" class="s3-lvl" fill="${col}">${esc(lt)}</text>`;
+        if (g.z < 0) out += o; else over += o;
       });
+      gUnder.innerHTML = out;
+      out = over + labels;
 
-      // 2. 地面：半透明圆盘 + 道路
-      out += `<path d="${path(circle(R), 0, true)}" class="s3-ground"/>`;
-      out += `<g clip-path="url(#s3clip)">${M.roads.map(r => `<path d="${path(r.pts, 0)}" class="s3-road ${r.kind}"/>`).join('')}</g>`;
-      // 路名：每个名字标一次，取圆盘内最长那段的中点
-      const named = {};
-      M.roads.forEach(r => {
-        if (!r.name) return;
-        const inside = r.pts.filter(([x, y]) => Math.hypot(x, y) < R * 0.85);
-        if (inside.length < 2) return;
-        const len = inside.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - inside[i][0], q[1] - inside[i][1]), 0);
-        if (!named[r.name] || named[r.name].len < len) named[r.name] = { len, at: inside[Math.floor(inside.length / 2)] };
-      });
-      Object.entries(named).filter(([, v]) => v.len > R * 0.5).forEach(([n, v]) => {
-        const [x, y] = P(v.at, 0);
-        out += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" class="s3-rname">${esc(n)}</text>`;
-      });
+      // 2. 地面：圆盘描边（地图瓦片在 .s3-tiles 里）
+      out = `<path d="${path(circle(R), 0, true)}" class="s3-ground"/>` + out;
       // 北
       const [nx, ny] = P([0, R * 1.04], 0), [nx0, ny0] = P([0, R * 0.9], 0);
       out += `<path d="M${nx0.toFixed(1)},${ny0.toFixed(1)}L${nx.toFixed(1)},${ny.toFixed(1)}" class="s3-north"/><text x="${nx.toFixed(1)}" y="${(ny - 6).toFixed(1)}" class="s3-n">北</text>`;
@@ -110,7 +123,8 @@ window.STATION3D = (function () {
       // 比例尺（地面上的 100 米）
       const bar = 100 * s;
       out += `<path d="M24,${H - 22}h${bar.toFixed(1)}" class="s3-bar"/><text x="${(24 + bar / 2).toFixed(1)}" y="${H - 30}" class="s3-bartx">100 米（地面）</text>`;
-      svg.innerHTML = out;
+      out += `<text x="${W - 10}" y="${H - 10}" class="s3-attr">地图 © OpenStreetMap 贡献者</text>`;
+      gOver.innerHTML = out;
     }
 
     // 交互：拖动旋转（左右转方向，上下改俯仰）
@@ -149,9 +163,9 @@ window.STATION3D = (function () {
     M.platforms.forEach(p => { lv[p.line] = p.layer; });
     const order = Object.entries(lv).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0));
     return {
-      list: `<table class="sp-table s3-table"><thead><tr><th>出入口</th><th>位置（相对 OSM 车站点）</th><th>无障碍</th><th>OSM</th></tr></thead><tbody>${rows}</tbody></table>`,
-      note: `<p>OSM 里这个站收录了 <b>${M.entrances.length}</b> 个出入口${nNo ? `，其中 ${nNo} 个没写编号` : ''}；OSM 是志愿者绘制的，实际出入口可能更多。
-        站台从上到下：${order.map(([k, l]) => `<span class="s3-chip" style="--lc:${colour(LM[k].colour)}">${esc(LM[k].label.replace(/^北京地铁\s*/, ''))} ${l == null ? '（没标层次）' : `（layer ${l}）`}</span>`).join(' ')}。
+      list: !M.entrances.length ? '<p class="mute">OSM 里这个站还没有收录出入口。</p>' : `<table class="sp-table s3-table"><thead><tr><th>出入口</th><th>位置（相对 OSM 车站点）</th><th>无障碍</th><th>OSM</th></tr></thead><tbody>${rows}</tbody></table>`,
+      note: `<p>${M.entrances.length ? `OSM 里这个站收录了 <b>${M.entrances.length}</b> 个出入口${nNo ? `，其中 ${nNo} 个没写编号` : ''}；OSM 是志愿者绘制的，实际出入口可能更多。` : 'OSM 里这个站还没有收录出入口。'}
+        ${order.length ? '站台从上到下：' : 'OSM 里这个站的站台还没有标出来。'}${order.map(([k, l]) => `<span class="s3-chip" style="--lc:${colour(LM[k].colour)}">${esc(LM[k].label.replace(/^北京地铁\s*/, ''))} ${l == null ? '（没标层次）' : `（layer ${l}${l > 0 ? '，高架' : ''}）`}</span>`).join(' ')}${order.length ? '。' : ''}
         上下顺序取自 OSM 的 layer 标注，只表示谁在上、谁在下，<b>不是实际深度</b>；站厅、换乘通道和出入口通道的形状没有公开数据，不画。</p>`
     };
   }

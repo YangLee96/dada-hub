@@ -1,13 +1,14 @@
 """车站结构示意（3D）数据：出入口、各线站台和上下层次，全部取自 OpenStreetMap。
 
 用法: python3 tools/station3d.py bj <车站 id> [<车站 id> ...]
-输出: research/subway/data/station3d/<城市>.json（已有的车站保留，同名车站覆盖）
+      python3 tools/station3d.py bj --all [--force]   # 全城车站；默认跳过已经有的，--force 全部重抓
+输出: research/subway/data/station3d/<城市>.json（已有的车站保留，同名车站覆盖；每 20 个站存一次）
 
 数据从哪里来（OSM 主 API，每次请求间隔 1 秒以上）：
   - 车站节点所在的 stop_area 关系（public_transport=stop_area）：成员里的地铁出入口（railway=subway_entrance）、
     站台（role=platform 的 way）、停车位置（role=stop 的 node）
-  - 停车位置所在的线路关系（type=route）的 ref，用来判断站台属于哪条线
-  - 车站周围 350 米内的主要道路（trunk / primary / secondary / tertiary），只用来认方位
+  - 每条线的线路关系（route_master → route）里的停车位置，用来判断站台属于哪条线
+  - 地面的街道不抓：页面上直接铺 OSM 地图瓦片
   - 站台的上下层次用 OSM 的 layer（没有时用 level）；这是相对顺序，不是深度。OSM 没标的写 null，页面上写「没标」
 不估任何 OSM 没有的数字：出入口没有编号就是没有编号，站厅、通道的形状不画。
 """
@@ -22,8 +23,6 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = 'https://api.openstreetmap.org/api/0.6'
 UA = {'User-Agent': 'dada-lab-subway-research/1.0 (https://lab.dada.you/research/subway/)'}
-ROADS = {'motorway', 'trunk', 'primary', 'secondary', 'tertiary'}
-R_ROAD = 350  # 米
 _last = [0.0]
 
 
@@ -54,11 +53,31 @@ def bearing_cn(x, y):
     return ['北', '东北', '东', '东南', '南', '西南', '西', '西北'][int((a + 22.5) // 45) % 8]
 
 
-def build(code, sid, st, lines):
+def stop_lines(code, lines):
+    """每条线的 OSM 线路关系里的停车位置 → 线路 key（每条线只请求两三次）"""
+    out = {}
+    for k in lines:
+        g = os.path.join(ROOT, 'research', 'subway', 'geo', k + '.json')
+        if not os.path.exists(g):
+            continue
+        rid = json.load(open(g, encoding='utf-8')).get('osm')
+        if not rid:
+            continue
+        top = get(f'/relation/{rid}.json')[0]
+        ids = [m['ref'] for m in top['members'] if m['type'] == 'relation'] if top['tags'].get('type') == 'route_master' else [rid]
+        routes = get(f'/relations.json?relations={",".join(map(str, ids))}') if ids != [rid] else [top]
+        for r in routes:
+            for m in r['members']:
+                if m['type'] == 'node' and m['role'].startswith('stop'):
+                    out.setdefault(m['ref'], k)
+    print('线路的停车位置', len(out))
+    return out
+
+
+def build(code, sid, st, lines, SL):
     s = st[sid]
     c = s['ll']
     print(sid, s['n'])
-    refs = {lines[k]['ref']: k for k in s['l'] if k in lines}
     # 1. 车站节点 / way 所在的 stop_area
     areas = {}
     for o in s['osm']:
@@ -100,14 +119,8 @@ def build(code, sid, st, lines):
                 plats.append({'osm': e['id'], 'sa': rid, 'pts': pts, 'area': e['nodes'][0] == e['nodes'][-1] and len(e['nodes']) > 3,
                               'layer': lay, 'layer_tag': 'layer' if 'layer' in t else 'level' if 'level' in t else None,
                               'ref': t.get('ref'), 'name': t.get('name')})
-    # 2. 停车位置 → 线路
-    stop_line = {}
-    for nid in stops:
-        for e in get(f'/node/{nid}/relations.json'):
-            t = e.get('tags', {})
-            if t.get('type') == 'route' and t.get('route') in ('subway', 'light_rail', 'train', 'monorail') and t.get('ref') in refs:
-                stop_line[nid] = refs[t['ref']]
-                break
+    # 2. 停车位置 → 线路（来自线路关系）
+    stop_line = {nid: SL[nid] for nid in stops if nid in SL and SL[nid] in s['l']}
     # 3. 站台 → 线路：stop_area 里的停车位置只属于一条线时就用这条线（西直门 2、4 号线的停车位置几乎重合，
     #    按距离会配错）；一个 stop_area 里有几条线时，用离站台最近的停车位置
     for p in plats:
@@ -122,41 +135,50 @@ def build(code, sid, st, lines):
     plats = [p for p in plats if p['line']]
     for p in plats:
         del p['sa']
-    # 4. 周围主要道路
-    d = 0.0045
-    bbox = f'{c[1] - d / math.cos(math.radians(c[0])):.5f},{c[0] - d:.5f},{c[1] + d / math.cos(math.radians(c[0])):.5f},{c[0] + d:.5f}'
-    m = get(f'/map.json?bbox={bbox}')
-    nodes = {e['id']: e for e in m if e['type'] == 'node'}
-    roads = []
-    for e in m:
-        t = e.get('tags', {})
-        if e['type'] == 'way' and t.get('highway') in ROADS and t.get('tunnel') != 'yes':
-            pts = [local([nodes[n]['lat'], nodes[n]['lon']], c) for n in e['nodes'] if n in nodes]
-            if any(math.hypot(x, y) < R_ROAD for x, y in pts):
-                roads.append({'name': t.get('name'), 'kind': t['highway'], 'pts': pts})
     E = sorted(ent.values(), key=lambda e: (e['ref'] is None, e['ref'] or '', e['osm']))
     for e in E:
         e['where'] = f"{bearing_cn(*e['xy'])}侧约 {round(math.hypot(*e['xy']), -1):.0f} 米"
-    print(f'  出入口 {len(E)}（有编号 {sum(1 for e in E if e["ref"])}），站台 {len(plats)}，道路 {len(roads)}')
+    print(f'  出入口 {len(E)}（有编号 {sum(1 for e in E if e["ref"])}），站台 {len(plats)}')
+    if not E and not plats:
+        print('  stop_area 里没有出入口也没有站台，跳过')
+        return None
     return {'n': s['n'], 'll': c, 'lines': [k for k in s['l'] if any(p['line'] == k for p in plats)],
-            'stop_areas': sorted(areas), 'entrances': E, 'platforms': plats, 'roads': roads}
+            'stop_areas': sorted(areas), 'entrances': E, 'platforms': plats}
 
 
 def main():
-    code, sids = sys.argv[1], sys.argv[2:]
+    args = sys.argv[1:]
+    code = args[0]
+    force, every = '--force' in args, '--all' in args
     D = json.load(open(os.path.join(ROOT, 'research', 'subway', 'data', 'stations', code + '.json'), encoding='utf-8'))
     out_dir = os.path.join(ROOT, 'research', 'subway', 'data', 'station3d')
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, code + '.json')
     out = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else {'stations': {}}
-    out.update({'source': 'OpenStreetMap（© OpenStreetMap 贡献者，ODbL 1.0）：stop_area 关系、地铁出入口、站台、线路关系、周围主要道路',
-                'fetched': time.strftime('%Y-%m-%d')})
-    for sid in sids:
-        r = build(code, sid, D['st'], D['lines'])
+    out['source'] = 'OpenStreetMap（© OpenStreetMap 贡献者，ODbL 1.0）：stop_area 关系里的地铁出入口和站台，线路关系里的停车位置'
+    out.setdefault('skipped', {})
+    sids = sorted(D['st']) if every else [a for a in args[1:] if not a.startswith('--')]
+    if not force:
+        sids = [x for x in sids if x not in out['stations'] and x not in out['skipped']]
+    print(len(sids), '个车站要抓')
+    SL = stop_lines(code, D['lines'])
+    save = lambda: json.dump(out, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    for n, sid in enumerate(sids, 1):
+        try:
+            r = build(code, sid, D['st'], D['lines'], SL)
+        except Exception as e:  # 单个站失败不影响其他站，下次运行会重试
+            print('  失败', sid, e)
+            continue
         if r:
             out['stations'][sid] = r
-    json.dump(out, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    print('写入', path, len(out['stations']), '个车站')
+            out['skipped'].pop(sid, None)
+        else:
+            out['skipped'][sid] = D['st'][sid]['n']
+        if n % 20 == 0:
+            out['fetched'] = time.strftime('%Y-%m-%d'); save(); print(f'== 已存 {n}/{len(sids)}')
+    out['fetched'] = time.strftime('%Y-%m-%d')
+    save()
+    print('写入', path, len(out['stations']), '个车站；OSM 里缺数据跳过', len(out['skipped']))
 
 
 if __name__ == '__main__':

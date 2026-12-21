@@ -95,6 +95,10 @@
     <div class="st-lines">${lineCards}</div>
   </section>
 
+  ${!M3 && S3 && S3.skipped && S3.skipped[id] ? `<section class="sec" id="struct">
+    <div class="sec-h"><h2>车站结构。</h2></div>
+    <div class="panel s3-none"><p>OpenStreetMap 里这个站还没有标出入口和站台，画不出结构示意。OSM 是志愿者共同绘制的地图，有人补上数据后，重新运行 <code>tools/station3d.py</code> 就会出现。</p></div>
+  </section>` : ''}
   ${M3 ? `<section class="sec" id="struct">
     <div class="sec-h"><h2>车站结构。</h2><span class="crumb">示意 3D：出入口和站台的平面位置是真实坐标，上下只表示层次顺序</span></div>
     <div class="panel s3-box"></div>
