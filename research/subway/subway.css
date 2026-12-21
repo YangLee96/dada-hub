@@ -494,9 +494,9 @@ details.tech b { color: var(--text); }
 .s3-ent circle { fill: #f5f5f7; }
 .s3-ent rect { fill: #f5f5f7; }
 .s3-ent text { font-size: 14px; font-weight: 700; fill: #000; text-anchor: middle; }
-.s3-ent.none path { stroke: #8e8e93; }
-.s3-ent.none circle, .s3-ent.none rect { fill: #48484a; }
-.s3-ent.none text { fill: #d1d1d6; }
+/* 没写编号的出入口：同样是白色立牌，写「出入口」，稍微淡一点 */
+.s3-ent.none { opacity: .82; }
+.s3-ent.none text { font-size: 12px; font-weight: 600; }
 .s3-bar { stroke: rgba(255, 255, 255, .7); stroke-width: 2; }
 .s3-bartx { font-size: 12px; fill: rgba(255, 255, 255, .7); text-anchor: middle; }
 .s3-side h3 { margin: 0 0 8px; }

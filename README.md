@@ -63,7 +63,7 @@ research/subway/        地铁专题（每页顶部有子导航：概览 / 形�
   data/computed.json    脚本算出的最短 / 最长站间距案例
   data/spacing.json     站间距全景页的数据（脚本生成）
   data/stations/        车站知识库数据（脚本生成）：index.json 搜索用，<城市>.json 车站页用
-  data/station3d/       车站结构示意（3D）的数据：出入口、各线站台和层次（tools/station3d.py 从 OSM 生成；北上广深和 15 座新一线城市）
+  data/station3d/       车站结构示意（3D）的数据：出入口、各线站台和层次（tools/station3d.py 从 OSM 生成；知识库里的 22 座城市全部有）
   data/raw/             车站的 OSM 节点和 Wikidata 资料（tools/station_sources.py 抓取）
   geo/<线路>.json       OSM 线路走向与车站（脚本生成）
   figures/              图解：页内播放的 HTML 动画 + 可下载的 GIF
