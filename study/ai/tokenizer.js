@@ -8,13 +8,24 @@
   const TABS = new Set(['tok', 'dist', 'lookup']);
 
   const DATA_VER = 'v4';
+  const DATA_SHA = '4619f20';
   const CACHE_NAME = 'dada-tok-' + DATA_VER;
+  const IS_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
+  // Cloudflare / Fastly / Gcore / 国内直连镜像 + 同源兜底（均锁定不可变数据提交享长期边缘强缓存）
+  const CDN_BASES = IS_LOCAL ? [''] : [
+    `https://testingcf.jsdelivr.net/gh/YangLee96/dada-hub@${DATA_SHA}/study/ai/`,
+    `https://fastly.jsdelivr.net/gh/YangLee96/dada-hub@${DATA_SHA}/study/ai/`,
+    `https://gcore.jsdelivr.net/gh/YangLee96/dada-hub@${DATA_SHA}/study/ai/`,
+    `https://cdn.jsdmirror.com/gh/YangLee96/dada-hub@${DATA_SHA}/study/ai/`,
+    ''
+  ];
 
   const state = {
     tab: 'tok',
     models: [],
     vocabs: new Map(),
     loadInfo: new Map(), // key -> { state: 'queued'|'loading'|'ready'|'err', pct: 0, msg: '' }
+    fastBases: CDN_BASES.slice(),
     enabled: new Set(),
     viewMode: 'blocks', // 'blocks' | 'inline'
     showIds: true,
@@ -106,8 +117,64 @@
     return merged;
   }
 
-  async function fetchVocabBytes(m, onProgress) {
-    const url = `${m.file}?${DATA_VER}`;
+  function probeFastBases() {
+    if (CDN_BASES.length <= 1) return Promise.resolve(CDN_BASES.slice());
+    return new Promise(resolve => {
+      const ok = [];
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        const rest = CDN_BASES.filter(b => !ok.includes(b));
+        state.fastBases = ok.concat(rest);
+        resolve(state.fastBases);
+      };
+      // 最多等 800ms 或前 2 个最快节点到达即立刻开始下载，绝不被不通的节点拖慢
+      const capTimer = setTimeout(finish, 800);
+      CDN_BASES.forEach(base => {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 2800);
+        const url = base ? `${base}data/meta.json` : `data/meta.json?${DATA_VER}`;
+        fetch(url, { method: 'HEAD', signal: ctrl.signal })
+          .then(resp => {
+            clearTimeout(timer);
+            if (!resp.ok) return;
+            ok.push(base);
+            state.fastBases = ok.concat(CDN_BASES.filter(b => !ok.includes(b)));
+            if (ok.length >= 2) { clearTimeout(capTimer); finish(); }
+          })
+          .catch(() => clearTimeout(timer));
+      });
+    });
+  }
+
+  async function tryLoadFromCache(models) {
+    if (!('caches' in window)) return models;
+    let cache = null;
+    try { cache = await caches.open(CACHE_NAME); } catch { return models; }
+    const missing = [];
+    await Promise.all(models.map(async m => {
+      try {
+        const hit = await cache.match(`${m.file}?${DATA_VER}`);
+        if (hit && hit.ok) {
+          const u8 = await gunzipIfNeeded(new Uint8Array(await hit.arrayBuffer()));
+          state.vocabs.set(m.key, BPE.parseBinaryVocab(u8, m.mode));
+          state.loadInfo.set(m.key, { state: 'ready', pct: 100, msg: '' });
+          return;
+        }
+      } catch {}
+      missing.push(m);
+    }));
+    if (state.vocabs.size > 0) {
+      renderModelPicker();
+      if (state.tab === 'tok') renderResults();
+      else if (state.tab === 'lookup') renderLookup();
+    }
+    return missing;
+  }
+
+  async function fetchVocabBytes(m, onProgress, preferredSlot = 0) {
+    const cacheKey = `${m.file}?${DATA_VER}`;
     let cache = null;
     try {
       if ('caches' in window) cache = await caches.open(CACHE_NAME);
@@ -115,7 +182,7 @@
 
     if (cache) {
       try {
-        const hit = await cache.match(url);
+        const hit = await cache.match(cacheKey);
         if (hit && hit.ok) {
           const raw = new Uint8Array(await hit.arrayBuffer());
           return await gunzipIfNeeded(raw);
@@ -123,10 +190,20 @@
       } catch {}
     }
 
+    // 多源跨域名轮询：将不同词表分散到最快的前 3 个边缘节点，失败时自动无缝切换备用源
+    const bases = state.fastBases.length ? state.fastBases : CDN_BASES;
+    const spread = Math.min(3, bases.length);
+    const startIdx = spread > 1 ? (preferredSlot % spread) : 0;
+    const ordered = bases.slice(startIdx).concat(bases.slice(0, startIdx));
+    // 本地单源模式保留 3 次重试；多源模式遍历全部源（确保覆盖 CDN + 同源兜底）
+    const attempts = ordered.length === 1 ? [ordered[0], ordered[0], ordered[0]] : ordered;
+
     let lastErr = null;
-    for (let attempt = 0; attempt < 3; attempt++) {
+    for (let i = 0; i < attempts.length; i++) {
+      const base = attempts[i];
+      const url = base ? `${base}${m.file}` : `${m.file}?${DATA_VER}`;
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 30000);
+      const timer = setTimeout(() => ctrl.abort(), 18000);
       try {
         const resp = await fetch(url, { signal: ctrl.signal });
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
@@ -134,15 +211,15 @@
         clearTimeout(timer);
         const decoded = await gunzipIfNeeded(raw);
         if (cache) {
-          cache.put(url, new Response(raw, { headers: { 'Content-Type': 'application/octet-stream' } })).catch(() => {});
+          cache.put(cacheKey, new Response(raw, { headers: { 'Content-Type': 'application/octet-stream' } })).catch(() => {});
         }
         return decoded;
       } catch (err) {
         clearTimeout(timer);
         lastErr = err;
-        if (attempt < 2) {
+        if (i < attempts.length - 1) {
           onProgress(0);
-          await new Promise(r => setTimeout(r, 600 * (attempt + 1)));
+          await new Promise(r => setTimeout(r, 300));
         }
       }
     }
@@ -167,7 +244,7 @@
     }
   }
 
-  async function loadOneModel(m) {
+  async function loadOneModel(m, slot = 0) {
     state.loadInfo.set(m.key, { state: 'loading', pct: 0, msg: '' });
     renderModelPicker();
     updateRowLoadingStatus(m.key);
@@ -178,7 +255,7 @@
           cur.pct = pct;
           updateRowLoadingStatus(m.key);
         }
-      });
+      }, slot);
       state.vocabs.set(m.key, BPE.parseBinaryVocab(u8, m.mode));
       state.loadInfo.set(m.key, { state: 'ready', pct: 100, msg: '' });
       renderModelPicker();
@@ -193,18 +270,22 @@
     }
   }
 
-  function startLoadQueue(models) {
-    // 按压缩体积升序限流 2 并发下载，避免 10 路同时抢占跨境带宽导致全屏卡死
-    const queue = models.slice().sort((a, b) => (a.gzBytes || 0) - (b.gzBytes || 0));
-    const concurrency = 2;
+  async function startLoadQueue(models) {
+    const missing = await tryLoadFromCache(models);
+    if (!missing.length) return;
+    await probeFastBases();
+    // 按压缩体积升序，跨最快 CDN 节点以 4 并发分流拉取（单连接互不抢带宽）
+    const queue = missing.slice().sort((a, b) => (a.gzBytes || 0) - (b.gzBytes || 0));
+    const concurrency = IS_LOCAL ? 2 : 4;
     let cursor = 0;
-    const worker = async () => {
+    const worker = async wid => {
       while (cursor < queue.length) {
-        const m = queue[cursor++];
-        if (!state.vocabs.has(m.key)) await loadOneModel(m);
+        const idx = cursor++;
+        const m = queue[idx];
+        if (!state.vocabs.has(m.key)) await loadOneModel(m, wid + idx);
       }
     };
-    for (let i = 0; i < Math.min(concurrency, queue.length); i++) worker();
+    for (let i = 0; i < Math.min(concurrency, queue.length); i++) worker(i);
   }
 
   // ---------- 视图切换（点击加载对应模块，无上下堆叠） ----------
