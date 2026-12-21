@@ -74,6 +74,6 @@ window.ST = (function () {
   // 已有推算时刻表的北京线路和它所在的页面：环线在 line.html，直线在 schedule.html；北京其他线路的线路页先只有走向
   const TIMETABLE = { 'cn-bj-10': 'line', 'cn-bj-15': 'schedule', 'cn-bj-1': 'schedule' };
   // 有车站结构示意（data/station3d/<城市>.json）的城市
-  const STATION3D_CITIES = ['bj'];
+  const STATION3D_CITIES = ['bj', 'sh', 'sz', 'hz'];
   return { esc, norm, short, colour, badge, dist, aliases, langAliases, aliasHTML, CITY_ORDER, cityOf, TIMETABLE, STATION3D_CITIES };
 })();

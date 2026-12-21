@@ -2,7 +2,7 @@
 
 用法: python3 tools/station3d.py bj <车站 id> [<车站 id> ...]
       python3 tools/station3d.py bj --all [--force]   # 全城车站；默认跳过已经有的，--force 全部重抓
-输出: research/subway/data/station3d/<城市>.json（已有的车站保留，同名车站覆盖；每 20 个站存一次）
+输出: research/subway/data/station3d/<城市>.json（已有的车站保留，同名车站覆盖；每 40 个站存一次）
 
 数据从哪里来（OSM 主 API，每次请求间隔 1 秒以上）：
   - 车站节点所在的 stop_area 关系（public_transport=stop_area）：成员里的地铁出入口（railway=subway_entrance）、
@@ -74,76 +74,96 @@ def stop_lines(code, lines):
     return out
 
 
-def build(code, sid, st, lines, SL):
-    s = st[sid]
-    c = s['ll']
-    print(sid, s['n'])
-    # 1. 车站节点 / way 所在的 stop_area
-    areas = {}
-    for o in s['osm']:
-        typ = {'n': 'node', 'w': 'way', 'r': 'relation'}[o[0]]
-        for e in get(f'/{typ}/{o[1:]}/relations.json'):
-            t = e.get('tags', {})
-            if t.get('public_transport') == 'stop_area' and t.get('bus') != 'yes':
-                areas[e['id']] = e
-    if not areas:
-        print('  OSM 里没有这个站的 stop_area，跳过')
-        return None
-    ent, plats, stops, seen, area_stops = {}, [], {}, set(), {}
-    for rid in sorted(areas):
-        full = get(f'/relation/{rid}/full.json')
-        ix = {(e['type'], e['id']): e for e in full}
-        rel = ix[('relation', rid)]
-        for m in rel['members']:
-            e = ix.get((m['type'], m['ref']))
-            if not e:
-                continue
-            t = e.get('tags', {})
-            if m['type'] == 'node' and t.get('railway') == 'subway_entrance':
-                ref = (t.get('ref') or '').strip() or None
-                if not ref and re.fullmatch(r'[A-Z]\d{0,2}', (t.get('name') or '').strip()):
-                    ref = t['name'].strip()  # 编号只写在 name 里（例如国贸 E2）
-                ent[e['id']] = {'osm': e['id'], 'ref': ref, 'name': t.get('name'), 'xy': local([e['lat'], e['lon']], c),
-                                'wheelchair': t.get('wheelchair'), 'level': t.get('level')}
-            elif m['role'] == 'stop' and m['type'] == 'node':
-                stops[e['id']] = local([e['lat'], e['lon']], c)
-                area_stops.setdefault(rid, set()).add(e['id'])
-            elif m['role'] == 'platform' and m['type'] == 'way' and e['id'] not in seen:
-                seen.add(e['id'])
-                pts = [local([ix[('node', nd)]['lat'], ix[('node', nd)]['lon']], c) for nd in e['nodes'] if ('node', nd) in ix]
-                lay = t.get('layer', t.get('level'))
-                try:
-                    lay = float(lay) if lay is not None else None
-                except ValueError:
-                    lay = None
-                plats.append({'osm': e['id'], 'sa': rid, 'pts': pts, 'area': e['nodes'][0] == e['nodes'][-1] and len(e['nodes']) > 3,
-                              'layer': lay, 'layer_tag': 'layer' if 'layer' in t else 'level' if 'level' in t else None,
-                              'ref': t.get('ref'), 'name': t.get('name')})
-    # 2. 停车位置 → 线路（来自线路关系）
-    stop_line = {nid: SL[nid] for nid in stops if nid in SL and SL[nid] in s['l']}
-    # 3. 站台 → 线路：stop_area 里的停车位置只属于一条线时就用这条线（西直门 2、4 号线的停车位置几乎重合，
-    #    按距离会配错）；一个 stop_area 里有几条线时，用离站台最近的停车位置
-    for p in plats:
-        sl = {stop_line[x] for x in area_stops.get(p['sa'], ()) if x in stop_line}
-        if len(sl) == 1:
-            p['line'] = sl.pop()
-            continue
-        mx = sum(x for x, _ in p['pts']) / len(p['pts'])
-        my = sum(y for _, y in p['pts']) / len(p['pts'])
-        cand = sorted((math.hypot(sx - mx, sy - my), nid) for nid, (sx, sy) in stops.items() if nid in stop_line)
-        p['line'] = stop_line[cand[0][1]] if cand and cand[0][0] < 150 else None
-    plats = [p for p in plats if p['line']]
-    for p in plats:
-        del p['sa']
-    E = sorted(ent.values(), key=lambda e: (e['ref'] is None, e['ref'] or '', e['osm']))
-    for e in E:
-        e['where'] = f"{bearing_cn(*e['xy'])}侧约 {round(math.hypot(*e['xy']), -1):.0f} 米"
-    print(f'  出入口 {len(E)}（有编号 {sum(1 for e in E if e["ref"])}），站台 {len(plats)}')
-    if not E and not plats:
-        print('  stop_area 里没有出入口也没有站台，跳过')
-        return None
-    return {'n': s['n'], 'll': c, 'lines': [k for k in s['l'] if any(p['line'] == k for p in plats)],
-            'stop_areas': sorted(areas), 'entrances': E, 'platforms': plats}
+def fetch_many(kind, ids):
+    """批量取 node / way（每次 150 个）；某一批出错就拆成两半再试，删掉的元素跳过"""
+    ids = sorted(set(ids)); out = {}
+    def go(chunk):
+        if not chunk:
+            return
+        try:
+            for e in get(f'/{kind}s.json?{kind}s={",".join(map(str, chunk))}'):
+                out[e['id']] = e
+        except Exception:
+            if len(chunk) == 1:
+                return
+            go(chunk[:len(chunk) // 2]); go(chunk[len(chunk) // 2:])
+    for i in range(0, len(ids), 150):
+        go(ids[i:i + 150])
+    return out
+
+
+def build_chunk(sids, st, SL):
+    """一组车站：先逐站查 stop_area（返回的关系里已经带成员表），再把所有成员批量取回来，最后逐站拼"""
+    areas_of, REL = {}, {}
+    for sid in sids:
+        areas = []
+        for o in st[sid]['osm']:
+            typ = {'n': 'node', 'w': 'way', 'r': 'relation'}[o[0]]
+            for e in get(f'/{typ}/{o[1:]}/relations.json'):
+                t = e.get('tags', {})
+                if t.get('public_transport') == 'stop_area' and t.get('bus') != 'yes':
+                    REL[e['id']] = e; areas.append(e['id'])
+        areas_of[sid] = sorted(set(areas))
+    node_ids = [m['ref'] for r in REL.values() for m in r['members'] if m['type'] == 'node']
+    way_ids = [m['ref'] for r in REL.values() for m in r['members'] if m['type'] == 'way' and m['role'] == 'platform']
+    N = fetch_many('node', node_ids)
+    Wy = fetch_many('way', way_ids)
+    N.update(fetch_many('node', [nd for w in Wy.values() for nd in w['nodes'] if nd not in N]))
+    out = {}
+    for sid in sids:
+        s = st[sid]; c = s['ll']
+        if not areas_of[sid]:
+            out[sid] = None; continue
+        ent, plats, stops, seen, area_stops = {}, [], {}, set(), {}
+        for rid in areas_of[sid]:
+            for m in REL[rid]['members']:
+                e = (N if m['type'] == 'node' else Wy if m['type'] == 'way' else {}).get(m['ref'])
+                if not e:
+                    continue
+                t = e.get('tags', {})
+                if m['type'] == 'node' and t.get('railway') == 'subway_entrance':
+                    ref = (t.get('ref') or '').strip() or None
+                    if not ref and re.fullmatch(r'[A-Z]\d{0,2}', (t.get('name') or '').strip()):
+                        ref = t['name'].strip()  # 编号只写在 name 里（例如国贸 E2）
+                    ent[e['id']] = {'osm': e['id'], 'ref': ref, 'name': t.get('name'), 'xy': local([e['lat'], e['lon']], c),
+                                    'wheelchair': t.get('wheelchair'), 'level': t.get('level')}
+                elif m['type'] == 'node' and m['role'].startswith('stop'):
+                    stops[e['id']] = local([e['lat'], e['lon']], c)
+                    area_stops.setdefault(rid, set()).add(e['id'])
+                elif m['type'] == 'way' and m['role'] == 'platform' and e['id'] not in seen:
+                    seen.add(e['id'])
+                    pts = [local([N[nd]['lat'], N[nd]['lon']], c) for nd in e['nodes'] if nd in N]
+                    if len(pts) < 2:
+                        continue
+                    lay = t.get('layer', t.get('level'))
+                    try:
+                        lay = float(str(lay).split(';')[0]) if lay is not None else None
+                    except ValueError:
+                        lay = None
+                    plats.append({'osm': e['id'], 'sa': rid, 'pts': pts, 'area': e['nodes'][0] == e['nodes'][-1] and len(e['nodes']) > 3,
+                                  'layer': lay, 'layer_tag': 'layer' if 'layer' in t else 'level' if 'level' in t else None,
+                                  'ref': t.get('ref'), 'name': t.get('name')})
+        # 停车位置 → 线路（来自线路关系）；站台 → 线路：stop_area 里的停车位置只属于一条线时就用这条线
+        # （西直门 2、4 号线的停车位置几乎重合，按距离会配错）；一个 stop_area 里有几条线时，用离站台最近的停车位置
+        stop_line = {nid: SL[nid] for nid in stops if nid in SL and SL[nid] in s['l']}
+        for p in plats:
+            sl = {stop_line[x] for x in area_stops.get(p['sa'], ()) if x in stop_line}
+            if len(sl) == 1:
+                p['line'] = sl.pop(); continue
+            mx = sum(x for x, _ in p['pts']) / len(p['pts']); my = sum(y for _, y in p['pts']) / len(p['pts'])
+            cand = sorted((math.hypot(sx - mx, sy - my), nid) for nid, (sx, sy) in stops.items() if nid in stop_line)
+            p['line'] = stop_line[cand[0][1]] if cand and cand[0][0] < 150 else None
+        plats = [p for p in plats if p['line']]
+        for p in plats:
+            del p['sa']
+        E = sorted(ent.values(), key=lambda e: (e['ref'] is None, e['ref'] or '', e['osm']))
+        for e in E:
+            e['where'] = f"{bearing_cn(*e['xy'])}侧约 {round(math.hypot(*e['xy']), -1):.0f} 米"
+        print(sid, s['n'], f'出入口 {len(E)}（有编号 {sum(1 for e in E if e["ref"])}），站台 {len(plats)}')
+        out[sid] = None if not E and not plats else {
+            'n': s['n'], 'll': c, 'lines': [k for k in s['l'] if any(p['line'] == k for p in plats)],
+            'stop_areas': areas_of[sid], 'entrances': E, 'platforms': plats}
+    return out
 
 
 def main():
@@ -160,22 +180,23 @@ def main():
     sids = sorted(D['st']) if every else [a for a in args[1:] if not a.startswith('--')]
     if not force:
         sids = [x for x in sids if x not in out['stations'] and x not in out['skipped']]
-    print(len(sids), '个车站要抓')
+    print(code, len(sids), '个车站要抓')
     SL = stop_lines(code, D['lines'])
     save = lambda: json.dump(out, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-    for n, sid in enumerate(sids, 1):
+    for i in range(0, len(sids), 40):  # 每 40 个站一组：成员批量取，取完存一次，中断后再运行会接着抓
+        chunk = sids[i:i + 40]
         try:
-            r = build(code, sid, D['st'], D['lines'], SL)
-        except Exception as e:  # 单个站失败不影响其他站，下次运行会重试
-            print('  失败', sid, e)
+            res = build_chunk(chunk, D['st'], SL)
+        except Exception as e:  # 这一组失败不影响其他组，下次运行会重试
+            print('  这一组失败', e)
             continue
-        if r:
-            out['stations'][sid] = r
-            out['skipped'].pop(sid, None)
-        else:
-            out['skipped'][sid] = D['st'][sid]['n']
-        if n % 20 == 0:
-            out['fetched'] = time.strftime('%Y-%m-%d'); save(); print(f'== 已存 {n}/{len(sids)}')
+        for sid, r in res.items():
+            if r:
+                out['stations'][sid] = r; out['skipped'].pop(sid, None)
+            else:
+                out['skipped'][sid] = D['st'][sid]['n']
+        out['fetched'] = time.strftime('%Y-%m-%d'); save()
+        print(f'== 已存 {min(i + 40, len(sids))}/{len(sids)}')
     out['fetched'] = time.strftime('%Y-%m-%d')
     save()
     print('写入', path, len(out['stations']), '个车站；OSM 里缺数据跳过', len(out['skipped']))

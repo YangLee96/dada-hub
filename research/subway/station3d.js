@@ -93,7 +93,7 @@ window.STATION3D = (function () {
             : `<path d="${path(p.pts, g.z)}" class="s3-plat" stroke="${col}" stroke-width="${Math.max(3, 9 * s).toFixed(1)}"><title>${esc(LM[g.line].label)} 站台</title></path>`;
         });
         const [lx, ly] = P([x1, y0], g.z), narrow = W < 640;
-        const lt = `${LM[g.line].label.replace(/^北京地铁\s*/, '')} · ${g.layer == null ? (narrow ? '没标层次' : 'OSM 没标层次（按地面画）') : (narrow ? 'layer ' : 'OSM layer ') + g.layer}${g.layer > 0 ? '（高架）' : ''}`;
+        const lt = `${LM[g.line].label.replace(/^[\u4e00-\u9fff]{2,3}(地铁|轨道交通)\s*/, '')} · ${g.layer == null ? (narrow ? '没标层次' : 'OSM 没标层次（按地面画）') : (narrow ? 'layer ' : 'OSM layer ') + g.layer}${g.layer > 0 ? '（高架）' : ''}`;
         const tw = [...lt].reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? 15 : 8.5), 0);
         // 层次标签一律画在地图上面，地下的也看得清
         labels += `<text x="${Math.max(6, Math.min(lx + 8, W - 6 - tw)).toFixed(1)}" y="${(ly + 4).toFixed(1)}" class="s3-lvl" fill="${col}">${esc(lt)}</text>`;
@@ -165,7 +165,7 @@ window.STATION3D = (function () {
     return {
       list: !M.entrances.length ? '<p class="mute">OSM 里这个站还没有收录出入口。</p>' : `<table class="sp-table s3-table"><thead><tr><th>出入口</th><th>位置（相对 OSM 车站点）</th><th>无障碍</th><th>OSM</th></tr></thead><tbody>${rows}</tbody></table>`,
       note: `<p>${M.entrances.length ? `OSM 里这个站收录了 <b>${M.entrances.length}</b> 个出入口${nNo ? `，其中 ${nNo} 个没写编号` : ''}；OSM 是志愿者绘制的，实际出入口可能更多。` : 'OSM 里这个站还没有收录出入口。'}
-        ${order.length ? '站台从上到下：' : 'OSM 里这个站的站台还没有标出来。'}${order.map(([k, l]) => `<span class="s3-chip" style="--lc:${colour(LM[k].colour)}">${esc(LM[k].label.replace(/^北京地铁\s*/, ''))} ${l == null ? '（没标层次）' : `（layer ${l}${l > 0 ? '，高架' : ''}）`}</span>`).join(' ')}${order.length ? '。' : ''}
+        ${order.length ? '站台从上到下：' : 'OSM 里这个站的站台还没有标出来。'}${order.map(([k, l]) => `<span class="s3-chip" style="--lc:${colour(LM[k].colour)}">${esc(LM[k].label.replace(/^[\u4e00-\u9fff]{2,3}(地铁|轨道交通)\s*/, ''))} ${l == null ? '（没标层次）' : `（layer ${l}${l > 0 ? '，高架' : ''}）`}</span>`).join(' ')}${order.length ? '。' : ''}
         上下顺序取自 OSM 的 layer 标注，只表示谁在上、谁在下，<b>不是实际深度</b>；站厅、换乘通道和出入口通道的形状没有公开数据，不画。</p>`
     };
   }
