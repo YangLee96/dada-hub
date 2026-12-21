@@ -1,4 +1,4 @@
-// ===== AI 基础 · 词元大全：7 大官方词典离线实时分词与占比分布 =====
+// ===== AI 基础 · 词元大全：7 大官方词典离线实时分词（一屏紧凑对照矩阵） =====
 (function () {
   const BPE = window.DADA_BPE;
   if (!BPE) return;
@@ -13,7 +13,7 @@
     viewMode: 'blocks', // 'blocks' | 'inline'
     showIds: true,
     showBytes: false,
-    distSort: 'era'     // 'era' | 'zh' | 'total'
+    distSort: 'era'
   };
 
   const tokInput = $('tokInput');
@@ -32,8 +32,12 @@
   const rightCount = $('rightCount');
   const leftGrid = $('leftGrid');
   const rightGrid = $('rightGrid');
-
   const TE = new TextEncoder();
+
+  function autoResize() {
+    tokInput.style.height = 'auto';
+    tokInput.style.height = Math.min(Math.max(tokInput.scrollHeight, 36), 132) + 'px';
+  }
 
   function formatVisible(str, isInline) {
     if (!str) return '';
@@ -43,7 +47,6 @@
       .replace(/\r\n|\n|\r/g, isInline ? '<span class="tok-ws">↵</span>\n' : '<span class="tok-ws">↵</span>');
   }
 
-  /** 使用浏览器原生 DecompressionStream 解压 .bin.gz */
   async function fetchGzipBytes(url) {
     const resp = await fetch(url);
     if (!resp.ok) throw new Error('HTTP ' + resp.status);
@@ -52,7 +55,7 @@
       const buf = await new Response(resp.body.pipeThrough(ds)).arrayBuffer();
       return new Uint8Array(buf);
     }
-    throw new Error('当前浏览器不支持原生 gzip 解压，请升级浏览器。');
+    throw new Error('当前浏览器不支持原生 gzip 解压');
   }
 
   function renderModelPicker() {
@@ -60,7 +63,7 @@
       const on = state.enabled.has(m.key);
       const ready = state.vocabs.has(m.key);
       return `<button type="button" class="tok-mbtn ${on ? 'on' : ''} ${ready ? '' : 'loading'}" data-m="${esc(m.key)}" aria-pressed="${on}">
-        <i></i><span>${esc(m.short)}</span><small>${Math.round(m.total / 1000)}K</small>
+        <i></i><span>${esc(m.short)}</span>
       </button>`;
     }).join('');
   }
@@ -69,15 +72,14 @@
     const text = tokInput.value;
     const chars = [...text].length;
     const bytes = TE.encode(text).length;
-    inputMeta.textContent = `${chars} 个字符 · ${bytes} UTF-8 字节`;
+    inputMeta.textContent = `${chars} 字 · ${bytes}B`;
 
     const activeModels = state.models.filter(m => state.enabled.has(m.key));
     if (!activeModels.length) {
-      resultsList.innerHTML = '<div class="tok-card"><p class="tok-empty-tip">请至少在上方勾选 1 个官方模型词典。</p></div>';
+      resultsList.innerHTML = '<div class="tok-row"><div class="tok-row-body"><p class="tok-empty-tip">请在上方勾选至少 1 个模型词典。</p></div></div>';
       return;
     }
 
-    // 计算所有已加载模型的结果，找出最少 Token 冠军
     const computed = activeModels.map(m => {
       const vocab = state.vocabs.get(m.key);
       if (!vocab) return { m, ready: false, tokens: [] };
@@ -90,28 +92,31 @@
     }
 
     resultsList.innerHTML = computed.map(({ m, ready, tokens }) => {
+      const nameHtml = `<div class="tok-row-name">
+        <h3>${esc(m.short)}</h3>
+        <small>${esc(m.org)} · ${Math.round(m.total / 1000)}K · ${m.year}</small>
+      </div>`;
+
       if (!ready) {
-        return `<article class="tok-card" data-model="${esc(m.key)}">
-          <div class="tok-card-h">
-            <div class="tok-card-title"><h3>${esc(m.name)}</h3><span class="tok-card-meta">${esc(m.encName)} · ${m.total.toLocaleString()} 词元</span></div>
-            <div class="tok-card-stats"><span class="tok-tag loading">词表加载中 (${Math.round(m.gzBytes / 1024)} KB)…</span></div>
-          </div>
-        </article>`;
+        return `<div class="tok-row" data-model="${esc(m.key)}">
+          ${nameHtml}
+          <div class="tok-row-body"><span class="tok-tag loading">加载词表 (${Math.round(m.gzBytes / 1024)} KB)…</span></div>
+          <div class="tok-row-stat"><span class="tok-count">--</span></div>
+        </div>`;
       }
 
       if (!text.length) {
-        return `<article class="tok-card" data-model="${esc(m.key)}">
-          <div class="tok-card-h">
-            <div class="tok-card-title"><h3>${esc(m.name)}</h3><span class="tok-card-meta">${esc(m.encName)} · ${m.total.toLocaleString()} 词元</span></div>
-            <div class="tok-card-stats"><span class="tok-count">0<small>tokens</small></span></div>
-          </div>
-          <p class="tok-empty-tip">在上方输入框敲入文字，实时查看分词结果。</p>
-        </article>`;
+        return `<div class="tok-row" data-model="${esc(m.key)}">
+          ${nameHtml}
+          <div class="tok-row-body"><p class="tok-empty-tip">等待输入文字…</p></div>
+          <div class="tok-row-stat"><span class="tok-count">0<small>tok</small></span></div>
+        </div>`;
       }
 
       const brokenN = tokens.filter(t => t.broken).length;
       const multiN = tokens.filter(t => t.isZhMulti).length;
       const isBest = tokens.length === minCount && computed.filter(c => c.ready).length > 1;
+      const idStr = tokens.map(t => t.id).join(', ');
 
       let bodyHtml;
       if (state.viewMode === 'inline') {
@@ -119,24 +124,25 @@
           const ci = t.idx % 6;
           if (t.broken) {
             const label = t.charGroup ? `${t.charGroup}[${t.groupPos}/${t.groupTotal}]` : t.hex;
-            return `<span class="tok-span is-broken" data-ti="${t.idx}" title="ID ${t.id} · 碎字节 ${t.hex}">${esc(label)}</span>`;
+            return `<span class="tok-span is-broken" title="ID ${t.id} · 碎字节 ${t.hex}">${esc(label)}</span>`;
           }
-          return `<span class="tok-span tc-${ci} ${t.isZhMulti ? 'is-multi' : ''}" data-ti="${t.idx}" title="ID ${t.id}${t.isZhMulti ? ' · 多字整词' : ''} · ${t.hex}">${formatVisible(t.dec, true)}</span>`;
-        }).join('')}</div>`;
+          return `<span class="tok-span tc-${ci} ${t.isZhMulti ? 'is-multi' : ''}" title="ID ${t.id}${t.isZhMulti ? ' · 多字整词' : ''} · ${t.hex}">${formatVisible(t.dec, true)}</span>`;
+        }).join('')}</div>${state.showIds ? `<div class="tok-inline-ids">${esc(idStr)}</div>` : ''}`;
       } else {
         bodyHtml = `<div class="tok-blocks">${tokens.map(t => {
           const ci = t.idx % 6;
           if (t.broken) {
-            const hint = t.charGroup ? `${esc(t.charGroup)} ${t.groupPos}/${t.groupTotal}` : '碎字节';
-            return `<div class="tok-blk is-broken" data-ti="${t.idx}">
+            const hint = t.charGroup ? `${esc(t.charGroup)} ${t.groupPos}/${t.groupTotal}` : '碎';
+            const sub = (state.showIds ? '#' + t.id : '') + (state.showBytes ? (state.showIds ? '·' : '') + t.hex : '');
+            return `<div class="tok-blk is-broken" title="ID ${t.id} · UTF-8 ${t.hex}">
               <div class="tok-blk-top"><span class="tok-blk-txt">${hint}</span></div>
-              <div class="tok-blk-sub">${state.showIds ? '#' + t.id + ' · ' : ''}${esc(t.hex)}</div>
+              ${sub ? `<div class="tok-blk-sub">${esc(sub)}</div>` : ''}
             </div>`;
           }
           const subParts = [];
           if (state.showIds) subParts.push('#' + t.id);
           if (state.showBytes) subParts.push(t.hex);
-          return `<div class="tok-blk tc-${ci} ${t.isZhMulti ? 'is-multi' : ''}" data-ti="${t.idx}">
+          return `<div class="tok-blk tc-${ci} ${t.isZhMulti ? 'is-multi' : ''}" title="ID ${t.id} · UTF-8 ${t.hex}">
             <div class="tok-blk-top">
               <span class="tok-blk-txt">${formatVisible(t.dec, false)}</span>
               ${t.isZhMulti ? '<span class="tok-multi-badge">整词</span>' : ''}
@@ -146,30 +152,21 @@
         }).join('')}</div>`;
       }
 
-      const idsHtml = state.showIds ? `
-        <div class="tok-ids-row">
-          <div class="tok-ids">${tokens.map((t, i) =>
-            `<span class="tok-id-chip ${t.broken ? 'is-broken' : ''}" data-ti="${t.idx}">${t.id}</span>${i < tokens.length - 1 ? ',' : ''}`
-          ).join('')}</div>
-          <button type="button" class="tok-copy-btn" data-copy-ids="${esc(tokens.map(t => t.id).join(', '))}">复制 ID</button>
-        </div>` : '';
-
-      return `<article class="tok-card" data-model="${esc(m.key)}">
-        <div class="tok-card-h">
-          <div class="tok-card-title">
-            <h3>${esc(m.name)}</h3>
-            <span class="tok-card-meta">${esc(m.encName)} · ${m.total.toLocaleString()} 词元 · ${m.year}</span>
+      return `<div class="tok-row" data-model="${esc(m.key)}">
+        ${nameHtml}
+        <div class="tok-row-body">${bodyHtml}</div>
+        <div class="tok-row-stat">
+          <div class="tok-stat-top">
+            <span class="tok-count">${tokens.length}<small>tok</small></span>
+            <button type="button" class="tok-copy-btn" data-copy-ids="${esc(idStr)}" title="复制 Token ID 序列：${esc(idStr)}">复制ID</button>
           </div>
-          <div class="tok-card-stats">
+          <div class="tok-stat-tags">
             ${isBest ? '<span class="tok-tag best">最省</span>' : ''}
             ${multiN ? `<span class="tok-tag multi">${multiN} 整词</span>` : ''}
-            ${brokenN ? `<span class="tok-tag broken">${brokenN} 碎字节</span>` : ''}
-            <span class="tok-count">${tokens.length}<small>tokens</small></span>
+            ${brokenN ? `<span class="tok-tag broken">${brokenN} 碎</span>` : ''}
           </div>
         </div>
-        ${bodyHtml}
-        ${idsHtml}
-      </article>`;
+      </div>`;
     }).join('');
   }
 
@@ -205,7 +202,6 @@
     const q = dictQuery.value.trim();
     const multiOnly = dictMultiOnly.checked;
 
-    // 1. 7 家词典精确整词命中状态
     if (q) {
       dictExactRow.innerHTML = state.models.map(m => {
         const vocab = state.vocabs.get(m.key);
@@ -220,7 +216,6 @@
       dictExactRow.innerHTML = '';
     }
 
-    // 2. 左右两家词典词条检索
     const renderSide = (key, countEl, gridEl) => {
       const vocab = state.vocabs.get(key);
       if (!vocab) {
@@ -238,19 +233,21 @@
     renderSide(selRight.value, rightCount, rightGrid);
   }
 
-  // ---------- 交互绑定 ----------
-  tokInput.addEventListener('input', renderResults);
+  // ---------- 事件绑定 ----------
+  tokInput.addEventListener('input', () => { autoResize(); renderResults(); });
 
   $('sampleBar').addEventListener('click', e => {
     const btn = e.target.closest('[data-sample]');
     if (!btn) return;
     tokInput.value = btn.dataset.sample;
+    autoResize();
     tokInput.focus();
     renderResults();
   });
 
   $('clearInputBtn').addEventListener('click', () => {
     tokInput.value = '';
+    autoResize();
     tokInput.focus();
     renderResults();
   });
@@ -276,24 +273,6 @@
     renderResults();
   });
 
-  // 双向悬停高亮 Token 块 <-> Token ID，以及点击复制 ID
-  let hoveredCard = null;
-  function clearHover() {
-    if (!hoveredCard) return;
-    hoveredCard.querySelectorAll('.is-hover').forEach(el => el.classList.remove('is-hover'));
-    hoveredCard = null;
-  }
-  resultsList.addEventListener('pointerover', e => {
-    const target = e.target.closest('[data-ti]');
-    clearHover();
-    if (!target) return;
-    const card = target.closest('.tok-card');
-    if (!card) return;
-    hoveredCard = card;
-    card.querySelectorAll(`[data-ti="${target.dataset.ti}"]`).forEach(el => el.classList.add('is-hover'));
-  });
-  resultsList.addEventListener('pointerleave', clearHover);
-
   resultsList.addEventListener('click', e => {
     const copyBtn = e.target.closest('[data-copy-ids]');
     if (!copyBtn) return;
@@ -318,12 +297,12 @@
   selLeft.addEventListener('change', renderLookup);
   selRight.addEventListener('change', renderLookup);
 
-  // 点击子导航「词典反查」自动展开
   document.querySelectorAll('.snav-l a[href="#lookup"]').forEach(a => {
     a.addEventListener('click', () => { lookupFold.open = true; setTimeout(renderLookup, 30); });
   });
 
   // ---------- 启动加载 ----------
+  autoResize();
   fetch('data/meta.json')
     .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
     .then(meta => {
@@ -348,21 +327,21 @@
             state.vocabs.set(m.key, BPE.parseBinaryVocab(u8, m.mode));
             loaded++;
             if (loaded === total) {
-              loadStatus.textContent = `${total} 套官方词典已就绪 · 本地离线精确分词`;
+              loadStatus.textContent = `${total} 套官方词典已就绪`;
               loadStatus.classList.add('ready');
             } else {
-              loadStatus.textContent = `已就绪 ${loaded} / ${total} 套词典…`;
+              loadStatus.textContent = `加载中 ${loaded}/${total}…`;
             }
             renderModelPicker();
             renderResults();
             if (lookupFold.open) renderLookup();
           })
           .catch(() => {
-            loadStatus.textContent = `${m.short} 词表加载失败，请刷新重试`;
+            loadStatus.textContent = `${m.short} 加载失败`;
           });
       });
     })
     .catch(() => {
-      resultsList.innerHTML = '<div class="tok-card"><p class="tok-empty-tip">词典配置加载失败，请刷新页面重试。</p></div>';
+      resultsList.innerHTML = '<div class="tok-row"><div class="tok-row-body"><p class="tok-empty-tip">词典配置加载失败，请刷新重试。</p></div></div>';
     });
 })();
