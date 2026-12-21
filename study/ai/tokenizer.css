@@ -91,6 +91,7 @@ body[data-page="ai-tokenizer"] .foot-bar {
 .tok-mbtn.on { color: var(--text); background: var(--surface-2); border-color: var(--hair-2); }
 .tok-mbtn.on i { background: var(--green); opacity: 1; }
 .tok-mbtn.loading i { background: var(--yellow); opacity: 1; }
+.tok-mbtn.err i { background: var(--pink); opacity: 1; }
 
 .tok-legend {
   margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--mute);
@@ -140,6 +141,12 @@ body[data-page="ai-tokenizer"] .foot-bar {
 .tok-tag.multi { color: var(--cyan); background: rgba(100, 210, 255, .12); border-color: rgba(100, 210, 255, .28); }
 .tok-tag.broken { color: #ff6b86; background: rgba(255, 55, 95, .14); border-color: rgba(255, 55, 95, .34); }
 .tok-tag.loading { color: var(--yellow); background: rgba(255, 214, 10, .1); border-color: rgba(255, 214, 10, .28); }
+.tok-tag.queued { color: var(--mute); background: rgba(255, 255, 255, .04); border-color: var(--hair); }
+.tok-retry-btn {
+  margin-left: 6px; border: 1px solid rgba(255, 55, 95, .45); background: rgba(255, 55, 95, .12);
+  color: #ff8aa0; border-radius: 999px; padding: 1px 8px; font: inherit; font-size: 11px; cursor: pointer;
+}
+.tok-retry-btn:hover { background: rgba(255, 55, 95, .24); color: #fff; }
 .tok-copy-btn {
   border: 1px solid var(--hair); background: transparent; color: var(--mute);
   border-radius: 999px; padding: 1px 7px; font: inherit; font-size: 11px; cursor: pointer;
