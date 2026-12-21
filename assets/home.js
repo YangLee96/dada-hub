@@ -46,7 +46,7 @@
   // ---------- 发车牌 ----------
   const board = document.getElementById('board');
   const STATUS = { live: '已到站', wip: '正在发车', planned: '筹备中' };
-  const CJK = '地铁站线环岔快慢车研究游戏学习北京纽约东京伦敦上下行发到停开往终点换乘方向行业全景链路产物模型芯片';
+  const CJK = '地铁站线环岔快慢车研究游戏学习北京纽约东京伦敦上下行发到停开往终点换乘方向行业全景链路产物模型芯片词元大全切分';
   const LAT = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
   // 每个字一块牌；按词分组，换行只发生在词与词之间
   const flaps = s => `<span class="flaps" aria-hidden="true">${s.split(' ').map(w => `<span class="w">${[...w].map(ch => `<i class="fl" data-c="${esc(ch)}">${esc(ch)}</i>`).join('')}</span>`).join('')}</span>`;

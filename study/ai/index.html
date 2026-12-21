@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>词元大全 · AI 基础 · 学习 · DADA.YOU 创意台</title>
+<meta name="description" content="输入任意文字，实时对比 GPT-2、GPT-4、Llama-3.1、GPT-4o、Gemma 2、DeepSeek-V3、Qwen2.5 七大官方模型词典的分词切分、Token ID 与中英文占比分布。">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=3">
+<link rel="stylesheet" href="tokenizer.css?v=1">
+</head>
+<body data-root="../../" data-page="ai-tokenizer">
+<nav class="snav" aria-label="AI 基础学习"><div class="wrap"><a class="snav-t" href="./">AI 基础</a><div class="snav-l"><a href="./" class="on" aria-current="page">词元大全</a><a href="#dist">中英文占比</a><a href="#lookup">词典反查</a></div></div></nav>
+
+<main class="wrap c-yellow" id="top">
+  <section class="page-h tok-hero">
+    <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">学习</a> › AI 基础</div>
+    <h1 class="reveal"><span class="grad">词元</span>大全</h1>
+    <p class="reveal">输入任意文字，实时对比 7 套官方模型词典怎么切分 Token：谁收成了整词，谁拆成了单字，谁被迫撕成了碎字节。</p>
+  </section>
+
+  <!-- 核心模块 ①：纯粹的实时输入与 7 词典同屏分词 -->
+  <section class="tok-stage" aria-label="实时分词对比">
+    <div class="tok-input-card">
+      <div class="tok-input-top">
+        <div class="tok-samples" id="sampleBar" role="group" aria-label="快速试一试">
+          <button type="button" class="tok-chip-btn" data-sample="你好">你好</button>
+          <button type="button" class="tok-chip-btn" data-sample="人工智能">人工智能</button>
+          <button type="button" class="tok-chip-btn" data-sample="饕餮">饕餮</button>
+          <button type="button" class="tok-chip-btn" data-sample="你好，人工智能！饕餮">三合一对照</button>
+          <button type="button" class="tok-chip-btn" data-sample="小猫跳上桌子，因为它饿了">小猫饿了</button>
+          <button type="button" class="tok-chip-btn" data-sample="RTX 5080 跑 Qwen2.5 速度 175 tok/s！">中英混排</button>
+          <button type="button" class="tok-chip-btn ghost" id="clearInputBtn">清空</button>
+        </div>
+        <span class="tok-load-status" id="loadStatus">正在加载 7 套官方词典…</span>
+      </div>
+
+      <textarea
+        id="tokInput"
+        class="tok-textarea"
+        rows="3"
+        spellcheck="false"
+        placeholder="在这里输入任意中英文、生僻字、标点或代码，比如：你好、人工智能、饕餮…"
+        aria-label="输入要分词的文字"
+      >你好，人工智能！饕餮</textarea>
+
+      <div class="tok-input-foot">
+        <div class="tok-input-meta" id="inputMeta">10 个字符 · 30 字节</div>
+        <div class="tok-opts">
+          <div class="tok-seg" role="group" aria-label="显示模式">
+            <button type="button" class="on" data-view="blocks">积木标注</button>
+            <button type="button" data-view="inline">连续高亮</button>
+          </div>
+          <label class="tok-check"><input type="checkbox" id="toggleIds" checked><span>显示 ID</span></label>
+          <label class="tok-check"><input type="checkbox" id="toggleBytes"><span>显示字节</span></label>
+        </div>
+      </div>
+
+      <div class="tok-model-picker" id="modelPicker" role="group" aria-label="选择要显示的官方词典"></div>
+    </div>
+
+    <div class="tok-legend" aria-label="标注说明">
+      <span><i class="dot dot-multi"></i>带「整词」标 = 多字完整收录为 1 个 Token</span>
+      <span><i class="dot dot-ok"></i>彩色块 = 完整单字或英文词元</span>
+      <span><i class="dot dot-broken"></i>红框 = 未收录汉字被拆成 UTF-8 碎字节（标注归属原字与片段序号）</span>
+    </div>
+
+    <div id="resultsList" class="tok-results" aria-live="polite"></div>
+  </section>
+
+  <!-- 核心模块 ②：7 大官方词典中英文基因占比分布 -->
+  <section class="sec tok-sec" id="dist">
+    <div class="sec-h tok-sec-h">
+      <h2>各词典中英文占比分布</h2>
+      <span class="crumb">按统一 UTF-8 合法解码口径全量扫描 7 套官方词表</span>
+      <div class="tok-seg tok-sort" role="group" aria-label="排序方式">
+        <button type="button" class="on" data-sort="era">按年代演进</button>
+        <button type="button" data-sort="zh">按中文占比</button>
+        <button type="button" data-sort="total">按词表大小</button>
+      </div>
+    </div>
+
+    <div class="tok-dist-card">
+      <div class="tok-dist-legend">
+        <span><i class="sw sw-en"></i>纯英文 / ASCII 词条</span>
+        <span><i class="sw sw-zh"></i>完整含中文词条</span>
+        <span><i class="sw sw-ot"></i>其他语种 / 碎字节 / 控制符</span>
+      </div>
+      <div id="distList" class="tok-dist-list"></div>
+    </div>
+  </section>
+
+  <!-- 模块 ③：可折叠原生词典反查（零额外流量，复用已加载完整词表） -->
+  <section class="sec tok-sec" id="lookup">
+    <details class="tok-fold" id="lookupFold">
+      <summary>
+        <b>词典原生收录反查</b>
+        <span>查某个词（如「人工智能」「奶茶」「饕餮」）在 7 套词典里有没有作为一个原生整词被收录</span>
+      </summary>
+      <div class="tok-fold-body">
+        <div class="tok-lookup-bar">
+          <input id="dictQuery" type="search" autocomplete="off" spellcheck="false" placeholder="输入词语或 Token ID，例如：人工智能、你好、火锅、量子" aria-label="搜索官方词典收录">
+          <label class="tok-check"><input type="checkbox" id="dictMultiOnly" checked><span>只看多字中文整词</span></label>
+        </div>
+        <div id="dictExactRow" class="tok-exact-grid"></div>
+        <div class="tok-lookup-cols">
+          <div class="tok-lookup-col">
+            <div class="tok-lookup-head">
+              <select id="selLeft" aria-label="左侧词典"></select>
+              <span id="leftCount"></span>
+            </div>
+            <div id="leftGrid" class="tok-dict-grid"></div>
+          </div>
+          <div class="tok-lookup-col">
+            <div class="tok-lookup-head">
+              <select id="selRight" aria-label="右侧词典"></select>
+              <span id="rightCount"></span>
+            </div>
+            <div id="rightGrid" class="tok-dict-grid"></div>
+          </div>
+        </div>
+      </div>
+    </details>
+  </section>
+</main>
+
+<script src="../../data/content.js?v=4"></script>
+<script src="../../assets/site.js?v=2"></script>
+<script src="../../assets/field.js"></script>
+<script src="bpe.js?v=1"></script>
+<script src="tokenizer.js?v=1"></script>
+</body>
+</html>
