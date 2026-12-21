@@ -75,6 +75,7 @@ window.STATION3D = (function () {
       const t = view.yaw * Math.PI / 180, se = Math.sin(e);
       gTiles.setAttribute('transform', `matrix(${s * Math.cos(t)} ${-s * se * Math.sin(t)} ${s * Math.sin(t)} ${s * se * Math.cos(t)} ${W / 2} ${oy})`);
       let out = '', over = '', labels = '';
+      const lvlBoxes = [];
 
       // 1. 站台：每组一块楼板（站台外扩 25 米的矩形）。地下的画在地图下面，地面和高架的画在上面
       G.forEach(g => {
@@ -96,8 +97,14 @@ window.STATION3D = (function () {
         const [lx, ly] = P([x1, y0], g.z), narrow = W < 640;
         const lt = `${lineName(LM[g.line].label)} · ${g.layer == null ? (narrow ? '没标层次' : 'OSM 没标层次（按地面画）') : (narrow ? 'layer ' : 'OSM layer ') + g.layer}${g.layer > 0 ? '（高架）' : ''}`;
         const tw = [...lt].reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? 15 : 8.5), 0);
-        // 层次标签一律画在地图上面，地下的也看得清
-        labels += `<text x="${Math.max(6, Math.min(lx + 8, W - 6 - tw)).toFixed(1)}" y="${(ly + 4).toFixed(1)}" class="s3-lvl" fill="${col}">${esc(lt)}</text>`;
+        // 层次标签一律画在地图上面，地下的也看得清；和已经放好的标签重叠就往下挪一行
+        //（广州南站 2、7 号线在同一层、站台几乎重合，两个标签原来叠在一起）
+        const lxx = Math.max(6, Math.min(lx + 8, W - 6 - tw));
+        let lyy = ly + 4;
+        const over1 = y => lvlBoxes.some(q => lxx < q.x1 + 4 && q.x0 < lxx + tw + 4 && y - 15 < q.y1 && q.y0 < y + 4);
+        for (let k = 0; k < 8 && over1(lyy); k++) lyy += 20;
+        lvlBoxes.push({ x0: lxx, x1: lxx + tw, y0: lyy - 15, y1: lyy + 4 });
+        labels += `<text x="${lxx.toFixed(1)}" y="${lyy.toFixed(1)}" class="s3-lvl" fill="${col}">${esc(lt)}</text>`;
         if (g.z < 0) out += o; else over += o;
       });
       gUnder.innerHTML = out;
@@ -116,7 +123,8 @@ window.STATION3D = (function () {
       //    三次都放不下就只画一个点（标签省略，列表里都有），最后按离镜头远近从后往前画
       const label = en => en.ref || (en.lift ? '电梯' : '出入口');
       const tw = t => Math.max(30, [...t].reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? 14 : 8.5), 0) + 14);
-      const placed = [], pins = M.entrances.map(en => ({ en, d: proj(en.xy, 0)[1], b: P(en.xy, 0), t: P(en.xy, PILLAR), lab: label(en) }));
+      // 层次标签也算已占的位置，出入口标签不压在上面
+      const placed = lvlBoxes.map(q => ({ ...q })), pins = M.entrances.map(en => ({ en, d: proj(en.xy, 0)[1], b: P(en.xy, 0), t: P(en.xy, PILLAR), lab: label(en) }));
       const hit = r => placed.some(q => r.x0 < q.x1 + 3 && q.x0 < r.x1 + 3 && r.y0 < q.y1 + 2 && q.y0 < r.y1 + 2);
       pins.slice().sort((a, b) => (!a.en.ref - !b.en.ref) || (b.d - a.d)).forEach(p => {
         const w = tw(p.lab);
