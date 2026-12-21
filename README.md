@@ -62,6 +62,7 @@ research/subway/        地铁专题（每页顶部有子导航：概览 / 形�
   data/computed.json    脚本算出的最短 / 最长站间距案例
   data/spacing.json     站间距全景页的数据（脚本生成）
   data/stations/        车站知识库数据（脚本生成）：index.json 搜索用，<城市>.json 车站页用
+  data/station3d/       车站结构示意（3D）的数据：出入口、各线站台和层次（tools/station3d.py 从 OSM 生成；目前是北京试点站）
   data/raw/             车站的 OSM 节点和 Wikidata 资料（tools/station_sources.py 抓取）
   geo/<线路>.json       OSM 线路走向与车站（脚本生成）
   figures/              图解：页内播放的 HTML 动画 + 可下载的 GIF
@@ -110,6 +111,16 @@ assets/                 公共样式、页面脚本、背景动画、第三方�
 ```bash
 python3 tools/station_sources.py
 ```
+
+## 车站结构示意（3D）
+
+车站页的「车站结构」一节：出入口（A1、B2…）和各线站台按真实坐标摆放，上下只表示 OSM `layer` 标注的层次顺序，不是实际深度；站厅、通道没有公开数据，不画。数据来自 OSM 的 stop_area 关系、地铁出入口、站台和周围主要道路：
+
+```bash
+python3 tools/station3d.py bj bj-n6617849503 bj-n5430462574   # 车站 id 见车站页地址
+```
+
+脚本请求 OSM 主 API，每次间隔 1 秒以上；已有的车站保留，同名车站覆盖。新城市要在 `stations-lib.js` 的 `STATION3D_CITIES` 里登记。
 
 ## 做 / 更新北京推算时刻表
 

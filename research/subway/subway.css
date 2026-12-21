@@ -482,3 +482,42 @@ html { scroll-padding-top: 110px; }
 .bj-card .mute { color: var(--mute); }
 .bj-note { color: var(--mute); font-size: 12.5px; margin: 10px 0 0; }
 @media (max-width: 720px) { .bj-why { grid-template-columns: minmax(0, 1fr); } }
+
+/* ===== 车站结构示意（3D）：station3d.js ===== */
+.st-s3 { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: start; margin-top: 16px; }
+.s3-box { padding: 14px; }
+.s3-tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.s3-tools button { font: inherit; font-size: 13px; color: var(--sub); background: rgba(255, 255, 255, .06); border: 0; border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+.s3-tools button.on { color: #000; background: var(--text); font-weight: 600; }
+.s3-hint { margin-left: auto; font-size: 12px; color: var(--sub); }
+.s3-svg { display: block; width: 100%; height: auto; touch-action: none; cursor: grab; user-select: none; }
+.s3-svg:active { cursor: grabbing; }
+.s3-ground { fill: rgba(255, 255, 255, .05); stroke: rgba(255, 255, 255, .25); stroke-width: 1; }
+.s3-road { fill: none; stroke: rgba(255, 255, 255, .16); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.s3-road.trunk, .s3-road.motorway, .s3-road.primary { stroke: rgba(255, 255, 255, .28); stroke-width: 4; }
+.s3-rname { font-size: 13px; fill: rgba(255, 255, 255, .5); text-anchor: middle; paint-order: stroke; stroke: #000; stroke-width: 3px; }
+.s3-slab { fill-opacity: .07; stroke-opacity: .35; stroke-width: 1; stroke-dasharray: 4 4; }
+.s3-plat { fill: none; stroke-linecap: round; opacity: .9; }
+.s3-plat-a { fill-opacity: .75; }
+.s3-edge { fill: none; stroke-width: 1; stroke-opacity: .28; }
+.s3-drop { fill: none; stroke-width: 1.5; stroke-dasharray: 3 4; opacity: .7; }
+.s3-lvl { font-size: 15px; font-weight: 600; paint-order: stroke; stroke: #000; stroke-width: 3px; }
+.s3-north { stroke: rgba(255, 255, 255, .6); stroke-width: 2; }
+.s3-n { font-size: 13px; fill: rgba(255, 255, 255, .8); text-anchor: middle; }
+.s3-center { fill: rgba(255, 255, 255, .7); }
+.s3-ent path { stroke: #f5f5f7; stroke-width: 2; }
+.s3-ent circle { fill: #f5f5f7; }
+.s3-ent rect { fill: #f5f5f7; }
+.s3-ent text { font-size: 14px; font-weight: 700; fill: #000; text-anchor: middle; }
+.s3-ent.none path { stroke: #8e8e93; }
+.s3-ent.none circle, .s3-ent.none rect { fill: #48484a; }
+.s3-ent.none text { fill: #d1d1d6; }
+.s3-bar { stroke: rgba(255, 255, 255, .7); stroke-width: 2; }
+.s3-bartx { font-size: 12px; fill: rgba(255, 255, 255, .7); text-anchor: middle; }
+.s3-side h3 { margin: 0 0 8px; }
+.s3-table { font-size: 14px; margin-top: 0; }
+.s3-table td { white-space: nowrap; }
+.s3-side .s3-note p { font-size: 14px; line-height: 1.75; color: var(--sub); margin: 0; }
+.s3-chip { display: inline-block; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--lc) 22%, transparent); color: var(--text); font-size: 12.5px; }
+.s3-side .s3-src { font-size: 12.5px; color: var(--sub); margin: 12px 0 0; }
+@media (max-width: 960px) { .st-s3 { grid-template-columns: minmax(0, 1fr); } }

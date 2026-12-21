@@ -21,6 +21,10 @@
   }
   const s = D.st[id];
   if (!s) return notFound();
+  // 车站结构示意（3D）：目前只有北京几个试点站，数据由 tools/station3d.py 生成
+  const S3 = ST.STATION3D_CITIES.includes(code)
+    ? await fetch(`data/station3d/${code}.json`).then(r => (r.ok ? r.json() : null)).catch(() => null) : null;
+  const M3 = S3 && S3.stations[id];
   const LM = D.lines;
   const label = k => LM[k].label;
   const FORM = Object.fromEntries(forms.forms.map(f => [f.id, { name: f.name, color: forms.layers.find(l => l.id === f.layer).color }]));
@@ -91,6 +95,16 @@
     <div class="st-lines">${lineCards}</div>
   </section>
 
+  ${M3 ? `<section class="sec" id="struct">
+    <div class="sec-h"><h2>车站结构。</h2><span class="crumb">示意 3D：出入口和站台的平面位置是真实坐标，上下只表示层次顺序</span></div>
+    <div class="panel s3-box"></div>
+    <div class="st-s3">
+      <div class="panel s3-side"><h3>出入口</h3><div class="sp-tablewrap s3-list"></div></div>
+      <div class="panel s3-side"><h3>怎么看</h3><div class="s3-note"></div>
+        <p class="s3-src">数据：OpenStreetMap（ODbL 1.0），抓取于 ${esc(S3.fetched)}。生成脚本 <code>tools/station3d.py</code>。</p></div>
+    </div>
+  </section>` : ''}
+
   <section class="sec" id="near">
     <div class="sec-h"><h2>附近。</h2><span class="crumb">1 公里内的车站；点地图上的车站可以直接跳过去</span></div>
     <div class="st-near">
@@ -106,6 +120,14 @@
       <div class="st-srclinks">${src}</div>
     </div>
   </section>`;
+
+  // ---------- 车站结构 ----------
+  if (M3) {
+    const t = STATION3D.table(M3, LM, colour);
+    root.querySelector('.s3-list').innerHTML = t.list;
+    root.querySelector('.s3-note').innerHTML = t.note;
+    STATION3D.render(root.querySelector('.s3-box'), M3, LM, colour);
+  }
 
   // ---------- 条形码 ----------
   root.querySelectorAll('.st-bc').forEach(box => {
