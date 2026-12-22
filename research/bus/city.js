@@ -4,7 +4,7 @@
   const CODE = document.body.dataset.city;
   const $ = id => document.getElementById(id);
   let D;
-  try { D = await fetch(`data/${CODE}.json?v=3`).then(r => r.json()); } catch (e) {
+  try { D = await fetch(`data/${CODE}.json?v=4`).then(r => r.json()); } catch (e) {
     $('mapview').innerHTML = '<div class="maploading">数据没加载出来，刷新一下再试。</div>';
     return;
   }
@@ -15,14 +15,17 @@
   // ---------- 开头 ----------
   $('kpi').innerHTML = [
     [num(D.osm.lines), `条线路在 OSM 里（官方 ${num(O.lines)} 条）`],
-    [num(D.osm.stops), '个站点（同名站两侧各算一个）'],
+    [num(D.osm.stops), '个站台（马路两侧各算一个）'],
     [`${B.spacing.p50} m`, '中位站距'],
     [km(B.len.p50), '一条线的中位长度']
   ].map(([a, b]) => `<div class="stat"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
-  $('cover').innerHTML = `<span class="tag-s">样本</span><span>OpenStreetMap 收录了${esc(D.city)} ${num(O.lines)} 条公交线里的 ${num(D.osm.lines)} 条（约 ${pctf(D.osm.lines / O.lines)}），下面的数字都只代表这 ${num(D.osm.lines)} 条。官方总数出自<a class="inline" href="${esc(O.url)}" target="_blank" rel="noopener noreferrer">${esc(O.label)} ↗</a>（${esc(O.asof)}）。</span>`;
+  $('cover').innerHTML = `<span class="tag-s">样本</span><span>OpenStreetMap 里有${esc(D.city)} ${num(D.osm.lines)} 条公交线，官方 ${esc(O.asof)}是 ${num(O.lines)} 条（出自<a class="inline" href="${esc(O.url)}" target="_blank" rel="noopener noreferrer">${esc(O.label)} ↗</a>），大约 ${pctf(D.osm.lines / O.lines)}。OSM 里也可能留着已经撤掉的线，下面的数字只代表 OSM 收录的线。</span>`;
 
   // ---------- 线路图 ----------
-  const map = L.map('mapview', { zoomControl: false, scrollWheelZoom: true, preferCanvas: true });
+  // 滚轮缩放默认关掉，点一下地图才开，鼠标移出再关：免得往下翻页时被地图「吃掉」
+  const map = L.map('mapview', { zoomControl: false, scrollWheelZoom: false, preferCanvas: true });
+  map.on('click focus', () => map.scrollWheelZoom.enable());
+  map.on('mouseout blur', () => map.scrollWheelZoom.disable());
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 18, className: 'tiles-dark',
@@ -95,7 +98,7 @@
         <div><dt>站数</dt><dd>${l.n}</dd></div>
         <div><dt>长度（站点连线）</dt><dd>${km(l.len)}</dd></div>
         <div><dt>平均站距</dt><dd>${avg ? km(avg) : '—'}</dd></div>
-        ${l.straight >= 2000 ? `<div><dt>绕行系数</dt><dd>${(l.len / l.straight).toFixed(2)}</dd></div>` : ''}
+        ${l.det ? `<div><dt>绕行系数</dt><dd>${l.det.toFixed(2)}</dd></div>` : ''}
         ${l.op ? `<div><dt>运营</dt><dd>${esc(l.op.replace('股份有限公司', ''))}</dd></div>` : ''}
       </dl>
       <ol class="bus-stops">${l.s.map(x => `<li><span>${esc(x[0] || '（无名站）')}</span></li>`).join('')}</ol>
@@ -117,9 +120,9 @@
   // ---------- 几张榜 ----------
   const li = (l, v) => `<li><button type="button" data-id="${l.id}">${esc(lineName(l))}</button><span>${esc(l.from)} → ${esc(l.to)}</span><em>${v}</em></li>`;
   const avgSp = l => l.len / (l.n - 1);
-  $('topLong').innerHTML = LS.filter(l => l.gok).sort((a, b) => b.len - a.len).slice(0, 8).map(l => li(l, km(l.len))).join('');
-  $('topWind').innerHTML = LS.filter(l => l.gok && l.straight >= 3000).sort((a, b) => b.len / b.straight - a.len / a.straight).slice(0, 8).map(l => li(l, (l.len / l.straight).toFixed(2))).join('');
-  $('topDense').innerHTML = LS.filter(l => l.gok && l.n >= 10).sort((a, b) => avgSp(a) - avgSp(b)).slice(0, 8).map(l => li(l, `${Math.round(avgSp(l))} m`)).join('');
+  $('topLong').innerHTML = LS.filter(l => l.rel).sort((a, b) => b.len - a.len).slice(0, 8).map(l => li(l, km(l.len))).join('');
+  $('topWind').innerHTML = LS.filter(l => l.det && l.straight >= 3000).sort((a, b) => b.det - a.det).slice(0, 8).map(l => li(l, l.det.toFixed(2))).join('');
+  $('topDense').innerHTML = LS.filter(l => l.rel && l.n >= 10).sort((a, b) => avgSp(a) - avgSp(b)).slice(0, 8).map(l => li(l, `${Math.round(avgSp(l))} m`)).join('');
   const BZ = D.busy.slice(0, 10), bmx = BZ[0]?.[3] || 1;
   $('busy').innerHTML = BZ.map(([n, la, lo, k]) => `<li><button type="button" data-n="${esc(n)}" data-ll="${la},${lo}">${esc(n)}</button><s style="width:${(k / bmx * 100).toFixed(0)}%"></s><span>${k} 条</span></li>`).join('');
   $('busy').addEventListener('click', e => {
@@ -130,13 +133,22 @@
   });
   document.querySelectorAll('[data-k]').forEach(e => {
     const k = e.dataset.k;
-    e.textContent = { fullLines: num(B.full.lines), fullP50: num(B.full.p50), allP50: num(B.spacing.p50), gok: num(D.osm.gok), lines: num(D.osm.lines),
+    e.textContent = { rel: num(D.osm.rel), allP50: num(B.all.p50), lines: num(D.osm.lines),
       sp50: num(B.spacing.p50), sp10: num(B.spacing.p10), sp90: num(B.spacing.p90), len50: km(B.len.p50), len90: km(B.len.p90), det: B.detour.toFixed(2) }[k] ?? e.textContent;
   });
 
   // ---------- 全部线路 ----------
-  $('alltable').innerHTML = `<thead><tr><th>线路</th><th>起终点</th><th>站数</th><th>长度</th><th>平均站距</th><th>绕行系数</th><th>走向</th></tr></thead><tbody>${LS.map(l => `<tr data-id="${l.id}"><td><i class="ln-sw" style="background:${GRP[l.grp].colour}"></i><b>${esc(lineName(l))}</b></td><td class="e">${esc(l.from)} → ${esc(l.to)}</td><td>${l.n}</td><td>${km(l.len)}</td><td>${l.n > 1 ? km(l.len / (l.n - 1)) : '—'}</td><td>${l.straight >= 2000 ? (l.len / l.straight).toFixed(2) : '—'}</td><td>${l.gok ? '完整' : '<span class="mute">不全</span>'}</td></tr>`).join('')}</tbody>`;
-  const jump = id => { select(+id, true); $('map').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
+  $('alltable').innerHTML = `<thead><tr><th>线路</th><th>起终点</th><th>站数</th><th>长度</th><th>平均站距</th><th>绕行系数</th><th>走向</th></tr></thead><tbody>${LS.map(l => `<tr data-id="${l.id}"><td><i class="ln-sw" style="background:${GRP[l.grp].colour}"></i><b>${esc(lineName(l))}</b></td><td class="e">${esc(l.from)} → ${esc(l.to)}</td><td>${l.n}</td><td>${km(l.len)}</td><td>${l.n > 1 ? km(l.len / (l.n - 1)) : '—'}</td><td>${l.det ? l.det.toFixed(2) : '—'}</td><td>${l.gok ? '完整' : '<span class="mute">不全</span>'}</td></tr>`).join('')}</tbody>`;
+  // 从榜单和表格跳到一条线：如果它被当前的搜索或筛选藏起来了，先清掉筛选
+  const jump = id => {
+    const l = LS.find(x => x.id === +id);
+    if (l && !match(l)) {
+      q.value = ''; Object.keys(GRP).forEach(g => on.add(g));
+      $('chips').querySelectorAll('button').forEach(b => { b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); });
+      draw();
+    }
+    select(+id, true); $('map').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  };
   $('alltable').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) jump(tr.dataset.id); });
   document.querySelectorAll('.bus-lone').forEach(u => u.addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) jump(b.dataset.id); }));
   $('snap').textContent = D.snapshot;

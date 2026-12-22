@@ -31,7 +31,7 @@
   <text x="120" y="640" font-size="46" font-weight="700" fill="#d2d2d7">线路图 · 站距 · 线路长度 · 绕路</text>
   ${chip(120, 740, 330, '#30d158', `北京 ${num(bj.osm.lines)} 条线`)}
   ${chip(470, 740, 300, '#ffd60a', `深圳 ${num(sz.osm.lines)} 条线`)}
-  ${chip(120, 824, 330, '#ff9f0a', `${num(bj.osm.stops + sz.osm.stops)} 个站`)}
+  ${chip(120, 824, 330, '#ff9f0a', `${num(bj.osm.stops + sz.osm.stops)} 个站台`)}
   ${chip(470, 824, 300, '#bf8cff', `北京站距 ${bj.bus.spacing.p50} m`)}
   <text x="120" y="1000" font-size="28" fill="#6e6e73">数据：OpenStreetMap（北京快照 ${bj.snapshot}）</text>
   <text x="1840" y="1040" font-size="28" fill="#6e6e73" text-anchor="end">lab.dada.you</text>`;

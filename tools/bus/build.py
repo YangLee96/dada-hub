@@ -9,7 +9,10 @@
 - 站间距 = 相邻两站坐标的直线距离；同一对站（不分方向）只算一次。
 - 线路长度 = 沿途各站直线距离累加；实际行驶距离更长。
 - 绕行系数 = 线路长度 ÷ 起终点直线距离，只算起终点相距 2 km 以上的线路（环线不算）。
-- 线路最多的站 = 同名、相距 400 米以内的站台算同一个站，数经过它的线路（按编号去重）。
+- 分布和中位数只用「走向可靠」的线：OSM 里道路连得上（最多断两段），站点连线长度在道路长度的 0.9–1.25 倍之间
+  （站序乱了的线，站点连线会来回折返，明显比道路长）。
+- 线路最多的站 = 站名去掉站台标记（①、(上客区)）和末尾的东西南北后相同、相距 400 米以内的站台算同一个站，
+  数经过它的线路（按编号去重）。
 """
 import argparse
 import json
@@ -192,11 +195,16 @@ def main():
         mt = masters.get(m_of.get(main_d['rid'])) if main_d['rid'] in m_of else None
         out_lines.append({
             'id': main_d['rid'], 'ref': t.get('ref') or (mt and mt['tags'].get('ref')) or '',
-            'name': (mt and mt['tags'].get('name')) or re.sub(r'\s.*$', '', t.get('name', '')) or t.get('ref', ''),
+            # 「北京公交1路」「深圳公交3路」去掉城市前缀
+            'name': re.sub(rf'^{CITY[a.city]}(市)?公交(集团)?', '', (mt and mt['tags'].get('name')) or re.sub(r'\s.*$', '', t.get('name', '')) or t.get('ref', '')),
             'op': t.get('operator', ''), 'grp': group_of(t.get('ref', '') or (mt and mt['tags'].get('ref')) or '', a.city),
             'from': clean(main_d['from']), 'to': clean(main_d['to']), 'dirs': len(ds),
             # 走向是否完整：OSM 里成员道路连得上（最多断成两段）、长度不比站点连线短
             'gok': len(main_d['segs']) <= 2 and main_d['glen'] >= 0.9 * L,
+            # 走向可靠：再要求站点连线不比道路长太多（站序乱了会来回折返）
+            'rel': len(main_d['segs']) <= 2 and 0.9 * L <= main_d['glen'] and L <= 1.25 * main_d['glen'],
+            # 绕行系数：起终点相距 2 km 以上、不是环线、走向可靠
+            'det': round(L / straight, 2) if straight >= 2000 and clean(main_d['from']) != clean(main_d['to']) and len(main_d['segs']) <= 2 and 0.9 * L <= main_d['glen'] <= L / 0.8 else None,
             'n': len(st), 'len': round(L), 'straight': round(straight), 'glen': round(main_d['glen']),
             'osm': [d['rid'] for d in ds],
             's': [[clean(x[0]), round(x[1], 5), round(x[2], 5)] for x in st], 'g': g,
@@ -204,18 +212,24 @@ def main():
     gord = [g[0] for g in GROUPS[a.city]]
     out_lines.sort(key=lambda l: (gord.index(l['grp']), re.sub(r'\D', '', l['ref']).zfill(5) if l['ref'] else 'zzzzz', l['ref']))
 
-    # ---------- 线路最多的站：同名且 400 米内的站台并成一个站 ----------
+    # ---------- 线路最多的站：去掉站台标记和末尾方位后同名、400 米内的站台并成一个站 ----------
     bus_stop_pts = {(x[0], x[1], x[2]) for l in out_lines for x in l['s']}
+
+    def base(nm):
+        nm = re.sub(r'\s*[\u2460-\u2473]', '', nm)
+        nm = re.sub(r'\s*[（(][^）)]*[）)]$', '', nm).strip()
+        return nm[:-1] if len(nm) >= 3 and nm[-1] in '东西南北' else nm
     hubs = defaultdict(list)  # 站名 → [[lat, lon, {线路}]]
     for l in out_lines:
         for nm, la, lo in l['s']:
             if not nm:
                 continue
-            for c in hubs[nm]:
+            b = base(nm)
+            for c in hubs[b]:
                 if hav((c[0], c[1]), (la, lo)) <= 400:
                     c[2].add(l['ref'] or l['name']); break
             else:
-                hubs[nm].append([la, lo, {l['ref'] or l['name']}])
+                hubs[b].append([la, lo, {l['ref'] or l['name']}])
     busy = sorted(([nm, c[0], c[1], len(c[2])] for nm, cs in hubs.items() for c in cs), key=lambda x: -x[3])[:15]
     lat = sorted(p[1] for p in bus_stop_pts); lon = sorted(p[2] for p in bus_stop_pts)
     q = lambda v, f: v[int((len(v) - 1) * f)]
@@ -224,28 +238,38 @@ def main():
     def summ(v):
         return {'p10': round(pct(v, .1)), 'p50': round(pct(v, .5)), 'p90': round(pct(v, .9)), 'mean': round(sum(v) / len(v)), 'n': len(v)}
 
-    bus_len = [l['len'] for l in out_lines]
-    # 只用站点齐全、走向完整的线再算一次中位站距，看结论稳不稳
-    full = [l for l in out_lines if l['gok'] and l['n'] >= 5 and l['len'] / (l['n'] - 1) <= 1500]
-    sp_full = [hav(l['s'][i][1:], l['s'][i + 1][1:]) for l in full for i in range(len(l['s']) - 1)]
-    bus_det = [l['len'] / l['straight'] for l in out_lines if l['straight'] >= 2000]
+    rel = [l for l in out_lines if l['rel']]
+    sp_rel, seen = [], set()
+    for l in rel:
+        for i in range(len(l['s']) - 1):
+            A, B = l['s'][i], l['s'][i + 1]
+            k = tuple(sorted((A[0] or f'{A[1]},{A[2]}', B[0] or f'{B[1]},{B[2]}')))
+            if k not in seen:
+                seen.add(k); sp_rel.append(hav(A[1:], B[1:]))
+    bus_len = [l['len'] for l in rel]
+    bus_det = [l['det'] for l in out_lines if l['det']]
     hist = lambda v, w=100, mx=3000: [sum(1 for x in v if i * w <= x < (i + 1) * w) for i in range(mx // w)] + [sum(1 for x in v if x >= mx)]
     res = {
         'city': CITY[a.city], 'code': a.city, 'snapshot': a.snapshot,
         'source': '© OpenStreetMap contributors (ODbL)', 'official': OFFICIAL.get(a.city),
         'groups': [{'k': k, 'label': lb, 'colour': c} for k, lb, c, _ in GROUPS[a.city]],
-        'osm': {'lines': len(out_lines), 'dirs': sum(l['dirs'] for l in out_lines), 'stops': len(bus_stop_pts), 'gok': sum(l['gok'] for l in out_lines)},
+        'osm': {'lines': len(out_lines), 'dirs': sum(l['dirs'] for l in out_lines), 'stops': len(bus_stop_pts), 'gok': sum(l['gok'] for l in out_lines), 'rel': len(rel)},
         'view': [[round(x, 4) for x in p] for p in view],
-        'bus': {'spacing': summ(spacing), 'len': summ(bus_len), 'detour': round(pct(bus_det, .5), 2), 'stops': summ([l['n'] for l in out_lines]),
-                'hist': hist(spacing), 'lenhist': hist(bus_len, 2000, 60000),
+        'bus': {'spacing': summ(sp_rel), 'len': summ(bus_len), 'detour': round(pct(bus_det, .5), 2), 'stops': summ([l['n'] for l in rel]),
+                'hist': hist(sp_rel), 'lenhist': hist(bus_len, 2000, 60000), 'ndet': len(bus_det),
                 'dethist': [sum(1 for x in bus_det if 1 + i * .1 <= x < 1.1 + i * .1) for i in range(20)] + [sum(1 for x in bus_det if x >= 3)],
-                'full': {'lines': len(full), 'p50': round(pct(sp_full, .5))}},
+                'all': {'p50': round(pct(spacing, .5))}},
         'busy': [[nm, round(la, 5), round(lo, 5), k] for nm, la, lo, k in busy],
         'lines': out_lines,
     }
     os.makedirs(os.path.join(ROOT, 'research/bus/data'), exist_ok=True)
     p = os.path.join(ROOT, f'research/bus/data/{a.city}.json')
     json.dump(res, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    lite = {k: v for k, v in res.items() if k != 'lines'}
+    lite['art'] = [[l['grp'], [[[round(x[0], 3), round(x[1], 3)] for x in simplify(g, 120)] for g in l['g']]] for l in out_lines]  # 封面只要大概的形状
+    pl = os.path.join(ROOT, f'research/bus/data/{a.city}-lite.json')
+    json.dump(lite, open(pl, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print(f'{pl}: {os.path.getsize(pl) / 1e3:.0f} KB')
     print(f'{p}: {len(out_lines)} 条线，{len(bus_stop_pts)} 个站点，{os.path.getsize(p) / 1e6:.2f} MB')
     print('bus', res['bus']['spacing'], res['bus']['len'], 'detour', res['bus']['detour'])
     print('busy', res['busy'][:6])

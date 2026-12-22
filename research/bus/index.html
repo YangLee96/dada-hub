@@ -11,7 +11,7 @@
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=3">
 <link rel="stylesheet" href="../subway/subway.css?v=43">
-<link rel="stylesheet" href="bus.css?v=5">
+<link rel="stylesheet" href="bus.css?v=6">
 </head>
 <body data-root="../../" data-page="bus">
 <nav class="snav" aria-label="公交专题"><div class="wrap"><a class="snav-t" href="./">公交</a><div class="snav-l"><a href="./" class="on" aria-current="page">概览</a><a href="beijing.html">北京线路图</a><a href="shenzhen.html">深圳线路图</a></div></div></nav>
@@ -24,12 +24,12 @@
 
   <section class="sec">
     <div class="sec-h reveal"><h2>城市。</h2></div>
-    <div class="bus-cities" id="cities"></div>
+    <div class="bus-cities reveal" id="cities"></div>
   </section>
 
   <section class="sec">
-    <div class="sec-h reveal"><h2>两座城市。</h2><span class="crumb">按 OSM 收录的线路算</span></div>
-    <div class="sp-tablewrap reveal"><table class="sp-table bus-cmp" id="cmp"></table></div>
+    <div class="sec-h reveal"><h2>两座城市。</h2><span class="crumb">按 OSM 里走向可靠的线路算</span></div>
+    <div class="panel bus-cmpwrap reveal"><table class="bus-cmp" id="cmp"></table></div>
     <div class="bus-charts bus-charts3">
       <div class="panel bus-chart reveal"><h3>站间距</h3><p>纵轴是各自区间数的占比</p><div class="key" id="key1"></div><div id="c1"></div></div>
       <div class="panel bus-chart reveal"><h3>线路长度</h3><p>纵轴是各自线路数的占比</p><div class="key" id="key2"></div><div id="c2"></div></div>
@@ -48,10 +48,10 @@
     </details>
   </section>
 </main>
-<script src="../../data/content.js?v=8"></script>
+<script src="../../data/content.js?v=9"></script>
 <script src="../../assets/site.js?v=3"></script>
 <script src="../../assets/field.js"></script>
-<script src="lib.js?v=3"></script>
-<script src="hub.js?v=4"></script>
+<script src="lib.js?v=4"></script>
+<script src="hub.js?v=5"></script>
 </body>
 </html>

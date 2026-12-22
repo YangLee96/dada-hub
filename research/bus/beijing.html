@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="../../assets/site.css?v=3">
 <link rel="stylesheet" href="../../assets/vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="../subway/subway.css?v=43">
-<link rel="stylesheet" href="bus.css?v=5">
+<link rel="stylesheet" href="bus.css?v=6">
 </head>
 <body data-root="../../" data-page="bus" data-city="bj">
 <nav class="snav" aria-label="公交专题"><div class="wrap"><a class="snav-t" href="./">公交</a><div class="snav-l"><a href="./">概览</a><a href="beijing.html" class="on" aria-current="page">北京线路图</a><a href="shenzhen.html">深圳线路图</a></div></div></nav>
@@ -20,7 +20,7 @@
   <section class="page-h">
     <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › <a href="./">公交</a> › 北京线路图</div>
     <h1 class="reveal">北京<span class="grad">公交线路图</span></h1>
-    <p class="reveal">点一条线看它的站；右上角能按编号筛选，也能搜站名。</p>
+    <p class="reveal">点一条线看它的站，也可以按编号筛选、搜线路或站名。</p>
     <div class="bus-banner reveal" id="cover"></div>
     <div class="stats reveal" id="kpi"></div>
   </section>
@@ -42,7 +42,7 @@
   </section>
 
   <section class="sec" id="shape">
-    <div class="sec-h reveal"><h2>线路长什么样。</h2><span class="crumb">纵轴是占比；按 OSM 收录的线路算</span></div>
+    <div class="sec-h reveal"><h2>线路长什么样。</h2><span class="crumb">只算走向可靠的 <span data-k="rel"></span> 条线；纵轴是占比</span></div>
     <div class="bus-charts bus-charts3">
       <div class="panel bus-chart reveal"><h3>站间距</h3><p>中位 <b data-k="sp50"></b> 米；十分之八的区间在 <span data-k="sp10"></span>–<span data-k="sp90"></span> 米之间</p><div id="chSpacing"></div></div>
       <div class="panel bus-chart reveal"><h3>线路长度</h3><p>中位 <b data-k="len50"></b>，十分之一的线超过 <span data-k="len90"></span></p><div id="chLen"></div></div>
@@ -51,17 +51,17 @@
   </section>
 
   <section class="sec" id="tops">
-    <div class="sec-h reveal"><h2>几张榜。</h2><span class="crumb">只算走向完整的 <span data-k="gok"></span> 条线；点编号在图上看</span></div>
+    <div class="sec-h reveal"><h2>几张榜。</h2><span class="crumb">只算走向可靠的线；点编号在图上看</span></div>
     <div class="bus-two">
       <div class="panel bus-chart reveal"><h3>最长</h3><p>按站点连线累加</p><ul class="bus-lone" id="topLong"></ul></div>
       <div class="panel bus-chart reveal"><h3>最绕</h3><p>起终点相距 3 km 以上的线里，绕行系数最大的</p><ul class="bus-lone" id="topWind"></ul></div>
       <div class="panel bus-chart reveal"><h3>站最密</h3><p>10 站以上的线里，平均站距最短的</p><ul class="bus-lone" id="topDense"></ul></div>
-      <div class="panel bus-chart reveal"><h3>线路最多的站</h3><p>同名、相距 400 米以内的站台算一个站；点站名在图上看经过它的线</p><ul class="bus-rank" id="busy"></ul></div>
+      <div class="panel bus-chart reveal"><h3>线路最多的站</h3><p>马路两侧、东西南北几个站台合成一个站；点站名在图上看经过它的线</p><ul class="bus-rank" id="busy"></ul></div>
     </div>
   </section>
 
   <section class="sec" id="all">
-    <details class="sp-details reveal">
+    <details class="sp-details">
       <summary>全部线路（点一行在图上看）</summary>
       <div class="sp-tablewrap"><table class="sp-table bus-table" id="alltable"></table></div>
     </details>
@@ -76,18 +76,18 @@
           <p>OSM 是志愿者画的，北京的公交画得比较全（约八成），但也有线站点不全、道路没连上。这类线在图上标「走向不全」，用虚线连站。</p></div>
         <div class="panel"><h3>距离怎么算</h3>
           <p>站间距是相邻两站坐标的直线距离，同一对站不分方向只算一次；线路长度是沿途站间距累加，实际行驶距离更长。绕行系数只算起终点相距 2 km 以上的线，环线不算。</p>
-          <p>只用站点齐全、走向完整的 <span data-k="fullLines"></span> 条线重算，中位站距是 <span data-k="fullP50"></span> 米（全部线路 <span data-k="allP50"></span> 米）。</p></div>
+          <p>分布、中位数和榜单只用「走向可靠」的线：OSM 里道路连得上，站点连线长度和道路长度对得上。站序乱了的线站点会来回折返，长度和绕行系数都会被夸大，所以不算。把全部 <span data-k="lines"></span> 条线都算上，中位站距是 <span data-k="allP50"></span> 米。</p></div>
         <div class="panel"><h3>线路最多的站</h3>
-          <p>马路两侧的站台在 OSM 里是两个点，同名、相距 400 米以内的合成一个站，再数经过它的线路（按编号去重）。只数 OSM 收录的线。</p></div>
+          <p>马路两侧的站台在 OSM 里是两个点，大路口还常拆成「公主坟南」「公主坟西」几个站。站名去掉 ①②、(上客区) 这类标记和末尾的东西南北后相同、相距 400 米以内的，合成一个站，再数经过它的线路（按编号去重）。只数 OSM 收录的线。</p></div>
       </div>
     </details>
   </section>
 </main>
-<script src="../../data/content.js?v=8"></script>
+<script src="../../data/content.js?v=9"></script>
 <script src="../../assets/site.js?v=3"></script>
 <script src="../../assets/field.js"></script>
 <script src="../../assets/vendor/leaflet/leaflet.js"></script>
-<script src="lib.js?v=3"></script>
-<script src="city.js?v=4"></script>
+<script src="lib.js?v=4"></script>
+<script src="city.js?v=6"></script>
 </body>
 </html>

@@ -42,7 +42,7 @@ window.DADA = {
       title: '公交', sub: '北京 · 深圳公交线路图',
       desc: '北京、深圳的公交线路画在一张图上，点一条线看它的站：站隔多远、线有多长、绕不绕，哪条线最长、哪个站线路最多。线路数据来自 OpenStreetMap。',
       tags: ['公交', '北京', '深圳', '站间距', 'OpenStreetMap', '中国'],
-      cover: 'research/bus/cover.jpg',
+      cover: 'research/bus/cover.jpg?v=2',
       href: 'research/bus/'
     },
     {
