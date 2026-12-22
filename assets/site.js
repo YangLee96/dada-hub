@@ -25,7 +25,7 @@
   const foot = document.createElement('footer');
   foot.className = 'foot-bar';
   foot.innerHTML = `<div class="wrap"><span>© ${new Date().getFullYear()} dada.you</span>
-    <a href="https://game.dada.you/">游戏厅 game.dada.you</a><span class="r">做点好玩的，也把问题想清楚。</span></div>`;
+    <a href="https://game.dada.you/">游戏厅 game.dada.you</a></div>`;
   body.append(foot);
 
   // ---------- 条目卡 ----------
