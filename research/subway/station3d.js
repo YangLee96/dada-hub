@@ -12,7 +12,7 @@ window.STATION3D = (function () {
   function render(box, M, LM, colour) {
     // 画面范围：出入口和站台的最远点
     const pts = [...M.entrances.map(e => e.xy), ...M.platforms.flatMap(p => p.pts)];
-    const R = Math.max(150, ...pts.map(([x, y]) => Math.hypot(x, y))) * 1.18;
+    const R = M.simple ? 270 : Math.max(150, ...pts.map(([x, y]) => Math.hypot(x, y))) * 1.18;
     const deep = Math.max(1, ...M.platforms.map(p => Math.abs(p.layer || 0)));
     const ZS = R * 0.5 / deep, PILLAR = R * 0.07;
     const zOf = p => (p.layer == null ? 0 : p.layer * ZS);
@@ -107,6 +107,21 @@ window.STATION3D = (function () {
         labels += `<text x="${lxx.toFixed(1)}" y="${lyy.toFixed(1)}" class="s3-lvl" fill="${col}">${esc(lt)}</text>`;
         if (g.z < 0) out += o; else over += o;
       });
+      // 简化示意：穿过车站的线路走向，画在地面上（裁到地面圆盘里）；每条线标一次
+      if (M.tracks && M.tracks.length) {
+        over += `<g clip-path="url(#s3clip)">${M.tracks.map(t => `<path d="${path(t.pts, 0)}" class="s3-track" stroke="${colour(LM[t.line].colour)}"/>`).join('')}</g>`;
+        [...new Set(M.tracks.map(t => t.line))].forEach(k => {
+          const col = colour(LM[k].colour), lt = `${lineName(LM[k].label)} · 线路走向`;
+          const tw = [...lt].reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? 15 : 8.5), 0);
+          const [x0, y0] = P([0, 0], 0);
+          const lxx = Math.max(6, Math.min(x0 + 14, W - 6 - tw));
+          let lyy = y0 + 24;
+          const over1 = y => lvlBoxes.some(q => lxx < q.x1 + 4 && q.x0 < lxx + tw + 4 && y - 15 < q.y1 && q.y0 < y + 4);
+          for (let k2 = 0; k2 < 8 && over1(lyy); k2++) lyy += 20;
+          lvlBoxes.push({ x0: lxx, x1: lxx + tw, y0: lyy - 15, y1: lyy + 4 });
+          labels += `<text x="${lxx.toFixed(1)}" y="${lyy.toFixed(1)}" class="s3-lvl" fill="${col}">${esc(lt)}</text>`;
+        });
+      }
       gUnder.innerHTML = out;
       out = over + labels;
 
@@ -183,6 +198,12 @@ window.STATION3D = (function () {
 
   // 出入口表 + 说明
   function table(M, LM, colour) {
+    if (M.simple) {
+      return {
+        list: '<p class="mute">OSM 里还没有这个站的出入口。</p>',
+        note: `<p><b>简化示意：</b>OpenStreetMap 里还没有这个站的出入口和站台，这里只画车站位置（白点）和穿过车站的线路走向（取自 OSM 线路数据）。线路画在地面上，不代表它实际在地上还是地下。有人在 OSM 补上出入口和站台后，重新运行 <code>tools/station3d.py</code> 就会换成完整的示意。</p>`
+      };
+    }
     const wc = { yes: '有', no: '没有', limited: '部分' };
     const rows = M.entrances.map(e => `<tr${e.note ? ' class="s3-off"' : ''}><td>${e.ref ? `<b>${esc(e.ref)}</b>` : `<span class="mute">${e.lift ? '电梯' : '没写编号'}</span>`}</td><td>${esc(e.where)}${e.lift ? ' · 垂直电梯' : ''}${e.note ? ` · <b class="s3-note-tag">${esc(e.note)}</b>` : ''}</td>
       <td>${e.wheelchair ? esc(wc[e.wheelchair] || e.wheelchair) : '<span class="mute">没标</span>'}</td>

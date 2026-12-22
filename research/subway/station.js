@@ -24,7 +24,30 @@
   // 车站结构示意（3D）：目前只有北京几个试点站，数据由 tools/station3d.py 生成
   const S3 = ST.STATION3D_CITIES.includes(code)
     ? await fetch(`data/station3d/${code}.json`).then(r => (r.ok ? r.json() : null)).catch(() => null) : null;
-  const M3 = S3 && S3.stations[id];
+  let M3 = S3 && S3.stations[id];
+  // OSM 里没有出入口和站台的车站：简化示意，只画车站位置和穿过车站的线路走向（OSM 线路数据，站页地图本来就要加载）
+  if (!M3 && S3 && S3.skipped && S3.skipped[id]) {
+    const R0 = 260, c = s.ll, kx = 111320 * Math.cos(c[0] * Math.PI / 180), ky = 110540;
+    const loc = p => [(p[1] - c[1]) * kx, (p[0] - c[0]) * ky];
+    const near = (a, b) => { // 线段到车站点的最近距离
+      const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, -(a[0] * dx + a[1] * dy) / L)) : 0;
+      return Math.hypot(a[0] + t * dx, a[1] + t * dy);
+    };
+    const tracks = [];
+    (await Promise.all(s.l.map(k => SUBWAY_MAP.geo(k)))).forEach((g, i) => {
+      if (!g) return;
+      g.lines.forEach(pl => {
+        let run = [];
+        for (let j = 1; j < pl.length; j++) {
+          const a = loc(pl[j - 1]), b = loc(pl[j]);
+          if (near(a, b) <= R0) { if (!run.length) run.push(a); run.push(b); }
+          else if (run.length) { tracks.push({ line: s.l[i], pts: run }); run = []; }
+        }
+        if (run.length) tracks.push({ line: s.l[i], pts: run });
+      });
+    });
+    M3 = { n: s.n, ll: c, entrances: [], platforms: [], tracks, simple: true };
+  }
   const LM = D.lines;
   const label = k => LM[k].label;
   const FORM = Object.fromEntries(forms.forms.map(f => [f.id, { name: f.name, color: forms.layers.find(l => l.id === f.layer).color }]));
@@ -95,12 +118,8 @@
     <div class="st-lines">${lineCards}</div>
   </section>
 
-  ${!M3 && S3 && S3.skipped && S3.skipped[id] ? `<section class="sec" id="struct">
-    <div class="sec-h"><h2>车站结构。</h2></div>
-    <div class="panel s3-none"><p>OpenStreetMap 里这个站还没有标出入口和站台，画不出结构示意。OSM 是志愿者共同绘制的地图，有人补上数据后，重新运行 <code>tools/station3d.py</code> 就会出现。</p></div>
-  </section>` : ''}
   ${M3 ? `<section class="sec" id="struct">
-    <div class="sec-h"><h2>车站结构。</h2><span class="crumb">示意 3D：出入口和站台的平面位置是真实坐标，上下只表示层次顺序</span></div>
+    <div class="sec-h"><h2>车站结构。</h2><span class="crumb">${M3.simple ? '简化示意：OSM 里还没有出入口和站台，只画车站位置和线路走向' : '示意 3D：出入口和站台的平面位置是真实坐标，上下只表示层次顺序'}</span></div>
     <div class="panel s3-box"></div>
     <div class="st-s3">
       <div class="panel s3-side"><h3>出入口</h3><div class="sp-tablewrap s3-list"></div></div>

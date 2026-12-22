@@ -576,3 +576,4 @@ details.fold .method .panel { background: var(--surface-2); }
 .s3-hidnote { text-anchor: start; }
 .s3-table tr.s3-off td { color: var(--mute); }
 .s3-note-tag { color: #ff9f0a; font-weight: 600; }
+.s3-track { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
