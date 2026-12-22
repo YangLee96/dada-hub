@@ -24,8 +24,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 OFFICIAL = {  # 官方线路总数：只写公开出处里查得到的数
     'sz': {'lines': 897, 'asof': '2025 年末', 'label': '深圳市 2025 年国民经济和社会发展统计公报',
            'url': 'https://www.sz.gov.cn/zfgb/2026/gb1416/content/post_12848555.html'},
+    'bj': {'lines': 1252, 'asof': '2025 年末', 'label': '北京市 2025 年国民经济和社会发展统计公报',
+           'url': 'https://www.beijing.gov.cn/zhengce/zhengcefagui/202603/t20260325_4565678.html'},
 }
-CITY = {'sz': '深圳'}
+CITY = {'sz': '深圳', 'bj': '北京'}
 
 
 def hav(a, b):
@@ -95,11 +97,20 @@ def clean(nm):
     return re.sub(r"(?<=[\u4e00-\u9fff）)])\s+[A-Za-z][A-Za-z0-9 .,&'()/-]*$", '', (nm or '').strip())
 
 
-def group_of(ref):
-    if re.fullmatch(r'\d+[A-Z]?', ref or ''):
-        return 'num'
-    m = re.match(r'([A-Z]+)\d', ref or '')
-    return m.group(1) if m and m.group(1) in ('M', 'B', 'E') else 'other'
+# 按编号的写法分组上色（只看写法，不代表官方线路类别）：(组名, 说明, 颜色, 匹配规则)
+GROUPS = {
+    'sz': [('num', '纯数字', '#30d158', r'\d+[A-Z]?'), ('M', 'M 开头', '#ffd60a', r'M\d.*'), ('B', 'B 开头', '#ff9f0a', r'B\d.*'),
+           ('E', 'E 开头', '#ff6961', r'E\d.*'), ('other', '其他', '#bf8cff', r'.*')],
+    'bj': [('num', '纯数字', '#30d158', r'\d+'), ('zhuan', '专 开头', '#ffd60a', r'专.*'), ('ye', '夜 开头', '#ff6961', r'夜.*'),
+           ('lat', '字母开头', '#ff9f0a', r'[A-Z].*'), ('other', '其他', '#bf8cff', r'.*')],
+}
+
+
+def group_of(ref, city):
+    for k, _, _, rx in GROUPS[city]:
+        if re.fullmatch(rx, ref or ''):
+            return k
+    return 'other'
 
 
 def main():
@@ -219,14 +230,14 @@ def main():
                     smp.append((s[i][0] + (s[i + 1][0] - s[i][0]) * f, s[i][1] + (s[i + 1][1] - s[i][1]) * f)); acc += 100
                 acc -= d
         par = sum(near_metro(p) for p in smp) / len(smp) if smp else None
-        g = [[[round(p[0], 5), round(p[1], 5)] for p in simplify(s, 12)] for s in main_d['segs']]
+        g = [[[round(p[0], 5), round(p[1], 5)] for p in simplify(s, 18)] for s in main_d['segs']]
         if not g:
             g = [[[round(x[1], 5), round(x[2], 5)] for x in st]]
         mt = masters.get(m_of.get(main_d['rid'])) if main_d['rid'] in m_of else None
         out_lines.append({
             'id': main_d['rid'], 'ref': t.get('ref') or (mt and mt['tags'].get('ref')) or '',
             'name': (mt and mt['tags'].get('name')) or re.sub(r'\s.*$', '', t.get('name', '')) or t.get('ref', ''),
-            'op': t.get('operator', ''), 'grp': group_of(t.get('ref', '')),
+            'op': t.get('operator', ''), 'grp': group_of(t.get('ref', '') or (mt and mt['tags'].get('ref')) or '', a.city),
             'from': clean(main_d['from']), 'to': clean(main_d['to']), 'dirs': len(ds),
             # 走向是否完整：OSM 里成员道路连得上（最多断成两段）、长度不比站点连线短
             'gok': len(main_d['segs']) <= 2 and main_d['glen'] >= 0.9 * L,
@@ -235,7 +246,8 @@ def main():
             'osm': [d['rid'] for d in ds],
             's': [[clean(x[0]), round(x[1], 5), round(x[2], 5)] for x in st], 'g': g,
         })
-    out_lines.sort(key=lambda l: (l['grp'] != 'num', re.sub(r'\D', '', l['ref']).zfill(5) if l['ref'] else 'zzzzz', l['ref']))
+    gord = [g[0] for g in GROUPS[a.city]]
+    out_lines.sort(key=lambda l: (gord.index(l['grp']), re.sub(r'\D', '', l['ref']).zfill(5) if l['ref'] else 'zzzzz', l['ref']))
 
     # ---------- 地铁站旁的公交 ----------
     stn = [(k, s) for k, s in ST['st'].items()]
@@ -251,6 +263,9 @@ def main():
         return {'p10': round(pct(v, .1)), 'p50': round(pct(v, .5)), 'p90': round(pct(v, .9)), 'mean': round(sum(v) / len(v)), 'n': len(v)}
 
     bus_len = [l['len'] for l in out_lines]
+    # 只用站点齐全、走向完整的线再算一次中位站距，看结论稳不稳
+    full = [l for l in out_lines if l['gok'] and l['n'] >= 5 and l['len'] / (l['n'] - 1) <= 1500]
+    sp_full = [hav(l['s'][i][1:], l['s'][i + 1][1:]) for l in full for i in range(len(l['s']) - 1)]
     bus_det = [l['len'] / l['straight'] for l in out_lines if l['straight'] >= 2000]
     met_det = [m['len'] / m['straight'] for m in metro if m['straight'] >= 2000]
     par = [l['par'] for l in out_lines if l['par'] is not None]
@@ -258,11 +273,12 @@ def main():
     res = {
         'city': CITY[a.city], 'code': a.city, 'snapshot': a.snapshot,
         'source': '© OpenStreetMap contributors (ODbL)', 'official': OFFICIAL.get(a.city),
+        'groups': [{'k': k, 'label': lb, 'colour': c} for k, lb, c, _ in GROUPS[a.city]],
         'osm': {'lines': len(out_lines), 'dirs': sum(l['dirs'] for l in out_lines), 'stops': len(bus_stop_pts)},
         'bus': {'spacing': summ(spacing), 'len': summ(bus_len), 'detour': round(pct(bus_det, .5), 2), 'stops': summ([l['n'] for l in out_lines]),
                 'hist': hist(spacing), 'lenhist': hist(bus_len, 2000, 60000),
                 'par': {'p50': round(pct(par, .5), 3), 'hi': sum(p >= .5 for p in par), 'lo': sum(p < .1 for p in par), 'n': len(par)},
-                'nearStop': near_cnt},
+                'nearStop': near_cnt, 'full': {'lines': len(full), 'p50': round(pct(sp_full, .5))}},
         'metro': {'lines': len(metro), 'stations': len(ST['st']), 'spacing': summ(SP['d']), 'len': summ([m['len'] for m in metro]),
                   'detour': round(pct(met_det, .5), 2), 'stops': summ([m['n'] for m in metro]), 'hist': hist(SP['d']), 'lenhist': hist([m['len'] for m in metro], 2000, 60000),
                   'lines_list': [{k: (round(v) if isinstance(v, float) else v) for k, v in m.items()} for m in metro]},

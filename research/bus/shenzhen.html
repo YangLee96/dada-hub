@@ -14,8 +14,8 @@
 <link rel="stylesheet" href="../subway/subway.css?v=43">
 <link rel="stylesheet" href="bus.css?v=3">
 </head>
-<body data-root="../../" data-page="bus">
-<nav class="snav" aria-label="公交专题"><div class="wrap"><a class="snav-t" href="./">公交</a><div class="snav-l"><a href="./">概览</a><a href="shenzhen.html" class="on" aria-current="page">深圳线路图</a><a href="../subway/">地铁专题</a></div></div></nav>
+<body data-root="../../" data-page="bus" data-city="sz">
+<nav class="snav" aria-label="公交专题"><div class="wrap"><a class="snav-t" href="./">公交</a><div class="snav-l"><a href="./">概览</a><a href="beijing.html">北京线路图</a><a href="shenzhen.html" class="on" aria-current="page">深圳线路图</a><a href="../subway/">地铁专题</a></div></div></nav>
 <main class="wrap c-green">
   <section class="page-h">
     <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › <a href="./">公交</a> › 深圳线路图</div>
@@ -72,15 +72,15 @@
 
   <section class="sec" id="method">
     <details class="fold reveal">
-      <summary><b>数据从哪来、怎么算</b><span>OSM 只收了约四分之一的线路；点开看收录范围和每个数字的算法</span></summary>
+      <summary><b>数据从哪来、怎么算</b><span>公交数字只代表 OSM 收录的线路；点开看收录范围和每个数字的算法</span></summary>
       <div class="method">
         <div class="panel"><h3>收录范围</h3>
           <p>线路、站点和走向来自 OpenStreetMap：所有 route=bus 的线路关系，取样站点一半以上落在深圳市行政边界内的都收（含深中、莞深等跨市线）。往返两个方向合成一条线，以站多的方向为准。</p>
-          <p>OSM 是志愿者画的，深圳的公交只画了一部分，有的线站点不全、道路没连上。这类线在图上标「走向不全」，用虚线连站。</p>
+          <p>OSM 是志愿者画的，深圳的公交只画了一部分（约四分之一），有的线站点不全、道路没连上。这类线在图上标「走向不全」，用虚线连站。</p>
           <p>官方的线路明细在深圳市政府数据开放平台上要实名登录才能下载，平台条款也不允许转发，所以没用。</p></div>
         <div class="panel"><h3>距离怎么算</h3>
           <p>站间距是相邻两站坐标的直线距离，同一对站不分方向只算一次；线路长度是沿途站间距累加。地铁专题的深圳站间距也是这么算的，两边可以直接比，实际行驶距离都更长。</p>
-          <p>只用站点齐全、走向完整的线来算，公交中位站距在 468–531 米之间，结论不变。</p></div>
+          <p>只用站点齐全、走向完整的 <span data-k="fullLines"></span> 条线重算，中位站距是 <span data-k="fullP50"></span> 米（全部线路 <span data-k="allP50"></span> 米），结论不变。</p></div>
         <div class="panel"><h3>贴着地铁怎么算</h3>
           <p>沿公交线的 OSM 走向每 100 米取一个点，离任意一条地铁线 300 米以内就算贴着。走向不全的线只算画出来的部分。</p>
           <p>「旁边公交线最多的地铁站」只数 OSM 收录的线，真实数字更多。</p></div>
@@ -88,11 +88,11 @@
     </details>
   </section>
 </main>
-<script src="../../data/content.js?v=6"></script>
+<script src="../../data/content.js?v=7"></script>
 <script src="../../assets/site.js?v=2"></script>
 <script src="../../assets/field.js"></script>
 <script src="../../assets/vendor/leaflet/leaflet.js"></script>
-<script src="lib.js?v=1"></script>
-<script src="shenzhen.js?v=2"></script>
+<script src="lib.js?v=2"></script>
+<script src="city.js?v=3"></script>
 </body>
 </html>

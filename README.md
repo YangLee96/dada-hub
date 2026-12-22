@@ -33,7 +33,7 @@
 | 分类 | 内容 |
 | --- | --- |
 | 游戏 | [DADA.YOU ARCADE](https://game.dada.you/)：霓虹街机风的网页游戏厅，代码在 [YangLee96/Game](https://github.com/YangLee96/Game) |
-| 研究 | 地铁（见上）；[公交](https://lab.dada.you/research/bus/)：深圳公交线路图，和地铁对比 |
+| 研究 | 地铁（见上）；[公交](https://lab.dada.you/research/bus/)：北京、深圳公交线路图，和地铁对比 |
 | 学习 | 准备中 |
 
 ## 本地运行
@@ -161,18 +161,18 @@ python3 tools/timetable/gtfs_nyc.py /path/to/gtfs_subway
 
 压缩包不放进仓库。输出里会写明 GTFS 版本和适用日期。
 
-## 更新公交线路（深圳）
+## 更新公交线路（北京、深圳）
 
-公交线路来自 OpenStreetMap。Overpass 在云端连不上，改用 OpenStreetMap France 的省级离线快照：
+公交线路来自 OpenStreetMap。Overpass 在云端连不上，改用 OpenStreetMap France 的离线快照（北京用 `beijing-latest.osm.pbf`，深圳用广东省的 `guangdong-latest.osm.pbf`）：
 
 ```bash
-curl -O https://download.openstreetmap.fr/extracts/asia/china/guangdong-latest.osm.pbf
+curl -O https://download.openstreetmap.fr/extracts/asia/china/beijing-latest.osm.pbf
 pip install osmium            # 只有这一步要第三方库
-python3 tools/bus/pbf_extract.py guangdong-latest.osm.pbf 深圳市 /tmp/sz-bus-osm.json
-python3 tools/bus/build.py /tmp/sz-bus-osm.json --city sz --snapshot 2026-12-09
+python3 tools/bus/pbf_extract.py beijing-latest.osm.pbf 北京市 /tmp/bj-bus-osm.json
+python3 tools/bus/build.py /tmp/bj-bus-osm.json --city bj --snapshot 2026-12-21
 ```
 
-`--snapshot` 写快照日期（`guangdong.state.txt` 里的 timestamp）。`pbf_extract.py` 输出的是 Overpass 格式，以后 Overpass 能用了也可以直接喂给 `build.py`。`build.py` 只用标准库，会读地铁专题的深圳线路和车站做对比，输出 `research/bus/data/sz.json`；官方线路总数写在脚本的 `OFFICIAL` 里，换年份要手动改并附出处。PBF 和中间 JSON 都不放进仓库。
+`--snapshot` 写快照日期（同目录 `*.state.txt` 里的 timestamp）。新增城市：在 `build.py` 的 `OFFICIAL`、`CITY`、`GROUPS` 里加一项（编号分组只按写法分），复制一份城市页改 `data-city` 和几处城市名，再在 `hub.js` 的 `CITIES` 里登记。`pbf_extract.py` 输出的是 Overpass 格式，以后 Overpass 能用了也可以直接喂给 `build.py`。`build.py` 只用标准库，会读地铁专题的深圳线路和车站做对比，输出 `research/bus/data/<city>.json`；官方线路总数写在脚本的 `OFFICIAL` 里，换年份要手动改并附出处。PBF 和中间 JSON 都不放进仓库。
 
 ## 页面约定
 

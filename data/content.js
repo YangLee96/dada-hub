@@ -38,9 +38,9 @@ window.DADA = {
     },
     {
       id: 'bus', cat: 'research', status: 'wip', date: '2026-12-22',
-      title: '公交', sub: '深圳公交线路图 · 和地铁对比',
-      desc: '把深圳的公交线路和地铁画在同一张图上：公交站距、线路长度、绕路程度，哪些线贴着地铁走，哪些去地铁到不了的地方。线路数据来自 OpenStreetMap。',
-      tags: ['公交', '深圳', '地铁', '站间距', 'OpenStreetMap', '中国'],
+      title: '公交', sub: '北京 · 深圳公交线路图 · 和地铁对比',
+      desc: '把北京、深圳的公交线路和地铁画在同一张图上：公交站距、线路长度、绕路程度，哪些线贴着地铁走，哪些去地铁到不了的地方。线路数据来自 OpenStreetMap。',
+      tags: ['公交', '北京', '深圳', '地铁', '站间距', 'OpenStreetMap', '中国'],
       href: 'research/bus/'
     },
     {

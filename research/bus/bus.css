@@ -104,3 +104,8 @@
 .bus-find p { margin: 0; color: var(--sub); font-size: 14.5px; line-height: 1.55; }
 .bus-two > .panel, .bus-charts > .panel { min-width: 0; }
 .bus-rank li { min-width: 0; }
+.bus-cities { display: grid; gap: 16px; }
+.bus-cmp th, .bus-cmp td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bus-cmp tbody th { text-align: left; color: var(--sub); font-weight: 500; }
+.bus-cmp .bus-c { color: var(--green); font-weight: 600; }
+.bus-cmp .met-c { color: var(--cyan); }

@@ -1,13 +1,15 @@
-// ===== 公交 · 深圳线路图：数据来自 data/sz.json（tools/bus/build.py 生成） =====
+// ===== 公交 · 城市线路图：<body data-city> 指定城市，数据来自 data/<city>.json（tools/bus/build.py 生成） =====
 (async function () {
-  const { esc, num, km, GRP, lineName, hav, bars2 } = BUS;
+  const { esc, num, km, lineName, hav, bars2 } = BUS;
+  const CODE = document.body.dataset.city;
   const $ = id => document.getElementById(id);
   let D;
-  try { D = await fetch('data/sz.json?v=1').then(r => r.json()); } catch (e) {
+  try { D = await fetch(`data/${CODE}.json?v=2`).then(r => r.json()); } catch (e) {
     $('mapview').innerHTML = '<div class="maploading">数据没加载出来，刷新一下再试。</div>';
     return;
   }
   const B = D.bus, M = D.metro, O = D.official, LS = D.lines;
+  const GRP = Object.fromEntries(D.groups.map(g => [g.k, g]));
   const pctf = v => `${Math.round(v * 100)}%`;
 
   // ---------- 开头 ----------
@@ -17,7 +19,7 @@
     [`${B.spacing.p50} m`, `中位站距（地铁 ${num(M.spacing.p50)} m）`],
     [`${B.par.hi}`, '条线一半以上路段贴着地铁']
   ].map(([a, b]) => `<div class="stat"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
-  $('cover').innerHTML = `<span class="tag-s">样本</span><span>OpenStreetMap 只收了深圳 ${num(O.lines)} 条公交线里的 ${num(D.osm.lines)} 条（约 ${pctf(D.osm.lines / O.lines)}），下面的数字都只代表这 ${num(D.osm.lines)} 条。官方总数出自<a class="inline" href="${esc(O.url)}" target="_blank" rel="noopener noreferrer">${esc(O.label)} ↗</a>（${esc(O.asof)}）。</span>`;
+  $('cover').innerHTML = `<span class="tag-s">样本</span><span>OpenStreetMap 收录了${esc(D.city)} ${num(O.lines)} 条公交线里的 ${num(D.osm.lines)} 条（约 ${pctf(D.osm.lines / O.lines)}），下面的数字都只代表这 ${num(D.osm.lines)} 条。官方总数出自<a class="inline" href="${esc(O.url)}" target="_blank" rel="noopener noreferrer">${esc(O.label)} ↗</a>（${esc(O.asof)}）。</span>`;
 
   // ---------- 线路图 ----------
   const map = L.map('mapview', { zoomControl: false, scrollWheelZoom: true, preferCanvas: true });
@@ -155,7 +157,7 @@
   $('nearSt').innerHTML = NS.map(s => `<li><a href="../subway/station.html?id=${encodeURIComponent(s.id)}">${esc(s.n)}</a><s style="width:${(s.lines / nmx * 100).toFixed(0)}%"></s><span>${s.lines} 条</span></li>`).join('');
   document.querySelectorAll('[data-k]').forEach(e => {
     const k = e.dataset.k;
-    e.textContent = { hi: B.par.hi, lo: B.par.lo, n: B.par.n, p50: pctf(B.par.p50), nearStop: num(B.nearStop), stops: num(D.osm.stops) }[k] ?? e.textContent;
+    e.textContent = { hi: B.par.hi, lo: B.par.lo, n: B.par.n, p50: pctf(B.par.p50), nearStop: num(B.nearStop), stops: num(D.osm.stops), fullLines: num(B.full.lines), fullP50: num(B.full.p50), allP50: num(B.spacing.p50) }[k] ?? e.textContent;
   });
 
   // ---------- 全部线路 ----------

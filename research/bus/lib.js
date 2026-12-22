@@ -3,15 +3,8 @@ window.BUS = (function () {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = n => Number(n).toLocaleString('zh-CN');
   const km = m => (m >= 10000 ? `${(m / 1000).toFixed(1)} km` : m >= 1000 ? `${(m / 1000).toFixed(2)} km` : `${Math.round(m)} m`);
-  // 按编号前缀分组上色：只按编号写法分，不代表官方线路类别
-  const GRP = {
-    num: { label: '纯数字', colour: '#30d158' },
-    M: { label: 'M 开头', colour: '#ffd60a' },
-    B: { label: 'B 开头', colour: '#ff9f0a' },
-    E: { label: 'E 开头', colour: '#ff6961' },
-    other: { label: '其他', colour: '#bf8cff' }
-  };
-  const lineName = l => (/^[A-Z]*\d+[A-Z]?$/.test(l.ref) ? `${l.ref} 路` : l.name || l.ref);
+  // 「M390」「专3」「昌15支」写成「… 路」，其他（云海专线A、通医专线5）用线路名
+  const lineName = l => (/^[A-Z\u4e00-\u9fff]{0,3}\d+[A-Z支]?$/.test(l.ref) ? `${l.ref} 路` : l.name || l.ref);
   const hav = (a, b) => {
     const r = Math.PI / 180, la1 = a[0] * r, la2 = b[0] * r, dl = (b[1] - a[1]) * r;
     const h = Math.sin((la2 - la1) / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dl / 2) ** 2;
@@ -38,5 +31,5 @@ window.BUS = (function () {
     }
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria)}">${s}</svg>`;
   }
-  return { esc, num, km, GRP, lineName, hav, bars2 };
+  return { esc, num, km, lineName, hav, bars2 };
 })();
