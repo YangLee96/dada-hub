@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>公交 · 研究 · DADA.YOU 创意台</title>
+<meta name="description" content="公交线路研究：把城市的公交线路和地铁放在一张图上比，站距、线路长度、绕路程度和与地铁的关系。先做深圳。">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=3">
+<link rel="stylesheet" href="../subway/subway.css?v=43">
+<link rel="stylesheet" href="bus.css?v=3">
+</head>
+<body data-root="../../" data-page="bus">
+<nav class="snav" aria-label="公交专题"><div class="wrap"><a class="snav-t" href="./">公交</a><div class="snav-l"><a href="./" class="on" aria-current="page">概览</a><a href="shenzhen.html">深圳线路图</a><a href="../subway/">地铁专题</a></div></div></nav>
+<main class="wrap c-green">
+  <section class="page-h">
+    <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › 公交</div>
+    <h1 class="reveal"><span class="grad">公交</span></h1>
+    <p class="reveal">公交和地铁是同一座城市的两张网。这个专题把公交线路和地铁画在一起，比站距、线路长度、绕路程度，看公交哪些在跟地铁抢同一条路、哪些去地铁到不了的地方。先做深圳。</p>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h reveal"><h2>城市。</h2></div>
+    <a class="panel bus-city reveal" href="shenzhen.html">
+      <div class="t">
+        <span class="kicker">深圳 · 已上线</span>
+        <h3>深圳公交线路图</h3>
+        <p id="szline">OpenStreetMap 收录的深圳公交线路和 17 条地铁线画在同一张图上，点一条线看它的站。</p>
+        <span class="go">打开线路图 ›</span>
+      </div>
+      <div class="art" id="szart" aria-hidden="true"></div>
+    </a>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h reveal"><h2>和地铁比。</h2><span class="crumb">深圳，公交按 OSM 样本算</span></div>
+    <div class="bus-find" id="find"></div>
+  </section>
+
+  <section class="sec">
+    <details class="fold reveal">
+      <summary><b>数据从哪来</b><span>线路和站点来自 OpenStreetMap，官方只用到线路总数</span></summary>
+      <div class="method">
+        <div class="panel"><h3>OpenStreetMap</h3><p>线路走向、站点和站名都来自 OpenStreetMap（ODbL）。它是志愿者画的，深圳只画了一部分公交线，所以页面上的公交数字都标「样本」。</p></div>
+        <div class="panel"><h3>官方数字</h3><p id="offi">线路总数取自深圳市统计公报。</p></div>
+        <div class="panel"><h3>没用的来源</h3><p>地图 App 的公交数据最全，但不是公开数据，不用。深圳市政府数据开放平台的线路明细要实名登录下载、条款不允许转发，也没用。</p></div>
+      </div>
+    </details>
+  </section>
+</main>
+<script src="../../data/content.js?v=6"></script>
+<script src="../../assets/site.js?v=2"></script>
+<script src="../../assets/field.js"></script>
+<script src="lib.js?v=1"></script>
+<script src="hub.js?v=2"></script>
+</body>
+</html>

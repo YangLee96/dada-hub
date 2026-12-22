@@ -33,7 +33,7 @@
 | 分类 | 内容 |
 | --- | --- |
 | 游戏 | [DADA.YOU ARCADE](https://game.dada.you/)：霓虹街机风的网页游戏厅，代码在 [YangLee96/Game](https://github.com/YangLee96/Game) |
-| 研究 | 地铁（见上） |
+| 研究 | 地铁（见上）；[公交](https://lab.dada.you/research/bus/)：深圳公交线路图，和地铁对比 |
 | 学习 | 准备中 |
 
 ## 本地运行
@@ -161,6 +161,19 @@ python3 tools/timetable/gtfs_nyc.py /path/to/gtfs_subway
 
 压缩包不放进仓库。输出里会写明 GTFS 版本和适用日期。
 
+## 更新公交线路（深圳）
+
+公交线路来自 OpenStreetMap。Overpass 在云端连不上，改用 OpenStreetMap France 的省级离线快照：
+
+```bash
+curl -O https://download.openstreetmap.fr/extracts/asia/china/guangdong-latest.osm.pbf
+pip install osmium            # 只有这一步要第三方库
+python3 tools/bus/pbf_extract.py guangdong-latest.osm.pbf 深圳市 /tmp/sz-bus-osm.json
+python3 tools/bus/build.py /tmp/sz-bus-osm.json --city sz --snapshot 2026-12-09
+```
+
+`--snapshot` 写快照日期（`guangdong.state.txt` 里的 timestamp）。`pbf_extract.py` 输出的是 Overpass 格式，以后 Overpass 能用了也可以直接喂给 `build.py`。`build.py` 只用标准库，会读地铁专题的深圳线路和车站做对比，输出 `research/bus/data/sz.json`；官方线路总数写在脚本的 `OFFICIAL` 里，换年份要手动改并附出处。PBF 和中间 JSON 都不放进仓库。
+
 ## 页面约定
 
 - 每个页面都带 Content-Security-Policy，只允许加载本站自己的脚本、样式和图片；地图页额外放行 OpenStreetMap 瓦片和 Google 地图对照。
@@ -169,7 +182,7 @@ python3 tools/timetable/gtfs_nyc.py /path/to/gtfs_subway
 
 ## 数据来源与致谢
 
-- **线路和车站数据**：© [OpenStreetMap](https://www.openstreetmap.org/copyright) 贡献者，按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 授权。`research/subway/geo/` 和 `research/subway/data/computed.json` 由这些数据整理和计算得出，同样按 ODbL 1.0 提供。
+- **线路和车站数据**：© [OpenStreetMap](https://www.openstreetmap.org/copyright) 贡献者，按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 授权。`research/subway/geo/`、`research/subway/data/computed.json` 和 `research/bus/data/` 由这些数据整理和计算得出，同样按 ODbL 1.0 提供。
 - **地图瓦片**：© OpenStreetMap 贡献者。
 - **北京首末车、站间距离、车站时刻表**：[北京地铁官网](https://www.bjsubway.com/)；推算时刻表由这些官方数字推算得出，页面上标明「推算」。
 - **纽约时刻表**：MTA New York City Transit 官方静态 GTFS，按 [MTA 开发者数据条款](https://www.mta.info/developers/terms-and-conditions) 使用。

@@ -132,6 +132,8 @@ a.dk:hover { transform: translateY(-3px); }
 .dk-cover img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; border: 1px solid var(--hair); transition: transform .8s var(--ease); }
 .dk-feat:hover .dk-cover img { transform: scale(1.02); }
 .dk-soon { border-style: dashed; background: transparent; }
+.dk-wide { grid-column: 1 / -1; }
+.dk-wide p { max-width: 760px; }
 .dk-soon h3 { color: var(--sub); }
 
 /* 插画动画：打字、光标、猫尾巴、眨眼、热气、星星；系统设置「减少动态效果」时全部停下 */

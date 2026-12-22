@@ -1,0 +1,106 @@
+/* ===== 公交专题 · 样式（在 site.css 和 ../subway/subway.css 之上） ===== */
+.bus-banner { display: flex; gap: 10px; align-items: baseline; margin-top: 22px; max-width: 760px; padding: 12px 16px; border-radius: 14px; background: rgba(48, 209, 88, .08); color: var(--sub); font-size: 15px; line-height: 1.55; }
+.bus-banner .tag-s { flex: none; font-size: 12.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: rgba(48, 209, 88, .18); color: var(--green); }
+.bus-banner a { color: var(--link); }
+
+/* 线路图 */
+.bus-map { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 0; overflow: hidden; padding: 0; }
+.bus-map .view { height: min(72vh, 680px); min-height: 460px; background: #0b0b0d; }
+.bus-side { border-left: 1px solid var(--hair); display: flex; flex-direction: column; min-height: 0; max-height: min(72vh, 680px); }
+.bus-ctl { padding: 16px 18px 12px; display: grid; gap: 10px; border-bottom: 1px solid var(--hair); }
+.bus-ctl input[type=search] { width: 100%; padding: 9px 14px; border-radius: 12px; border: 1px solid var(--hair-2); background: rgba(255, 255, 255, .04); color: var(--text); font: inherit; font-size: 15px; }
+.bus-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.bus-chips button { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--hair-2); background: transparent; color: var(--sub); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.bus-chips button i { width: 10px; height: 3px; border-radius: 2px; background: var(--c); }
+.bus-chips button.on { background: rgba(255, 255, 255, .1); color: var(--text); border-color: transparent; }
+.bus-chips button b { font-weight: 600; color: var(--mute); }
+.bus-lay { display: flex; gap: 14px; font-size: 14px; color: var(--sub); }
+.bus-lay label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.bus-info { overflow: auto; padding: 16px 18px 18px; flex: 1; min-height: 0; }
+.bus-info .hint { color: var(--mute); font-size: 14.5px; line-height: 1.6; margin: 0; }
+.bus-info h3 { margin: 0; font-size: 26px; letter-spacing: -.02em; display: flex; align-items: center; gap: 10px; }
+.bus-info h3 i { width: 14px; height: 5px; border-radius: 3px; background: var(--c); }
+.bus-info .ends { color: var(--sub); font-size: 15px; margin: 6px 0 12px; }
+.bus-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 0 0 12px; }
+.bus-facts div { display: grid; }
+.bus-facts dt { color: var(--mute); font-size: 12.5px; }
+.bus-facts dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bus-warn { font-size: 13.5px; color: var(--yellow); background: rgba(255, 214, 10, .08); border-radius: 10px; padding: 7px 10px; margin-bottom: 10px; }
+.bus-stops { list-style: none; margin: 0; padding: 0; counter-reset: s; font-size: 14.5px; }
+.bus-stops li { counter-increment: s; display: flex; gap: 8px; align-items: baseline; padding: 4px 0; border-top: 1px solid var(--hair); }
+.bus-stops li::before { content: counter(s); color: var(--mute); font-size: 12px; min-width: 20px; text-align: right; font-variant-numeric: tabular-nums; }
+.bus-stops .mx { font-size: 12px; padding: 0 7px; border-radius: 999px; background: rgba(100, 210, 255, .14); color: var(--cyan); white-space: nowrap; }
+.bus-info .links { display: flex; gap: 14px; margin-top: 12px; font-size: 14px; }
+.bus-info .links a, .bus-info .links button { color: var(--link); background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.bus-legend { padding: 10px 18px 14px; border-top: 1px solid var(--hair); font-size: 12.5px; color: var(--mute); line-height: 1.5; }
+@media (max-width: 900px) {
+  .bus-map { grid-template-columns: minmax(0, 1fr); }
+  .bus-map .view { height: 62vh; min-height: 380px; }
+  .bus-side { border-left: 0; border-top: 1px solid var(--hair); max-height: none; }
+  .bus-info { max-height: 56vh; }
+}
+
+/* 对标地铁 */
+.duel { display: grid; gap: 0; }
+.duel-row { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 18px; padding: 16px 22px; border-top: 1px solid var(--hair); align-items: center; }
+.duel-row:first-child { border-top: 0; }
+.duel-row > b { font-size: 16px; }
+.duel-row > b small { display: block; color: var(--mute); font-weight: 400; font-size: 12.5px; margin-top: 2px; }
+.duel-bars { display: grid; gap: 6px; }
+.duel-bar { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; align-items: center; font-size: 13px; color: var(--sub); }
+.duel-bar > div { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.duel-bar s { display: block; height: 12px; border-radius: 6px; background: var(--c); text-decoration: none; min-width: 3px; }
+.duel-bar em { font-style: normal; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.duel-bar.bus { --c: var(--green); }
+.duel-bar.met { --c: var(--cyan); }
+@media (max-width: 640px) { .duel-row { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px 16px; } }
+
+.bus-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.bus-chart { padding: 18px 20px 14px; }
+.bus-chart h3 { margin: 0 0 2px; font-size: 17px; }
+.bus-chart p { margin: 0 0 8px; color: var(--mute); font-size: 13px; }
+.bus-chart svg { width: 100%; height: auto; display: block; }
+.bus-chart .ax { fill: var(--mute); font-size: 11px; }
+.bus-chart .key { display: flex; gap: 14px; font-size: 12.5px; color: var(--sub); }
+.bus-chart .key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+@media (max-width: 900px) { .bus-charts { grid-template-columns: minmax(0, 1fr); } }
+
+.bus-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 900px) { .bus-two { grid-template-columns: minmax(0, 1fr); } }
+.bus-rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.bus-rank li { display: grid; grid-template-columns: 110px minmax(0, 1fr) 44px; gap: 10px; align-items: center; font-size: 14px; }
+.bus-rank li a { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bus-rank li s { height: 10px; border-radius: 5px; background: var(--cyan); text-decoration: none; }
+.bus-rank li span { color: var(--sub); text-align: right; font-variant-numeric: tabular-nums; }
+.bus-lone { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 14px; }
+.bus-lone li { display: flex; gap: 10px; align-items: baseline; padding: 5px 0; border-top: 1px solid var(--hair); min-width: 0; }
+.bus-lone li:first-child { border-top: 0; }
+.bus-lone button { font: inherit; font-weight: 700; color: var(--text); background: none; border: 0; padding: 0; cursor: pointer; min-width: 58px; text-align: left; }
+.bus-lone button:hover { color: var(--link); }
+.bus-lone span { color: var(--sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.bus-lone em { margin-left: auto; font-style: normal; color: var(--mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.bus-table td, .bus-table th { white-space: nowrap; font-size: 14px; }
+.bus-table td.e { white-space: normal; min-width: 220px; color: var(--sub); }
+.bus-table tbody tr { cursor: pointer; }
+.bus-table tbody tr:hover td { background: rgba(255, 255, 255, .03); }
+.bus-table .ln-sw { width: 10px; height: 4px; border-radius: 2px; display: inline-block; margin-right: 8px; vertical-align: middle; }
+
+/* 专题首页 */
+.bus-city { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0; overflow: hidden; padding: 0; color: inherit; }
+.bus-city .t { padding: 30px 32px; display: flex; flex-direction: column; gap: 12px; }
+.bus-city h3 { margin: 0; font-size: 34px; letter-spacing: -.03em; }
+.bus-city p { margin: 0; color: var(--sub); font-size: 16px; line-height: 1.6; }
+.bus-city .go { margin-top: auto; color: var(--link); font-weight: 600; }
+.bus-city .art { background: #08080a; border-left: 1px solid var(--hair); min-height: 320px; display: flex; align-items: center; justify-content: center; }
+.bus-city .art svg { width: 100%; height: 100%; max-height: 420px; }
+.bus-city:hover .go { text-decoration: underline; }
+@media (max-width: 900px) { .bus-city { grid-template-columns: minmax(0, 1fr); } .bus-city .art { border-left: 0; border-top: 1px solid var(--hair); min-height: 240px; } }
+.bus-find { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.bus-find .panel { padding: 22px 24px; display: grid; gap: 6px; align-content: start; }
+.bus-find b { font-size: 34px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.bus-find b small { display: block; font-size: 14px; color: var(--mute); font-weight: 500; letter-spacing: 0; margin-top: 2px; }
+.bus-find h3 { margin: 0; font-size: 17px; }
+.bus-find p { margin: 0; color: var(--sub); font-size: 14.5px; line-height: 1.55; }
+.bus-two > .panel, .bus-charts > .panel { min-width: 0; }
+.bus-rank li { min-width: 0; }

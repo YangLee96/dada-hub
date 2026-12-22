@@ -37,6 +37,13 @@ window.DADA = {
       href: 'research/subway/'
     },
     {
+      id: 'bus', cat: 'research', status: 'wip', date: '2026-12-22',
+      title: '公交', sub: '深圳公交线路图 · 和地铁对比',
+      desc: '把深圳的公交线路和地铁画在同一张图上：公交站距、线路长度、绕路程度，哪些线贴着地铁走，哪些去地铁到不了的地方。线路数据来自 OpenStreetMap。',
+      tags: ['公交', '深圳', '地铁', '站间距', 'OpenStreetMap', '中国'],
+      href: 'research/bus/'
+    },
+    {
       id: 'ai', cat: 'research', status: 'live', date: '2026-12-21',
       title: 'AI 行业全景', sub: '6 层垂直链路 · 86 项深度档案 · 180+ 份一手资料',
       desc: '从光刻芯片、智算云、大模型到应用与物理世界的 6 层全球 AI 产业链研究：每项产品配白话解读、技术路线、护城河与挑战、可点击上下游关联及一手官网论文，另附三分钟导读与 28 个术语词典。',

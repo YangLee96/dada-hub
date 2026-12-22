@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>深圳公交线路图 · 公交 · DADA.YOU 创意台</title>
+<meta name="description" content="OpenStreetMap 里的深圳公交线路和深圳地铁画在同一张图上：站距、线路长度、绕路程度，以及哪些公交线贴着地铁走、哪些去地铁到不了的地方。">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=3">
+<link rel="stylesheet" href="../../assets/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="../subway/subway.css?v=43">
+<link rel="stylesheet" href="bus.css?v=3">
+</head>
+<body data-root="../../" data-page="bus">
+<nav class="snav" aria-label="公交专题"><div class="wrap"><a class="snav-t" href="./">公交</a><div class="snav-l"><a href="./">概览</a><a href="shenzhen.html" class="on" aria-current="page">深圳线路图</a><a href="../subway/">地铁专题</a></div></div></nav>
+<main class="wrap c-green">
+  <section class="page-h">
+    <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">研究</a> › <a href="./">公交</a> › 深圳线路图</div>
+    <h1 class="reveal">深圳<span class="grad">公交线路图</span></h1>
+    <p class="reveal">公交线路和地铁画在同一张图上。点一条线看它的站；右上角能按编号筛选，也能搜站名。</p>
+    <div class="bus-banner reveal" id="cover"></div>
+    <div class="stats reveal" id="kpi"></div>
+  </section>
+
+  <section class="sec" id="map">
+    <div class="sec-h reveal"><h2>线路图。</h2><span class="crumb">彩色细线是公交，粗线是地铁；颜色只按编号写法分</span></div>
+    <div class="panel bus-map reveal">
+      <div class="view" id="mapview"></div>
+      <div class="bus-side">
+        <div class="bus-ctl">
+          <input id="q" type="search" placeholder="线路编号或站名：M390、福田口岸" autocomplete="off" aria-label="搜索公交线路或站名">
+          <div class="bus-chips" id="chips"></div>
+          <div class="bus-lay"><label><input type="checkbox" id="lyBus" checked> 公交</label><label><input type="checkbox" id="lyMetro" checked> 地铁</label><span class="mute" id="shown"></span></div>
+        </div>
+        <div class="bus-info" id="info"><p class="hint">点图上的一条线，或者在上面输入编号按回车。</p></div>
+        <div class="bus-legend">线路和站点 © OpenStreetMap contributors（ODbL），数据快照 <span id="snap"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="vs">
+    <div class="sec-h reveal"><h2>和地铁比。</h2><span class="crumb">公交按 OSM 样本算，地铁按本站地铁专题的深圳数据算，口径相同</span></div>
+    <div class="panel duel reveal" id="duel"></div>
+    <div class="bus-charts">
+      <div class="panel bus-chart reveal"><h3>站间距</h3><p>每 100 米一档，纵轴是各自区间数的占比</p><div class="key"><span><i style="background:#30d158"></i>公交</span><span><i style="background:#64d2ff"></i>地铁</span></div><div id="chSpacing"></div></div>
+      <div class="panel bus-chart reveal"><h3>线路长度</h3><p>每 2 km 一档，纵轴是各自线路数的占比</p><div class="key"><span><i style="background:#30d158"></i>公交</span><span><i style="background:#64d2ff"></i>地铁</span></div><div id="chLen"></div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="rel">
+    <div class="sec-h reveal"><h2>贴着地铁，还是去地铁到不了的地方。</h2></div>
+    <div class="panel bus-chart reveal">
+      <h3>每条公交线有多少路段贴着地铁</h3>
+      <p>沿线每 100 米取一个点，离地铁线 300 米以内算「贴着」。<span data-k="n"></span> 条线里，<b data-k="hi"></b> 条一半以上路段贴着地铁，<b data-k="lo"></b> 条几乎不碰地铁（不到 10%）；中位数 <b data-k="p50"></b>。</p>
+      <div id="parHist"></div>
+    </div>
+    <div class="bus-two" style="margin-top:16px">
+      <div class="panel bus-chart reveal"><h3>几乎不碰地铁的长线路</h3><p>贴着地铁的路段不到 10%，按长度排；点编号在图上看</p><ul class="bus-lone" id="lone"></ul></div>
+      <div class="panel bus-chart reveal"><h3>旁边公交线最多的地铁站</h3><p>地铁站 300 米内有站的公交线路数（只算 OSM 收录的线）</p><ul class="bus-rank" id="nearSt"></ul></div>
+    </div>
+  </section>
+
+  <section class="sec" id="all">
+    <details class="sp-details reveal">
+      <summary>全部线路（点一行在图上看）</summary>
+      <div class="sp-tablewrap"><table class="sp-table bus-table" id="alltable"></table></div>
+    </details>
+  </section>
+
+  <section class="sec" id="method">
+    <details class="fold reveal">
+      <summary><b>数据从哪来、怎么算</b><span>OSM 只收了约四分之一的线路；点开看收录范围和每个数字的算法</span></summary>
+      <div class="method">
+        <div class="panel"><h3>收录范围</h3>
+          <p>线路、站点和走向来自 OpenStreetMap：所有 route=bus 的线路关系，取样站点一半以上落在深圳市行政边界内的都收（含深中、莞深等跨市线）。往返两个方向合成一条线，以站多的方向为准。</p>
+          <p>OSM 是志愿者画的，深圳的公交只画了一部分，有的线站点不全、道路没连上。这类线在图上标「走向不全」，用虚线连站。</p>
+          <p>官方的线路明细在深圳市政府数据开放平台上要实名登录才能下载，平台条款也不允许转发，所以没用。</p></div>
+        <div class="panel"><h3>距离怎么算</h3>
+          <p>站间距是相邻两站坐标的直线距离，同一对站不分方向只算一次；线路长度是沿途站间距累加。地铁专题的深圳站间距也是这么算的，两边可以直接比，实际行驶距离都更长。</p>
+          <p>只用站点齐全、走向完整的线来算，公交中位站距在 468–531 米之间，结论不变。</p></div>
+        <div class="panel"><h3>贴着地铁怎么算</h3>
+          <p>沿公交线的 OSM 走向每 100 米取一个点，离任意一条地铁线 300 米以内就算贴着。走向不全的线只算画出来的部分。</p>
+          <p>「旁边公交线最多的地铁站」只数 OSM 收录的线，真实数字更多。</p></div>
+      </div>
+    </details>
+  </section>
+</main>
+<script src="../../data/content.js?v=6"></script>
+<script src="../../assets/site.js?v=2"></script>
+<script src="../../assets/field.js"></script>
+<script src="../../assets/vendor/leaflet/leaflet.js"></script>
+<script src="lib.js?v=1"></script>
+<script src="shenzhen.js?v=2"></script>
+</body>
+</html>
