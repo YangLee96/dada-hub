@@ -4,13 +4,12 @@
 //   href    相对站点根目录的路径，或完整外链（https://...）
 //   status  live（已上线）| wip（进行中）| planned（规划中）
 //   date    最近更新日期，首页「最近更新」按它排序
-//   parent  可选：属于哪个条目。带 parent 的只在分类页出现（分类页里用它们代替 parent），不进首页的列表
 //   group   可选：同组的条目在列表里挨在一起（地铁和公交都是 transit）
 // ============================================================
 window.DADA = {
   CATS: {
     game: {
-      name: '游戏', en: 'GAME', color: 'pink', href: 'game/',
+      name: '游戏', en: 'GAME', color: 'pink', href: 'https://game.dada.you/',
       desc: '三款网页游戏。'
     },
     research: {
@@ -29,30 +28,6 @@ window.DADA = {
       desc: '三款网页游戏：《热血字节》动作，《鹈鹕狂飙》赛车，《星海山海》塔防。',
       tags: ['像素', '街机', '网页游戏'],
       href: 'https://game.dada.you/'
-    },
-    {
-      id: 'byte-fighter', parent: 'arcade', cat: 'game', status: 'live', date: '2026-12-22',
-      title: '热血字节', sub: '2.5D 像素动作肉鸽',
-      desc: '办公室题材，共 10 层，每层一个 Boss。',
-      tags: ['像素', '动作', '肉鸽'],
-      cover: 'game/covers/byte-fighter.jpg',
-      href: 'https://game.dada.you/byte-fighter/'
-    },
-    {
-      id: 'pelican-rumble', parent: 'arcade', cat: 'game', status: 'live', date: '2026-12-13',
-      title: '鹈鹕狂飙', sub: '3D 机车格斗竞速',
-      desc: '8 只鹈鹕骑摩托比赛，可以漂移、扇人、吐鱼。5 条赛道，能联机。',
-      tags: ['3D', '竞速', '联机'],
-      cover: 'game/covers/pelican-rumble.jpg',
-      href: 'https://game.dada.you/pelican-rumble/'
-    },
-    {
-      id: 'cosmic-shanhai', parent: 'arcade', cat: 'game', status: 'wip', date: '2026-12-06',
-      title: '星海山海', sub: '360° 星轨塔防',
-      desc: '山海经题材，五行相克，5 个关卡。还在重做，可以先玩。',
-      tags: ['像素', '塔防', '山海经'],
-      cover: 'game/covers/cosmic-shanhai.jpg',
-      href: 'https://game.dada.you/cosmic-shanhai/'
     },
     {
       id: 'subway', cat: 'research', status: 'live', date: '2026-12-22', group: 'transit',

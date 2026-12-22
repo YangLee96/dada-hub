@@ -51,8 +51,8 @@
   // 每个字一块牌；按词分组，换行只发生在词与词之间
   const flaps = s => `<span class="flaps" aria-hidden="true">${s.split(' ').map(w => `<span class="w">${[...w].map(ch => `<i class="fl" data-c="${esc(ch)}">${esc(ch)}</i>`).join('')}</span>`).join('')}</span>`;
   if (board) {
-    const items = D.sortItems(D.ITEMS.filter(i => !i.parent)).slice(0, 6);  // 地铁和公交挨着（见 site.js）
-    const isExt = h => /^https?:\/\//.test(h);
+    const items = D.sortItems(D.ITEMS).slice(0, 6);  // 地铁和公交挨着（见 site.js）
+    const isExt = h => /^https?:\/\//.test(h) && !/^https:\/\/([\w-]+\.)?dada\.you\//.test(h);  // 自己的站在当前标签页打开
     board.innerHTML = `
       <div class="board-top"><span class="board-title"><b>DADA.YOU</b>发车信息</span><span class="board-clock" id="board-clock"><small>北京时间</small>--:--</span></div>
       <div class="board-head" aria-hidden="true"><span>方向</span><span>名称</span><span>状态</span><span>日期</span></div>
