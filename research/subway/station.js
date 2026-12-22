@@ -57,7 +57,7 @@
   // ---------- 头部：一行信息条 ----------
   const nearest = s.near[0];
   const yr = d => d.slice(0, 4) + ' 年';
-  const opened = s.opened ? `<b>${yr(s.opened)}</b>开通`
+  const opened = s.opened ? `<b>${yr(s.opened)}</b>开通${s.opened_all ? `<em>（整个车站 ${yr(s.opened_all)}，多半是先开的 JR / 国铁）</em>` : ''}`
     : s.opened_all ? `<b>${yr(s.opened_all)}</b>开通<em>（整个车站最早的日期，多半是先开的 JR / 国铁）</em>`
     : '<span class="mute">开通年份未查到</span>';
   const facts = [
@@ -81,7 +81,7 @@
     const rows = nb.map(x => `<li>${link(x.id, x.n)}<span class="d">${dist(x.d)}</span>${x.x ? '<span class="tag">快车直达，中间站不停</span>' : ''}</li>`).join('');
     const end = nb.length === 1 ? '<span class="tag">终点站</span>' : local.length >= 3 ? '<span class="tag">多个方向</span>' : '';
     return `<div class="st-line" data-k="${esc(k)}">
-      <div class="st-line-h">${badge(label(k), LM[k].colour)}<span class="full">${esc(label(k))}</span>${end}${code === 'bj' ? (TIMETABLE[k] === 'schedule' ? `<a class="st-ln-link" href="schedule.html?id=${encodeURIComponent(k)}&amp;sid=${encodeURIComponent(id)}">推算时刻表 ›</a>` : `<a class="st-ln-link" href="line.html?id=${encodeURIComponent(k)}&amp;st=${encodeURIComponent(s.n)}">${TIMETABLE[k] ? '推算时刻表' : '线路页'} ›</a>`) : code === 'ny' ? `<a class="st-ln-link" href="schedule.html?id=${encodeURIComponent(k)}&amp;sid=${encodeURIComponent(id)}">官方时刻表 ›</a>` : ''}</div>
+      <div class="st-line-h">${badge(label(k), LM[k].colour)}<span class="full">${esc(label(k))}</span>${s.lo && s.lo[k] ? `<span class="st-yr">${s.lo[k].slice(0, 4)} 年开通</span>` : ''}${end}${code === 'bj' ? (TIMETABLE[k] === 'schedule' ? `<a class="st-ln-link" href="schedule.html?id=${encodeURIComponent(k)}&amp;sid=${encodeURIComponent(id)}">推算时刻表 ›</a>` : `<a class="st-ln-link" href="line.html?id=${encodeURIComponent(k)}&amp;st=${encodeURIComponent(s.n)}">${TIMETABLE[k] ? '推算时刻表' : '线路页'} ›</a>`) : code === 'ny' ? `<a class="st-ln-link" href="schedule.html?id=${encodeURIComponent(k)}&amp;sid=${encodeURIComponent(id)}">官方时刻表 ›</a>` : ''}</div>
       <ul class="st-nb">${rows || '<li class="mute">这条线的数据里没有前后站</li>'}</ul>
       <div class="st-bc" data-k="${esc(k)}"></div>
     </div>`;
@@ -130,7 +130,7 @@
       <summary><b>怎么看 · 资料来源</b><span>结构示意怎么画的、数据从哪来</span></summary>
       <div class="panel">
         ${M3 ? '<div class="s3-note"></div>' : ''}
-        <p>线路、车站和地图 © OpenStreetMap contributors（ODbL 1.0）；多语言站名、开通日期来自 Wikidata（CC0）。开通日期如果比本市地铁还早，是整个车站（多半是 JR / 国铁）的日期，页面上会注明；车站编号只收地铁公司的，可能不全。车站资料抓取于 ${esc(D.fetched)}${S3 ? `，结构示意抓取于 ${esc(S3.fetched)}（<code>tools/station3d.py</code>）` : ''}。</p>
+        <p>线路、车站和地图 © OpenStreetMap contributors（ODbL 1.0）；多语言站名、开通日期来自 Wikidata（CC0）：优先用这个站在各条线上的开通日期，没有时用整个车站的日期；整个车站的日期如果比本市地铁还早（多半是 JR / 国铁），页面上会注明；车站编号只收地铁公司的，可能不全。车站资料抓取于 ${esc(D.fetched)}${S3 ? `，结构示意抓取于 ${esc(S3.fetched)}（<code>tools/station3d.py</code>）` : ''}。</p>
         <div class="st-srclinks">${src}</div>
       </div>
     </details>

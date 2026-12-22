@@ -64,7 +64,7 @@ research/subway/        地铁专题（每页顶部有子导航：概览 / 形�
   data/spacing.json     站间距全景页的数据（脚本生成）
   data/stations/        车站知识库数据（脚本生成）：index.json 搜索用，<城市>.json 车站页用
   data/station3d/       车站结构示意（3D）的数据：出入口、各线站台和层次（tools/station3d.py 从 OSM 生成；知识库里的 22 座城市全部有）
-  data/raw/             车站的 OSM 节点和 Wikidata 资料（tools/station_sources.py 抓取）
+  data/raw/             车站的 OSM 节点和 Wikidata 资料（tools/station_sources.py 抓取）；各线开通日期（tools/line_open.py）
   geo/<线路>.json       OSM 线路走向与车站（脚本生成）
   figures/              图解：页内播放的 HTML 动画 + 可下载的 GIF
 tools/                  数据脚本：lines.json、osm_fetch.py、build_subway.py；tools/figures/ 是图解 GIF 的录制和编码脚本
@@ -111,6 +111,12 @@ assets/                 公共样式、页面脚本、背景动画、第三方�
 
 ```bash
 python3 tools/station_sources.py
+```
+
+车站在各条线上的开通日期另外查（Wikidata 车站条目「连接线路」的开始时间、按运营者拆开的子条目，例如秋葉原的日比谷线站 1962 年；整个车站条目常常记的是 JR 的日期），查完再重算：
+
+```bash
+python3 tools/line_open.py && python3 tools/build_subway.py
 ```
 
 ## 车站结构示意（3D）

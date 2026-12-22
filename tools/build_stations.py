@@ -107,6 +107,9 @@ def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=())
     raw = os.path.join(SUB, 'data', 'raw')
     osm = json.load(open(os.path.join(raw, 'osm-stations.json'), encoding='utf-8'))
     wd = json.load(open(os.path.join(raw, 'wikidata-stations.json'), encoding='utf-8'))['items']
+    # 每条线上的开通日期（tools/line_open.py 生成；没有这个文件也能跑）
+    lo_path = os.path.join(raw, 'wikidata-line-open.json')
+    LO = json.load(open(lo_path, encoding='utf-8')) if os.path.exists(lo_path) else {'items': {}, 'lines': {}}
     fetched = max(g.get('fetched', '') for g in geos.values())
     os.makedirs(OUT, exist_ok=True)
     index = {'cities': {}, 'lines': {}, 'st': []}
@@ -193,6 +196,16 @@ def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=())
             if s['opened'] and s['opened'][:4] < METRO_START.get(city, '0'):
                 # 比本市地铁还早的日期是整个车站（多半是 JR / 国铁）的，不当地铁站的开通日期；另存一份，页面上带说明显示
                 s['opened_all'], s['opened'] = s['opened'], ''
+            # 这个站在各条线上的开通日期：比整个车站的日期准（秋葉原日比谷线 1962，不是 JR 的 1890）
+            lo = {}
+            for q in qids:
+                for lq, d in LO['items'].get(q, {}).items():
+                    k = LO['lines'].get(lq)
+                    if k in s['lines'] and d[:4] >= METRO_START.get(city, '0') and (k not in lo or d < lo[k]):
+                        lo[k] = d
+            s['lo'] = lo
+            if lo:
+                s['opened'] = min(list(lo.values()) + ([s['opened']] if s['opened'] else []))
             s['wd'] = qids
             s['osm'] = [f['id'] for f in s['feats'][:3]]
 
@@ -310,7 +323,7 @@ def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=())
                     seen.add((f['id'], c['title']))
                     cases.append({'f': f['id'], 'name': f['name'], 'title': c['title']})
             detail[s['id']] = {
-                'n': s['show'], 'a': s['a'], 'll': s['ll'], 'l': L, 'ln': {k: s['ln'][k] for k in L}, 'codes': s['codes'], 'opened': s['opened'], 'opened_all': s['opened_all'],
+                'n': s['show'], 'a': s['a'], 'll': s['ll'], 'l': L, 'ln': {k: s['ln'][k] for k in L}, 'codes': s['codes'], 'opened': s['opened'], 'opened_all': s['opened_all'], 'lo': {k: v for k, v in s['lo'].items() if k in L},
                 'wd': s['wd'], 'osm': s['osm'],
                 'nb': {k: sorted(({'id': st[v]['id'], 'n': on(v, k), 'd': x['d'], 'x': x['x']} for v, x in s['nb'].get(k, {}).items()),
                                  key=lambda y: (y['x'], y['d'])) for k in L},
