@@ -4,6 +4,7 @@
 //   href    相对站点根目录的路径，或完整外链（https://...）
 //   status  live（已上线）| wip（进行中）| planned（规划中）
 //   date    最近更新日期，首页「最近更新」按它排序
+//   parent  可选：属于哪个条目。带 parent 的只在分类页出现（分类页里用它们代替 parent），不进首页的列表
 //   group   可选：同组的条目在列表里挨在一起（地铁和公交都是 transit）
 // ============================================================
 window.DADA = {
@@ -23,14 +24,38 @@ window.DADA = {
   },
   ITEMS: [
     {
-      id: 'arcade', cat: 'game', status: 'live', date: '2026-12-06',
-      title: 'DADA.YOU ARCADE', sub: '独立像素游戏厅',
-      desc: '霓虹街机风的网页游戏卡带柜，第一款《热血字节》已上线。',
+      id: 'arcade', cat: 'game', status: 'live', date: '2026-12-22',
+      title: 'DADA.YOU ARCADE', sub: '热血字节 · 鹈鹕狂飙 · 星海山海',
+      desc: '霓虹街机风的网页游戏厅，打开就能玩。现在有三款：办公室动作肉鸽《热血字节》、3D 机车格斗竞速《鹈鹕狂飙》、山海经塔防《星海山海》。',
       tags: ['像素', '街机', '网页游戏'],
       href: 'https://game.dada.you/'
     },
     {
-      id: 'subway', cat: 'research', status: 'live', date: '2026-12-10', group: 'transit',
+      id: 'byte-fighter', parent: 'arcade', cat: 'game', status: 'live', date: '2026-12-22',
+      title: '热血字节', sub: '2.5D 像素动作肉鸽',
+      desc: '拿起机械键盘和黄金期权大剑，从 1F 一路打到 10F。每层一位大老板，打赢才能坐电梯上楼。',
+      tags: ['像素', '动作', '肉鸽'],
+      cover: 'game/covers/byte-fighter.jpg',
+      href: 'https://game.dada.you/byte-fighter/'
+    },
+    {
+      id: 'pelican-rumble', parent: 'arcade', cat: 'game', status: 'live', date: '2026-12-13',
+      title: '鹈鹕狂飙', sub: '3D 机车格斗竞速',
+      desc: '8 只鹈鹕骑机车沿海岸飙车，边飙边扇翅膀。捡到的鱼可以吐出去砸人，也可以吞下去开氮气。能联机。',
+      tags: ['3D', '竞速', '联机'],
+      cover: 'game/covers/pelican-rumble.jpg',
+      href: 'https://game.dada.you/pelican-rumble/'
+    },
+    {
+      id: 'cosmic-shanhai', parent: 'arcade', cat: 'game', status: 'wip', date: '2026-12-06',
+      title: '星海山海', sub: '360° 星轨塔防',
+      desc: '山海异兽涌向你的星球。在三圈星轨上布阵，用五行相生相克镇住它们。还在重制，可以抢先试玩。',
+      tags: ['像素', '塔防', '山海经'],
+      cover: 'game/covers/cosmic-shanhai.jpg',
+      href: 'https://game.dada.you/cosmic-shanhai/'
+    },
+    {
+      id: 'subway', cat: 'research', status: 'live', date: '2026-12-22', group: 'transit',
       title: '地铁', sub: '形态分析 · 车站知识库 · 站间距',
       desc: '一个专题看懂地铁：15 种线路形态（环线、分叉、套索线、快慢车、超短区间……），配中国、日本、美国、英国的真实线路与地图；外加北上广深、15 座新一线城市和东京、纽约、伦敦共 22 城的全部车站和站间距。',
       tags: ['地铁', '线路形态', '车站', '站间距', 'OpenStreetMap', 'Wikidata', '中国', '日本', '美国', '英国'],

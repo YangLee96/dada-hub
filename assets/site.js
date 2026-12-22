@@ -44,6 +44,7 @@
   const byDate = (a, b) => b.date.localeCompare(a.date);
   // 按日期倒序，但同一组（group 相同，如地铁和公交）的条目挨在一起：
   // 组按组里最新的日期排，组内按 ITEMS 里登记的顺序
+  const topItems = D.ITEMS.filter(i => !i.parent);  // 不含子条目（单款游戏），首页列表用
   D.sortItems = list => {
     const key = i => i.group || i.id;
     const newest = {};
@@ -58,7 +59,7 @@
     const order = ['research', 'game', 'study'].filter(k => D.CATS[k]);
     catsEl.innerHTML = order.map(k => {
       const c = D.CATS[k];
-      const n = D.ITEMS.filter(i => i.cat === k).length;
+      const n = topItems.filter(i => i.cat === k).length;
       return `<a class="cat c-${c.color} reveal" href="${ROOT}${c.href}">
         <span class="kicker">${c.en}</span><h3>${c.name}</h3><p>${c.desc}</p>
         ${c.cover ? `<div class="cover"><img src="${ROOT}${c.cover}" alt="" loading="lazy"></div>` : ''}
@@ -67,18 +68,18 @@
   }
   const statsEl = document.getElementById('stats');
   if (statsEl) {
-    const live = D.ITEMS.filter(i => i.status === 'live').length;
+    const live = topItems.filter(i => i.status === 'live').length;
     statsEl.innerHTML = [
-      [D.ITEMS.length, '个项目'], [live, '个已上线'], [Object.keys(D.CATS).length, '个分类']
+      [topItems.length, '个项目'], [live, '个已上线'], [Object.keys(D.CATS).length, '个分类']
     ].map(([n, s]) => `<div class="stat"><b>${n}</b><span>${s}</span></div>`).join('');
   }
   const recentEl = document.getElementById('recent');
-  if (recentEl) recentEl.innerHTML = D.sortItems(D.ITEMS).slice(0, 6).map(card).join('');
+  if (recentEl) recentEl.innerHTML = D.sortItems(topItems).slice(0, 6).map(card).join('');
 
   // ---------- 分类页：搜索 + 标签筛选 ----------
   const listEl = document.getElementById('list');
   if (listEl && D.CATS[PAGE]) {
-    const items = D.sortItems(D.ITEMS.filter(i => i.cat === PAGE));
+    const items = D.sortItems(D.ITEMS.filter(i => i.cat === PAGE && !D.ITEMS.some(x => x.parent === i.id)));
     if (!items.length) {
       listEl.outerHTML = `<div class="empty reveal"><b>这里还空着</b>第一篇内容正在路上。</div>`;
       const t = document.getElementById('tools'); if (t) t.remove();
