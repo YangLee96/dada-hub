@@ -42,6 +42,14 @@
     </a>`;
   }
   const byDate = (a, b) => b.date.localeCompare(a.date);
+  // 按日期倒序，但同一组（group 相同，如地铁和公交）的条目挨在一起：
+  // 组按组里最新的日期排，组内按 ITEMS 里登记的顺序
+  D.sortItems = list => {
+    const key = i => i.group || i.id;
+    const newest = {};
+    list.forEach(i => { const k = key(i); if (!newest[k] || i.date > newest[k]) newest[k] = i.date; });
+    return list.slice().sort((a, b) => newest[key(b)].localeCompare(newest[key(a)]) || key(a).localeCompare(key(b)) || D.ITEMS.indexOf(a) - D.ITEMS.indexOf(b));
+  };
 
   // ---------- 首页 ----------
   const catsEl = document.getElementById('cats');
@@ -65,12 +73,12 @@
     ].map(([n, s]) => `<div class="stat"><b>${n}</b><span>${s}</span></div>`).join('');
   }
   const recentEl = document.getElementById('recent');
-  if (recentEl) recentEl.innerHTML = D.ITEMS.slice().sort(byDate).slice(0, 6).map(card).join('');
+  if (recentEl) recentEl.innerHTML = D.sortItems(D.ITEMS).slice(0, 6).map(card).join('');
 
   // ---------- 分类页：搜索 + 标签筛选 ----------
   const listEl = document.getElementById('list');
   if (listEl && D.CATS[PAGE]) {
-    const items = D.ITEMS.filter(i => i.cat === PAGE).sort(byDate);
+    const items = D.sortItems(D.ITEMS.filter(i => i.cat === PAGE));
     if (!items.length) {
       listEl.outerHTML = `<div class="empty reveal"><b>这里还空着</b>第一篇内容正在路上。</div>`;
       const t = document.getElementById('tools'); if (t) t.remove();

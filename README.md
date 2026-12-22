@@ -33,7 +33,7 @@
 | 分类 | 内容 |
 | --- | --- |
 | 游戏 | [DADA.YOU ARCADE](https://game.dada.you/)：霓虹街机风的网页游戏厅，代码在 [YangLee96/Game](https://github.com/YangLee96/Game) |
-| 研究 | 地铁（见上）；[公交](https://lab.dada.you/research/bus/)：北京、深圳公交线路图，和地铁对比 |
+| 研究 | 地铁（见上）；[公交](https://lab.dada.you/research/bus/)：北京、深圳公交线路图 |
 | 学习 | 准备中 |
 
 ## 本地运行
@@ -172,7 +172,7 @@ python3 tools/bus/pbf_extract.py beijing-latest.osm.pbf 北京市 /tmp/bj-bus-os
 python3 tools/bus/build.py /tmp/bj-bus-osm.json --city bj --snapshot 2026-12-21
 ```
 
-`--snapshot` 写快照日期（同目录 `*.state.txt` 里的 timestamp）。新增城市：在 `build.py` 的 `OFFICIAL`、`CITY`、`GROUPS` 里加一项（编号分组只按写法分），复制一份城市页改 `data-city` 和几处城市名，再在 `hub.js` 的 `CITIES` 里登记。`pbf_extract.py` 输出的是 Overpass 格式，以后 Overpass 能用了也可以直接喂给 `build.py`。`build.py` 只用标准库，会读地铁专题的深圳线路和车站做对比，输出 `research/bus/data/<city>.json`；官方线路总数写在脚本的 `OFFICIAL` 里，换年份要手动改并附出处。PBF 和中间 JSON 都不放进仓库。
+`--snapshot` 写快照日期（同目录 `*.state.txt` 里的 timestamp）。新增城市：在 `build.py` 的 `OFFICIAL`、`CITY`、`GROUPS` 里加一项（编号分组只按写法分），复制一份城市页改 `data-city` 和几处城市名，再在 `hub.js` 的 `CITIES` 里登记。专题封面 `research/bus/cover.jpg` 由 `tools/figures/bus-cover.html` 截图生成（要从站点根目录起本地服务器）。`pbf_extract.py` 输出的是 Overpass 格式，以后 Overpass 能用了也可以直接喂给 `build.py`。`build.py` 只用标准库，输出 `research/bus/data/<city>.json`；官方线路总数写在脚本的 `OFFICIAL` 里，换年份要手动改并附出处。PBF 和中间 JSON 都不放进仓库。
 
 ## 页面约定
 

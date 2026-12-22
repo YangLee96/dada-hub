@@ -1,19 +1,17 @@
 #!/usr/bin/env python3
-"""公交专题：把 Overpass 格式的公交线路 JSON（pbf_extract.py 的输出）整理成网页数据，并和同城地铁对比。
+"""公交专题：把 Overpass 格式的公交线路 JSON（pbf_extract.py 的输出）整理成网页数据。
 
   python3 tools/bus/build.py /tmp/sz-bus-osm.json --city sz --snapshot 2026-12-09
 
 输出 research/bus/data/<city>.json。只用标准库。
 
-口径（和地铁专题的站间距一致）：
+口径：
 - 站间距 = 相邻两站坐标的直线距离；同一对站（不分方向）只算一次。
-- 线路长度 = 沿途各站直线距离累加，地铁也这样算，两边可比；实际行驶距离更长。
+- 线路长度 = 沿途各站直线距离累加；实际行驶距离更长。
 - 绕行系数 = 线路长度 ÷ 起终点直线距离，只算起终点相距 2 km 以上的线路（环线不算）。
-- 和地铁并行 = 线路走向上每 100 米取一个点，离地铁线 300 米以内的点占多少。
-- 地铁站旁的公交 = 地铁站 300 米以内有站的公交线路数（按线路编号去重）。
+- 线路最多的站 = 同名、相距 400 米以内的站台算同一个站，数经过它的线路（按编号去重）。
 """
 import argparse
-import glob
 import json
 import math
 import os
@@ -94,7 +92,7 @@ def pct(a, q):
 
 def clean(nm):
     """去掉中文站名后面跟的英文（「布心总站 Buxin Bus Terminus」→「布心总站」）"""
-    return re.sub(r"(?<=[\u4e00-\u9fff）)])\s+[A-Za-z][A-Za-z0-9 .,&'()/-]*$", '', (nm or '').strip())
+    return re.sub(r"(?<=[\u4e00-\u9fff）)\u2460-\u2473])\s+[A-Za-z][A-Za-z0-9 .,&'()/-]*$", '', (nm or '').strip())
 
 
 # 按编号的写法分组上色（只看写法，不代表官方线路类别）：(组名, 说明, 颜色, 匹配规则)
@@ -170,38 +168,6 @@ def main():
         ref = ds[0]['tags'].get('ref') or (masters[k[1]]['tags'].get('ref') if k[0] == 'm' else '')
         by_ref[ref or k].extend(ds)
 
-    # ---------- 地铁 ----------
-    geo = [json.load(open(f, encoding='utf-8')) for f in sorted(glob.glob(os.path.join(ROOT, f'research/subway/geo/cn-{a.city}-*.json')))]
-    ST = json.load(open(os.path.join(ROOT, f'research/subway/data/stations/{a.city}.json'), encoding='utf-8'))
-    SP = next(c for c in json.load(open(os.path.join(ROOT, 'research/subway/data/spacing.json'), encoding='utf-8'))['cities'] if c['name'] == CITY[a.city])
-    mpts = defaultdict(list)  # 地铁线加密到每 50 米一个点，按 0.005° 网格索引
-    for g in geo:
-        for pl in g['lines']:
-            for i in range(len(pl) - 1):
-                p, q = pl[i], pl[i + 1]; k = max(1, int(hav(p, q) // 50))
-                for j in range(k):
-                    x = (p[0] + (q[0] - p[0]) * j / k, p[1] + (q[1] - p[1]) * j / k)
-                    mpts[(int(x[0] / .005), int(x[1] / .005))].append(x)
-
-    def near_metro(p, r=300):
-        ci, cj = int(p[0] / .005), int(p[1] / .005)
-        for di in (-1, 0, 1):
-            for dj in (-1, 0, 1):
-                for x in mpts.get((ci + di, cj + dj), ()):
-                    if abs(x[0] - p[0]) < .003 and abs(x[1] - p[1]) < .0033 and hav(p, x) <= r:
-                        return True
-        return False
-
-    def metro_line(g):
-        S = {s['n']: s['ll'] for s in g['stations']}
-        best = max(g['seq'], key=len)
-        pts = [S[n] for n in best if n in S]
-        L = sum(hav(pts[i], pts[i + 1]) for i in range(len(pts) - 1))
-        loop = best[0] == best[-1]
-        return {'key': g['key'], 'label': g['label'], 'colour': g['colour'], 'n': len(set(best)), 'len': L,
-                'straight': 0 if loop else hav(pts[0], pts[-1])}
-    metro = [metro_line(g) for g in geo]
-
     # ---------- 整理每条公交线 ----------
     out_lines, spacing, pair_seen = [], [], set()
     for ref, ds in by_ref.items():
@@ -220,16 +186,6 @@ def main():
         st = main_d['stops']
         L = sum(hav(st[i][1:], st[i + 1][1:]) for i in range(len(st) - 1))
         straight = hav(st[0][1:], st[-1][1:])
-        # 并行地铁：沿走向每 100 米取点
-        smp, acc = [], 0.0
-        for s in main_d['segs']:
-            for i in range(len(s) - 1):
-                d = hav(s[i], s[i + 1])
-                while acc <= d:
-                    f = acc / d if d else 0
-                    smp.append((s[i][0] + (s[i + 1][0] - s[i][0]) * f, s[i][1] + (s[i + 1][1] - s[i][1]) * f)); acc += 100
-                acc -= d
-        par = sum(near_metro(p) for p in smp) / len(smp) if smp else None
         g = [[[round(p[0], 5), round(p[1], 5)] for p in simplify(s, 18)] for s in main_d['segs']]
         if not g:
             g = [[[round(x[1], 5), round(x[2], 5)] for x in st]]
@@ -242,22 +198,28 @@ def main():
             # 走向是否完整：OSM 里成员道路连得上（最多断成两段）、长度不比站点连线短
             'gok': len(main_d['segs']) <= 2 and main_d['glen'] >= 0.9 * L,
             'n': len(st), 'len': round(L), 'straight': round(straight), 'glen': round(main_d['glen']),
-            'par': None if par is None else round(par, 3),
             'osm': [d['rid'] for d in ds],
             's': [[clean(x[0]), round(x[1], 5), round(x[2], 5)] for x in st], 'g': g,
         })
     gord = [g[0] for g in GROUPS[a.city]]
     out_lines.sort(key=lambda l: (gord.index(l['grp']), re.sub(r'\D', '', l['ref']).zfill(5) if l['ref'] else 'zzzzz', l['ref']))
 
-    # ---------- 地铁站旁的公交 ----------
-    stn = [(k, s) for k, s in ST['st'].items()]
-    near_st = []
-    for k, s in stn:
-        refs = {l['ref'] or l['name'] for l in out_lines if any(hav(s['ll'], (x[1], x[2])) <= 300 for x in l['s'])}
-        near_st.append({'id': k, 'n': s['n'], 'lines': len(refs), 'l': s['l']})
-    near_st.sort(key=lambda x: -x['lines'])
+    # ---------- 线路最多的站：同名且 400 米内的站台并成一个站 ----------
     bus_stop_pts = {(x[0], x[1], x[2]) for l in out_lines for x in l['s']}
-    near_cnt = sum(any(hav(s['ll'], (p[1], p[2])) <= 300 for _, s in stn) for p in bus_stop_pts)
+    hubs = defaultdict(list)  # 站名 → [[lat, lon, {线路}]]
+    for l in out_lines:
+        for nm, la, lo in l['s']:
+            if not nm:
+                continue
+            for c in hubs[nm]:
+                if hav((c[0], c[1]), (la, lo)) <= 400:
+                    c[2].add(l['ref'] or l['name']); break
+            else:
+                hubs[nm].append([la, lo, {l['ref'] or l['name']}])
+    busy = sorted(([nm, c[0], c[1], len(c[2])] for nm, cs in hubs.items() for c in cs), key=lambda x: -x[3])[:15]
+    lat = sorted(p[1] for p in bus_stop_pts); lon = sorted(p[2] for p in bus_stop_pts)
+    q = lambda v, f: v[int((len(v) - 1) * f)]
+    view = [[q(lat, .01), q(lon, .01)], [q(lat, .99), q(lon, .99)]]
 
     def summ(v):
         return {'p10': round(pct(v, .1)), 'p50': round(pct(v, .5)), 'p90': round(pct(v, .9)), 'mean': round(sum(v) / len(v)), 'n': len(v)}
@@ -267,36 +229,26 @@ def main():
     full = [l for l in out_lines if l['gok'] and l['n'] >= 5 and l['len'] / (l['n'] - 1) <= 1500]
     sp_full = [hav(l['s'][i][1:], l['s'][i + 1][1:]) for l in full for i in range(len(l['s']) - 1)]
     bus_det = [l['len'] / l['straight'] for l in out_lines if l['straight'] >= 2000]
-    met_det = [m['len'] / m['straight'] for m in metro if m['straight'] >= 2000]
-    par = [l['par'] for l in out_lines if l['par'] is not None]
     hist = lambda v, w=100, mx=3000: [sum(1 for x in v if i * w <= x < (i + 1) * w) for i in range(mx // w)] + [sum(1 for x in v if x >= mx)]
     res = {
         'city': CITY[a.city], 'code': a.city, 'snapshot': a.snapshot,
         'source': '© OpenStreetMap contributors (ODbL)', 'official': OFFICIAL.get(a.city),
         'groups': [{'k': k, 'label': lb, 'colour': c} for k, lb, c, _ in GROUPS[a.city]],
-        'osm': {'lines': len(out_lines), 'dirs': sum(l['dirs'] for l in out_lines), 'stops': len(bus_stop_pts)},
+        'osm': {'lines': len(out_lines), 'dirs': sum(l['dirs'] for l in out_lines), 'stops': len(bus_stop_pts), 'gok': sum(l['gok'] for l in out_lines)},
+        'view': [[round(x, 4) for x in p] for p in view],
         'bus': {'spacing': summ(spacing), 'len': summ(bus_len), 'detour': round(pct(bus_det, .5), 2), 'stops': summ([l['n'] for l in out_lines]),
                 'hist': hist(spacing), 'lenhist': hist(bus_len, 2000, 60000),
-                'par': {'p50': round(pct(par, .5), 3), 'hi': sum(p >= .5 for p in par), 'lo': sum(p < .1 for p in par), 'n': len(par)},
-                'nearStop': near_cnt, 'full': {'lines': len(full), 'p50': round(pct(sp_full, .5))}},
-        'metro': {'lines': len(metro), 'stations': len(ST['st']), 'spacing': summ(SP['d']), 'len': summ([m['len'] for m in metro]),
-                  'detour': round(pct(met_det, .5), 2), 'stops': summ([m['n'] for m in metro]), 'hist': hist(SP['d']), 'lenhist': hist([m['len'] for m in metro], 2000, 60000),
-                  'lines_list': [{k: (round(v) if isinstance(v, float) else v) for k, v in m.items()} for m in metro]},
-        'metroGeo': [{'key': g['key'], 'label': g['label'], 'colour': g['colour'],
-                      'g': [[[round(x[0], 5), round(x[1], 5)] for x in simplify(pl, 15)] for pl in g['lines']]} for g in geo],
-        'metroStations': [[s['n'], round(s['ll'][0], 5), round(s['ll'][1], 5), len(s['l'])] for s in ST['st'].values()],
-        'parHist': [sum(1 for x in par if i / 10 <= x < (i + 1) / 10 or (i == 9 and x == 1)) for i in range(10)],
-        'nearStations': near_st[:15], 'stationsNoBus': sum(1 for x in near_st if x['lines'] == 0),
+                'dethist': [sum(1 for x in bus_det if 1 + i * .1 <= x < 1.1 + i * .1) for i in range(20)] + [sum(1 for x in bus_det if x >= 3)],
+                'full': {'lines': len(full), 'p50': round(pct(sp_full, .5))}},
+        'busy': [[nm, round(la, 5), round(lo, 5), k] for nm, la, lo, k in busy],
         'lines': out_lines,
     }
     os.makedirs(os.path.join(ROOT, 'research/bus/data'), exist_ok=True)
     p = os.path.join(ROOT, f'research/bus/data/{a.city}.json')
     json.dump(res, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print(f'{p}: {len(out_lines)} 条线，{len(bus_stop_pts)} 个站点，{os.path.getsize(p) / 1e6:.2f} MB')
-    print('bus', res['bus']['spacing'], res['bus']['len'], 'detour', res['bus']['detour'], 'par', res['bus']['par'])
-    print('metro', res['metro']['spacing'], res['metro']['len'], 'detour', res['metro']['detour'])
-    print('near stations', [(x['n'], x['lines']) for x in near_st[:8]], 'no bus', res['stationsNoBus'], 'bus stops near metro', near_cnt)
-
+    print('bus', res['bus']['spacing'], res['bus']['len'], 'detour', res['bus']['detour'])
+    print('busy', res['busy'][:6])
 
 if __name__ == '__main__':
     main()

@@ -15,7 +15,6 @@
 .bus-chips button.on { background: rgba(255, 255, 255, .1); color: var(--text); border-color: transparent; }
 .bus-chips button b { font-weight: 600; color: var(--mute); }
 .bus-lay { display: flex; gap: 14px; font-size: 14px; color: var(--sub); }
-.bus-lay label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
 .bus-info { overflow: auto; padding: 16px 18px 18px; flex: 1; min-height: 0; }
 .bus-info .hint { color: var(--mute); font-size: 14.5px; line-height: 1.6; margin: 0; }
 .bus-info h3 { margin: 0; font-size: 26px; letter-spacing: -.02em; display: flex; align-items: center; gap: 10px; }
@@ -29,7 +28,6 @@
 .bus-stops { list-style: none; margin: 0; padding: 0; counter-reset: s; font-size: 14.5px; }
 .bus-stops li { counter-increment: s; display: flex; gap: 8px; align-items: baseline; padding: 4px 0; border-top: 1px solid var(--hair); }
 .bus-stops li::before { content: counter(s); color: var(--mute); font-size: 12px; min-width: 20px; text-align: right; font-variant-numeric: tabular-nums; }
-.bus-stops .mx { font-size: 12px; padding: 0 7px; border-radius: 999px; background: rgba(100, 210, 255, .14); color: var(--cyan); white-space: nowrap; }
 .bus-info .links { display: flex; gap: 14px; margin-top: 12px; font-size: 14px; }
 .bus-info .links a, .bus-info .links button { color: var(--link); background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
 .bus-legend { padding: 10px 18px 14px; border-top: 1px solid var(--hair); font-size: 12.5px; color: var(--mute); line-height: 1.5; }
@@ -40,21 +38,7 @@
   .bus-info { max-height: 56vh; }
 }
 
-/* 对标地铁 */
-.duel { display: grid; gap: 0; }
-.duel-row { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 18px; padding: 16px 22px; border-top: 1px solid var(--hair); align-items: center; }
-.duel-row:first-child { border-top: 0; }
-.duel-row > b { font-size: 16px; }
-.duel-row > b small { display: block; color: var(--mute); font-weight: 400; font-size: 12.5px; margin-top: 2px; }
-.duel-bars { display: grid; gap: 6px; }
-.duel-bar { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; align-items: center; font-size: 13px; color: var(--sub); }
-.duel-bar > div { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.duel-bar s { display: block; height: 12px; border-radius: 6px; background: var(--c); text-decoration: none; min-width: 3px; }
-.duel-bar em { font-style: normal; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.duel-bar.bus { --c: var(--green); }
-.duel-bar.met { --c: var(--cyan); }
-@media (max-width: 640px) { .duel-row { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px 16px; } }
-
+/* 分布图和榜单 */
 .bus-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
 .bus-chart { padding: 18px 20px 14px; }
 .bus-chart h3 { margin: 0 0 2px; font-size: 17px; }
@@ -109,3 +93,11 @@
 .bus-cmp tbody th { text-align: left; color: var(--sub); font-weight: 500; }
 .bus-cmp .bus-c { color: var(--green); font-weight: 600; }
 .bus-cmp .met-c { color: var(--cyan); }
+.bus-charts3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .bus-charts3 { grid-template-columns: minmax(0, 1fr); } }
+.bus-cmp td, .bus-cmp th { font-size: 14.5px; }
+.bus-cmp thead a { color: var(--text); }
+.bus-cmp td { color: var(--text); }
+.bus-rank li button { font: inherit; font-weight: 600; color: var(--text); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bus-rank li button:hover { color: var(--link); }
+.bus-rank li s { background: var(--green); }

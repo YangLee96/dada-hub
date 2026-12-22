@@ -4,6 +4,7 @@
 //   href    相对站点根目录的路径，或完整外链（https://...）
 //   status  live（已上线）| wip（进行中）| planned（规划中）
 //   date    最近更新日期，首页「最近更新」按它排序
+//   group   可选：同组的条目在列表里挨在一起（地铁和公交都是 transit）
 // ============================================================
 window.DADA = {
   CATS: {
@@ -29,7 +30,7 @@ window.DADA = {
       href: 'https://game.dada.you/'
     },
     {
-      id: 'subway', cat: 'research', status: 'live', date: '2026-12-10',
+      id: 'subway', cat: 'research', status: 'live', date: '2026-12-10', group: 'transit',
       title: '地铁', sub: '形态分析 · 车站知识库 · 站间距',
       desc: '一个专题看懂地铁：15 种线路形态（环线、分叉、套索线、快慢车、超短区间……），配中国、日本、美国、英国的真实线路与地图；外加北上广深、15 座新一线城市和东京、纽约、伦敦共 22 城的全部车站和站间距。',
       tags: ['地铁', '线路形态', '车站', '站间距', 'OpenStreetMap', 'Wikidata', '中国', '日本', '美国', '英国'],
@@ -37,10 +38,11 @@ window.DADA = {
       href: 'research/subway/'
     },
     {
-      id: 'bus', cat: 'research', status: 'wip', date: '2026-12-22',
-      title: '公交', sub: '北京 · 深圳公交线路图 · 和地铁对比',
-      desc: '把北京、深圳的公交线路和地铁画在同一张图上：公交站距、线路长度、绕路程度，哪些线贴着地铁走，哪些去地铁到不了的地方。线路数据来自 OpenStreetMap。',
-      tags: ['公交', '北京', '深圳', '地铁', '站间距', 'OpenStreetMap', '中国'],
+      id: 'bus', cat: 'research', status: 'wip', date: '2026-12-22', group: 'transit',
+      title: '公交', sub: '北京 · 深圳公交线路图',
+      desc: '北京、深圳的公交线路画在一张图上，点一条线看它的站：站隔多远、线有多长、绕不绕，哪条线最长、哪个站线路最多。线路数据来自 OpenStreetMap。',
+      tags: ['公交', '北京', '深圳', '站间距', 'OpenStreetMap', '中国'],
+      cover: 'research/bus/cover.jpg',
       href: 'research/bus/'
     },
     {

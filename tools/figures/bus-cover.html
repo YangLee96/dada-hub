@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>公交专题封面</title>
+<!-- 公交专题封面：右边是北京公交线网（research/bus/data/bj.json，OSM），左边标题。
+     要从站点根目录起本地服务器打开（读数据用 fetch）：
+     python3 -m http.server 8765，再截 http://127.0.0.1:8765/tools/figures/bus-cover.html 1920×1080，转 JPG。 -->
+<style>
+  html, body { margin: 0; background: #000; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg id="c" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"
+     font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Noto Sans SC',system-ui,sans-serif"></svg>
+<script src="bus-cover.js"></script>
+</body>
+</html>

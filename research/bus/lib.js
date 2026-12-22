@@ -10,26 +10,32 @@ window.BUS = (function () {
     const h = Math.sin((la2 - la1) / 2) ** 2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dl / 2) ** 2;
     return 2 * 6371008.8 * Math.asin(Math.min(1, Math.sqrt(h)));
   };
-  // 两组分布并排的柱状图：a、b 是每档的个数，换成占比画
-  function bars2(a, b, o) {
+  // 分布柱状图：series = [{ v: 每档个数, colour, label }]，换成占比画；多组时同一档并排
+  function bars(series, o) {
     const W = 560, H = 210, L = 34, B = 26, T = 8, R = 6;
-    const sa = a.reduce((x, y) => x + y, 0) || 1, sb = b.reduce((x, y) => x + y, 0) || 1;
-    const pa = a.map(v => v / sa), pb = b.map(v => v / sb);
-    const mx = Math.max(...pa, ...pb) * 1.08 || 1;
-    const n = a.length, bw = (W - L - R) / n;
+    const ps = series.map(x => { const t = x.v.reduce((a, b) => a + b, 0) || 1; return x.v.map(v => v / t); });
+    const mx = Math.max(...ps.flat()) * 1.08 || 1;
+    const n = series[0].v.length, bw = (W - L - R) / n, k = series.length, w = (bw - 1) / k;
     const y = v => T + (H - T - B) * (1 - v / mx);
     let s = '';
-    for (let k = 0; k <= 4; k++) {
-      const v = (mx / 4) * k; const yy = y(v).toFixed(1);
+    for (let g = 0; g <= 4; g++) {
+      const v = (mx / 4) * g, yy = y(v).toFixed(1);
       s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="rgba(255,255,255,.06)"/><text class="ax" x="${L - 6}" y="${(+yy + 4).toFixed(1)}" text-anchor="end">${Math.round(v * 100)}%</text>`;
     }
     for (let i = 0; i < n; i++) {
       const x = L + i * bw;
-      s += `<rect x="${(x + 1).toFixed(1)}" y="${y(pa[i]).toFixed(1)}" width="${(bw / 2 - 1).toFixed(1)}" height="${(H - B - y(pa[i])).toFixed(1)}" rx="1.5" fill="#30d158"><title>${esc(o.tip(i))} · 公交 ${(pa[i] * 100).toFixed(1)}%</title></rect>`;
-      s += `<rect x="${(x + bw / 2).toFixed(1)}" y="${y(pb[i]).toFixed(1)}" width="${(bw / 2 - 1).toFixed(1)}" height="${(H - B - y(pb[i])).toFixed(1)}" rx="1.5" fill="#64d2ff"><title>${esc(o.tip(i))} · 地铁 ${(pb[i] * 100).toFixed(1)}%</title></rect>`;
+      series.forEach((sr, j) => {
+        const v = ps[j][i];
+        s += `<rect x="${(x + 1 + j * w).toFixed(1)}" y="${y(v).toFixed(1)}" width="${Math.max(1, w - (k > 1 ? 1 : 0)).toFixed(1)}" height="${(H - B - y(v)).toFixed(1)}" rx="1.5" fill="${sr.colour}"><title>${esc(o.tip(i))}${sr.label ? ` · ${esc(sr.label)}` : ''} ${(v * 100).toFixed(1)}%（${sr.v[i]}）</title></rect>`;
+      });
       if (o.tick(i)) s += `<text class="ax" x="${x.toFixed(1)}" y="${H - 8}" text-anchor="middle">${esc(o.tick(i))}</text>`;
     }
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria)}">${s}</svg>`;
   }
-  return { esc, num, km, lineName, hav, bars2 };
+  const TICK = {
+    spacing: { tip: i => (i === 30 ? '3 km 以上' : `${i * 100}–${(i + 1) * 100} m`), tick: i => (i % 5 === 0 ? (i ? `${i / 10} km` : '0') : '') },
+    len: { tip: i => (i === 30 ? '60 km 以上' : `${i * 2}–${i * 2 + 2} km`), tick: i => (i % 5 === 0 ? `${i * 2} km` : '') },
+    det: { tip: i => (i === 20 ? '3.0 以上' : `${(1 + i / 10).toFixed(1)}–${(1.1 + i / 10).toFixed(1)}`), tick: i => (i % 5 === 0 ? (1 + i / 10).toFixed(1) : '') }
+  };
+  return { esc, num, km, lineName, hav, bars, TICK };
 })();

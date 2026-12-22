@@ -1,14 +1,14 @@
 // ===== 公交 · 城市线路图：<body data-city> 指定城市，数据来自 data/<city>.json（tools/bus/build.py 生成） =====
 (async function () {
-  const { esc, num, km, lineName, hav, bars2 } = BUS;
+  const { esc, num, km, lineName, bars, TICK } = BUS;
   const CODE = document.body.dataset.city;
   const $ = id => document.getElementById(id);
   let D;
-  try { D = await fetch(`data/${CODE}.json?v=2`).then(r => r.json()); } catch (e) {
+  try { D = await fetch(`data/${CODE}.json?v=3`).then(r => r.json()); } catch (e) {
     $('mapview').innerHTML = '<div class="maploading">数据没加载出来，刷新一下再试。</div>';
     return;
   }
-  const B = D.bus, M = D.metro, O = D.official, LS = D.lines;
+  const B = D.bus, O = D.official, LS = D.lines;
   const GRP = Object.fromEntries(D.groups.map(g => [g.k, g]));
   const pctf = v => `${Math.round(v * 100)}%`;
 
@@ -16,8 +16,8 @@
   $('kpi').innerHTML = [
     [num(D.osm.lines), `条线路在 OSM 里（官方 ${num(O.lines)} 条）`],
     [num(D.osm.stops), '个站点（同名站两侧各算一个）'],
-    [`${B.spacing.p50} m`, `中位站距（地铁 ${num(M.spacing.p50)} m）`],
-    [`${B.par.hi}`, '条线一半以上路段贴着地铁']
+    [`${B.spacing.p50} m`, '中位站距'],
+    [km(B.len.p50), '一条线的中位长度']
   ].map(([a, b]) => `<div class="stat"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
   $('cover').innerHTML = `<span class="tag-s">样本</span><span>OpenStreetMap 收录了${esc(D.city)} ${num(O.lines)} 条公交线里的 ${num(D.osm.lines)} 条（约 ${pctf(D.osm.lines / O.lines)}），下面的数字都只代表这 ${num(D.osm.lines)} 条。官方总数出自<a class="inline" href="${esc(O.url)}" target="_blank" rel="noopener noreferrer">${esc(O.label)} ↗</a>（${esc(O.asof)}）。</span>`;
 
@@ -29,7 +29,7 @@
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
   }).addTo(map);
   const rd = L.canvas({ tolerance: 6 });
-  const busLayer = L.layerGroup().addTo(map), metroLayer = L.layerGroup().addTo(map), selLayer = L.layerGroup().addTo(map);
+  const busLayer = L.layerGroup().addTo(map), selLayer = L.layerGroup().addTo(map);
   const PL = new Map();
   LS.forEach(l => {
     const col = GRP[l.grp].colour;
@@ -38,14 +38,8 @@
     p.bindTooltip(esc(lineName(l)), { sticky: true, className: 'st-label', direction: 'top', opacity: 1 });
     PL.set(l.id, p);
   });
-  D.metroGeo.forEach(m => m.g.forEach(g => {
-    L.polyline(g, { renderer: rd, color: '#000', weight: 7, opacity: .55, interactive: false }).addTo(metroLayer);
-    L.polyline(g, { renderer: rd, color: m.colour, weight: 3.6, opacity: 1, interactive: false }).addTo(metroLayer);
-  }));
-  D.metroStations.forEach(([n, la, lo, k]) => L.circleMarker([la, lo], { renderer: rd, radius: k > 1 ? 3.6 : 2.4, color: '#000', weight: 1, fillColor: '#fff', fillOpacity: 1 })
-    .bindTooltip(`${esc(n)}（地铁）`, { className: 'st-label', direction: 'top', opacity: 1 }).addTo(metroLayer));
-  // 初始视野按地铁线网框（跨市线会一直伸到中山）
-  map.fitBounds(L.latLngBounds(D.metroGeo.flatMap(m => m.g.flat())), { padding: [8, 8] });
+  // 初始视野：去掉最远 1% 的站（跨市线会一直伸到邻市）
+  map.fitBounds(D.view, { padding: [8, 8] });
 
   // 筛选：编号前缀 + 搜索
   const cnt = {}; LS.forEach(l => { cnt[l.grp] = (cnt[l.grp] || 0) + 1; });
@@ -76,16 +70,8 @@
     const hit = LS.find(l => l.ref.toLowerCase() === s) || LS.find(match);
     if (hit) select(hit.id, true);
   });
-  $('lyBus').addEventListener('change', e => (e.target.checked ? busLayer.addTo(map) : busLayer.remove()));
-  $('lyMetro').addEventListener('change', e => (e.target.checked ? metroLayer.addTo(map) : metroLayer.remove()));
 
   // 选中一条线
-  const MS = D.metroStations;
-  const nearMetro = p => {
-    let best = null, bd = 301;
-    for (const s of MS) { if (Math.abs(s[1] - p[0]) > .004 || Math.abs(s[2] - p[1]) > .004) continue; const d = hav(p, [s[1], s[2]]); if (d < bd) { bd = d; best = s[0]; } }
-    return best;
-  };
   const info = $('info');
   const hint = info.innerHTML;
   function select(id, fly) {
@@ -109,11 +95,10 @@
         <div><dt>站数</dt><dd>${l.n}</dd></div>
         <div><dt>长度（站点连线）</dt><dd>${km(l.len)}</dd></div>
         <div><dt>平均站距</dt><dd>${avg ? km(avg) : '—'}</dd></div>
-        <div><dt>贴着地铁的路段</dt><dd>${l.par == null ? '—' : pctf(l.par)}</dd></div>
         ${l.straight >= 2000 ? `<div><dt>绕行系数</dt><dd>${(l.len / l.straight).toFixed(2)}</dd></div>` : ''}
         ${l.op ? `<div><dt>运营</dt><dd>${esc(l.op.replace('股份有限公司', ''))}</dd></div>` : ''}
       </dl>
-      <ol class="bus-stops">${l.s.map(x => { const m = nearMetro([x[1], x[2]]); return `<li><span>${esc(x[0] || '（无名站）')}</span>${m ? `<span class="mx">地铁 ${esc(m)}</span>` : ''}</li>`; }).join('')}</ol>
+      <ol class="bus-stops">${l.s.map(x => `<li><span>${esc(x[0] || '（无名站）')}</span></li>`).join('')}</ol>
       <div class="links"><a href="https://www.openstreetmap.org/relation/${l.id}" target="_blank" rel="noopener noreferrer">在 OSM 查看 ↗</a><button type="button" id="unsel">取消选中</button></div>`;
     $('unsel').addEventListener('click', () => select(null));
     info.scrollTop = 0;
@@ -123,47 +108,36 @@
   if (want) { const l = LS.find(x => x.ref === want || String(x.id) === want); if (l) select(l.id, true); }
   draw();
 
-  // ---------- 对标地铁 ----------
-  const rows = [
-    ['线路数', '公交按官方总数，地铁按本站收录', O.lines, M.lines, v => `${num(v)} 条`],
-    ['中位站距', '越小站越密', B.spacing.p50, M.spacing.p50, v => `${num(v)} m`],
-    ['线路长度', '中位数，按站点连线', B.len.p50, M.len.p50, v => km(v)],
-    ['每条线的站数', '中位数', B.stops.p50, M.stops.p50, v => `${v} 站`],
-    ['绕行系数', '线路长度 ÷ 起终点直线距离', B.detour, M.detour, v => v.toFixed(2)]
-  ];
-  $('duel').innerHTML = rows.map(([t, s, b, m, f]) => {
-    const mx = Math.max(b, m);
-    return `<div class="duel-row"><b>${esc(t)}<small>${esc(s)}</small></b><div class="duel-bars">
-      <div class="duel-bar bus"><span>公交</span><div><s style="width:${(b / mx * 100).toFixed(1)}%"></s><em>${esc(f(b))}</em></div></div>
-      <div class="duel-bar met"><span>地铁</span><div><s style="width:${(m / mx * 100).toFixed(1)}%"></s><em>${esc(f(m))}</em></div></div>
-    </div></div>`;
-  }).join('');
-  $('chSpacing').innerHTML = bars2(B.hist, M.hist, {
-    aria: '公交和地铁的站间距分布', tip: i => (i === 30 ? '3 km 以上' : `${i * 100}–${(i + 1) * 100} m`), tick: i => (i % 5 === 0 ? (i ? `${i / 10} km` : '0') : '')
-  });
-  $('chLen').innerHTML = bars2(B.lenhist, M.lenhist, {
-    aria: '公交和地铁的线路长度分布', tip: i => (i === 30 ? '60 km 以上' : `${i * 2}–${i * 2 + 2} km`), tick: i => (i % 5 === 0 ? `${i * 2} km` : '')
-  });
+  // ---------- 分布 ----------
+  const G = '#30d158';
+  $('chSpacing').innerHTML = bars([{ v: B.hist, colour: G }], { aria: '站间距分布', ...TICK.spacing });
+  $('chLen').innerHTML = bars([{ v: B.lenhist, colour: G }], { aria: '线路长度分布', ...TICK.len });
+  $('chDet').innerHTML = bars([{ v: B.dethist, colour: G }], { aria: '绕行系数分布', ...TICK.det });
 
-  // ---------- 和地铁的关系 ----------
-  const PH = D.parHist, pmx = Math.max(...PH);
-  $('parHist').innerHTML = `<svg viewBox="0 0 560 200" role="img" aria-label="每条公交线贴着地铁的路段占比">${PH.map((v, i) => {
-    const h = v / pmx * 150, x = 34 + i * 52;
-    return `<rect x="${x}" y="${170 - h}" width="44" height="${h}" rx="3" fill="${i >= 5 ? '#64d2ff' : '#30d158'}"><title>${i * 10}–${i * 10 + 10}%：${v} 条</title></rect><text class="ax" x="${x + 22}" y="${164 - h}" text-anchor="middle">${v}</text><text class="ax" x="${x + 22}" y="190" text-anchor="middle">${i * 10}%</text>`;
-  }).join('')}</svg>`;
-  const lone = LS.filter(l => l.par != null && l.par < .1).sort((a, b) => b.len - a.len).slice(0, 10);
-  $('lone').innerHTML = lone.map(l => `<li><button type="button" data-id="${l.id}">${esc(lineName(l))}</button><span>${esc(l.from)} → ${esc(l.to)}</span><em>${km(l.len)}</em></li>`).join('');
-  const NS = D.nearStations.slice(0, 10), nmx = NS[0]?.lines || 1;
-  $('nearSt').innerHTML = NS.map(s => `<li><a href="../subway/station.html?id=${encodeURIComponent(s.id)}">${esc(s.n)}</a><s style="width:${(s.lines / nmx * 100).toFixed(0)}%"></s><span>${s.lines} 条</span></li>`).join('');
+  // ---------- 几张榜 ----------
+  const li = (l, v) => `<li><button type="button" data-id="${l.id}">${esc(lineName(l))}</button><span>${esc(l.from)} → ${esc(l.to)}</span><em>${v}</em></li>`;
+  const avgSp = l => l.len / (l.n - 1);
+  $('topLong').innerHTML = LS.filter(l => l.gok).sort((a, b) => b.len - a.len).slice(0, 8).map(l => li(l, km(l.len))).join('');
+  $('topWind').innerHTML = LS.filter(l => l.gok && l.straight >= 3000).sort((a, b) => b.len / b.straight - a.len / a.straight).slice(0, 8).map(l => li(l, (l.len / l.straight).toFixed(2))).join('');
+  $('topDense').innerHTML = LS.filter(l => l.gok && l.n >= 10).sort((a, b) => avgSp(a) - avgSp(b)).slice(0, 8).map(l => li(l, `${Math.round(avgSp(l))} m`)).join('');
+  const BZ = D.busy.slice(0, 10), bmx = BZ[0]?.[3] || 1;
+  $('busy').innerHTML = BZ.map(([n, la, lo, k]) => `<li><button type="button" data-n="${esc(n)}" data-ll="${la},${lo}">${esc(n)}</button><s style="width:${(k / bmx * 100).toFixed(0)}%"></s><span>${k} 条</span></li>`).join('');
+  $('busy').addEventListener('click', e => {
+    const b = e.target.closest('button[data-n]'); if (!b) return;
+    select(null); q.value = b.dataset.n; draw();
+    map.setView(b.dataset.ll.split(',').map(Number), 15);
+    $('map').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  });
   document.querySelectorAll('[data-k]').forEach(e => {
     const k = e.dataset.k;
-    e.textContent = { hi: B.par.hi, lo: B.par.lo, n: B.par.n, p50: pctf(B.par.p50), nearStop: num(B.nearStop), stops: num(D.osm.stops), fullLines: num(B.full.lines), fullP50: num(B.full.p50), allP50: num(B.spacing.p50) }[k] ?? e.textContent;
+    e.textContent = { fullLines: num(B.full.lines), fullP50: num(B.full.p50), allP50: num(B.spacing.p50), gok: num(D.osm.gok), lines: num(D.osm.lines),
+      sp50: num(B.spacing.p50), sp10: num(B.spacing.p10), sp90: num(B.spacing.p90), len50: km(B.len.p50), len90: km(B.len.p90), det: B.detour.toFixed(2) }[k] ?? e.textContent;
   });
 
   // ---------- 全部线路 ----------
-  $('alltable').innerHTML = `<thead><tr><th>线路</th><th>起终点</th><th>站数</th><th>长度</th><th>平均站距</th><th>贴着地铁</th><th>走向</th></tr></thead><tbody>${LS.map(l => `<tr data-id="${l.id}"><td><i class="ln-sw" style="background:${GRP[l.grp].colour}"></i><b>${esc(lineName(l))}</b></td><td class="e">${esc(l.from)} → ${esc(l.to)}</td><td>${l.n}</td><td>${km(l.len)}</td><td>${l.n > 1 ? km(l.len / (l.n - 1)) : '—'}</td><td>${l.par == null ? '—' : pctf(l.par)}</td><td>${l.gok ? '完整' : '<span class="mute">不全</span>'}</td></tr>`).join('')}</tbody>`;
+  $('alltable').innerHTML = `<thead><tr><th>线路</th><th>起终点</th><th>站数</th><th>长度</th><th>平均站距</th><th>绕行系数</th><th>走向</th></tr></thead><tbody>${LS.map(l => `<tr data-id="${l.id}"><td><i class="ln-sw" style="background:${GRP[l.grp].colour}"></i><b>${esc(lineName(l))}</b></td><td class="e">${esc(l.from)} → ${esc(l.to)}</td><td>${l.n}</td><td>${km(l.len)}</td><td>${l.n > 1 ? km(l.len / (l.n - 1)) : '—'}</td><td>${l.straight >= 2000 ? (l.len / l.straight).toFixed(2) : '—'}</td><td>${l.gok ? '完整' : '<span class="mute">不全</span>'}</td></tr>`).join('')}</tbody>`;
   const jump = id => { select(+id, true); $('map').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
   $('alltable').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) jump(tr.dataset.id); });
-  $('lone').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) jump(b.dataset.id); });
+  document.querySelectorAll('.bus-lone').forEach(u => u.addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) jump(b.dataset.id); }));
   $('snap').textContent = D.snapshot;
 })();

@@ -51,7 +51,7 @@
   // 每个字一块牌；按词分组，换行只发生在词与词之间
   const flaps = s => `<span class="flaps" aria-hidden="true">${s.split(' ').map(w => `<span class="w">${[...w].map(ch => `<i class="fl" data-c="${esc(ch)}">${esc(ch)}</i>`).join('')}</span>`).join('')}</span>`;
   if (board) {
-    const items = D.ITEMS.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+    const items = D.sortItems(D.ITEMS).slice(0, 6);  // 地铁和公交挨着（见 site.js）
     const isExt = h => /^https?:\/\//.test(h);
     board.innerHTML = `
       <div class="board-top"><span class="board-title"><b>DADA.YOU</b>发车信息</span><span class="board-clock" id="board-clock"><small>北京时间</small>--:--</span></div>
