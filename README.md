@@ -122,6 +122,7 @@ python3 tools/station3d.py bj --all            # 北京全部车站；已经抓�
 python3 tools/station3d.py bj --all --force    # 全部重抓
 python3 tools/station3d.py bj bj-n6617849503   # 只抓指定车站
 python3 tools/station3d.py bj --renorm          # 不下载，按新规则重新整理已有数据里的出入口编号
+python3 tools/station3d.py wh --near            # 缺数据的车站按距离补：250 米内离它最近的出入口、200 米内明确标了地铁的站台
 ```
 
 出入口编号由 `normalize()` 整理：「C口」「C 出口」「Entrance C」都认成 C，「B1 (停用)」记成编号 B1 加说明「停用」，「垂梯」记成电梯；认不出编号就是没有编号，不猜。原始写法留在 `ref_osm`。标签放不下时页面只画点，完整列表在出入口表里。

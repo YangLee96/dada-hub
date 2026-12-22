@@ -3,6 +3,7 @@
 用法: python3 tools/station3d.py bj <车站 id> [<车站 id> ...]
       python3 tools/station3d.py bj --all [--force]   # 全城车站；默认跳过已经有的，--force 全部重抓
       python3 tools/station3d.py bj --renorm          # 不下载，按 normalize() 重新整理已有数据里的出入口编号
+      python3 tools/station3d.py wh --near            # 缺数据的车站按距离从周围补出入口和站台（每站一次小范围 map 请求）
 输出: research/subway/data/station3d/<城市>.json（已有的车站保留，同名车站覆盖；每 40 个站存一次）
 
 数据从哪里来（OSM 主 API，每次请求间隔 1 秒以上）：
@@ -248,11 +249,101 @@ def build_chunk(sids, st, SL):
     return out
 
 
+def near(code, D, out, SL, r_ent=250, r_plat=200, only=None):
+    """补缺：stop_area 没挂车站点（或根本没有）的车站，按距离从车站周围取出入口和站台。
+    每站一次 OSM map 请求（约 ±250 米的小范围）。出入口只归给离它最近的车站，免得把邻站的口算进来；
+    站台的线路看离它最近、且属于本站线路的停车位置。按距离匹配的车站标 match = 'near'，页面上写明。"""
+    st = D['st']
+    pts = {k: v['ll'] for k, v in st.items()}
+    dist = lambda a, b: math.hypot((a[1] - b[1]) * 111320 * math.cos(math.radians(a[0])), (a[0] - b[0]) * 110540)
+    todo = sorted(only or out['skipped'])
+    print(code, '按距离补', len(todo), '个车站')
+    for n, sid in enumerate(todo, 1):
+        s = st[sid]; c = s['ll']
+        dy, dx = 0.0026, 0.0026 / math.cos(math.radians(c[0]))
+        try:
+            E = get(f'/map.json?bbox={c[1] - dx:.5f},{c[0] - dy:.5f},{c[1] + dx:.5f},{c[0] + dy:.5f}')
+        except Exception as e:
+            print('  失败', sid, e); continue
+        N = {e['id']: e for e in E if e['type'] == 'node'}
+        ent = []
+        for e in N.values():
+            t = e.get('tags', {})
+            if t.get('railway') != 'subway_entrance':
+                continue
+            ll = [e['lat'], e['lon']]
+            if dist(ll, c) > r_ent:
+                continue
+            nearest = min(pts, key=lambda k: dist(ll, pts[k]))
+            if nearest != sid:
+                continue
+            en = {'osm': e['id'], 'ref_osm': (t.get('ref') or '').strip() or None, 'name': t.get('name'), 'xy': local(ll, c),
+                  'wheelchair': t.get('wheelchair'), 'level': t.get('level')}
+            if t.get('highway') == 'elevator' or t.get('elevator') == 'yes':
+                en['lift_tag'] = True
+            ent.append(tidy(en))
+        stops = {nid: local([N[nid]['lat'], N[nid]['lon']], c) for nid in N if nid in SL and SL[nid] in s['l']}
+        plats = []
+        for w in E:
+            t = w.get('tags', {})
+            if w['type'] != 'way' or not (t.get('railway') == 'platform' or t.get('public_transport') == 'platform'):
+                continue
+            if t.get('bus') == 'yes' or t.get('highway') == 'bus_stop':
+                continue
+            # 按距离找时只认明确标了地铁的站台：火车站旁边的国铁站台（train=yes 或什么都没标）会被误认成地铁站台
+            # （武汉火车站、苏州火车站就是这样）。宁可少，不要错
+            if t.get('train') == 'yes' or not any(t.get(k) == 'yes' for k in ('subway', 'light_rail', 'monorail')):
+                continue
+            pp = [local([N[nd]['lat'], N[nd]['lon']], c) for nd in w['nodes'] if nd in N]
+            if len(pp) < 2:
+                continue
+            mx = sum(x for x, _ in pp) / len(pp); my = sum(y for _, y in pp) / len(pp)
+            if math.hypot(mx, my) > r_plat:
+                continue
+            cand = sorted((math.hypot(sx - mx, sy - my), nid) for nid, (sx, sy) in stops.items())
+            if not cand or cand[0][0] > 150:
+                continue
+            lay = t.get('layer', t.get('level'))
+            try:
+                lay = float(str(lay).split(';')[0]) if lay is not None else None
+            except ValueError:
+                lay = None
+            plats.append({'osm': w['id'], 'pts': pp, 'area': w['nodes'][0] == w['nodes'][-1] and len(w['nodes']) > 3, 'layer': lay,
+                          'layer_tag': 'layer' if 'layer' in t else 'level' if 'level' in t else None, 'ref': t.get('ref'), 'name': t.get('name'),
+                          'line': SL[cand[0][1]]})
+        for e in ent:
+            e['where'] = f"{bearing_cn(*e['xy'])}侧约 {round(math.hypot(*e['xy']), -1):.0f} 米"
+        ent.sort(key=ent_key)
+        print(sid, s['n'], f'按距离：出入口 {len(ent)}，站台 {len(plats)}')
+        if ent or plats:
+            out['stations'][sid] = {'n': s['n'], 'll': c, 'lines': [k for k in s['l'] if any(p['line'] == k for p in plats)],
+                                    'stop_areas': [], 'match': 'near', 'entrances': ent, 'platforms': plats}
+            out['skipped'].pop(sid, None)
+        else:
+            out['skipped'][sid] = s['n']
+        if n % 25 == 0:
+            yield n
+
+
 def main():
     args = sys.argv[1:]
     code = args[0]
     if '--renorm' in args:
         return renorm(code)
+    if '--near' in args:
+        D = json.load(open(os.path.join(ROOT, 'research', 'subway', 'data', 'stations', code + '.json'), encoding='utf-8'))
+        path = os.path.join(ROOT, 'research', 'subway', 'data', 'station3d', code + '.json')
+        out = json.load(open(path, encoding='utf-8'))
+        SL = stop_lines(code, D['lines'])
+        save = lambda: json.dump(out, open(path, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+        only = [a for a in args[1:] if not a.startswith('--')]  # 可以只重算指定车站
+        for sid in only:
+            out['stations'].pop(sid, None); out['skipped'][sid] = D['st'][sid]['n']
+        for n in near(code, D, out, SL, only=only or None):
+            save(); print('== 已存', n)
+        save()
+        print('写入', path, len(out['stations']), '个车站；仍缺数据', len(out['skipped']))
+        return
     force, every = '--force' in args, '--all' in args
     D = json.load(open(os.path.join(ROOT, 'research', 'subway', 'data', 'stations', code + '.json'), encoding='utf-8'))
     out_dir = os.path.join(ROOT, 'research', 'subway', 'data', 'station3d')

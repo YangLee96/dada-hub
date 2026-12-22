@@ -193,7 +193,7 @@ window.STATION3D = (function () {
     const order = Object.entries(lv).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0));
     return {
       list: !M.entrances.length ? '<p class="mute">OSM 里这个站还没有收录出入口。</p>' : `<table class="sp-table s3-table"><thead><tr><th>出入口</th><th>位置（相对 OSM 车站点）</th><th>无障碍</th><th>OSM</th></tr></thead><tbody>${rows}</tbody></table>`,
-      note: `<p>${M.entrances.length ? `OSM 里这个站收录了 <b>${M.entrances.length}</b> 个出入口${nNo ? `，其中 ${nNo} 个没写编号` : ''}；OSM 是志愿者绘制的，实际出入口可能更多。` : 'OSM 里这个站还没有收录出入口。'}
+      note: `<p>${M.match === 'near' ? '<b>按距离匹配：</b>OSM 里这个站的出入口、站台没有和车站关联，这里取 250 米内、离这个站最近的出入口和 200 米内的站台，可能有出入。' : ''}${M.entrances.length ? `OSM 里这个站收录了 <b>${M.entrances.length}</b> 个出入口${nNo ? `，其中 ${nNo} 个没写编号` : ''}；OSM 是志愿者绘制的，实际出入口可能更多。` : 'OSM 里这个站还没有收录出入口。'}
         ${order.length ? '站台从上到下：' : 'OSM 里这个站的站台还没有标出来。'}${order.map(([k, l]) => `<span class="s3-chip" style="--lc:${colour(LM[k].colour)}">${esc(lineName(LM[k].label))} ${l == null ? '（没标层次）' : `（layer ${l}${l > 0 ? '，高架' : ''}）`}</span>`).join(' ')}${order.length ? '。' : ''}
         上下顺序取自 OSM 的 layer 标注，只表示谁在上、谁在下，<b>不是实际深度</b>；站厅、换乘通道和出入口通道的形状没有公开数据，不画。</p>`
     };
