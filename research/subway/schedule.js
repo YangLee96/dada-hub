@@ -159,10 +159,8 @@
     <div class="ln-pattern">
       <h3>运营方式</h3>
       <ul>${E.pattern.map(p => `<li>${p.form ? `<a class="lb" href="form.html?id=${esc(p.form)}">${esc(p.form)} ${esc(p.form_name || '')}</a> ` : ''}${esc(p.text)}</li>`).join('')}</ul>
-      <div class="sp-tablewrap"><table class="sp-table ln-routes"><thead><tr><th>始发 → 终点</th>${days.map(d => `<th>${DAYN[d]}</th>`).join('')}<th>时段（工作日，按始发时刻）</th></tr></thead>
-        ${['0', '1'].map(dk => `<tbody><tr class="grp"><th colspan="${days.length + 2}">${esc(T.dirs[dk].name)}</th></tr>
-        ${rows.filter(r => r.dk === dk).map(r => `<tr><td><i class="ln-sw" style="background:${tc(r.dk, r.b)}"></i>${esc(S[r.a].n)} → ${esc(S[r.b].n)}</td>${days.map(d => `<td>${r.c[d] ? `${r.c[d]} 班` : '<span class="mute">—</span>'}</td>`).join('')}<td class="mute">${esc(span(r.t.weekday) || span(r.t.weekend))}</td></tr>`).join('')}</tbody>`).join('')}
-      </table></div>
+      <div class="ln-routes2">${['0', '1'].map(dk => `<div class="sp-tablewrap"><table class="sp-table ln-routes"><thead><tr><th>${esc(T.dirs[dk].name)}</th>${days.map(d => `<th>${DAYN[d]}</th>`).join('')}<th>时段（工作日）</th></tr></thead><tbody>
+        ${rows.filter(r => r.dk === dk).map(r => `<tr><td><i class="ln-sw" style="background:${tc(r.dk, r.b)}"></i>${esc(S[r.a].n)} → ${esc(S[r.b].n)}</td>${days.map(d => `<td>${r.c[d] ? `${r.c[d]} 班` : '<span class="mute">—</span>'}</td>`).join('')}<td class="mute">${esc(span(r.t.weekday) || span(r.t.weekend))}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>
     </div>`;
     diaNote = `横轴是时间，纵轴是车站；每条斜线是一班车，颜色表示终点。${esc(ref)}站${sups.length ? '和补充站' : ''}的时刻是官方的，其他车站按站距推算`;
     const C = E.calib, V = E.validation, M = E.model;

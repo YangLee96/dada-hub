@@ -338,7 +338,7 @@ details.tech b { color: var(--text); }
 .sp-chart .rk-lab { font-size: 15px; }
 .sp-chart .rk-lab.ovs { fill: var(--sub); }
 .sp-chart .rk-dot { stroke: var(--surface); stroke-width: 2; }
-.sp-minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.sp-minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
 .sp-mini { background: var(--surface); border: 1px solid var(--hair); border-radius: 18px; padding: 16px 18px 12px; }
 .sp-mini svg { display: block; overflow: visible; }
 .sp-mini-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
@@ -655,3 +655,22 @@ details.fold .method .panel { background: var(--surface-2); }
 .st-card .st-bc-ends span:first-child, .st-card .st-bc-ends span:last-child { flex: 1 1 0; }
 .st-card .st-bc-ends span:last-child { text-align: right; }
 .st-side { min-width: 0; }
+
+/* 纽约线网：一张表 */
+.ny-table td { white-space: nowrap; font-size: 14.5px; vertical-align: top; }
+.ny-table td a { color: var(--text); display: inline-flex; align-items: center; }
+.ny-table td a:hover b { color: var(--link); }
+.ny-table td.ny-dir { white-space: normal; min-width: 260px; color: var(--sub); }
+.ny-table td.ny-dir span { display: block; }
+.ny-table .ny-go { color: var(--link); margin-left: 14px; font-size: 13.5px; }
+/* 形态详情：真实案例两列，地图在文字下面 */
+@media (min-width: 900px) {
+  .cases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .case { grid-template-columns: 1fr; }
+  .case .mapbox { min-height: 300px; border-left: 0; border-top: 1px solid var(--hair); }
+}
+/* 时刻表页：交路表两个方向左右并排 */
+.ln-routes2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 1000px) { .ln-routes2 { grid-template-columns: minmax(0, 1fr); } }
+.ln-routes2 .ln-routes td:last-child { min-width: 96px; }
+.ln-routes2 .ln-routes { font-size: 13.5px; }

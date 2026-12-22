@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=3">
-<link rel="stylesheet" href="subway.css?v=41">
+<link rel="stylesheet" href="subway.css?v=43">
 </head>
 <body data-root="../../" data-page="subway">
 <nav class="snav" aria-label="地铁专题"><div class="wrap"><a class="snav-t" href="./">地铁</a><div class="snav-l"><a href="./">概览</a><a href="forms.html">形态图鉴</a><a href="stations.html">车站知识库</a><a href="spacing.html">站间距</a><a href="beijing.html">北京线网</a><a href="newyork.html" class="on" aria-current="page">纽约线网</a></div></div></nav>
@@ -33,8 +33,8 @@
   </section>
 
   <section class="sec" id="lines">
-    <div class="sec-h reveal"><h2>每条线。</h2><span class="crumb">间隔是该线班次最多的车站在各时段的间隔中位数，两个方向合计</span></div>
-    <div class="bj-grid" id="nygrid"></div>
+    <div class="sec-h reveal"><h2>每条线。</h2><span class="crumb">全部是 MTA 官方时刻；间隔是该线班次最多的车站在各时段的间隔中位数，两个方向合计；点线路名看每一班车</span></div>
+    <div id="nygrid"></div>
   </section>
 
   <section class="sec" id="src">
@@ -52,6 +52,6 @@
 <script src="../../assets/site.js?v=2"></script>
 <script src="../../assets/field.js"></script>
 <script src="stations-lib.js?v=32"></script>
-<script src="newyork.js?v=1"></script>
+<script src="newyork.js?v=2"></script>
 </body>
 </html>
