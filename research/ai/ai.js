@@ -242,7 +242,13 @@
     }
   }
 
+  const foldLabel = (n, open) => `<span>${open ? '收起' : `展开 ${n} 项`}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
+  // 手机上每层默认收起（样式见 ai.css 的 .is-folded，只在窄屏生效）；有搜索或筛选时全部展开
+  const openLevels = new Set();
+  const isFiltering = () => !!(state.searchQuery.trim() || state.activeOutput || state.activeRegion !== 'all' || state.activeLevel !== 'all');
+
   function renderLayers() {
+    const filtering = isFiltering();
     const q = state.searchQuery.trim().toLowerCase();
     const outId = state.activeOutput;
 
@@ -320,7 +326,7 @@
       if (!layerVisible) return;
       blocks.push({
         layer,
-        html: `<section class="ai-layer" data-level="${layer.level}">
+        html: `<section class="ai-layer${filtering || openLevels.has(layer.level) ? '' : ' is-folded'}" data-level="${layer.level}">
           <div class="ai-layer-head">
             <div class="ai-layer-head-l">
               <div class="ai-layer-title-row">
@@ -332,7 +338,8 @@
             </div>
             <div class="ai-layer-output"><b>本层产物</b><i></i><span>${highlight(layer.layerOutput, q)}</span></div>
           </div>
-          <div>${catsHtml}</div>
+          ${filtering ? '' : `<button type="button" class="ai-layer-toggle" data-fold-level="${layer.level}" aria-expanded="${openLevels.has(layer.level)}" aria-controls="layer-body-${layer.level}">${foldLabel(layerVisible, openLevels.has(layer.level))}</button>`}
+          <div class="ai-layer-body" id="layer-body-${layer.level}">${catsHtml}</div>
         </section>`
       });
     });
@@ -503,6 +510,16 @@
     state.activeLevel = btn.dataset.level;
     renderLayerFilters();
     renderLayers();
+  });
+
+  layersContainer.addEventListener('click', e => {
+    const btn = e.target.closest('[data-fold-level]');
+    if (!btn) return;
+    const lv = Number(btn.dataset.foldLevel), sec = btn.closest('.ai-layer');
+    const open = sec.classList.toggle('is-folded') === false;
+    if (open) openLevels.add(lv); else openLevels.delete(lv);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.innerHTML = foldLabel(sec.querySelectorAll('.ai-card').length, open);
   });
 
   // 卡片点击：普通左键开增强速览弹窗；按住 Ctrl/Meta/Shift 或中键走原生链接直达 item.html

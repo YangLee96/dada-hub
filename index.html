@@ -7,9 +7,17 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>DADA.YOU 创意台 · 我的工作台</title>
 <meta name="description" content="dada.you 创意台：我的个人工作台。正在做的游戏、研究（地铁、AI 行业全景）和 AI 基础学习实验（词元大全）都在这里。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DADA.YOU 创意台 · 我的工作台">
+<meta property="og:description" content="dada.you 创意台：我的个人工作台。正在做的游戏、研究（地铁、AI 行业全景）和 AI 基础学习实验（词元大全）都在这里。">
+<meta property="og:url" content="https://lab.dada.you/">
+<meta property="og:image" content="https://lab.dada.you/assets/og/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/site.css?v=3">
+<link rel="stylesheet" href="./assets/site.css?v=4">
 <link rel="stylesheet" href="./assets/fun.css?v=8">
 </head>
 <body data-root="./" data-page="home">
@@ -170,12 +178,16 @@
         <a class="go" href="research/ai/">进入 AI 专题 ›</a>
         <a class="dk-cover" href="research/ai/" tabindex="-1" aria-hidden="true"><img src="research/ai/cover.svg" alt="" loading="lazy"></a>
       </div>
-      <a class="dk c-yellow reveal" href="study/ai/">
+      <div class="dk dk-feat c-yellow reveal">
         <div class="dk-top"><span class="kicker">学习 · 已上线</span><span class="dk-date" data-date="ai-tokenizer"></span></div>
-        <h3>AI 基础 · 词元大全</h3>
+        <h3><a href="study/ai/">词元大全</a></h3>
         <p>输入任意文字，实时看 10 套官方模型词典怎么切分 Token：整词、单字与碎字节一目了然，附中英文占比与词典反查。</p>
-        <span class="go">进入词元大全 ›</span>
-      </a>
+        <div class="dk-links">
+          <a href="study/ai/#tok">实时分词</a><a href="study/ai/#dist">中英文占比</a><a href="study/ai/#lookup">词典反查</a>
+        </div>
+        <a class="go" href="study/ai/">进入词元大全 ›</a>
+        <a class="dk-cover" href="study/ai/" tabindex="-1" aria-hidden="true"><img src="study/ai/cover.svg" alt="" loading="lazy"></a>
+      </div>
       <a class="dk dk-wide c-pink reveal" href="https://game.dada.you/" target="_blank" rel="noopener noreferrer">
         <div class="dk-top"><span class="kicker">游戏 · 已上线</span><span class="dk-date" data-date="arcade"></span></div>
         <h3>DADA.YOU ARCADE</h3>
