@@ -631,3 +631,27 @@ details.fold .method .panel { background: var(--surface-2); }
 .st-vis .s3-tools { margin-bottom: 4px; }
 .st-card .st-line-h { padding: 0; }
 .st-yr { font-size: 12.5px; color: var(--mute); margin-left: 6px; }
+/* 车站页：线路卡片压紧；长站名缩小 */
+.st-card .st-line { display: grid; gap: 6px; padding: 0; }
+.st-card .st-line + .st-line, .st-more-lines .st-line { padding-top: 12px; border-top: 1px solid var(--hair); }
+.st-card .st-lines { gap: 12px; }
+.st-card .st-line-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0; }
+.st-card .st-line-h .st-ln-link { margin-left: auto; font-size: 13.5px; }
+.st-card .st-line-h .tag { font-size: 12px; }
+.st-nb2 { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14.5px; }
+.st-nb2 span::before { content: "→ "; color: var(--mute); }
+.st-nb2 a { color: var(--text); font-weight: 600; }
+.st-nb2 em { font-style: normal; color: var(--sub); }
+.st-nb2 .tag { font-style: normal; font-size: 12px; }
+.st-card .st-bc-ends { font-size: 12px; margin-top: 0; }
+.st-more-lines { margin-top: 10px; }
+.st-more-lines > summary { cursor: pointer; color: var(--link); font-size: 14px; padding: 4px 0; }
+.st-more-lines[open] > summary { margin-bottom: 6px; }
+.st-title h1.long { font-size: clamp(26px, 3vw, 38px); letter-spacing: -.02em; }
+.st-card, .st-card .st-lines, .st-card .st-line, .st-card .st-line > * { min-width: 0; }
+.st-card .st-bc-ends { display: flex; gap: 8px; }
+.st-card .st-bc-ends span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-card .st-bc-ends span:nth-child(2) { flex: none; }
+.st-card .st-bc-ends span:first-child, .st-card .st-bc-ends span:last-child { flex: 1 1 0; }
+.st-card .st-bc-ends span:last-child { text-align: right; }
+.st-side { min-width: 0; }

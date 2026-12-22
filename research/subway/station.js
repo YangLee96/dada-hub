@@ -75,17 +75,21 @@
 
   // ---------- 在线路上：前后站 + 条形码 ----------
   const spLines = Object.fromEntries(sp.cities.flatMap(c => c.lines.map(l => [l.k, l])));
-  const lineCards = s.l.map(k => {
+  // 每条线三行：徽章 + 开通年份 + 链接；前后站横排；一条细条形码。线多（纽约时报广场 12 条）时先显示 6 条
+  const lineCard = k => {
     const nb = s.nb[k] || [];
     const local = nb.filter(x => !x.x);
-    const rows = nb.map(x => `<li>${link(x.id, x.n)}<span class="d">${dist(x.d)}</span>${x.x ? '<span class="tag">快车直达，中间站不停</span>' : ''}</li>`).join('');
     const end = nb.length === 1 ? '<span class="tag">终点站</span>' : local.length >= 3 ? '<span class="tag">多个方向</span>' : '';
+    const go = code === 'bj' ? (TIMETABLE[k] === 'schedule' ? `<a class="st-ln-link" href="schedule.html?id=${encodeURIComponent(k)}&amp;sid=${encodeURIComponent(id)}">推算时刻表 ›</a>` : `<a class="st-ln-link" href="line.html?id=${encodeURIComponent(k)}&amp;st=${encodeURIComponent(s.n)}">${TIMETABLE[k] ? '推算时刻表' : '线路页'} ›</a>`) : code === 'ny' ? `<a class="st-ln-link" href="schedule.html?id=${encodeURIComponent(k)}&amp;sid=${encodeURIComponent(id)}">时刻表 ›</a>` : '';
+    const nbs = nb.map(x => `<span>${link(x.id, x.n)} <em>${dist(x.d)}</em>${x.x ? ' <i class="tag">快车直达</i>' : ''}</span>`).join('');
     return `<div class="st-line" data-k="${esc(k)}">
-      <div class="st-line-h">${badge(label(k), LM[k].colour)}<span class="full">${esc(label(k))}</span>${s.lo && s.lo[k] ? `<span class="st-yr">${s.lo[k].slice(0, 4)} 年开通</span>` : ''}${end}${code === 'bj' ? (TIMETABLE[k] === 'schedule' ? `<a class="st-ln-link" href="schedule.html?id=${encodeURIComponent(k)}&amp;sid=${encodeURIComponent(id)}">推算时刻表 ›</a>` : `<a class="st-ln-link" href="line.html?id=${encodeURIComponent(k)}&amp;st=${encodeURIComponent(s.n)}">${TIMETABLE[k] ? '推算时刻表' : '线路页'} ›</a>`) : code === 'ny' ? `<a class="st-ln-link" href="schedule.html?id=${encodeURIComponent(k)}&amp;sid=${encodeURIComponent(id)}">官方时刻表 ›</a>` : ''}</div>
-      <ul class="st-nb">${rows || '<li class="mute">这条线的数据里没有前后站</li>'}</ul>
+      <div class="st-line-h">${badge(label(k), LM[k].colour)}${s.lo && s.lo[k] ? `<span class="st-yr">${s.lo[k].slice(0, 4)} 年开通</span>` : ''}${end}${go}</div>
+      <div class="st-nb2">${nbs || '<span class="mute">这条线的数据里没有前后站</span>'}</div>
       <div class="st-bc" data-k="${esc(k)}"></div>
     </div>`;
-  }).join('');
+  };
+  const lineCards = s.l.slice(0, 6).map(lineCard).join('') + (s.l.length > 6
+    ? `<details class="st-more-lines"><summary>另外 ${s.l.length - 6} 条线</summary>${s.l.slice(6).map(lineCard).join('')}</details>` : '');
 
   // ---------- 附近 ----------
   const near = s.near.map(x => `<li>${link(x.id, x.n)}<span class="d">${dist(x.d)}</span><span class="lbs">${x.l.map(k => badge(label(k), LM[k].colour)).join('')}</span></li>`).join('');
@@ -103,7 +107,7 @@
   root.innerHTML = `
   <section class="st-head">
     <div class="crumb"><a href="../../">首页</a> › <a href="../">研究</a> › <a href="./">地铁</a> › <a href="stations.html">车站知识库</a> › ${esc(s.n)}</div>
-    <div class="st-title"><h1>${esc(s.n)}</h1><span class="kicker">${esc(D.name)}</span>${(al => al ? `<div class="alias">${al}</div>` : '')(aliasHTML(s.n, s.a, code))}</div>
+    <div class="st-title"><h1${[...s.n].length > 18 ? ' class="long"' : ''}>${esc(s.n)}</h1><span class="kicker">${esc(D.name)}</span>${(al => al ? `<div class="alias">${al}</div>` : '')(aliasHTML(s.n, s.a, code))}</div>
     <div class="st-meta"><span class="st-badges">${s.l.map(k => badge(label(k), LM[k].colour)).join('')}</span>${facts.map(f => `<span class="st-fact">${f}</span>`).join('')}</div>
     ${s.n.includes(' / ') ? `<p class="st-complex">由通道连起来的换乘站群：几条线的车站原本各有站名，所以用「/」并列写出。</p>` : ''}
   </section>
@@ -154,8 +158,8 @@
     STATION3D.render(root.querySelector('.s3-box'), M3, LM, colour);
   }
 
-  // ---------- 条形码 ----------
-  root.querySelectorAll('.st-bc').forEach(box => {
+  // ---------- 条形码（折叠里的线展开时再画：折叠时宽度是 0）----------
+  const drawBc = box => {
     const l = spLines[box.dataset.k];
     if (!l) return;
     const me = s.ln[box.dataset.k];
@@ -163,12 +167,14 @@
     const x = m => 4 + (m / len) * (W - 8);
     const ticks = l.st.map(p => p[0] === me ? '' : `<rect x="${x(p[1]) - 1}" y="8" width="2" height="14" rx="1" fill="${col}"><title>${esc(p[0])}</title></rect>`).join('');
     const mine = l.st.find(p => p[0] === me);
-    box.innerHTML = `<svg width="${W}" height="30" viewBox="0 0 ${W} 30" role="img" aria-label="${esc(l.label)} 全线车站分布，白线是本站">
-      <line x1="${x(0)}" x2="${x(len)}" y1="15" y2="15" stroke="${col}" stroke-opacity=".35"/>${ticks}
-      ${mine ? `<rect x="${x(mine[1]) - 2}" y="3" width="4" height="24" rx="2" fill="#f5f5f7"><title>${esc(me)}</title></rect>` : ''}
+    box.innerHTML = `<svg width="${W}" height="20" viewBox="0 0 ${W} 20" role="img" aria-label="${esc(l.label)} 全线车站分布，白线是本站">
+      <line x1="${x(0)}" x2="${x(len)}" y1="10" y2="10" stroke="${col}" stroke-opacity=".35"/>${ticks.replace(/y="8" width="2" height="14"/g, 'y="5" width="2" height="10"')}
+      ${mine ? `<rect x="${x(mine[1]) - 2}" y="1" width="4" height="18" rx="2" fill="#f5f5f7"><title>${esc(me)}</title></rect>` : ''}
     </svg>
     <div class="st-bc-ends"><span>${esc(l.st[0][0])}</span><span>全长 ${dist(len)}</span><span>${esc(l.st[l.st.length - 1][0])}</span></div>`;
-  });
+  };
+  root.querySelectorAll('.st-bc').forEach(box => { if (box.clientWidth) drawBc(box); });
+  root.querySelector('.st-more-lines')?.addEventListener('toggle', e => e.target.querySelectorAll('.st-bc').forEach(box => { if (!box.firstChild) drawBc(box); }));
 
   // ---------- 地图（切到「附近地图」时才建：Leaflet 需要可见的容器）----------
   async function initMap() {

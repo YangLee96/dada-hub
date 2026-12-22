@@ -137,8 +137,10 @@ window.STATION3D = (function () {
 
       // 3. 出入口：立柱 + 编号。先排标签：有编号的优先；和已排好的标签重叠就把立柱加高一点再试，
       //    三次都放不下就只画一个点（标签省略，列表里都有），最后按离镜头远近从后往前画
-      const label = en => en.ref || (en.lift ? '电梯' : '出入口');
-      const tw = t => Math.max(30, [...t].reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? 14 : 8.5), 0) + 14);
+      // 没写编号的出入口超过 6 个（纽约的口本来就不编号）就不逐个写「出入口」，画成小方块，图上注明
+      const manyNo = M.entrances.filter(e => !e.ref && !e.lift).length > 6;
+      const label = en => en.ref || (en.lift ? '电梯' : manyNo ? '' : '出入口');
+      const tw = t => (t ? Math.max(30, [...t].reduce((a, ch) => a + (ch.charCodeAt(0) > 255 ? 14 : 8.5), 0) + 14) : 12);
       // 层次标签也算已占的位置，出入口标签不压在上面
       const placed = lvlBoxes.map(q => ({ ...q })), pins = M.entrances.map(en => ({ en, d: proj(en.xy, 0)[1], b: P(en.xy, 0), t: P(en.xy, PILLAR), lab: label(en) }));
       const hit = r => placed.some(q => r.x0 < q.x1 + 3 && q.x0 < r.x1 + 3 && r.y0 < q.y1 + 2 && q.y0 < r.y1 + 2);
@@ -162,9 +164,12 @@ window.STATION3D = (function () {
         }
         out += `<g class="${cls}"><title>${esc(tip)}</title>
           <path d="M${bx.toFixed(1)},${by.toFixed(1)}L${tx.toFixed(1)},${p.ty.toFixed(1)}"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="3"/>
-          <rect x="${(tx - p.w / 2).toFixed(1)}" y="${(p.ty - 21).toFixed(1)}" width="${p.w.toFixed(1)}" height="20" rx="6"/><text x="${tx.toFixed(1)}" y="${(p.ty - 7).toFixed(1)}">${esc(p.lab)}</text></g>`;
+          ${p.lab ? `<rect x="${(tx - p.w / 2).toFixed(1)}" y="${(p.ty - 21).toFixed(1)}" width="${p.w.toFixed(1)}" height="20" rx="6"/><text x="${tx.toFixed(1)}" y="${(p.ty - 7).toFixed(1)}">${esc(p.lab)}</text>`
+            : `<rect x="${(tx - 6).toFixed(1)}" y="${(p.ty - 13).toFixed(1)}" width="12" height="12" rx="3"/>`}</g>`;
       });
-      if (nHidden) out += `<text x="24" y="${H - 52}" class="s3-bartx s3-hidnote">${nHidden} 个出入口太挤，只画了点；完整列表在下面</text>`;
+      const nw = W < 640;  // 窄屏用短说明，免得超出画布
+      const notes = [manyNo && (nw ? '小方块 = 无编号的口' : '白色小方块是没写编号的出入口'), nHidden && (nw ? `${nHidden} 个口只画了点` : `${nHidden} 个出入口太挤，只画了点`)].filter(Boolean);
+      if (notes.length) out += `<text x="${nw ? 12 : 24}" y="${H - 52}" class="s3-bartx s3-hidnote">${notes.join('；')}${nw ? '' : '；完整列表在出入口卡片里'}</text>`;
       // 比例尺（地面上的 100 米）
       const bar = 100 * s;
       out += `<path d="M24,${H - 22}h${bar.toFixed(1)}" class="s3-bar"/><text x="${(24 + bar / 2).toFixed(1)}" y="${H - 30}" class="s3-bartx">100 米（地面）</text>`;
