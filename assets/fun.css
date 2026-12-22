@@ -155,9 +155,12 @@ a.dk:hover { transform: translateY(-3px); }
 @keyframes wb-catblink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
 .wb-cathead { animation: wb-look 7s ease-in-out infinite; transform-origin: 74px 360px; }
 @keyframes wb-look { 0%, 40%, 100% { transform: rotate(0); } 50%, 75% { transform: rotate(8deg); } }
-.wb-steam path { animation: wb-steam 3s ease-in-out infinite; opacity: 0; }
-.wb-steam .st2 { animation-delay: 1.5s; }
-@keyframes wb-steam { 0% { opacity: 0; transform: translateY(6px); } 30% { opacity: .7; } 100% { opacity: 0; transform: translateY(-14px); } }
+.wb-leg { animation: wb-kick 1.9s ease-in-out infinite; transform-origin: 254px 326px; }
+@keyframes wb-kick { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-7deg); } }
+.wb-fizz circle { animation: wb-fizz 1.8s ease-out infinite; opacity: 0; }
+.wb-fizz .fz2 { animation-delay: .6s; }
+.wb-fizz .fz3 { animation-delay: 1.2s; }
+@keyframes wb-fizz { 0% { opacity: 0; transform: translateY(5px); } 30% { opacity: .9; } 100% { opacity: 0; transform: translateY(-13px); } }
 .wb-star { animation: wb-twinkle 3s ease-in-out infinite; }
 .wb-star.s2 { animation-delay: 1s; } .wb-star.s3 { animation-delay: 2s; }
 @keyframes wb-twinkle { 50% { opacity: .25; } }
@@ -166,7 +169,7 @@ a.dk:hover { transform: translateY(-3px); }
 @media (prefers-reduced-motion: reduce) {
   .wb-art * { animation: none !important; }
   .wb-code { stroke-dashoffset: 0; }
-  .wb-steam path { opacity: .5; }
+  .wb-fizz circle { opacity: .6; }
 }
 @media (max-width: 900px) {
   .wb-hero { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 64px 0 32px; text-align: center; }
