@@ -54,20 +54,23 @@
   document.title = `${s.n} · ${D.name} · 车站知识库 · 地铁 · DADA.YOU 创意台`;
   const link = (sid, n) => `<a href="station.html?id=${encodeURIComponent(sid)}">${esc(n)}</a>`;
 
-  // ---------- 头部 ----------
+  // ---------- 头部：一行信息条 ----------
   const nearest = s.near[0];
-  // 没有数据的项不显示（中国、纽约、伦敦的车站没有编号体系）；编号比线路少时标「不全」
+  const yr = d => d.slice(0, 4) + ' 年';
+  const opened = s.opened ? `<b>${yr(s.opened)}</b>开通`
+    : s.opened_all ? `<b>${yr(s.opened_all)}</b>开通<em>（整个车站最早的日期，多半是先开的 JR / 国铁）</em>`
+    : '<span class="mute">开通年份未查到</span>';
   const facts = [
-    [s.l.length, '条线路'],
-    s.codes.length && [s.codes.join(' · '), s.codes.length < s.l.length ? '车站编号（OSM 收录不全）' : '车站编号'],
-    s.opened && [s.opened.slice(0, 4) + ' 年', '最早开通'],
-    [nearest ? dist(nearest.d) : '> 1 km', nearest ? '到最近的车站（' + nearest.n + '）' : '到最近的车站']
+    `<b>${s.l.length}</b> 条线路`,
+    s.codes.length && `编号 <b>${esc(s.codes.join(' · '))}</b>${s.codes.length < s.l.length ? '<em>（OSM 收录不全）</em>' : ''}`,
+    opened,
+    nearest ? `离 ${link(nearest.id, nearest.n)} <b>${dist(nearest.d)}</b>` : '1 公里内没有别的车站'
   ].filter(Boolean);
 
   // ---------- 形态标签 ----------
   const flags = s.flags.length ? s.flags.map(f => `
     <li><a class="fchip c-${FORM[f.f].color}" href="form.html?id=${f.f}"><b>${f.f}</b>${esc(FORM[f.f].name)}</a><p>${esc(f.t)}</p></li>`).join('')
-    : '<li class="calm"><p>按专题的规则，这个站是普通的中间站：不在环线或分叉处，两侧站距正常，没有快车通过不停，也没有同名的站。</p></li>';
+    : '<li class="calm"><p>普通的中间站：不在环线或分叉处，两侧站距正常，没有快车通过不停，也没有同名的站。</p></li>';
   const cases = s.cases.length ? `<div class="st-cases"><span>专题案例里提到这个站：</span>${s.cases.map(c => `<a href="form.html?id=${c.f}">${c.f} ${esc(c.name)} · ${esc(c.title)}</a>`).join('')}</div>` : '';
 
   // ---------- 在线路上：前后站 + 条形码 ----------
@@ -77,7 +80,7 @@
     const local = nb.filter(x => !x.x);
     const rows = nb.map(x => `<li>${link(x.id, x.n)}<span class="d">${dist(x.d)}</span>${x.x ? '<span class="tag">快车直达，中间站不停</span>' : ''}</li>`).join('');
     const end = nb.length === 1 ? '<span class="tag">终点站</span>' : local.length >= 3 ? '<span class="tag">多个方向</span>' : '';
-    return `<div class="panel st-line" data-k="${esc(k)}">
+    return `<div class="st-line" data-k="${esc(k)}">
       <div class="st-line-h">${badge(label(k), LM[k].colour)}<span class="full">${esc(label(k))}</span>${end}${code === 'bj' ? (TIMETABLE[k] === 'schedule' ? `<a class="st-ln-link" href="schedule.html?id=${encodeURIComponent(k)}&amp;sid=${encodeURIComponent(id)}">推算时刻表 ›</a>` : `<a class="st-ln-link" href="line.html?id=${encodeURIComponent(k)}&amp;st=${encodeURIComponent(s.n)}">${TIMETABLE[k] ? '推算时刻表' : '线路页'} ›</a>`) : code === 'ny' ? `<a class="st-ln-link" href="schedule.html?id=${encodeURIComponent(k)}&amp;sid=${encodeURIComponent(id)}">官方时刻表 ›</a>` : ''}</div>
       <ul class="st-nb">${rows || '<li class="mute">这条线的数据里没有前后站</li>'}</ul>
       <div class="st-bc" data-k="${esc(k)}"></div>
@@ -98,51 +101,50 @@
   ].join('');
 
   root.innerHTML = `
-  <section class="fhero st-hero">
+  <section class="st-head">
     <div class="crumb"><a href="../../">首页</a> › <a href="../">研究</a> › <a href="./">地铁</a> › <a href="stations.html">车站知识库</a> › ${esc(s.n)}</div>
-    <span class="kicker">${esc(D.name)} · ${s.l.length} 条线路</span>
-    <h1>${esc(s.n)}</h1>
-    ${(al => al ? `<div class="alias">${al}</div>` : '')(aliasHTML(s.n, s.a, code))}
-    ${s.n.includes(' / ') ? `<p class="st-complex">这是一个由通道连起来的换乘站群：几条线的车站原本各有站名，所以名字里用「/」把它们并列写出。</p>` : ''}
-    <div class="st-badges">${s.l.map(k => badge(label(k), LM[k].colour)).join('')}</div>
-    <div class="stats st-facts">${facts.map(([v, t]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join('')}</div>
+    <div class="st-title"><h1>${esc(s.n)}</h1><span class="kicker">${esc(D.name)}</span>${(al => al ? `<div class="alias">${al}</div>` : '')(aliasHTML(s.n, s.a, code))}</div>
+    <div class="st-meta"><span class="st-badges">${s.l.map(k => badge(label(k), LM[k].colour)).join('')}</span>${facts.map(f => `<span class="st-fact">${f}</span>`).join('')}</div>
+    ${s.n.includes(' / ') ? `<p class="st-complex">由通道连起来的换乘站群：几条线的车站原本各有站名，所以用「/」并列写出。</p>` : ''}
   </section>
 
-  <section class="sec" id="recog">
-    <div class="sec-h"><h2>形态标签。</h2><span class="crumb">这个站涉及专题里的哪些形态，点开看讲解</span></div>
-    <div class="panel"><ul class="st-flags">${flags}</ul>${cases}</div>
-  </section>
-
-  <section class="sec" id="lines">
-    <div class="sec-h"><h2>在线路上。</h2><span class="crumb">前后站和站间距（两站坐标的直线距离）；条形码里的白线是本站</span></div>
-    <div class="st-lines">${lineCards}</div>
-  </section>
-
-  ${M3 ? `<section class="sec" id="struct">
-    <div class="sec-h"><h2>车站结构。</h2><span class="crumb">${M3.simple ? '简化示意：OSM 里还没有出入口和站台，只画车站位置和线路走向' : '示意 3D：出入口和站台的平面位置是真实坐标，上下只表示层次顺序'}</span></div>
-    <div class="panel s3-box"></div>
-    <div class="st-s3">
-      <div class="panel s3-side"><h3>出入口</h3><div class="sp-tablewrap s3-list"></div></div>
-      <div class="panel s3-side"><h3>怎么看</h3><div class="s3-note"></div>
-        <p class="s3-src">数据：OpenStreetMap（ODbL 1.0），抓取于 ${esc(S3.fetched)}。生成脚本 <code>tools/station3d.py</code>。</p></div>
+  <section class="st-dash">
+    <div class="panel st-vis">
+      <div class="st-tabs" role="tablist">
+        ${M3 ? '<button type="button" role="tab" data-t="s3" class="on">车站结构</button>' : ''}<button type="button" role="tab" data-t="map"${M3 ? '' : ' class="on"'}>附近地图</button>
+        <span class="st-vis-note">${M3 ? (M3.simple ? '简化示意：OSM 里还没有出入口和站台' : '平面是真实坐标，上下只表示层次顺序') : ''}</span>
+      </div>
+      ${M3 ? '<div class="st-pane" data-p="s3"><div class="s3-box"></div></div>' : ''}
+      <div class="st-pane" data-p="map"${M3 ? ' hidden' : ''}><div class="mapbox st-map"><div class="mapview"></div><div class="maploading">地图加载中…</div><div class="maphint">点击地图后可滚轮缩放；点车站直接跳过去</div></div></div>
     </div>
-  </section>` : ''}
-
-  <section class="sec" id="near">
-    <div class="sec-h"><h2>附近。</h2><span class="crumb">1 公里内的车站；点地图上的车站可以直接跳过去</span></div>
-    <div class="st-near">
-      <div class="mapbox st-map"><div class="mapview"></div><div class="maploading">地图加载中…</div><div class="maphint">点击地图后可滚轮缩放</div></div>
-      <div class="panel st-nearlist">${near ? `<ul>${near}</ul>` : '<p>1 公里内没有其他地铁站。</p>'}${same}</div>
+    <div class="st-side">
+      <div class="panel st-card"><h3>在线路上 <small>前后站和站距</small></h3><div class="st-lines">${lineCards}</div></div>
+      ${M3 ? `<div class="panel st-card"><h3>出入口 <small>${M3.simple ? 'OSM 里还没有' : M3.entrances.length + ' 个'}</small></h3><div class="s3-list"></div></div>` : ''}
+      <div class="panel st-card"><h3>形态标签</h3><ul class="st-flags">${flags}</ul>${cases}</div>
+      <div class="panel st-card"><h3>附近 <small>1 公里内</small></h3><div class="st-nearlist">${near ? `<ul>${near}</ul>` : '<p class="mute">1 公里内没有其他地铁站。</p>'}${same}</div></div>
     </div>
   </section>
 
-  <section class="sec" id="src">
-    <div class="panel st-src">
-      <h3>资料来源</h3>
-      <p>线路、车站和地图 © OpenStreetMap contributors（ODbL 1.0）；多语言站名、开通日期来自 Wikidata（CC0）。开通日期指整个车站，多家铁路共用的车站可能是最早一家开通的日期；车站编号只收地铁公司的，可能不全。数据抓取于 ${esc(D.fetched)}。</p>
-      <div class="st-srclinks">${src}</div>
-    </div>
+  <section class="sec st-foot">
+    <details class="fold">
+      <summary><b>怎么看 · 资料来源</b><span>结构示意怎么画的、数据从哪来</span></summary>
+      <div class="panel">
+        ${M3 ? '<div class="s3-note"></div>' : ''}
+        <p>线路、车站和地图 © OpenStreetMap contributors（ODbL 1.0）；多语言站名、开通日期来自 Wikidata（CC0）。开通日期如果比本市地铁还早，是整个车站（多半是 JR / 国铁）的日期，页面上会注明；车站编号只收地铁公司的，可能不全。车站资料抓取于 ${esc(D.fetched)}${S3 ? `，结构示意抓取于 ${esc(S3.fetched)}（<code>tools/station3d.py</code>）` : ''}。</p>
+        <div class="st-srclinks">${src}</div>
+      </div>
+    </details>
   </section>`;
+
+  // ---------- 左侧面板：车站结构 / 附近地图 两个标签 ----------
+  let mapReady = null;
+  const showTab = t => {
+    root.querySelectorAll('.st-tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+    root.querySelectorAll('.st-pane').forEach(p => { p.hidden = p.dataset.p !== t; });
+    root.querySelector('.st-vis-note').hidden = t !== 's3';
+    if (t === 'map') (mapReady = mapReady || initMap()).then(m => m && m.invalidateSize());
+  };
+  root.querySelector('.st-tabs').addEventListener('click', e => { const b = e.target.closest('button[data-t]'); if (b) showTab(b.dataset.t); });
 
   // ---------- 车站结构 ----------
   if (M3) {
@@ -168,7 +170,8 @@
     <div class="st-bc-ends"><span>${esc(l.st[0][0])}</span><span>全长 ${dist(len)}</span><span>${esc(l.st[l.st.length - 1][0])}</span></div>`;
   });
 
-  // ---------- 地图 ----------
+  // ---------- 地图（切到「附近地图」时才建：Leaflet 需要可见的容器）----------
+  async function initMap() {
   const box = root.querySelector('.st-map'), view = box.querySelector('.mapview');
   const keys = [...new Set([...s.l, ...s.near.flatMap(x => x.l)])];
   const geos = (await Promise.all(keys.map(k => SUBWAY_MAP.geo(k)))).filter(Boolean);
@@ -199,4 +202,7 @@
   else map.setView(s.ll, 15);
   map.on('click', () => map.scrollWheelZoom.enable());
   map.on('mouseout', () => map.scrollWheelZoom.disable());
+    return map;
+  }
+  if (!M3) showTab('map');
 })();

@@ -189,8 +189,10 @@ def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=())
             s['a'] = out
             s['codes'] = sorted(set(codes))
             s['opened'] = min(opened) if opened else ''
+            s['opened_all'] = ''
             if s['opened'] and s['opened'][:4] < METRO_START.get(city, '0'):
-                s['opened'] = ''
+                # 比本市地铁还早的日期是整个车站（多半是 JR / 国铁）的，不当地铁站的开通日期；另存一份，页面上带说明显示
+                s['opened_all'], s['opened'] = s['opened'], ''
             s['wd'] = qids
             s['osm'] = [f['id'] for f in s['feats'][:3]]
 
@@ -308,7 +310,7 @@ def build(geos, phys, forms, computed, full_cities, norm, hav, exclude_pairs=())
                     seen.add((f['id'], c['title']))
                     cases.append({'f': f['id'], 'name': f['name'], 'title': c['title']})
             detail[s['id']] = {
-                'n': s['show'], 'a': s['a'], 'll': s['ll'], 'l': L, 'ln': {k: s['ln'][k] for k in L}, 'codes': s['codes'], 'opened': s['opened'],
+                'n': s['show'], 'a': s['a'], 'll': s['ll'], 'l': L, 'ln': {k: s['ln'][k] for k in L}, 'codes': s['codes'], 'opened': s['opened'], 'opened_all': s['opened_all'],
                 'wd': s['wd'], 'osm': s['osm'],
                 'nb': {k: sorted(({'id': st[v]['id'], 'n': on(v, k), 'd': x['d'], 'x': x['x']} for v, x in s['nb'].get(k, {}).items()),
                                  key=lambda y: (y['x'], y['d'])) for k in L},

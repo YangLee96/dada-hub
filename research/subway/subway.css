@@ -577,3 +577,56 @@ details.fold .method .panel { background: var(--surface-2); }
 .s3-table tr.s3-off td { color: var(--mute); }
 .s3-note-tag { color: #ff9f0a; font-weight: 600; }
 .s3-track { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; opacity: .85; }
+
+/* ===== 车站页：一屏看完（头部信息条 + 左侧 3D / 地图 + 右侧卡片） ===== */
+.st-head { padding: 22px 0 16px; }
+.st-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; }
+.st-title h1 { margin: 0; font-size: clamp(36px, 4.6vw, 56px); letter-spacing: -.035em; line-height: 1.05; }
+.st-title .kicker { color: var(--c); }
+.st-title .alias { flex-basis: 100%; margin: 0; }
+.st-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 14px; color: var(--sub); font-size: 15px; }
+.st-meta .st-badges { display: inline-flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.st-fact b { color: var(--text); font-weight: 600; margin: 0 2px; }
+.st-fact em { font-style: normal; color: var(--mute); font-size: 13.5px; }
+.st-fact a { color: var(--text); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .25); }
+.st-head .st-complex { margin: 10px 0 0; font-size: 14.5px; }
+.st-dash { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.st-vis { padding: 14px; position: sticky; top: 112px; }
+.st-tabs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.st-tabs button { font: inherit; font-size: 14px; color: var(--sub); background: rgba(255, 255, 255, .06); border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.st-tabs button.on { color: #000; background: var(--text); font-weight: 600; }
+.st-vis-note { margin-left: auto; font-size: 13px; color: var(--mute); }
+.st-vis .s3-box { padding: 0; background: none; border: 0; }
+.st-vis .st-map { height: 478px; border-radius: 16px; overflow: hidden; }
+.st-side { display: grid; gap: 12px; }
+.st-card { padding: 16px 18px; }
+.st-card h3 { margin: 0 0 10px; font-size: 16px; display: flex; align-items: baseline; gap: 8px; }
+.st-card h3 small { font-size: 13px; font-weight: 400; color: var(--mute); }
+.st-card .st-lines { display: grid; gap: 14px; }
+.st-card .st-line + .st-line { padding-top: 12px; border-top: 1px solid var(--hair); }
+.st-card .st-line-h { margin-bottom: 4px; }
+.st-card .st-line-h .full { display: none; }
+.st-card .st-nb li { padding: 3px 0; font-size: 14.5px; }
+.st-card .st-flags li { padding: 6px 0; }
+.st-card .st-flags p { font-size: 14px; margin: 4px 0 0; }
+.st-card .st-nearlist ul { max-height: 228px; overflow: auto; }
+.st-card .st-nearlist li { padding: 5px 0; font-size: 14.5px; }
+.s3-elist { list-style: none; margin: 0; padding: 0; max-height: 236px; overflow: auto; }
+.s3-elist li { display: grid; grid-template-columns: 52px 1fr auto; gap: 8px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid var(--hair); font-size: 14px; }
+.s3-elist li:last-child { border-bottom: 0; }
+.s3-elist li b { color: var(--text); }
+.s3-elist li span { color: var(--sub); }
+.s3-elist li.off { opacity: .6; }
+.s3-elist .osm { color: var(--mute); font-size: 13px; }
+.s3-elist .osm:hover { color: var(--link); }
+.st-foot { padding-top: 20px; }
+.st-foot .panel { margin: 0 16px 16px; background: var(--surface-2); }
+.st-foot .panel p { font-size: 14.5px; }
+.st-foot .s3-note p { margin-bottom: 10px; }
+@media (max-width: 960px) {
+  .st-dash { grid-template-columns: minmax(0, 1fr); }
+  .st-vis { position: static; }
+  .st-vis .st-map { height: 380px; }
+}
+.st-vis .s3-tools { margin-bottom: 4px; }
+.st-card .st-line-h { padding: 0; }

@@ -28,7 +28,8 @@ window.STATION3D = (function () {
 
     const size = () => {
       W = Math.max(300, Math.round(box.clientWidth - 28));
-      H = Math.round(W < 640 ? W * 0.95 : Math.min(W * 0.62, 680));
+      // 车站页左侧面板里用更扁的比例，让右侧卡片和它一屏放下
+      H = box.closest('.st-vis') ? Math.round(W < 640 ? W * 0.8 : Math.min(W * 0.56, 440)) : Math.round(W < 640 ? W * 0.95 : Math.min(W * 0.62, 680));
     };
     size();
     box.innerHTML = `<div class="s3-tools">
@@ -200,20 +201,19 @@ window.STATION3D = (function () {
   function table(M, LM, colour) {
     if (M.simple) {
       return {
-        list: '<p class="mute">OSM 里还没有这个站的出入口。</p>',
+        list: '<p class="mute">OSM 里还没有这个站的出入口，出现后会自动补上。</p>',
         note: `<p><b>简化示意：</b>OpenStreetMap 里还没有这个站的出入口和站台，这里只画车站位置（白点）和穿过车站的线路走向（取自 OSM 线路数据）。线路画在地面上，不代表它实际在地上还是地下。有人在 OSM 补上出入口和站台后，重新运行 <code>tools/station3d.py</code> 就会换成完整的示意。</p>`
       };
     }
     const wc = { yes: '有', no: '没有', limited: '部分' };
-    const rows = M.entrances.map(e => `<tr${e.note ? ' class="s3-off"' : ''}><td>${e.ref ? `<b>${esc(e.ref)}</b>` : `<span class="mute">${e.lift ? '电梯' : '没写编号'}</span>`}</td><td>${esc(e.where)}${e.lift ? ' · 垂直电梯' : ''}${e.note ? ` · <b class="s3-note-tag">${esc(e.note)}</b>` : ''}</td>
-      <td>${e.wheelchair ? esc(wc[e.wheelchair] || e.wheelchair) : '<span class="mute">没标</span>'}</td>
-      <td><a class="inline" href="https://www.openstreetmap.org/node/${e.osm}" target="_blank" rel="noopener noreferrer">${e.osm} ↗</a></td></tr>`).join('');
+    // 一行一个出入口：编号 · 方位距离 · 电梯 / 状态 / 无障碍 · OSM 链接
+    const rows = M.entrances.map(e => `<li${e.note ? ' class="off"' : ''}><b>${e.ref ? esc(e.ref) : `<span class="mute">${e.lift ? '电梯' : '无编号'}</span>`}</b><span>${esc(e.where)}${e.lift && e.ref ? ' · 电梯' : ''}${e.note ? ` · <em class="s3-note-tag">${esc(e.note)}</em>` : ''}${e.wheelchair === 'yes' ? ' · 无障碍' : ''}</span><a class="osm" href="https://www.openstreetmap.org/node/${e.osm}" target="_blank" rel="noopener noreferrer" title="在 OpenStreetMap 查看">↗</a></li>`).join('');
     const nNo = M.entrances.filter(e => !e.ref && !e.lift).length;
     const lv = {};
     M.platforms.forEach(p => { lv[p.line] = p.layer; });
     const order = Object.entries(lv).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0));
     return {
-      list: !M.entrances.length ? '<p class="mute">OSM 里这个站还没有收录出入口。</p>' : `<table class="sp-table s3-table"><thead><tr><th>出入口</th><th>位置（相对 OSM 车站点）</th><th>无障碍</th><th>OSM</th></tr></thead><tbody>${rows}</tbody></table>`,
+      list: !M.entrances.length ? '<p class="mute">OSM 里这个站还没有收录出入口。</p>' : `<ul class="s3-elist">${rows}</ul>`,
       note: `<p>${M.match === 'near' ? '<b>按距离匹配：</b>OSM 里这个站的出入口、站台没有和车站关联，这里取 250 米内、离这个站最近的出入口和 200 米内的站台，可能有出入。' : ''}${M.entrances.length ? `OSM 里这个站收录了 <b>${M.entrances.length}</b> 个出入口${nNo ? `，其中 ${nNo} 个没写编号` : ''}；OSM 是志愿者绘制的，实际出入口可能更多。` : 'OSM 里这个站还没有收录出入口。'}
         ${order.length ? '站台从上到下：' : 'OSM 里这个站的站台还没有标出来。'}${order.map(([k, l]) => `<span class="s3-chip" style="--lc:${colour(LM[k].colour)}">${esc(lineName(LM[k].label))} ${l == null ? '（没标层次）' : `（layer ${l}${l > 0 ? '，高架' : ''}）`}</span>`).join(' ')}${order.length ? '。' : ''}
         上下顺序取自 OSM 的 layer 标注，只表示谁在上、谁在下，<b>不是实际深度</b>；站厅、换乘通道和出入口通道的形状没有公开数据，不画。</p>`
