@@ -22,10 +22,6 @@
     hq.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
     document.getElementById('homego').addEventListener('click', go);
   }
-  document.querySelectorAll('[data-date]').forEach(el => {
-    const it = D.ITEMS.find(i => i.id === el.dataset.date);
-    if (it) el.textContent = '更新于 ' + it.date;
-  });
   Promise.all([
     fetch('research/subway/data/meta.json').then(r => (r.ok ? r.json() : {})),
     fetch('research/subway/data/forms.json').then(r => (r.ok ? r.json() : null)),
@@ -55,16 +51,15 @@
     const isExt = h => /^https?:\/\//.test(h) && !/^https:\/\/([\w-]+\.)?dada\.you\//.test(h);  // 自己的站在当前标签页打开
     board.innerHTML = `
       <div class="board-top"><span class="board-title"><b>DADA.YOU</b>发车信息</span><span class="board-clock" id="board-clock"><small>北京时间</small>--:--</span></div>
-      <div class="board-head" aria-hidden="true"><span>方向</span><span>名称</span><span>状态</span><span>日期</span></div>
+      <div class="board-head" aria-hidden="true"><span>方向</span><span>名称</span><span>状态</span></div>
       ${items.map(it => {
         const c = D.CATS[it.cat];
         const ext = isExt(it.href);
-        const label = `${c.name}：${it.title}${it.sub ? '，' + it.sub : ''}，${STATUS[it.status]}，${it.date}`;
+        const label = `${c.name}：${it.title}${it.sub ? '，' + it.sub : ''}，${STATUS[it.status]}`;
         return `<a class="board-row c-${c.color}" href="${esc(it.href)}" aria-label="${esc(label)}" ${ext ? 'target="_blank" rel="noopener noreferrer"' : ''}>
           <span class="b-cat">${esc(c.name)}</span>
           <span class="b-name">${flaps(it.title)}${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span>
           <span class="b-status ${it.status}">${flaps(STATUS[it.status])}</span>
-          <span class="b-date">${flaps(it.date.slice(5))}</span>
         </a>`;
       }).join('')}`;
 

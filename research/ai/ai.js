@@ -782,7 +782,7 @@
 
     scopePane.innerHTML = `
       <h2 class="ai-journey-h">口径与一手资料图例</h2>
-      <p class="ai-fold-intro">${esc(G.scope.criteria)}（最近核验：${esc(G.scope.verifiedAt)}）</p>
+      <p class="ai-fold-intro">${esc(G.scope.criteria)}</p>
       <div class="ai-scope-grid">${G.scope.legend.map(x => `
         <div class="ai-scope-row"><span class="ai-badge t-${esc(x.type)}">${esc(x.label)}</span><span>${esc(x.desc)}</span></div>`).join('')}
       </div>`;
