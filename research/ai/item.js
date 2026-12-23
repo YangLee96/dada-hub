@@ -71,7 +71,7 @@
     }).join('');
   }
 
-  const DATA_SHA = 'e0d2037';
+  const DATA_SHA = '06410ec';
   const CACHE_NAME = 'dada-ai-' + DATA_SHA;
   const IS_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
   const DATA_URLS = IS_LOCAL ? ['data/landscape.json'] : [
@@ -129,10 +129,34 @@
       data.layers.forEach(layer => {
         layer.categories.forEach(cat => {
           cat.items.forEach(item => {
-            const rec = { layer, cat, item, flatIdx: flat.length };
+            const rec = {
+              layer, cat, item, flatIdx: flat.length,
+              upEntries: (item.upstream || []).slice(),
+              downEntries: (item.downstream || []).slice(),
+              upIds: new Set((item.upstream || []).map(x => x.id).filter(Boolean)),
+              downIds: new Set((item.downstream || []).map(x => x.id).filter(Boolean))
+            };
             lookup.set(item.id, rec);
             flat.push(rec);
           });
+        });
+      });
+
+      // 双向补齐对称上下游节点，与全景大树保持 100% 一致
+      lookup.forEach((r, id) => {
+        (r.item.upstream || []).forEach(u => {
+          const upRec = u.id && lookup.get(u.id);
+          if (upRec && !upRec.downIds.has(id) && !upRec.upIds.has(id)) {
+            upRec.downIds.add(id);
+            upRec.downEntries.push({ id, note: u.note || '' });
+          }
+        });
+        (r.item.downstream || []).forEach(dn => {
+          const dnRec = dn.id && lookup.get(dn.id);
+          if (dnRec && !dnRec.upIds.has(id) && !dnRec.downIds.has(id)) {
+            dnRec.upIds.add(id);
+            dnRec.upEntries.push({ id, note: dn.note || '' });
+          }
         });
       });
 
@@ -143,7 +167,7 @@
       document.title = `${item.company} · ${item.product} · AI 研究 · DADA.YOU 创意台`;
 
       const primaryLink = (item.links || []).find(l => l.type === 'official') || (item.links || [])[0];
-      const chainCount = (item.upstream || []).length + (item.downstream || []).length;
+      const chainCount = rec.upEntries.length + rec.downEntries.length;
       const relTerms = (item.terms || []).map(tid => glossMap.get(tid)).filter(Boolean);
       const prev = flatIdx > 0 ? flat[flatIdx - 1] : null;
       const next = flatIdx < flat.length - 1 ? flat[flatIdx + 1] : null;
@@ -225,7 +249,7 @@
           <div class="ai-chain-board">
             <div class="ai-chain-col">
               <div class="ai-chain-col-h"><span>上游依赖</span><small>UPSTREAM</small></div>
-              ${renderChainNodes(item.upstream, lookup)}
+              ${renderChainNodes(rec.upEntries, lookup)}
             </div>
             <div class="ai-chain-arrow">${arrowSvg}</div>
             <div class="ai-chain-col center">
@@ -237,7 +261,7 @@
             <div class="ai-chain-arrow">${arrowSvg}</div>
             <div class="ai-chain-col">
               <div class="ai-chain-col-h"><span>下游赋能</span><small>DOWNSTREAM</small></div>
-              ${renderChainNodes(item.downstream, lookup)}
+              ${renderChainNodes(rec.downEntries, lookup)}
             </div>
           </div>
         </section>

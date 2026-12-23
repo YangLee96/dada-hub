@@ -46,17 +46,21 @@
     '存力与高速互联': 'HBM 与高速互联'
   };
 
-  // 叶片极简副标：只保留最辨识核心词，避免同公司多条目重名，拒绝文字堆砌
+  // 叶片极简副标：全部严格对应 landscape.json 真实 item.id（0 死键、0 叠字、同公司必区分）
   const LEAF_SUB = {
     'tesla-optimus': 'Optimus',
     'tesla-fsd': 'FSD',
-    'unitree': 'G1',
+    'unitree-g1-h1': 'G1/H1',
     'agibot': '远征',
-    'huawei-ads': '乾崑 ADS',
-    'isomorphic-labs': 'AlphaFold',
+    '1x-neo': 'NEO',
+    'neura-4ne1': '4NE-1',
+    'mobileye': 'EyeQ',
+    'huawei-ads': 'ADS',
+    'isomorphic-alphafold': 'AlphaFold',
+    'pfn-matlantis': 'Matlantis',
     'openai-chatgpt': 'ChatGPT',
     'moonshot-kimi': 'Kimi',
-    'bytedance-jimeng': '即梦',
+    'bytedance-dreamina': '即梦',
     'github-copilot': 'Copilot',
     'bytedance-trae': 'Trae',
     'bytedance-coze': '扣子',
@@ -64,10 +68,10 @@
     'openai-gpt': 'GPT / o3',
     'anthropic-claude': 'Claude',
     'google-gemini': 'Gemini',
-    'deepseek': 'DeepSeek',
+    'deepseek': 'R1 / V3',
     'alibaba-qwen': 'Qwen',
     'bytedance-doubao': '豆包',
-    'black-forest-flux': 'FLUX',
+    'bfl-flux': 'FLUX',
     'stability-sd': 'SD',
     'openai-sora': 'Sora',
     'google-veo': 'Veo',
@@ -79,15 +83,15 @@
     'aliyun-pai': 'PAI',
     'volcengine-ark': '方舟',
     'asml-euv': 'EUV',
-    'tsmc-foundry': 'CoWoS',
+    'tsmc-cowos': 'CoWoS',
     'nvidia-gpu': 'Blackwell',
     'amd-instinct': 'MI350',
     'google-tpu': 'TPU',
-    'huawei-ascend': '昇腾',
+    'huawei-ascend': 'Ascend',
     'groq-lpu': 'LPU',
     'cerebras-wse': 'WSE',
-    'sk-hynix': 'HBM',
-    'samsung-memory': 'HBM',
+    'sk-hynix-hbm': 'HBM',
+    'samsung-hbm': 'HBM',
     'broadcom-asic': 'ASIC'
   };
 
@@ -101,7 +105,7 @@
     '深势科技 DP Technology': '深势科技',
     'Preferred Networks': 'PFN',
     'ModelScope 魔搭': '魔搭',
-    '深度求索 DeepSeek': '深度求索',
+    '深度求索 DeepSeek': 'DeepSeek',
     'Google DeepMind': 'DeepMind',
     'TII 技术创新研究院': 'TII',
     'Black Forest Labs': 'Black Forest',
@@ -113,12 +117,13 @@
     'Broadcom 博通': '博通'
   };
 
+  // 严格对应 landscape.json 的 6 个真实 output id
   const OUTPUT_SHORT = {
     text: '文本对话',
-    code: '代码开发',
-    image: '图像视觉',
-    video: '视频世界',
+    visual: '视觉空间',
     audio: '语音音乐',
+    code: '代码开发',
+    agent: 'Agent·工作流',
     physical: '机器人·科研'
   };
 
@@ -131,7 +136,7 @@
     1: '#ff9f0a'
   };
 
-  const DATA_SHA = 'e0d2037';
+  const DATA_SHA = '06410ec';
   const CACHE_NAME = 'dada-ai-' + DATA_SHA;
   const IS_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
   const DATA_URLS = IS_LOCAL ? ['data/landscape.json'] : [
@@ -290,11 +295,57 @@
       layer.categories.forEach(cat => {
         cat.items.forEach(item => {
           const outNames = (item.outputs || []).map(id => outputTitleMap.get(id) || '').join(' ');
-          item._search = `${layer.code} ${layer.title} ${cat.name} ${CAT_SHORT[cat.name] || ''} ${item.company} ${item.product} ${item.countryCode} ${item.countryName} ${item.summary} ${item.plain || ''} ${outNames}`.toLowerCase();
-          itemLookup.set(item.id, { layer, categoryName: cat.name, item });
+          item._search = `${layer.code} ${layer.title} ${cat.name} ${CAT_SHORT[cat.name] || ''} ${item.company} ${COMP_SHORT[item.company] || ''} ${LEAF_SUB[item.id] || ''} ${item.product} ${item.countryCode} ${item.countryName} ${item.summary} ${item.plain || ''} ${outNames}`.toLowerCase();
+          itemLookup.set(item.id, {
+            layer,
+            categoryName: cat.name,
+            item,
+            upIds: new Set(),
+            downIds: new Set(),
+            directUpIds: new Set(),
+            directDownIds: new Set(),
+            upEntries: [],
+            downEntries: []
+          });
           item.countryCode.split('/').forEach(c => countries.add(c.trim()));
           totalItems++;
         });
+      });
+    });
+
+    // 双向对称建图索引：先录入显式上下游，再全图补齐对称反链（保证 A 上游含 B ⇔ B 下游含 A）
+    itemLookup.forEach(rec => {
+      (rec.item.upstream || []).forEach(u => {
+        rec.upEntries.push(u);
+        if (u.id && itemLookup.has(u.id)) {
+          rec.upIds.add(u.id);
+          rec.directUpIds.add(u.id);
+        }
+      });
+      (rec.item.downstream || []).forEach(dn => {
+        rec.downEntries.push(dn);
+        if (dn.id && itemLookup.has(dn.id)) {
+          rec.downIds.add(dn.id);
+          rec.directDownIds.add(dn.id);
+        }
+      });
+    });
+    itemLookup.forEach((rec, id) => {
+      rec.directUpIds.forEach(upId => {
+        const upRec = itemLookup.get(upId);
+        if (upRec && !upRec.downIds.has(id) && !upRec.upIds.has(id)) {
+          upRec.downIds.add(id);
+          const orig = (rec.item.upstream || []).find(x => x.id === upId);
+          upRec.downEntries.push({ id, note: orig ? orig.note : '' });
+        }
+      });
+      rec.directDownIds.forEach(dnId => {
+        const dnRec = itemLookup.get(dnId);
+        if (dnRec && !dnRec.upIds.has(id) && !dnRec.downIds.has(id)) {
+          dnRec.upIds.add(id);
+          const orig = (rec.item.downstream || []).find(x => x.id === dnId);
+          dnRec.upEntries.push({ id, note: orig ? orig.note : '' });
+        }
       });
     });
 
@@ -560,28 +611,32 @@
     }
 
     const rec = itemLookup.get(id);
-    const { layer, categoryName, item } = rec;
-    const upIds = new Set((item.upstream || []).map(x => x.id).filter(Boolean));
-    const downIds = new Set((item.downstream || []).map(x => x.id).filter(Boolean));
+    const { layer, categoryName, item, upIds, downIds, directUpIds, directDownIds } = rec;
 
     const selfEl = treeRoot.querySelector(`.ai-leaf[data-id="${id}"]`);
     if (!selfEl) return;
 
-    const connected = [];
+    const connectedUp = [];
+    const connectedDown = [];
     treeRoot.querySelectorAll('.ai-leaf').forEach(el => {
       const eid = el.dataset.id;
       if (eid === id) {
         el.classList.add('is-hover-self');
       } else if (upIds.has(eid)) {
         el.classList.add('is-hover-up');
-        connected.push({ el, type: 'up' });
+        connectedUp.push({ el, type: 'up', priority: directUpIds.has(eid) ? 0 : 1 });
       } else if (downIds.has(eid)) {
         el.classList.add('is-hover-down');
-        connected.push({ el, type: 'down' });
+        connectedDown.push({ el, type: 'down', priority: directDownIds.has(eid) ? 0 : 1 });
       } else {
         el.classList.add('is-hover-fade');
       }
     });
+
+    // 全部关联叶片均高亮；若超级底座节点（如 NVIDIA）单侧连线过多，曲线优先画核心显式边（每侧最多 8 条）避免乱麻
+    connectedUp.sort((a, b) => a.priority - b.priority);
+    connectedDown.sort((a, b) => a.priority - b.priority);
+    const connected = connectedUp.slice(0, 8).concat(connectedDown.slice(0, 8));
 
     // 绘制跨层上下游发光曲线（位于叶片底层 z-index:1，端点锚定胶囊边缘并沿左侧安全弧道走线，零遮字）
     if (window.innerWidth > 820 && connected.length) {
@@ -791,8 +846,8 @@
     $('modalPlain').textContent = item.plain || item.summary;
     $('modalTouchpoint').textContent = item.touchpoint || '具体产出';
     $('modalDeliverable').textContent = item.deliverable || layer.layerOutput;
-    $('modalUpstream').innerHTML = renderMiniChain(item.upstream);
-    $('modalDownstream').innerHTML = renderMiniChain(item.downstream);
+    $('modalUpstream').innerHTML = renderMiniChain(rec.upEntries);
+    $('modalDownstream').innerHTML = renderMiniChain(rec.downEntries);
     $('modalLinks').innerHTML = (item.links || []).slice(0, 4).map(lk =>
       `<a class="ai-modal-link" href="${esc(lk.url)}" target="_blank" rel="noopener noreferrer">
         <span class="ai-badge t-${esc(lk.type)}">${esc(TYPE_LABEL[lk.type] || '参考')}</span>
