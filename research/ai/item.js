@@ -71,10 +71,55 @@
     }).join('');
   }
 
+  const DATA_SHA = 'e0d2037';
+  const CACHE_NAME = 'dada-ai-' + DATA_SHA;
+  const IS_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
+  const DATA_URLS = IS_LOCAL ? ['data/landscape.json'] : [
+    `https://fastly.jsdelivr.net/gh/YangLee96/dada-hub@${DATA_SHA}/research/ai/data/landscape.json`,
+    `https://testingcf.jsdelivr.net/gh/YangLee96/dada-hub@${DATA_SHA}/research/ai/data/landscape.json`,
+    `https://gcore.jsdelivr.net/gh/YangLee96/dada-hub@${DATA_SHA}/research/ai/data/landscape.json`,
+    'data/landscape.json',
+    `https://cdn.jsdelivr.net/gh/YangLee96/dada-hub@${DATA_SHA}/research/ai/data/landscape.json`
+  ];
+
+  async function loadLandscapeData() {
+    const cacheKey = `landscape.json?${DATA_SHA}`;
+    let cache = null;
+    try { if ('caches' in window) cache = await caches.open(CACHE_NAME); } catch {}
+    if (cache) {
+      try {
+        const hit = await cache.match(cacheKey);
+        if (hit && hit.ok) return await hit.json();
+      } catch {}
+    }
+    const ctrls = DATA_URLS.map(() => new AbortController());
+    const race = DATA_URLS.map((url, idx) => {
+      const ctrl = ctrls[idx];
+      const timer = setTimeout(() => ctrl.abort(), 12000);
+      return fetch(url, { signal: ctrl.signal })
+        .then(r => (r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status))))
+        .then(txt => {
+          clearTimeout(timer);
+          const data = JSON.parse(txt);
+          if (!data || !Array.isArray(data.layers)) throw new Error('数据格式异常');
+          ctrls.forEach((c, i) => { if (i !== idx) try { c.abort(); } catch {} });
+          if (cache) {
+            cache.put(cacheKey, new Response(txt, { headers: { 'Content-Type': 'application/json; charset=utf-8' } })).catch(() => {});
+          }
+          return data;
+        })
+        .catch(err => { clearTimeout(timer); throw err; });
+    });
+    if (typeof Promise.any === 'function') return Promise.any(race);
+    for (let i = 0; i < DATA_URLS.length; i++) {
+      try { const r = await fetch(DATA_URLS[i]); if (r.ok) return await r.json(); } catch {}
+    }
+    throw new Error('加载失败');
+  }
+
   const targetId = new URLSearchParams(location.search).get('id');
 
-  fetch('data/landscape.json')
-    .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+  loadLandscapeData()
     .then(data => {
       const lookup = new Map();
       const flat = [];

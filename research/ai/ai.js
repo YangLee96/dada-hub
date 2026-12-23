@@ -153,7 +153,77 @@
     renderGlossaryPane();
   }
 
+  const DATA_SHA = 'e0d2037';
+  const CACHE_NAME = 'dada-ai-' + DATA_SHA;
+  const IS_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
+  const DATA_URLS = IS_LOCAL ? ['data/landscape.json'] : [
+    `https://fastly.jsdelivr.net/gh/YangLee96/dada-hub@${DATA_SHA}/research/ai/data/landscape.json`,
+    `https://testingcf.jsdelivr.net/gh/YangLee96/dada-hub@${DATA_SHA}/research/ai/data/landscape.json`,
+    `https://gcore.jsdelivr.net/gh/YangLee96/dada-hub@${DATA_SHA}/research/ai/data/landscape.json`,
+    'data/landscape.json',
+    `https://cdn.jsdelivr.net/gh/YangLee96/dada-hub@${DATA_SHA}/research/ai/data/landscape.json`
+  ];
+
+  async function loadLandscapeData() {
+    const cacheKey = `landscape.json?${DATA_SHA}`;
+    let cache = null;
+    try { if ('caches' in window) cache = await caches.open(CACHE_NAME); } catch {}
+    if (cache) {
+      try {
+        const hit = await cache.match(cacheKey);
+        if (hit && hit.ok) return await hit.json();
+      } catch {}
+    }
+
+    // 多源竞速：最快返回合法 JSON 的节点胜出，其余请求立即中止
+    const ctrls = DATA_URLS.map(() => new AbortController());
+    const race = DATA_URLS.map((url, idx) => {
+      const ctrl = ctrls[idx];
+      const timer = setTimeout(() => ctrl.abort(), 12000);
+      return fetch(url, { signal: ctrl.signal })
+        .then(r => (r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status))))
+        .then(txt => {
+          clearTimeout(timer);
+          const data = JSON.parse(txt);
+          if (!data || !Array.isArray(data.layers)) throw new Error('数据格式异常');
+          ctrls.forEach((c, i) => { if (i !== idx) try { c.abort(); } catch {} });
+          if (cache) {
+            cache.put(cacheKey, new Response(txt, { headers: { 'Content-Type': 'application/json; charset=utf-8' } })).catch(() => {});
+          }
+          return data;
+        })
+        .catch(err => { clearTimeout(timer); throw err; });
+    });
+
+    if (typeof Promise.any === 'function') return Promise.any(race);
+    for (let i = 0; i < DATA_URLS.length; i++) {
+      try {
+        const r = await fetch(DATA_URLS[i]);
+        if (r.ok) return await r.json();
+      } catch {}
+    }
+    throw new Error('所有节点均加载失败');
+  }
+
+  function syncNavHighlight(activeTab) {
+    const homeLink = document.querySelector('.snav-l [data-nav-home]');
+    const foldLinks = document.querySelectorAll('.snav-l [data-fold-tab]');
+    const foldOn = guideFold.open && (activeTab === 'guide' || activeTab === 'glossary');
+    if (homeLink) {
+      homeLink.classList.toggle('on', !foldOn);
+      if (!foldOn) homeLink.setAttribute('aria-current', 'page');
+      else homeLink.removeAttribute('aria-current');
+    }
+    foldLinks.forEach(a => {
+      const on = foldOn && a.dataset.foldTab === activeTab;
+      a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+  }
+
   function renderGlossaryPane() {
+    if (!DATA) return;
     const list = (DATA.glossary || []).filter(g => state.glossGroup === 'all' || g.group === state.glossGroup);
     glossaryPane.innerHTML = `
       <div class="ai-gloss-bar">${GLOSS_GROUPS.map(g =>
@@ -181,22 +251,29 @@
     guidePane.classList.toggle('hidden', tab !== 'guide');
     glossaryPane.classList.toggle('hidden', tab !== 'glossary');
     scopePane.classList.toggle('hidden', tab !== 'scope');
+    syncNavHighlight(tab);
   }
 
   function openFoldTab(tab, scroll = true) {
+    // 全景截图模式下 .ai-fold 会被隐藏，点导读/词典前自动退出截图模式
+    if (state.isCompact) setCompactMode(false);
     guideFold.open = true;
     setFoldTab(tab);
-    if (scroll) guideFold.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (scroll) {
+      requestAnimationFrame(() => guideFold.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    }
   }
 
   // ---------- 筛选与渲染 ----------
   function renderRegionFilters() {
+    if (!DATA) return;
     regionFilterBar.innerHTML = DATA.regions.map(r =>
       `<button type="button" data-region="${esc(r.id)}" class="ai-pill ${state.activeRegion === r.id ? 'on' : ''}">${esc(r.label)}</button>`
     ).join('');
   }
 
   function renderOutputsMatrix() {
+    if (!DATA) return;
     outputsGrid.innerHTML = DATA.outputs.map(out => {
       const active = state.activeOutput === out.id;
       return `<button type="button" data-output="${esc(out.id)}" class="ai-out-card ${active ? 'is-active' : ''}" aria-pressed="${active}">
@@ -211,6 +288,7 @@
   }
 
   function renderLayerFilters() {
+    if (!DATA) return;
     const pills = [{ id: 'all', label: '全部层级' }, ...DATA.layers.map(l => ({ id: String(l.level), label: l.shortLabel }))];
     layerFilterBar.innerHTML = pills.map(p =>
       `<button type="button" data-level="${esc(p.id)}" class="ai-pill ${state.activeLevel === p.id ? 'on' : ''}">${esc(p.label)}</button>`
@@ -248,6 +326,7 @@
   const isFiltering = () => !!(state.searchQuery.trim() || state.activeOutput || state.activeRegion !== 'all' || state.activeLevel !== 'all');
 
   function renderLayers() {
+    if (!DATA) return;
     const filtering = isFiltering();
     const q = state.searchQuery.trim().toLowerCase();
     const outId = state.activeOutput;
@@ -465,10 +544,28 @@
     });
   });
 
+  const navHomeLink = document.querySelector('.snav-l [data-nav-home]');
+  if (navHomeLink) {
+    navHomeLink.addEventListener('click', e => {
+      e.preventDefault();
+      guideFold.open = false;
+      syncNavHighlight('');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  guideFold.addEventListener('toggle', () => syncNavHighlight(state.foldTab));
+
+  window.addEventListener('hashchange', () => {
+    if (location.hash === '#guide') openFoldTab('guide', true);
+    else if (location.hash === '#glossary') openFoldTab('glossary', true);
+  });
+
   const closeFoldBtn = $('closeFoldBtn');
   if (closeFoldBtn) {
     closeFoldBtn.addEventListener('click', () => {
       guideFold.open = false;
+      syncNavHighlight('');
       guideFold.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
   }
@@ -481,6 +578,8 @@
     const jumpBtn = e.target.closest('[data-jump-level]');
     if (jumpBtn) {
       state.activeLevel = jumpBtn.dataset.jumpLevel;
+      guideFold.open = false;
+      syncNavHighlight('');
       renderLayerFilters();
       renderLayers();
       layersContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -570,19 +669,34 @@
     if (e.key === 'Escape' && !detailModal.classList.contains('hidden')) closeModal();
   });
 
-  fetch('data/landscape.json')
-    .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
-    .then(data => {
-      DATA = data;
-      initData();
-      renderGuideContent();
-      applyUrlParams();
-      renderRegionFilters();
-      renderOutputsMatrix();
-      renderLayerFilters();
-      renderLayers();
-    })
-    .catch(() => {
-      layersContainer.innerHTML = '<div class="empty"><b>图谱数据加载失败</b>请刷新页面重试。</div>';
-    });
+  function boot() {
+    loadLandscapeData()
+      .then(data => {
+        DATA = data;
+        initData();
+        renderGuideContent();
+        applyUrlParams();
+        renderRegionFilters();
+        renderOutputsMatrix();
+        renderLayerFilters();
+        renderLayers();
+      })
+      .catch(() => {
+        const errHtml = '<div class="empty"><b>图谱数据加载失败</b><p>当前网络访问数据源超时，请点击重试。</p><button type="button" class="btn-primary" data-retry-data>重新加载</button></div>';
+        layersContainer.innerHTML = errHtml;
+        guidePane.innerHTML = '<p class="ai-fold-intro">导读数据加载失败，请点击下方「重新加载」。</p>';
+        glossaryPane.innerHTML = '<p class="ai-fold-intro">术语词典加载失败，请点击下方「重新加载」。</p>';
+      });
+  }
+
+  layersContainer.addEventListener('click', e => {
+    if (e.target.closest('[data-retry-data]')) {
+      layersContainer.innerHTML = '<div class="empty"><b>正在重新加载 AI 行业全景数据…</b></div>';
+      boot();
+    }
+  });
+
+  if (location.hash === '#guide') openFoldTab('guide', false);
+  else if (location.hash === '#glossary') openFoldTab('glossary', false);
+  boot();
 })();

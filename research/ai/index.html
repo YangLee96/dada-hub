@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self' https://testingcf.jsdelivr.net https://fastly.jsdelivr.net https://gcore.jsdelivr.net https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>AI 行业全景 · 研究 · DADA.YOU 创意台</title>
 <meta name="description" content="AI 行业全球全景、垂直链路与深度研究档案：6 大垂直层级、6 类核心产物、19 个赛道、86 项代表产品、28 个术语白话词典与 180+ 份一手官网论文资料。">
@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="ai.css?v=3">
 </head>
 <body data-root="../../" data-page="ai">
-<nav class="snav" aria-label="AI 专题"><div class="wrap"><a class="snav-t" href="./">AI</a><div class="snav-l"><a href="./" class="on" aria-current="page">产业全景</a><a href="#guide" data-fold-tab="guide">三分钟看懂</a><a href="#glossary" data-fold-tab="glossary">术语词典</a></div></div></nav>
+<nav class="snav" aria-label="AI 专题"><div class="wrap"><a class="snav-t" href="./">AI</a><div class="snav-l"><a href="./" class="on" aria-current="page" data-nav-home>产业全景</a><a href="#guideFold" data-fold-tab="guide">三分钟看懂</a><a href="#guideFold" data-fold-tab="glossary">术语词典</a></div></div></nav>
 
 <main class="wrap c-purple" id="top">
   <section class="page-h ai-hero">
@@ -46,9 +46,9 @@
           <button type="button" role="tab" data-tab="scope" aria-selected="false">口径与来源图例</button>
         </div>
       </div>
-      <div id="guidePane" class="ai-fold-pane"></div>
-      <div id="glossaryPane" class="ai-fold-pane hidden"></div>
-      <div id="scopePane" class="ai-fold-pane hidden"></div>
+      <div id="guidePane" class="ai-fold-pane"><p class="ai-fold-intro">正在加载导读内容…</p></div>
+      <div id="glossaryPane" class="ai-fold-pane hidden"><p class="ai-fold-intro">正在加载术语词典…</p></div>
+      <div id="scopePane" class="ai-fold-pane hidden"><p class="ai-fold-intro">正在加载来源说明…</p></div>
       <div class="ai-fold-foot"><button id="closeFoldBtn" type="button" class="ai-link-btn">收起新手导读 ↑</button></div>
     </div>
   </details>
@@ -125,7 +125,7 @@
   </div>
 
   <!-- 模块二：六大垂直产业链主体 -->
-  <div id="layersContainer" class="ai-layers"></div>
+  <div id="layersContainer" class="ai-layers"><div class="empty"><b>正在加载 AI 行业全景数据…</b></div></div>
 
   <p class="ai-foot-note">点击卡片速览并直达官网/论文，或按住 Ctrl / ⌘ 点击直接新标签打开完整深度研究页</p>
 </main>
@@ -196,6 +196,6 @@
 <script src="../../data/content.js?v=13"></script>
 <script src="../../assets/site.js?v=6"></script>
 <script src="../../assets/field.js"></script>
-<script src="ai.js?v=3"></script>
+<script src="ai.js?v=4"></script>
 </body>
 </html>
