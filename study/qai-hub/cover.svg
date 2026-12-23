@@ -1,0 +1,112 @@
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans SC',-apple-system,system-ui,sans-serif">
+  <defs>
+    <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.6" fill="#1c2230"/>
+    </pattern>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffd60a" stop-opacity=".18"/>
+      <stop offset=".5" stop-color="#2997ff" stop-opacity=".11"/>
+      <stop offset="1" stop-color="#05070d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="grad" x1="0" x2="1">
+      <stop offset="0" stop-color="#ffd60a"/>
+      <stop offset=".5" stop-color="#ff9f0a"/>
+      <stop offset="1" stop-color="#64d2ff"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1920" height="1080" fill="#05070d"/>
+  <rect width="1920" height="1080" fill="url(#dots)"/>
+  <circle cx="1380" cy="540" r="560" fill="url(#glow)"/>
+
+  <!-- ===== 右侧：工作台流水线与四件套示意 ===== -->
+  <!-- 卡片 1：模型库与端侧设备 -->
+  <g transform="translate(950 130)">
+    <rect width="840" height="225" rx="26" fill="#0f121a" stroke="#262c3a" stroke-width="2"/>
+    <text x="36" y="54" font-size="24" font-weight="700" fill="#a1a1a6">AI Hub Models · 分场景模型库</text>
+    <text x="804" y="54" font-size="23" font-weight="700" fill="#ffd60a" text-anchor="end">aihub.qualcomm.com</text>
+    <g transform="translate(36 86)" font-size="24" font-weight="700">
+      <rect width="176" height="98" rx="18" fill="#ffd60a" fill-opacity=".13" stroke="#ffd60a" stroke-width="2"/>
+      <text x="22" y="46" fill="#f5f5f7">Mobile</text>
+      <text x="22" y="78" font-size="18" font-weight="500" fill="#a1a1a6">骁龙 8 / 7 系手机</text>
+    </g>
+    <g transform="translate(230 86)" font-size="24" font-weight="700">
+      <rect width="176" height="98" rx="18" fill="#64d2ff" fill-opacity=".13" stroke="#64d2ff" stroke-width="2"/>
+      <text x="22" y="46" fill="#f5f5f7">Compute</text>
+      <text x="22" y="78" font-size="18" font-weight="500" fill="#a1a1a6">骁龙 X Elite PC</text>
+    </g>
+    <g transform="translate(424 86)" font-size="24" font-weight="700">
+      <rect width="176" height="98" rx="18" fill="#30d158" fill-opacity=".13" stroke="#30d158" stroke-width="2"/>
+      <text x="22" y="46" fill="#f5f5f7">IoT</text>
+      <text x="22" y="78" font-size="18" font-weight="500" fill="#a1a1a6">QCS 边缘开发板</text>
+    </g>
+    <g transform="translate(618 86)" font-size="24" font-weight="700">
+      <rect width="186" height="98" rx="18" fill="#bf5af2" fill-opacity=".13" stroke="#bf5af2" stroke-width="2"/>
+      <text x="22" y="46" fill="#f5f5f7">Automotive</text>
+      <text x="22" y="78" font-size="18" font-weight="500" fill="#a1a1a6">车机与数字底盘</text>
+    </g>
+  </g>
+
+  <!-- 卡片 2：Workbench 云端真机流水线 -->
+  <g transform="translate(950 385)">
+    <rect width="840" height="235" rx="26" fill="#0f121a" stroke="#262c3a" stroke-width="2"/>
+    <text x="36" y="54" font-size="24" font-weight="700" fill="#a1a1a6">AI Hub Workbench · 云端真机流水线</text>
+    <text x="804" y="54" font-size="23" font-weight="700" fill="#30d158" text-anchor="end">50+ 云端物理真机</text>
+
+    <g transform="translate(36 92)">
+      <rect width="170" height="104" rx="18" fill="#161a24" stroke="#3a4254" stroke-width="2"/>
+      <text x="85" y="48" font-size="24" font-weight="700" fill="#f5f5f7" text-anchor="middle">Quantize</text>
+      <text x="85" y="80" font-size="18" fill="#8e8e93" text-anchor="middle">INT8 / W8A16</text>
+
+      <path d="M180 52 H204" stroke="#636366" stroke-width="3" stroke-linecap="round"/>
+      <polygon points="204,45 216,52 204,59" fill="#636366"/>
+
+      <rect x="222" width="170" height="104" rx="18" fill="#2997ff" fill-opacity=".16" stroke="#2997ff" stroke-width="2.5"/>
+      <text x="307" y="48" font-size="24" font-weight="700" fill="#f5f5f7" text-anchor="middle">Compile</text>
+      <text x="307" y="80" font-size="18" fill="#64d2ff" text-anchor="middle">QNN / LiteRT</text>
+
+      <path d="M402 52 H426" stroke="#636366" stroke-width="3" stroke-linecap="round"/>
+      <polygon points="426,45 438,52 426,59" fill="#636366"/>
+
+      <rect x="444" width="170" height="104" rx="18" fill="#30d158" fill-opacity=".16" stroke="#30d158" stroke-width="2.5"/>
+      <text x="529" y="48" font-size="24" font-weight="700" fill="#f5f5f7" text-anchor="middle">Profile</text>
+      <text x="529" y="80" font-size="18" fill="#30d158" text-anchor="middle">真机延迟 / NPU</text>
+
+      <path d="M624 52 H648" stroke="#636366" stroke-width="3" stroke-linecap="round"/>
+      <polygon points="648,45 660,52 648,59" fill="#636366"/>
+
+      <rect x="666" width="102" height="104" rx="18" fill="#ffd60a" fill-opacity=".15" stroke="#ffd60a" stroke-width="2"/>
+      <text x="717" y="48" font-size="22" font-weight="700" fill="#f5f5f7" text-anchor="middle">Verify</text>
+      <text x="717" y="80" font-size="17" fill="#ffd60a" text-anchor="middle">精度校验</text>
+    </g>
+  </g>
+
+  <!-- 卡片 3：运行时与命令预览 -->
+  <g transform="translate(950 650)">
+    <rect width="840" height="280" rx="26" fill="#0f121a" stroke="#262c3a" stroke-width="2"/>
+    <text x="36" y="54" font-size="24" font-weight="700" fill="#a1a1a6">qai-hub CLI · 3 行跑通云端真机</text>
+    <rect x="36" y="80" width="768" height="164" rx="16" fill="#090b10" stroke="#232836" stroke-width="1.5"/>
+    <g font-family="ui-monospace,'SFMono-Regular',Menlo,monospace" font-size="23">
+      <text x="60" y="126" fill="#8e8e93">$</text><text x="88" y="126" fill="#f5f5f7">pip install qai-hub</text>
+      <text x="60" y="170" fill="#8e8e93">$</text><text x="88" y="170" fill="#ffd60a">qai-hub configure --api_token &lt;YOUR_TOKEN&gt;</text>
+      <text x="60" y="214" fill="#8e8e93">$</text><text x="88" y="214" fill="#64d2ff">qai-hub list-devices</text>
+    </g>
+  </g>
+
+  <!-- ===== 左侧标题区 ===== -->
+  <text x="120" y="200" font-size="30" font-weight="600" letter-spacing="8" fill="#8e8e93">DADA.YOU · 学习笔记</text>
+  <text x="108" y="405" font-size="128" font-weight="800" letter-spacing="-4" fill="#f5f5f7">Qualcomm</text>
+  <text x="108" y="548" font-size="128" font-weight="800" letter-spacing="-4" fill="#ffd60a">AI Hub</text>
+  <rect x="120" y="608" width="460" height="10" rx="5" fill="url(#grad)"/>
+  <text x="120" y="692" font-size="40" font-weight="600" fill="#d1d1d6">官方入口 · 云端真机工作台 · 用法速查</text>
+
+  <g font-size="29" font-weight="600" fill="#f5f5f7">
+    <g transform="translate(120 762)"><rect width="260" height="64" rx="32" fill="#161a22" stroke="#2a3140" stroke-width="2"/><circle cx="34" cy="32" r="9" fill="#ffd60a"/><text x="56" y="43">官方入口直达</text></g>
+    <g transform="translate(400 762)"><rect width="280" height="64" rx="32" fill="#161a22" stroke="#2a3140" stroke-width="2"/><circle cx="34" cy="32" r="9" fill="#30d158"/><text x="56" y="43">5 分钟上手流程</text></g>
+    <g transform="translate(120 846)"><rect width="260" height="64" rx="32" fill="#161a22" stroke="#2a3140" stroke-width="2"/><circle cx="34" cy="32" r="9" fill="#64d2ff"/><text x="56" y="43">交互脚本生成</text></g>
+    <g transform="translate(400 846)"><rect width="280" height="64" rx="32" fill="#161a22" stroke="#2a3140" stroke-width="2"/><circle cx="34" cy="32" r="9" fill="#ff9f0a"/><text x="56" y="43">运行时选型对照</text></g>
+  </g>
+
+  <text x="120" y="1000" font-size="22" fill="#636366">AI Hub Models · Workbench · QAIRT / QNN · LiteRT · ONNX Runtime · Hexagon NPU</text>
+  <text x="1840" y="1040" font-size="24" fill="#48484a" text-anchor="end">lab.dada.you</text>
+</svg>

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Qualcomm AI Hub · 学习 · DADA.YOU 创意台</title>
+<meta name="description" content="Qualcomm AI Hub 端侧 AI 平台入口导航与用法速查：官方模型库、云端真机 Workbench、5 分钟上手步骤、交互式 qai-hub 脚本生成与运行时选型对照。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Qualcomm AI Hub · 学习 · DADA.YOU 创意台">
+<meta property="og:description" content="Qualcomm AI Hub 官方入口、四件套组成、5 分钟云端真机上手步骤、交互式脚本生成器与运行时选型对照。">
+<meta property="og:url" content="https://lab.dada.you/study/qai-hub/">
+<meta property="og:image" content="https://lab.dada.you/assets/og/qai-hub.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=4">
+<link rel="stylesheet" href="qai-hub.css?v=1">
+</head>
+<body data-root="../../" data-page="qai-hub">
+<nav class="snav" aria-label="Qualcomm AI Hub 导航">
+  <div class="wrap">
+    <a class="snav-t" href="#top">Qualcomm AI Hub</a>
+    <div class="snav-l" id="subnav">
+      <a href="#portals" class="on">官方入口</a>
+      <a href="#arch">四件套</a>
+      <a href="#start">快速上手</a>
+      <a href="#builder">脚本生成</a>
+      <a href="#tips">运行时与注意</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap c-yellow qh-main" id="top">
+  <section class="page-h qh-hero">
+    <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">学习</a> › Qualcomm AI Hub</div>
+    <h1 class="reveal">Qualcomm <span class="grad">AI Hub</span></h1>
+    <p class="reveal">高通官方的端侧 AI 模型库与云端真机工作台。免费查预优化模型，或上传自己的 PyTorch / ONNX 模型到云端骁龙真机做量化、编译、测速和精度验证。</p>
+    <div class="qh-actions reveal">
+      <a class="btn-primary" href="https://aihub.qualcomm.com/" target="_blank" rel="noopener noreferrer">打开 AI Hub 官网 ↗</a>
+      <a class="qh-btn-sec" href="https://workbench.aihub.qualcomm.com/" target="_blank" rel="noopener noreferrer">打开 Workbench 控制台 ↗</a>
+      <a class="btn-link" href="#builder">直接生成脚本 ›</a>
+    </div>
+  </section>
+
+  <!-- ① 官方入口 -->
+  <section class="sec" id="portals">
+    <div class="sec-h reveal">
+      <h2>官方入口</h2>
+      <span class="crumb">所有入口均为高通与 GitHub 官方公开页面</span>
+    </div>
+
+    <div class="qh-portal-groups">
+      <div class="qh-group reveal">
+        <div class="qh-group-head">
+          <span class="kicker">核心平台</span>
+          <small>查模型、跑云端真机、看示例 App</small>
+        </div>
+        <div class="qh-links-grid cols-3">
+          <a class="qh-link-card c-yellow" href="https://aihub.qualcomm.com/" target="_blank" rel="noopener noreferrer">
+            <div class="qh-lc-top"><b>AI Hub 官网</b><span>打开 ↗</span></div>
+            <p>总入口，浏览上百个针对骁龙 Hexagon NPU 预优化的开源模型和实测数据。</p>
+            <code class="qh-lc-host">aihub.qualcomm.com</code>
+          </a>
+          <a class="qh-link-card c-cyan" href="https://workbench.aihub.qualcomm.com/" target="_blank" rel="noopener noreferrer">
+            <div class="qh-lc-top"><b>AI Hub Workbench</b><span>打开 ↗</span></div>
+            <p>云端真机控制台。登录获取 API Token，查看编译日志、真机耗时和 NPU 算子占比。</p>
+            <code class="qh-lc-host">workbench.aihub.qualcomm.com</code>
+          </a>
+          <a class="qh-link-card c-green" href="https://aihub.qualcomm.com/apps" target="_blank" rel="noopener noreferrer">
+            <div class="qh-lc-top"><b>AI Hub Apps</b><span>打开 ↗</span></div>
+            <p>官方端侧示例应用目录，提供带前后处理的 Android / Windows / Linux 工程模板。</p>
+            <code class="qh-lc-host">aihub.qualcomm.com/apps</code>
+          </a>
+        </div>
+      </div>
+
+      <div class="qh-group reveal">
+        <div class="qh-group-head">
+          <span class="kicker">按设备选模型</span>
+          <small>直接看目标芯片上的实测延迟、峰值内存与可下载产物</small>
+        </div>
+        <div class="qh-links-grid cols-4">
+          <a class="qh-link-card c-yellow" href="https://aihub.qualcomm.com/mobile/models" target="_blank" rel="noopener noreferrer">
+            <div class="qh-lc-top"><b>手机 Mobile</b><span>↗</span></div>
+            <p>骁龙 8 系 / 7 系手机模型，含视觉、语音与端侧大模型。</p>
+          </a>
+          <a class="qh-link-card c-cyan" href="https://aihub.qualcomm.com/compute/models" target="_blank" rel="noopener noreferrer">
+            <div class="qh-lc-top"><b>AI PC Compute</b><span>↗</span></div>
+            <p>骁龙 X Elite / X Plus Windows 端模型与 ONNX / QNN 产物。</p>
+          </a>
+          <a class="qh-link-card c-green" href="https://aihub.qualcomm.com/iot/models" target="_blank" rel="noopener noreferrer">
+            <div class="qh-lc-top"><b>物联网 IoT</b><span>↗</span></div>
+            <p>Dragonwing / QCS 系列开发板与边缘端模组模型。</p>
+          </a>
+          <a class="qh-link-card c-purple" href="https://aihub.qualcomm.com/automotive/models" target="_blank" rel="noopener noreferrer">
+            <div class="qh-lc-top"><b>车机 Automotive</b><span>↗</span></div>
+            <p>骁龙数字底盘与智能座舱芯片端侧模型。</p>
+          </a>
+        </div>
+      </div>
+
+      <div class="qh-group reveal">
+        <div class="qh-group-head">
+          <span class="kicker">文档与开源代码</span>
+          <small>API 手册、模型配方、示例工程与底层 SDK</small>
+        </div>
+        <div class="qh-links-grid cols-4">
+          <a class="qh-link-card compact" href="https://workbench.aihub.qualcomm.com/docs/" target="_blank" rel="noopener noreferrer">
+            <div class="qh-lc-top"><b>Workbench 总文档</b><span>↗</span></div>
+            <p>编译、量化、Profile、推理与命令行完整手册。</p>
+          </a>
+          <a class="qh-link-card compact" href="https://workbench.aihub.qualcomm.com/docs/hub/getting_started.html" target="_blank" rel="noopener noreferrer">
+            <div class="qh-lc-top"><b>快速上手指南</b><span>↗</span></div>
+            <p>安装、Token 绑定和第一个编译测速任务教程。</p>
+          </a>
+          <a class="qh-link-card compact" href="https://workbench.aihub.qualcomm.com/docs/hub/api.html" target="_blank" rel="noopener noreferrer">
+            <div class="qh-lc-top"><b>Python API 参考</b><span>↗</span></div>
+            <p>qai_hub 客户端全部函数、参数和返回值说明。</p>
+          </a>
+          <a class="qh-link-card compact" href="https://pypi.org/project/qai-hub/" target="_blank" rel="noopener noreferrer">
+            <div class="qh-lc-top"><b>qai-hub (PyPI)</b><span>↗</span></div>
+            <p>官方 Python 客户端包与发布历史。</p>
+          </a>
+          <a class="qh-link-card compact" href="https://github.com/qualcomm/ai-hub-models" target="_blank" rel="noopener noreferrer">
+            <div class="qh-lc-top"><b>ai-hub-models</b><span>GitHub ↗</span></div>
+            <p>开源预优化模型库与导出脚本，支持一键拉取。</p>
+          </a>
+          <a class="qh-link-card compact" href="https://github.com/qualcomm/ai-hub-apps" target="_blank" rel="noopener noreferrer">
+            <div class="qh-lc-top"><b>ai-hub-apps</b><span>GitHub ↗</span></div>
+            <p>Android / Windows / Linux 端侧集成示例源码。</p>
+          </a>
+          <a class="qh-link-card compact" href="https://www.qualcomm.com/developer/software/qualcomm-ai-engine-direct-sdk" target="_blank" rel="noopener noreferrer">
+            <div class="qh-lc-top"><b>QAIRT / QNN SDK</b><span>↗</span></div>
+            <p>高通底层推理 SDK 介绍与离线安装包下载入口。</p>
+          </a>
+          <a class="qh-link-card compact" href="https://docs.qualcomm.com/bundle/publicresource/topics/80-63442-50/overview.html" target="_blank" rel="noopener noreferrer">
+            <div class="qh-lc-top"><b>QAIRT 技术文档</b><span>↗</span></div>
+            <p>QNN、SNPE 与 Genie 底层算子及端侧集成文档。</p>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② 平台四件套与工作流 -->
+  <section class="sec" id="arch">
+    <div class="sec-h reveal">
+      <h2>四件套与流水线</h2>
+      <span class="crumb">点流程节点可直接打开对应官方代码示例</span>
+    </div>
+
+    <div class="qh-four reveal">
+      <div class="qh-card">
+        <span class="qh-num">01</span>
+        <h3>AI Hub Models</h3>
+        <p>覆盖视觉（YOLO、SAM）、语音（Whisper）和大模型（Qwen、Llama）的预优化模型库。每页直接列出各代骁龙芯片的实测延迟、加载时间和峰值内存。</p>
+      </div>
+      <div class="qh-card">
+        <span class="qh-num">02</span>
+        <h3>AI Hub Workbench</h3>
+        <p>云端编译与真机机房，托管 50+ 台物理高通设备。用 Python 提交自己的 PyTorch 或 ONNX 模型，免本地配环境即可跑量化、编译、测速和精度验证。</p>
+      </div>
+      <div class="qh-card">
+        <span class="qh-num">03</span>
+        <h3>AI Hub Apps</h3>
+        <p>把编译产物接进真实应用的参考工程，涵盖图像预处理、音频特征提取、运行时调用和结果后处理，支持 Android、Windows 和 Linux。</p>
+      </div>
+      <div class="qh-card">
+        <span class="qh-num">04</span>
+        <h3>QAIRT / QNN &amp; Genie</h3>
+        <p>高通底层运行时栈。QNN 负责把计算图调度到 Hexagon NPU、Adreno GPU 或 Kryo CPU；Genie 面向端侧 LLM 与多模态模型的 KV Cache 和拆图推理。</p>
+      </div>
+    </div>
+
+    <div class="qh-pipe reveal" aria-label="云端真机五步流水线">
+      <div class="qh-step static">
+        <span class="qh-step-k">STEP 1</span>
+        <b>准备模型</b>
+        <small>ONNX 文件或 PyTorch Trace 模型，固定静态输入 Shape</small>
+      </div>
+      <a class="qh-step" href="https://workbench.aihub.qualcomm.com/docs/hub/quantize_examples.html" target="_blank" rel="noopener noreferrer">
+        <span class="qh-step-k">STEP 2 · 可选</span>
+        <b>云端量化 ↗</b>
+        <code>submit_quantize_job</code>
+        <small>传入校准样本，转为 INT8 / W8A16 降低体积与延迟</small>
+      </a>
+      <a class="qh-step" href="https://workbench.aihub.qualcomm.com/docs/hub/compile_examples.html" target="_blank" rel="noopener noreferrer">
+        <span class="qh-step-k">STEP 3</span>
+        <b>硬件编译 ↗</b>
+        <code>submit_compile_job</code>
+        <small>针对目标芯片编译为 QNN、LiteRT 或 ONNX 产物</small>
+      </a>
+      <a class="qh-step" href="https://workbench.aihub.qualcomm.com/docs/hub/profile_examples.html" target="_blank" rel="noopener noreferrer">
+        <span class="qh-step-k">STEP 4</span>
+        <b>真机测速 ↗</b>
+        <code>submit_profile_job</code>
+        <small>在云端物理设备实跑，输出总延迟、内存和逐算子耗时</small>
+      </a>
+      <a class="qh-step" href="https://workbench.aihub.qualcomm.com/docs/hub/inference_examples.html" target="_blank" rel="noopener noreferrer">
+        <span class="qh-step-k">STEP 5 · 可选</span>
+        <b>精度校验 ↗</b>
+        <code>submit_inference_job</code>
+        <small>在真机跑测试输入并拉回输出张量，与浮点基线比对</small>
+      </a>
+    </div>
+  </section>
+
+  <!-- ③ 5 分钟快速上手 -->
+  <section class="sec" id="start">
+    <div class="sec-h reveal">
+      <h2>5 分钟上手</h2>
+      <span class="crumb">本地只需 Python 3.9–3.12，无需安装高通底层 SDK</span>
+    </div>
+
+    <div class="qh-steps-list">
+      <article class="qh-step-box reveal">
+        <div class="qh-sb-head">
+          <span class="qh-badge">1</span>
+          <div>
+            <h3>获取免费 API Token</h3>
+            <p>打开 <a class="btn" href="https://workbench.aihub.qualcomm.com/" target="_blank" rel="noopener noreferrer">AI Hub Workbench ↗</a>，用 Qualcomm ID 登录，点击右上角 <b>Settings → API Token</b> 复制。</p>
+          </div>
+        </div>
+        <div class="qh-warn">API Token 仅保存在本机 <code>~/.qai_hub/client.ini</code>，不要写入 Git 仓库、脚本源码或公开页面。</div>
+      </article>
+
+      <article class="qh-step-box reveal">
+        <div class="qh-sb-head">
+          <span class="qh-badge">2</span>
+          <div>
+            <h3>安装客户端并查看云端真机</h3>
+            <p>建议在独立虚拟环境中安装 <code>qai-hub</code>，绑定 Token 后列出当前可用的物理设备名称。</p>
+          </div>
+        </div>
+        <div class="qh-code-wrap">
+          <div class="qh-code-bar">
+            <span>Shell</span>
+            <button type="button" class="qh-copy-btn" data-copy="cmd-setup">复制</button>
+          </div>
+          <pre><code id="cmd-setup">pip install qai-hub
+qai-hub configure --api_token &lt;YOUR_API_TOKEN&gt;
+qai-hub list-devices</code></pre>
+        </div>
+      </article>
+
+      <article class="qh-step-box reveal">
+        <div class="qh-sb-head">
+          <span class="qh-badge">3</span>
+          <div>
+            <h3>先跑通一个官方预优化模型</h3>
+            <p>不用准备权重，一条命令自动提交 <b>Compile → Profile → Inference</b> 到云端真机，并在终端打印报告链接。</p>
+          </div>
+        </div>
+        <div class="qh-code-wrap">
+          <div class="qh-code-bar">
+            <span>Shell</span>
+            <button type="button" class="qh-copy-btn" data-copy="cmd-quick">复制</button>
+          </div>
+          <pre><code id="cmd-quick">pip install "qai-hub-models[mobilenet-v2]"
+python -m qai_hub_models.models.mobilenet_v2.export --device "Samsung Galaxy S24"</code></pre>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ④ 交互式脚本生成器 -->
+  <section class="sec" id="builder">
+    <div class="sec-h reveal">
+      <h2>交互式脚本生成</h2>
+      <span class="crumb">按需勾选项，实时拼出可运行的 qai-hub 脚本或 CLI 命令</span>
+    </div>
+
+    <div class="qh-builder reveal">
+      <div class="qh-controls">
+        <div class="qh-field">
+          <label>使用方式</label>
+          <div class="qh-seg" id="modeSeg" role="group" aria-label="使用方式">
+            <button type="button" class="on" data-mode="onnx">自研 ONNX</button>
+            <button type="button" data-mode="pytorch">自研 PyTorch</button>
+            <button type="button" data-mode="catalog">官方模型 CLI</button>
+          </div>
+        </div>
+
+        <div class="qh-field-row">
+          <div class="qh-field">
+            <label for="selDevice">云端目标真机</label>
+            <select id="selDevice">
+              <option value="Samsung Galaxy S24">Samsung Galaxy S24（骁龙 8 Gen 3）</option>
+              <option value="Samsung Galaxy S25">Samsung Galaxy S25（骁龙 8 Elite）</option>
+              <option value="Snapdragon X Elite CRD">Snapdragon X Elite CRD（AI PC）</option>
+              <option value="Dragonwing RB3 Gen 2 Vision Kit">Dragonwing RB3 Gen 2（IoT）</option>
+              <option value="QCS6490 (Proxy)">QCS6490 (Proxy)（边缘开发板）</option>
+            </select>
+          </div>
+
+          <div class="qh-field">
+            <label for="selRuntime">目标运行时</label>
+            <select id="selRuntime">
+              <option value="qnn_context_binary">qnn_context_binary（极致 NPU）</option>
+              <option value="qnn_dlc">qnn_dlc（通用高通 QNN）</option>
+              <option value="tflite">tflite（LiteRT / Android 快速集成）</option>
+              <option value="onnx">onnx（ONNX Runtime QNN EP）</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 仅自研模型显示 -->
+        <div class="qh-field-row" id="customSpecRow">
+          <div class="qh-field">
+            <label for="inpName">输入张量名</label>
+            <input id="inpName" type="text" value="image" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="qh-field">
+            <label for="inpShape">静态输入 Shape（逗号分隔）</label>
+            <input id="inpShape" type="text" value="1, 3, 224, 224" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+
+        <!-- 仅官方模型 CLI 显示 -->
+        <div class="qh-field-row" id="catalogRow" hidden>
+          <div class="qh-field">
+            <label for="selModel">官方预优化模型</label>
+            <select id="selModel">
+              <option value="mobilenet_v2|mobilenet-v2">MobileNet v2（图像分类）</option>
+              <option value="yolov8_det|yolov8-det">YOLOv8 Det（目标检测）</option>
+              <option value="whisper_base|whisper-base">Whisper Base（语音识别 ASR）</option>
+              <option value="depth_anything_v2|depth-anything-v2">Depth Anything v2（深度估计）</option>
+              <option value="llama_v3_2_3b_instruct|llama-v3-2-3b-instruct">Llama 3.2 3B Instruct（端侧 LLM）</option>
+            </select>
+          </div>
+          <div class="qh-field">
+            <label for="selCliPrec">官方模型精度</label>
+            <select id="selCliPrec">
+              <option value="float">float（FP16）</option>
+              <option value="w8a8">w8a8（INT8 量化）</option>
+              <option value="w8a16">w8a16（INT8 权 / INT16 激活）</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 流程开关（仅自研模式显示） -->
+        <div class="qh-field" id="stepsRow">
+          <label>流水线步骤</label>
+          <div class="qh-checks">
+            <label class="qh-chk"><input type="checkbox" id="chkQuant"><span>云端量化 (PTQ)</span></label>
+            <select id="selQuant" class="qh-inline-sel" aria-label="量化精度" hidden>
+              <option value="w8a8">W8A8 (INT8 / INT8)</option>
+              <option value="w8a16">W8A16 (INT8 / INT16)</option>
+            </select>
+            <label class="qh-chk"><input type="checkbox" id="chkProfile" checked><span>真机测速 (Profile)</span></label>
+            <label class="qh-chk"><input type="checkbox" id="chkInfer"><span>真机推理校验 (Inference)</span></label>
+            <label class="qh-chk"><input type="checkbox" id="chkDownload" checked><span>下载编译产物</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="qh-output">
+        <div class="qh-code-wrap full">
+          <div class="qh-code-bar">
+            <span id="genLang">run_aihub.py · Python</span>
+            <button type="button" class="qh-copy-btn" data-copy="genCode">复制代码</button>
+          </div>
+          <pre><code id="genCode"></code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑤ 运行时选型与常见注意 -->
+  <section class="sec" id="tips">
+    <div class="sec-h reveal">
+      <h2>运行时选型与注意</h2>
+      <span class="crumb">传给 compile options 的 --target_runtime 参数怎么选</span>
+    </div>
+
+    <div class="qh-tbl-wrap reveal">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>运行时参数</th>
+            <th>产物格式</th>
+            <th>适用场景</th>
+            <th>特点</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>qnn_context_binary</code></td>
+            <td><code>.bin</code></td>
+            <td>追求极限性能的正式端侧部署</td>
+            <td class="muted">提前针对具体骁龙芯片编译好 NPU 二进制，端侧冷启动最快、内存最低，但与目标 SoC 架构绑定。</td>
+          </tr>
+          <tr>
+            <td><code>qnn_dlc</code></td>
+            <td><code>.dlc</code></td>
+            <td>需要跨多款高通芯片分发的 App</td>
+            <td class="muted">高通通用容器格式，配合 QNN SDK 在端侧动态加载到 NPU / GPU / CPU，通用性好。</td>
+          </tr>
+          <tr>
+            <td><code>tflite</code></td>
+            <td><code>.tflite</code></td>
+            <td>Android 现有 LiteRT (TFLite) 工程快速接入</td>
+            <td class="muted">生态最成熟，搭配 QNN Delegate 跑 NPU，改动业务代码成本最低。</td>
+          </tr>
+          <tr>
+            <td><code>onnx</code></td>
+            <td><code>.onnx</code></td>
+            <td>Windows AI PC 或跨平台 ONNX Runtime 工程</td>
+            <td class="muted">搭配 ONNX Runtime QNN Execution Provider，在骁龙 PC 与移动端统一推理接口。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="qh-tips-grid reveal">
+      <div class="qh-tip">
+        <b>输入 Shape 尽量固定</b>
+        <p>Hexagon NPU 偏爱静态尺寸。<code>input_specs</code> 里写明固定 batch 和分辨率；动态轴常导致编译报错或子图回退到 CPU。</p>
+      </div>
+      <div class="qh-tip">
+        <b>复杂 PyTorch 先导 ONNX</b>
+        <p>直接传 PyTorch 模型需先通过 <code>torch.jit.trace</code>。带条件分支或自定义算子的模型，先在本地导出标准 ONNX 再上传更稳定。</p>
+      </div>
+      <div class="qh-tip">
+        <b>看报告先查 NPU 分流比</b>
+        <p>打开 <code>profile_job.url</code> 后，先看总延迟和 NPU / GPU / CPU 算子占比。少量算子回退 CPU 就会引发频繁数据搬运拖慢整网。</p>
+      </div>
+      <div class="qh-tip">
+        <b>不要泄露个人凭据与私有链接</b>
+        <p>API Token 和云端私有 Job URL 都与个人账号关联，写脚本或发文档时一律使用环境变量或占位符，不提交 <code>client.ini</code>。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="../../data/content.js?v=13"></script>
+<script src="../../assets/site.js?v=6"></script>
+<script src="../../assets/field.js"></script>
+<script src="qai-hub.js?v=1"></script>
+</body>
+</html>

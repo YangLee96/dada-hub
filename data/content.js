@@ -18,7 +18,7 @@ window.DADA = {
     },
     study: {
       name: '学习', en: 'STUDY', color: 'yellow', href: 'study/',
-      desc: '词元大全。'
+      desc: '词元大全、Qualcomm AI Hub。'
     }
   },
   ITEMS: [
@@ -60,6 +60,14 @@ window.DADA = {
       tags: ['AI 基础', '词元', 'Tokenizer', 'BPE', '中英文占比'],
       cover: 'study/ai/cover.svg',
       href: 'study/ai/'
+    },
+    {
+      id: 'qai-hub', cat: 'study', status: 'live', date: '2026-12-23',
+      title: 'Qualcomm AI Hub', sub: '官方入口 · 云端真机用法',
+      desc: '高通端侧 AI 平台入口汇总与用法速查：分场景模型库、Workbench 云端真机 5 分钟上手、交互式脚本生成与运行时选型。',
+      tags: ['端侧 AI', 'Qualcomm', 'NPU', 'QNN', 'Workbench'],
+      cover: 'study/qai-hub/cover.svg',
+      href: 'study/qai-hub/'
     }
   ]
 };
