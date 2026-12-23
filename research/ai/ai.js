@@ -1,8 +1,10 @@
-// ===== AI 行业全球全景专题 · 交互、导读与增强速览 =====
+// ===== AI 行业全景大树 · 交互枝干图、上下游连线、三分钟看懂与术语词典 =====
 (function () {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const $ = id => document.getElementById(id);
 
   const TYPE_LABEL = { official: '官网', paper: '论文', repo: '开源', docs: '文档' };
+  const TABS = new Set(['tree', 'guide', 'glossary']);
   const GLOSS_GROUPS = [
     { id: 'all', label: '全部术语' },
     { id: 'hardware', label: '算力硬件' },
@@ -10,6 +12,184 @@
     { id: 'model', label: '模型与架构' },
     { id: 'app', label: '开发应用与具身' }
   ];
+
+  // 大树每层极简主干标签（一眼可读，拒绝冗长标题）
+  const LAYER_SHORT = {
+    6: { tag: '树冠', title: '物理与科学' },
+    5: { tag: '应用', title: '智能应用' },
+    4: { tag: '中台', title: '框架与生态' },
+    3: { tag: '大脑', title: '基础大模型' },
+    2: { tag: '算力', title: '智算云推理' },
+    1: { tag: '树根', title: '芯片与光刻' }
+  };
+
+  // 大树领域分枝精简名（控制在 4-8 字，树枝利落）
+  const CAT_SHORT = {
+    '具身智能与人形机器人': '人形机器人',
+    '自动驾驶与出行': '自动驾驶',
+    'AI4S 科学研究与生命科学': 'AI4S 科研制药',
+    '文本、搜索与翻译应用': '对话与搜索',
+    '图像、视频与数字人创作': '图像与视频',
+    '语音与音乐创作': '语音与音乐',
+    'AI 编程与软件工程': 'AI 编程开发',
+    '开源模型社区与数据': '开源社区与数据',
+    'Agent 框架与工作流编排': 'Agent 编排',
+    '向量数据库与检索': '向量检索库',
+    '通用大语言模型（美 / 中）': '美中通用大模型',
+    '全球主力大模型（欧 / 加 / 日 / 韩 / 中东）': '全球主力大模型',
+    '多模态与世界模型基座': '多模态与世界模型',
+    'AI 专属算力云（Neocloud）': 'AI 专属算力云',
+    '超大规模公有云': '超大规模公有云',
+    '推理加速与模型托管': '推理加速托管',
+    '光刻与晶圆制造': '光刻与晶圆制造',
+    'AI 算力芯片与架构': 'AI 算力芯片',
+    '存力与高速互联': 'HBM 与高速互联'
+  };
+
+  // 叶片极简副标：只保留最辨识核心词，避免同公司多条目重名，拒绝文字堆砌
+  const LEAF_SUB = {
+    'tesla-optimus': 'Optimus',
+    'tesla-fsd': 'FSD',
+    'unitree': 'G1',
+    'agibot': '远征',
+    'huawei-ads': '乾崑 ADS',
+    'isomorphic-labs': 'AlphaFold',
+    'openai-chatgpt': 'ChatGPT',
+    'moonshot-kimi': 'Kimi',
+    'bytedance-jimeng': '即梦',
+    'github-copilot': 'Copilot',
+    'bytedance-trae': 'Trae',
+    'bytedance-coze': '扣子',
+    'zilliz-milvus': 'Milvus',
+    'openai-gpt': 'GPT / o3',
+    'anthropic-claude': 'Claude',
+    'google-gemini': 'Gemini',
+    'deepseek': 'DeepSeek',
+    'alibaba-qwen': 'Qwen',
+    'bytedance-doubao': '豆包',
+    'black-forest-flux': 'FLUX',
+    'stability-sd': 'SD',
+    'openai-sora': 'Sora',
+    'google-veo': 'Veo',
+    'kuaishou-kling': '可灵',
+    'minimax-hailuo': '海螺',
+    'aws-bedrock': 'Bedrock',
+    'azure-ai': 'Azure AI',
+    'gcp-vertex': 'Vertex AI',
+    'aliyun-pai': 'PAI',
+    'volcengine-ark': '方舟',
+    'asml-euv': 'EUV',
+    'tsmc-foundry': 'CoWoS',
+    'nvidia-gpu': 'Blackwell',
+    'amd-instinct': 'MI350',
+    'google-tpu': 'TPU',
+    'huawei-ascend': '昇腾',
+    'groq-lpu': 'LPU',
+    'cerebras-wse': 'WSE',
+    'sk-hynix': 'HBM',
+    'samsung-memory': 'HBM',
+    'broadcom-asic': 'ASIC'
+  };
+
+  // 简化过长的中英双语公司名，让叶片清爽
+  const COMP_SHORT = {
+    '宇树科技 Unitree': '宇树科技',
+    '智元机器人 AgiBot': '智元机器人',
+    '1X Technologies': '1X',
+    'Neura Robotics': 'Neura',
+    '萝卜快跑 Apollo Go': '萝卜快跑',
+    '深势科技 DP Technology': '深势科技',
+    'Preferred Networks': 'PFN',
+    'ModelScope 魔搭': '魔搭',
+    '深度求索 DeepSeek': '深度求索',
+    'Google DeepMind': 'DeepMind',
+    'TII 技术创新研究院': 'TII',
+    'Black Forest Labs': 'Black Forest',
+    'SiliconFlow 硅基流动': '硅基流动',
+    'Microsoft Azure': 'Microsoft',
+    'TSMC 台积电': '台积电',
+    'SK Hynix SK海力士': 'SK海力士',
+    'Samsung 三星': '三星',
+    'Broadcom 博通': '博通'
+  };
+
+  const OUTPUT_SHORT = {
+    text: '文本对话',
+    code: '代码开发',
+    image: '图像视觉',
+    video: '视频世界',
+    audio: '语音音乐',
+    physical: '机器人·科研'
+  };
+
+  const LAYER_COLOR = {
+    6: '#ff375f',
+    5: '#bf5af2',
+    4: '#2997ff',
+    3: '#64d2ff',
+    2: '#30d158',
+    1: '#ff9f0a'
+  };
+
+  const DATA_SHA = 'e0d2037';
+  const CACHE_NAME = 'dada-ai-' + DATA_SHA;
+  const IS_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
+  const DATA_URLS = IS_LOCAL ? ['data/landscape.json'] : [
+    `https://fastly.jsdelivr.net/gh/YangLee96/dada-hub@${DATA_SHA}/research/ai/data/landscape.json`,
+    `https://testingcf.jsdelivr.net/gh/YangLee96/dada-hub@${DATA_SHA}/research/ai/data/landscape.json`,
+    `https://gcore.jsdelivr.net/gh/YangLee96/dada-hub@${DATA_SHA}/research/ai/data/landscape.json`,
+    'data/landscape.json',
+    `https://cdn.jsdelivr.net/gh/YangLee96/dada-hub@${DATA_SHA}/research/ai/data/landscape.json`
+  ];
+
+  const state = {
+    tab: 'tree',       // 'tree' | 'guide' | 'glossary'
+    mode: 'tree',      // 'tree' | 'list'
+    order: 'topDown',  // 'topDown' (L6->L1) | 'bottomUp' (L1->L6)
+    searchQuery: '',
+    activeRegion: 'all',
+    activeLevel: 'all',
+    activeCat: null,
+    activeOutput: null,
+    glossGroup: 'all',
+    guideRendered: false,
+    glossRendered: false
+  };
+
+  let DATA = null;
+  const outputTitleMap = new Map();
+  const itemLookup = new Map();
+  let lastTrigger = null;
+  let hoveredId = null;
+
+  const statsBar = $('statsBar');
+  const searchInput = $('searchInput');
+  const clearSearchBtn = $('clearSearchBtn');
+  const orderTopDownBtn = $('orderTopDownBtn');
+  const orderBottomUpBtn = $('orderBottomUpBtn');
+  const modeTreeBtn = $('modeTreeBtn');
+  const modeListBtn = $('modeListBtn');
+  const outputFilterBar = $('outputFilterBar');
+  const regionFilterBar = $('regionFilterBar');
+  const activeStatusBanner = $('activeStatusBanner');
+  const activeStatusText = $('activeStatusText');
+  const clearAllFiltersBtn = $('clearAllFiltersBtn');
+  const emptyState = $('emptyState');
+  const emptyResetBtn = $('emptyResetBtn');
+  const treeStage = $('treeStage');
+  const treeSvg = $('treeSvg');
+  const treeChainSvg = $('treeChainSvg');
+  const treeRoot = $('treeRoot');
+  const layersContainer = $('layersContainer');
+  const hoverBar = $('hoverBar');
+  const guidePane = $('guidePane');
+  const scopePane = $('scopePane');
+  const glossaryPane = $('glossaryPane');
+  const detailModal = $('detailModal');
+  const modalBackdrop = $('modalBackdrop');
+  const closeModalBtn = $('closeModalBtn');
+  const panels = document.querySelectorAll('[data-panel]');
+  const navTabs = document.querySelectorAll('.snav-l [data-tab]');
 
   function highlight(text, query) {
     const safe = esc(text);
@@ -27,143 +207,7 @@
     return seen.join(' · ');
   }
 
-  const state = {
-    searchQuery: '',
-    activeRegion: 'all',
-    activeLevel: 'all',
-    activeOutput: null,
-    order: 'topDown',
-    isCompact: false,
-    outputsExpanded: true,
-    foldTab: 'guide',
-    glossGroup: 'all'
-  };
-
-  let DATA = null;
-  const outputTitleMap = new Map();
-  const itemLookup = new Map();
-  let lastTrigger = null;
-
-  const $ = id => document.getElementById(id);
-  const statsBar = $('statsBar');
-  const guideFold = $('guideFold');
-  const guidePane = $('guidePane');
-  const glossaryPane = $('glossaryPane');
-  const scopePane = $('scopePane');
-  const regionFilterBar = $('regionFilterBar');
-  const layerFilterBar = $('layerFilterBar');
-  const outputsGrid = $('outputsGrid');
-  const toggleOutputsBtn = $('toggleOutputsBtn');
-  const toggleOutputsLabel = $('toggleOutputsLabel');
-  const clearOutputFilterBtn = $('clearOutputFilterBtn');
-  const activeStatusBanner = $('activeStatusBanner');
-  const activeStatusText = $('activeStatusText');
-  const clearAllFiltersBtn = $('clearAllFiltersBtn');
-  const emptyState = $('emptyState');
-  const emptyResetBtn = $('emptyResetBtn');
-  const layersContainer = $('layersContainer');
-  const searchInput = $('searchInput');
-  const clearSearchBtn = $('clearSearchBtn');
-  const orderTopDownBtn = $('orderTopDownBtn');
-  const orderBottomUpBtn = $('orderBottomUpBtn');
-  const compactToggleBtn = $('compactToggleBtn');
-  const compactNotice = $('compactNotice');
-  const exitCompactBtn = $('exitCompactBtn');
-  const detailModal = $('detailModal');
-  const modalBackdrop = $('modalBackdrop');
-  const closeModalBtn = $('closeModalBtn');
-
-  function applyUrlParams() {
-    const p = new URLSearchParams(location.search);
-    const r = p.get('region');
-    if (r && DATA.regions.some(x => x.id === r)) state.activeRegion = r;
-    const lv = p.get('level');
-    if (lv && DATA.layers.some(l => String(l.level) === lv)) state.activeLevel = lv;
-    const out = p.get('output');
-    if (out && DATA.outputs.some(o => o.id === out)) state.activeOutput = out;
-    const q = p.get('q');
-    if (q) {
-      state.searchQuery = q;
-      searchInput.value = q;
-      clearSearchBtn.classList.remove('hidden');
-    }
-    if (location.hash === '#guide') openFoldTab('guide', false);
-    else if (location.hash === '#glossary') openFoldTab('glossary', false);
-  }
-
-  function initData() {
-    let totalCategories = 0;
-    let totalItems = 0;
-    let totalLinks = 0;
-    const countries = new Set();
-
-    DATA.outputs.forEach(o => outputTitleMap.set(o.id, o.title));
-    DATA.layers.forEach(layer => {
-      totalCategories += layer.categories.length;
-      layer.categories.forEach(cat => {
-        cat.items.forEach(item => {
-          const outNames = (item.outputs || []).map(id => outputTitleMap.get(id) || '').join(' ');
-          item._search = `${layer.code} ${layer.title} ${layer.layerOutput} ${cat.name} ${item.company} ${item.product} ${item.countryCode} ${item.countryName} ${item.summary} ${item.plain || ''} ${item.deliverable} ${outNames}`.toLowerCase();
-          itemLookup.set(item.id, { layer, categoryName: cat.name, item });
-          item.countryCode.split('/').forEach(c => countries.add(c.trim()));
-          totalItems++;
-          totalLinks += (item.links || []).length;
-        });
-      });
-    });
-
-    statsBar.textContent = `${DATA.layers.length} 大垂直层级 · ${DATA.outputs.length} 类核心产物 · ${totalCategories} 个赛道 · ${totalItems} 项研究档案 · ${totalLinks} 份一手资料 · ${(DATA.glossary || []).length} 个术语 · 覆盖 ${countries.size} 个国家与地区`;
-  }
-
-  // ---------- 折叠新手导读（三分钟看懂 / 术语词典 / 口径与图例） ----------
-  function renderGuideContent() {
-    const G = DATA.guide;
-    if (!G) return;
-
-    const layerMap = new Map(DATA.layers.map(l => [l.level, l]));
-    guidePane.innerHTML = `
-      <p class="ai-fold-intro">${esc(G.intro)}</p>
-      <h3 class="ai-journey-h">${esc(G.journeyTitle)}</h3>
-      <div class="ai-journey">${G.journey.map((s, i) => `
-        <div class="ai-jstep" data-level="${esc(s.code.slice(1))}">
-          <div class="ai-jstep-top"><span class="ai-jstep-code">0${i + 1} · ${esc(s.code)}</span><strong>${esc(s.title)}</strong></div>
-          <p>${esc(s.text)}</p>
-        </div>`).join('')}
-      </div>
-      <h3 class="ai-journey-h">6 层白话速览（点击直达该层）</h3>
-      <div class="ai-analogies">${G.layerAnalogies.map(a => {
-        const ly = layerMap.get(a.level);
-        return `<button type="button" class="ai-analogy" data-jump-level="${a.level}" data-level="${a.level}">
-          <div class="ai-analogy-top"><b>${esc(ly ? ly.code : 'L' + a.level)}</b><span>${esc(ly ? ly.title : '')}</span></div>
-          <strong>${esc(a.analogy)}</strong>
-          <small>${esc(a.example)}</small>
-        </button>`;
-      }).join('')}
-      </div>
-      <div class="ai-faq">${G.faq.map(f => `
-        <div class="ai-faq-item"><b>${esc(f.q)}</b><p>${esc(f.a)}</p></div>`).join('')}
-      </div>`;
-
-    scopePane.innerHTML = `
-      <p class="ai-fold-intro">${esc(G.scope.criteria)}（最近核验：${esc(G.scope.verifiedAt)}）</p>
-      <div class="ai-scope-grid">${G.scope.legend.map(x => `
-        <div class="ai-scope-row"><span class="ai-badge t-${esc(x.type)}">${esc(x.label)}</span><span>${esc(x.desc)}</span></div>`).join('')}
-      </div>`;
-
-    renderGlossaryPane();
-  }
-
-  const DATA_SHA = 'e0d2037';
-  const CACHE_NAME = 'dada-ai-' + DATA_SHA;
-  const IS_LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
-  const DATA_URLS = IS_LOCAL ? ['data/landscape.json'] : [
-    `https://fastly.jsdelivr.net/gh/YangLee96/dada-hub@${DATA_SHA}/research/ai/data/landscape.json`,
-    `https://testingcf.jsdelivr.net/gh/YangLee96/dada-hub@${DATA_SHA}/research/ai/data/landscape.json`,
-    `https://gcore.jsdelivr.net/gh/YangLee96/dada-hub@${DATA_SHA}/research/ai/data/landscape.json`,
-    'data/landscape.json',
-    `https://cdn.jsdelivr.net/gh/YangLee96/dada-hub@${DATA_SHA}/research/ai/data/landscape.json`
-  ];
-
+  // ---------- 多源竞速 + 本地缓存加载 ----------
   async function loadLandscapeData() {
     const cacheKey = `landscape.json?${DATA_SHA}`;
     let cache = null;
@@ -175,7 +219,6 @@
       } catch {}
     }
 
-    // 多源竞速：最快返回合法 JSON 的节点胜出，其余请求立即中止
     const ctrls = DATA_URLS.map(() => new AbortController());
     const race = DATA_URLS.map((url, idx) => {
       const ctrl = ctrls[idx];
@@ -197,33 +240,503 @@
 
     if (typeof Promise.any === 'function') return Promise.any(race);
     for (let i = 0; i < DATA_URLS.length; i++) {
-      try {
-        const r = await fetch(DATA_URLS[i]);
-        if (r.ok) return await r.json();
-      } catch {}
+      try { const r = await fetch(DATA_URLS[i]); if (r.ok) return await r.json(); } catch {}
     }
-    throw new Error('所有节点均加载失败');
+    throw new Error('加载失败');
   }
 
-  function syncNavHighlight(activeTab) {
-    const homeLink = document.querySelector('.snav-l [data-nav-home]');
-    const foldLinks = document.querySelectorAll('.snav-l [data-fold-tab]');
-    const foldOn = guideFold.open && (activeTab === 'guide' || activeTab === 'glossary');
-    if (homeLink) {
-      homeLink.classList.toggle('on', !foldOn);
-      if (!foldOn) homeLink.setAttribute('aria-current', 'page');
-      else homeLink.removeAttribute('aria-current');
-    }
-    foldLinks.forEach(a => {
-      const on = foldOn && a.dataset.foldTab === activeTab;
+  // ---------- 顶栏三视图切换（产业大树 / 三分钟看懂 / 术语词典） ----------
+  function switchTab(next, syncHash = true) {
+    const tab = TABS.has(next) ? next : 'tree';
+    state.tab = tab;
+    panels.forEach(p => { p.hidden = p.dataset.panel !== tab; });
+    navTabs.forEach(a => {
+      const on = a.dataset.tab === tab;
       a.classList.toggle('on', on);
+      a.setAttribute('aria-selected', String(on));
       if (on) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
+
+    if (syncHash) {
+      const targetHash = tab === 'tree' ? '' : '#' + tab;
+      if (location.hash !== targetHash) {
+        history.replaceState(null, '', targetHash || location.pathname + location.search);
+      }
+    }
+
+    if (DATA) {
+      if (tab === 'guide' && !state.guideRendered) renderGuideView();
+      if (tab === 'glossary' && !state.glossRendered) renderGlossaryView();
+      if (tab === 'tree' && state.mode === 'tree') requestAnimationFrame(drawTreeBranches);
+    }
+    window.scrollTo(0, 0);
   }
 
-  function renderGlossaryPane() {
+  function tabFromHash() {
+    const h = location.hash.replace(/^#/, '');
+    return TABS.has(h) ? h : 'tree';
+  }
+
+  // ---------- 数据初始化 ----------
+  function initData() {
+    let totalCats = 0;
+    let totalItems = 0;
+    const countries = new Set();
+
+    DATA.outputs.forEach(o => outputTitleMap.set(o.id, o.title));
+    DATA.layers.forEach(layer => {
+      totalCats += layer.categories.length;
+      layer.categories.forEach(cat => {
+        cat.items.forEach(item => {
+          const outNames = (item.outputs || []).map(id => outputTitleMap.get(id) || '').join(' ');
+          item._search = `${layer.code} ${layer.title} ${cat.name} ${CAT_SHORT[cat.name] || ''} ${item.company} ${item.product} ${item.countryCode} ${item.countryName} ${item.summary} ${item.plain || ''} ${outNames}`.toLowerCase();
+          itemLookup.set(item.id, { layer, categoryName: cat.name, item });
+          item.countryCode.split('/').forEach(c => countries.add(c.trim()));
+          totalItems++;
+        });
+      });
+    });
+
+    statsBar.textContent = `${DATA.layers.length} 层 · ${totalCats} 领域 · ${totalItems} 家代表公司 · ${countries.size} 国`;
+  }
+
+  function applyUrlParams() {
+    const p = new URLSearchParams(location.search);
+    const r = p.get('region');
+    if (r && DATA.regions.some(x => x.id === r)) state.activeRegion = r;
+    const lv = p.get('level');
+    if (lv && DATA.layers.some(l => String(l.level) === lv)) state.activeLevel = lv;
+    const out = p.get('output');
+    if (out && DATA.outputs.some(o => o.id === out)) state.activeOutput = out;
+    const q = p.get('q');
+    if (q) {
+      state.searchQuery = q;
+      searchInput.value = q;
+      clearSearchBtn.classList.remove('hidden');
+    }
+  }
+
+  // ---------- 顶部筛选条渲染 ----------
+  function renderFilters() {
     if (!DATA) return;
+    outputFilterBar.innerHTML = DATA.outputs.map(o => {
+      const on = state.activeOutput === o.id;
+      return `<button type="button" data-output="${esc(o.id)}" class="ai-pill ${on ? 'on' : ''}" aria-pressed="${on}">${esc(OUTPUT_SHORT[o.id] || o.title)}</button>`;
+    }).join('');
+
+    regionFilterBar.innerHTML = DATA.regions.map(r => {
+      const on = state.activeRegion === r.id;
+      const lbl = r.id === 'all' ? '全球' : r.label.replace(/（.*）/, '');
+      return `<button type="button" data-region="${esc(r.id)}" class="ai-pill ${on ? 'on' : ''}" aria-pressed="${on}">${esc(lbl)}</button>`;
+    }).join('');
+  }
+
+  function updateStatusBanner(visibleCount, directCount, supportCount) {
+    const parts = [];
+    if (state.activeLevel !== 'all') parts.push(`聚焦 L${esc(state.activeLevel)}`);
+    if (state.activeCat) parts.push(`领域：${esc(CAT_SHORT[state.activeCat] || state.activeCat)}`);
+    if (state.activeRegion !== 'all') {
+      const reg = DATA.regions.find(r => r.id === state.activeRegion);
+      if (reg) parts.push(`地区：${esc(reg.label)}`);
+    }
+    if (state.activeOutput) {
+      const title = outputTitleMap.get(state.activeOutput);
+      if (title) parts.push(`产物「${esc(title)}」：直接产出 ${directCount} · 底层支撑 ${supportCount}`);
+    }
+    if (state.searchQuery.trim()) {
+      parts.push(`搜索「${esc(state.searchQuery.trim())}」命中 ${visibleCount} 家`);
+    }
+
+    if (parts.length) {
+      activeStatusText.innerHTML = parts.join(' · ');
+      activeStatusBanner.classList.remove('hidden');
+    } else {
+      activeStatusBanner.classList.add('hidden');
+    }
+  }
+
+  // ---------- 核心过滤逻辑（大树与详单共用） ----------
+  function filterDataset() {
+    const q = state.searchQuery.trim().toLowerCase();
+    const outId = state.activeOutput;
+    let layers = DATA.layers.slice();
+    if (state.order === 'bottomUp') layers.reverse();
+    if (state.activeLevel !== 'all') layers = layers.filter(l => String(l.level) === state.activeLevel);
+
+    let totalVisible = 0;
+    let totalDirect = 0;
+    let totalSupport = 0;
+    const filteredLayers = [];
+
+    layers.forEach(layer => {
+      const cats = [];
+      layer.categories.forEach(cat => {
+        if (state.activeCat && cat.name !== state.activeCat) return;
+        const items = cat.items.filter(item => {
+          if (state.activeRegion !== 'all' && !item.regions.includes(state.activeRegion)) return false;
+          if (q && !item._search.includes(q)) return false;
+          return true;
+        }).map(item => {
+          totalVisible++;
+          let role = 'normal';
+          if (outId) {
+            if ((item.primaryOutputs || []).includes(outId)) { role = 'direct'; totalDirect++; }
+            else if ((item.outputs || []).includes(outId)) { role = 'support'; totalSupport++; }
+            else role = 'dim';
+          } else if (q) {
+            role = 'direct';
+          }
+          return { item, role };
+        });
+        if (items.length) cats.push({ cat, items });
+      });
+      if (cats.length) filteredLayers.push({ layer, cats });
+    });
+
+    return { filteredLayers, totalVisible, totalDirect, totalSupport, q };
+  }
+
+  // ---------- 视图 A：AI 产业交互大树 ----------
+  function renderMainView() {
+    if (!DATA) return;
+    const { filteredLayers, totalVisible, totalDirect, totalSupport, q } = filterDataset();
+    updateStatusBanner(totalVisible, totalDirect, totalSupport);
+
+    const isEmpty = !filteredLayers.length;
+    emptyState.classList.toggle('hidden', !isEmpty);
+
+    if (isEmpty) {
+      treeStage.classList.add('hidden');
+      layersContainer.classList.add('hidden');
+      return;
+    }
+
+    if (state.mode === 'tree') {
+      treeStage.classList.remove('hidden');
+      layersContainer.classList.add('hidden');
+      renderTreeDOM(filteredLayers, q);
+      requestAnimationFrame(drawTreeBranches);
+    } else {
+      treeStage.classList.add('hidden');
+      layersContainer.classList.remove('hidden');
+      renderListDOM(filteredLayers, q);
+    }
+  }
+
+  function renderTreeDOM(filteredLayers, q) {
+    treeRoot.innerHTML = filteredLayers.map(({ layer, cats }) => {
+      const meta = LAYER_SHORT[layer.level] || { tag: layer.code, title: layer.title };
+      const count = cats.reduce((s, c) => s + c.items.length, 0);
+      const isFocused = state.activeLevel === String(layer.level);
+
+      const branchesHtml = cats.map(({ cat, items }) => {
+        const shortCat = CAT_SHORT[cat.name] || cat.name;
+        const catOn = state.activeCat === cat.name;
+
+        const leavesHtml = items.map(({ item, role }) => {
+          const comp = COMP_SHORT[item.company] || item.company;
+          const sub = LEAF_SUB[item.id] || '';
+          const roleCls = role === 'direct' ? 'is-direct' : (role === 'support' ? 'is-support' : (role === 'dim' ? 'is-dim' : ''));
+          return `<a class="ai-leaf ${roleCls}" href="item.html?id=${encodeURIComponent(item.id)}" data-id="${esc(item.id)}" data-level="${layer.level}">
+            <span class="ai-leaf-cc">${esc(item.countryCode.split('/')[0])}</span>
+            <b class="ai-leaf-name">${highlight(comp, q)}</b>
+            ${sub ? `<span class="ai-leaf-sub">${highlight(sub, q)}</span>` : ''}
+          </a>`;
+        }).join('');
+
+        return `<div class="ai-branch" data-cat="${esc(cat.name)}">
+          <button type="button" class="ai-cat-node ${catOn ? 'is-on' : ''}" data-pick-cat="${esc(cat.name)}" title="${esc(cat.name)}：${esc(cat.plain || '')}">
+            <i class="ai-node-dot"></i>
+            <span>${highlight(shortCat, q)}</span>
+            <em>${items.length}</em>
+          </button>
+          <div class="ai-leaves">${leavesHtml}</div>
+        </div>`;
+      }).join('');
+
+      return `<div class="ai-tier" data-level="${layer.level}">
+        <div class="ai-trunk-col">
+          <button type="button" class="ai-tier-node ${isFocused ? 'is-on' : ''}" data-pick-level="${layer.level}" title="点击仅看 ${esc(layer.code)} ${esc(layer.title)}">
+            <span class="ai-tier-top"><b>${esc(layer.code)}</b><small>${esc(meta.tag)}</small></span>
+            <strong>${esc(meta.title)}</strong>
+            <span class="ai-tier-cnt">${cats.length} 领域 · ${count} 家</span>
+          </button>
+        </div>
+        <div class="ai-branches">${branchesHtml}</div>
+      </div>`;
+    }).join('');
+  }
+
+  // 动态测量真实 DOM 坐标并绘制 SVG 三次贝塞尔树枝（主干竖线 + 层→领域弧线 + 领域→叶片短枝）
+  function drawTreeBranches() {
+    if (state.tab !== 'tree' || state.mode !== 'tree' || treeStage.classList.contains('hidden')) return;
+    const isMob = window.innerWidth <= 820;
+    const stageRect = treeStage.getBoundingClientRect();
+    const W = Math.round(stageRect.width);
+    const H = Math.round(stageRect.height);
+    if (!W || !H) return;
+
+    treeSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    treeChainSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+    if (isMob) {
+      treeSvg.innerHTML = '';
+      treeChainSvg.innerHTML = '';
+      return;
+    }
+
+    const tiers = [...treeRoot.querySelectorAll('.ai-tier')];
+    const paths = [];
+    const tierCenters = [];
+
+    tiers.forEach(tier => {
+      const lv = Number(tier.dataset.level);
+      const color = LAYER_COLOR[lv] || '#64d2ff';
+      const tierBtn = tier.querySelector('.ai-tier-node');
+      if (!tierBtn) return;
+      const tr = tierBtn.getBoundingClientRect();
+      const tx = tr.right - stageRect.left;
+      const tLeft = tr.left - stageRect.left;
+      const ty = tr.top + tr.height / 2 - stageRect.top;
+      // 独立外置竖直主干脊椎（位于层级卡左侧 14px，绝不被卡片遮挡）
+      const spineX = Math.max(8, tLeft - 14);
+      tierCenters.push({ x: spineX, y: ty, tLeft, color });
+      // 主干树节圆点 + 水平枝干连入层级卡左缘
+      paths.push(`<line x1="${spineX.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${tLeft.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="${color}" stroke-opacity="0.72" stroke-width="2"/>`);
+      paths.push(`<circle cx="${spineX.toFixed(1)}" cy="${ty.toFixed(1)}" r="4.2" fill="#0d0d10" stroke="${color}" stroke-width="2.2"/>`);
+
+      tier.querySelectorAll('.ai-branch').forEach(br => {
+        const catBtn = br.querySelector('.ai-cat-node');
+        const leavesEl = br.querySelector('.ai-leaves');
+        if (!catBtn || !leavesEl) return;
+        const cr = catBtn.getBoundingClientRect();
+        const cx = cr.left - stageRect.left;
+        const cy = cr.top + cr.height / 2 - stageRect.top;
+        const midX = tx + (cx - tx) * 0.52;
+        // 优雅三次贝塞尔枝干：层级主节点 → 领域分枝节点
+        paths.push(`<path d="M ${tx.toFixed(1)} ${ty.toFixed(1)} C ${midX.toFixed(1)} ${ty.toFixed(1)}, ${midX.toFixed(1)} ${cy.toFixed(1)}, ${cx.toFixed(1)} ${cy.toFixed(1)}" stroke="${color}" stroke-opacity="0.48" stroke-width="1.8" fill="none"/>`);
+        // 节点末端发光圆点
+        paths.push(`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="2.6" fill="${color}" fill-opacity="0.85"/>`);
+        // 短横枝：领域分枝节点 → 叶片集群左缘
+        const lx = leavesEl.getBoundingClientRect().left - stageRect.left;
+        const crRight = cr.right - stageRect.left;
+        if (lx > crRight + 2) {
+          paths.push(`<path d="M ${crRight.toFixed(1)} ${cy.toFixed(1)} L ${lx.toFixed(1)} ${cy.toFixed(1)}" stroke="${color}" stroke-opacity="0.34" stroke-width="1.4" fill="none"/>`);
+        }
+      });
+    });
+
+    // 纵向树干脊椎线（串联 L6 ↔ L1，明确可见的发光彩色主干）
+    if (tierCenters.length >= 2) {
+      const first = tierCenters[0];
+      const last = tierCenters[tierCenters.length - 1];
+      const gradId = 'aiTrunkGrad';
+      const stops = tierCenters.map((pt, i) => {
+        const pct = Math.round((i / (tierCenters.length - 1)) * 100);
+        return `<stop offset="${pct}%" stop-color="${pt.color}"/>`;
+      }).join('');
+      paths.unshift(
+        `<defs><linearGradient id="${gradId}" gradientUnits="userSpaceOnUse" x1="${first.x.toFixed(1)}" y1="${first.y.toFixed(1)}" x2="${last.x.toFixed(1)}" y2="${last.y.toFixed(1)}">${stops}</linearGradient></defs>`,
+        `<rect x="${(first.x - 1.6).toFixed(1)}" y="${first.y.toFixed(1)}" width="3.2" height="${Math.max(1, last.y - first.y).toFixed(1)}" rx="1.6" fill="url(#${gradId})" fill-opacity="0.88"/>`
+      );
+    }
+
+    treeSvg.innerHTML = paths.join('');
+    if (hoveredId) drawChainOverlay(hoveredId);
+  }
+
+  // 悬停某公司叶片时：在树上叠加发光跨层上下游传导曲线 + 底部一行定位提示
+  function drawChainOverlay(id) {
+    hoveredId = id;
+    treeChainSvg.innerHTML = '';
+    treeRoot.querySelectorAll('.ai-leaf').forEach(el => {
+      el.classList.remove('is-hover-self', 'is-hover-up', 'is-hover-down', 'is-hover-fade');
+    });
+
+    if (!id || !itemLookup.has(id)) {
+      hoverBar.classList.add('hidden');
+      return;
+    }
+
+    const rec = itemLookup.get(id);
+    const { layer, categoryName, item } = rec;
+    const upIds = new Set((item.upstream || []).map(x => x.id).filter(Boolean));
+    const downIds = new Set((item.downstream || []).map(x => x.id).filter(Boolean));
+
+    const selfEl = treeRoot.querySelector(`.ai-leaf[data-id="${id}"]`);
+    if (!selfEl) return;
+
+    const connected = [];
+    treeRoot.querySelectorAll('.ai-leaf').forEach(el => {
+      const eid = el.dataset.id;
+      if (eid === id) {
+        el.classList.add('is-hover-self');
+      } else if (upIds.has(eid)) {
+        el.classList.add('is-hover-up');
+        connected.push({ el, type: 'up' });
+      } else if (downIds.has(eid)) {
+        el.classList.add('is-hover-down');
+        connected.push({ el, type: 'down' });
+      } else {
+        el.classList.add('is-hover-fade');
+      }
+    });
+
+    // 绘制跨层上下游发光曲线（位于叶片底层 z-index:1，端点锚定胶囊边缘并沿左侧安全弧道走线，零遮字）
+    if (window.innerWidth > 820 && connected.length) {
+      const sr = treeStage.getBoundingClientRect();
+      const a = selfEl.getBoundingClientRect();
+      const aLeft = a.left - sr.left;
+      const aRight = a.right - sr.left;
+      const aMidX = (aLeft + aRight) / 2;
+      const aTop = a.top - sr.top;
+      const aBot = a.bottom - sr.top;
+      const aMidY = (aTop + aBot) / 2;
+
+      const lines = connected.map(({ el, type }, idx) => {
+        const b = el.getBoundingClientRect();
+        const bLeft = b.left - sr.left;
+        const bRight = b.right - sr.left;
+        const bMidX = (bLeft + bRight) / 2;
+        const bTop = b.top - sr.top;
+        const bBot = b.bottom - sr.top;
+        const bMidY = (bTop + bBot) / 2;
+
+        // 锚定到胶囊边缘中点（上/下边或左边缘）避免穿透文字中心
+        let sx, sy, ex, ey, c1x, c1y, c2x, c2y;
+        const sameRow = Math.abs(bMidY - aMidY) < 22;
+        if (sameRow) {
+          sx = aMidX; ex = bMidX;
+          sy = aTop; ey = bTop;
+          const lift = 22 + (idx % 3) * 8;
+          c1x = sx; c1y = sy - lift;
+          c2x = ex; c2y = ey - lift;
+        } else {
+          const goDown = bMidY > aMidY;
+          sx = aMidX;
+          sy = goDown ? aBot : aTop;
+          ex = bMidX;
+          ey = goDown ? bTop : bBot;
+          const dy = Math.abs(ey - sy);
+          const sway = Math.max(28, Math.min(85, dy * 0.42));
+          c1x = sx; c1y = goDown ? sy + sway : sy - sway;
+          c2x = ex; c2y = goDown ? ey - sway : ey + sway;
+        }
+        const stroke = type === 'up' ? '#64d2ff' : '#30d158';
+        const dash = type === 'up' ? ' stroke-dasharray="5 4"' : '';
+        return `<path d="M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${stroke}" stroke-width="1.8" stroke-opacity="0.72" fill="none"${dash}/>`
+          + `<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="2.8" fill="${stroke}"/>`;
+      });
+      treeChainSvg.innerHTML = lines.join('');
+    }
+
+    const upCnt = upIds.size;
+    const downCnt = downIds.size;
+    hoverBar.innerHTML = `
+      <span class="ai-hb-code" data-level="${layer.level}">${esc(layer.code)} · ${esc(CAT_SHORT[categoryName] || categoryName)}</span>
+      <strong>${esc(item.company)} · ${esc(item.product)}</strong>
+      <span class="ai-hb-plain">${esc(item.plain || item.summary)}</span>
+      <span class="ai-hb-chain">
+        ${upCnt ? `<i class="up">上游 ${upCnt}</i>` : ''}
+        ${downCnt ? `<i class="down">下游 ${downCnt}</i>` : ''}
+        <em>点击看详情与官网论文</em>
+      </span>`;
+    hoverBar.classList.remove('hidden');
+  }
+
+  // ---------- 视图 B：详单卡片模式（可一键切换） ----------
+  function renderListDOM(filteredLayers, q) {
+    layersContainer.innerHTML = filteredLayers.map(({ layer, cats }) => {
+      const catsHtml = cats.map(({ cat, items }) => `
+        <div class="ai-cat">
+          <div class="ai-cat-head">
+            <h3>${highlight(cat.name, q)}</h3>
+            <span class="ai-cat-n">${items.length}</span>
+            ${cat.plain ? `<span class="ai-cat-plain">· ${esc(cat.plain)}</span>` : ''}
+          </div>
+          <div class="ai-cards">${items.map(({ item, role }) => {
+            const cls = role === 'direct' ? 'is-highlighted' : (role === 'support' ? 'is-support' : (role === 'dim' ? 'is-dimmed' : ''));
+            const badge = role === 'direct' && state.activeOutput
+              ? '<span class="ai-role-tag direct">直接产出</span>'
+              : (role === 'support' ? '<span class="ai-role-tag support">底层支撑</span>' : '');
+            return `<a href="item.html?id=${encodeURIComponent(item.id)}" data-id="${esc(item.id)}" class="ai-card ${cls}">
+              <div>
+                <div class="ai-card-top">
+                  <span class="ai-country">${highlight(item.countryCode, q)} · ${highlight(item.countryName, q)}</span>
+                  ${badge}
+                </div>
+                <div class="ai-card-company">${highlight(item.company, q)}</div>
+                <div class="ai-card-product">${highlight(item.product, q)}</div>
+                <p class="ai-card-desc">${highlight(item.summary, q)}</p>
+              </div>
+              <div class="ai-card-foot">
+                <span class="ai-card-srcs">${esc(linkSummaryText(item.links))}</span>
+                <span class="ai-card-go">详情 ›</span>
+              </div>
+            </a>`;
+          }).join('')}</div>
+        </div>`).join('');
+
+      return `<section class="ai-layer" data-level="${layer.level}">
+        <div class="ai-layer-head">
+          <div class="ai-layer-head-l">
+            <div class="ai-layer-title-row">
+              <span class="ai-layer-num">${esc(layer.num)} / ${esc(layer.code)}</span>
+              <h2>${esc(layer.title)}</h2>
+              <span class="ai-en">${esc(layer.enTitle)}</span>
+            </div>
+            ${layer.plain ? `<p class="ai-layer-plain">${esc(layer.plain)}</p>` : ''}
+          </div>
+          <div class="ai-layer-output"><b>本层产物</b><i></i><span>${highlight(layer.layerOutput, q)}</span></div>
+        </div>
+        <div class="ai-layer-body">${catsHtml}</div>
+      </section>`;
+    }).join('');
+  }
+
+  // ---------- 视图 ②：三分钟看懂（独立页面视图） ----------
+  function renderGuideView() {
+    if (!DATA || !DATA.guide) return;
+    state.guideRendered = true;
+    const G = DATA.guide;
+    const layerMap = new Map(DATA.layers.map(l => [l.level, l]));
+
+    guidePane.innerHTML = `
+      <p class="ai-fold-intro">${esc(G.intro)}</p>
+      <h2 class="ai-journey-h">${esc(G.journeyTitle)}</h2>
+      <div class="ai-journey">${G.journey.map((s, i) => `
+        <div class="ai-jstep" data-level="${esc(s.code.slice(1))}">
+          <div class="ai-jstep-top"><span class="ai-jstep-code">0${i + 1} · ${esc(s.code)}</span><strong>${esc(s.title)}</strong></div>
+          <p>${esc(s.text)}</p>
+        </div>`).join('')}
+      </div>
+      <h2 class="ai-journey-h">6 层白话速览（点击回到大树并定位该层）</h2>
+      <div class="ai-analogies">${G.layerAnalogies.map(a => {
+        const ly = layerMap.get(a.level);
+        return `<button type="button" class="ai-analogy" data-jump-level="${a.level}" data-level="${a.level}">
+          <div class="ai-analogy-top"><b>${esc(ly ? ly.code : 'L' + a.level)}</b><span>${esc(ly ? ly.title : '')}</span></div>
+          <strong>${esc(a.analogy)}</strong>
+          <small>${esc(a.example)}</small>
+        </button>`;
+      }).join('')}
+      </div>
+      <div class="ai-faq">${G.faq.map(f => `
+        <div class="ai-faq-item"><b>${esc(f.q)}</b><p>${esc(f.a)}</p></div>`).join('')}
+      </div>`;
+
+    scopePane.innerHTML = `
+      <h2 class="ai-journey-h">口径与一手资料图例</h2>
+      <p class="ai-fold-intro">${esc(G.scope.criteria)}（最近核验：${esc(G.scope.verifiedAt)}）</p>
+      <div class="ai-scope-grid">${G.scope.legend.map(x => `
+        <div class="ai-scope-row"><span class="ai-badge t-${esc(x.type)}">${esc(x.label)}</span><span>${esc(x.desc)}</span></div>`).join('')}
+      </div>`;
+  }
+
+  // ---------- 视图 ③：术语词典（独立页面视图） ----------
+  function renderGlossaryView() {
+    if (!DATA) return;
+    state.glossRendered = true;
     const list = (DATA.glossary || []).filter(g => state.glossGroup === 'all' || g.group === state.glossGroup);
     glossaryPane.innerHTML = `
       <div class="ai-gloss-bar">${GLOSS_GROUPS.map(g =>
@@ -239,215 +752,6 @@
           }).join('')}</div>` : ''}
         </div>`).join('')}
       </dl>`;
-  }
-
-  function setFoldTab(tab) {
-    state.foldTab = tab;
-    guideFold.querySelectorAll('[role="tab"]').forEach(btn => {
-      const on = btn.dataset.tab === tab;
-      btn.classList.toggle('on', on);
-      btn.setAttribute('aria-selected', String(on));
-    });
-    guidePane.classList.toggle('hidden', tab !== 'guide');
-    glossaryPane.classList.toggle('hidden', tab !== 'glossary');
-    scopePane.classList.toggle('hidden', tab !== 'scope');
-    syncNavHighlight(tab);
-  }
-
-  function openFoldTab(tab, scroll = true) {
-    // 全景截图模式下 .ai-fold 会被隐藏，点导读/词典前自动退出截图模式
-    if (state.isCompact) setCompactMode(false);
-    guideFold.open = true;
-    setFoldTab(tab);
-    if (scroll) {
-      requestAnimationFrame(() => guideFold.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-    }
-  }
-
-  // ---------- 筛选与渲染 ----------
-  function renderRegionFilters() {
-    if (!DATA) return;
-    regionFilterBar.innerHTML = DATA.regions.map(r =>
-      `<button type="button" data-region="${esc(r.id)}" class="ai-pill ${state.activeRegion === r.id ? 'on' : ''}">${esc(r.label)}</button>`
-    ).join('');
-  }
-
-  function renderOutputsMatrix() {
-    if (!DATA) return;
-    outputsGrid.innerHTML = DATA.outputs.map(out => {
-      const active = state.activeOutput === out.id;
-      return `<button type="button" data-output="${esc(out.id)}" class="ai-out-card ${active ? 'is-active' : ''}" aria-pressed="${active}">
-        <span class="ai-out-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${esc(out.iconPath)}"/></svg></span>
-        <span class="ai-out-body">
-          <span class="ai-out-top"><h3>${esc(out.title)}</h3><span>${esc(out.en)}</span></span>
-          <p class="ai-out-desc">${esc(out.desc)}</p>
-        </span>
-      </button>`;
-    }).join('');
-    clearOutputFilterBtn.classList.toggle('hidden', !state.activeOutput);
-  }
-
-  function renderLayerFilters() {
-    if (!DATA) return;
-    const pills = [{ id: 'all', label: '全部层级' }, ...DATA.layers.map(l => ({ id: String(l.level), label: l.shortLabel }))];
-    layerFilterBar.innerHTML = pills.map(p =>
-      `<button type="button" data-level="${esc(p.id)}" class="ai-pill ${state.activeLevel === p.id ? 'on' : ''}">${esc(p.label)}</button>`
-    ).join('');
-  }
-
-  function updateStatusBanner(visibleCount, directCount, supportCount) {
-    const parts = [];
-    if (state.activeRegion !== 'all') {
-      const reg = DATA.regions.find(r => r.id === state.activeRegion);
-      if (reg) parts.push(`地区：${esc(reg.label)}`);
-    }
-    if (state.activeOutput) {
-      const title = outputTitleMap.get(state.activeOutput);
-      if (title) parts.push(`产物联动：「${esc(title)}」（直接产出 ${directCount} 项 · 底层支撑 ${supportCount} 项）`);
-    }
-    if (state.searchQuery.trim()) {
-      parts.push(`搜索：「${esc(state.searchQuery.trim())}」（命中 ${visibleCount} 项）`);
-    }
-    if (state.activeLevel !== 'all') {
-      parts.push(`层级：L${esc(state.activeLevel)}`);
-    }
-
-    if (parts.length) {
-      activeStatusText.innerHTML = `<strong>当前视图</strong> · ${parts.join(' / ')}`;
-      activeStatusBanner.classList.remove('hidden');
-    } else {
-      activeStatusBanner.classList.add('hidden');
-    }
-  }
-
-  const foldLabel = (n, open) => `<span>${open ? '收起' : `展开 ${n} 项`}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
-  // 手机上每层默认收起（样式见 ai.css 的 .is-folded，只在窄屏生效）；有搜索或筛选时全部展开
-  const openLevels = new Set();
-  const isFiltering = () => !!(state.searchQuery.trim() || state.activeOutput || state.activeRegion !== 'all' || state.activeLevel !== 'all');
-
-  function renderLayers() {
-    if (!DATA) return;
-    const filtering = isFiltering();
-    const q = state.searchQuery.trim().toLowerCase();
-    const outId = state.activeOutput;
-
-    let layers = DATA.layers.slice();
-    if (state.order === 'bottomUp') layers.reverse();
-    if (state.activeLevel !== 'all') layers = layers.filter(l => String(l.level) === state.activeLevel);
-
-    let totalVisible = 0;
-    let totalDirect = 0;
-    let totalSupport = 0;
-    const blocks = [];
-
-    layers.forEach(layer => {
-      let layerVisible = 0;
-
-      const catsHtml = layer.categories.map(cat => {
-        const matched = cat.items.filter(item => {
-          if (state.activeRegion !== 'all' && !item.regions.includes(state.activeRegion)) return false;
-          if (q && !item._search.includes(q)) return false;
-          return true;
-        });
-        if (!matched.length) return '';
-
-        const cardsHtml = matched.map(item => {
-          layerVisible++;
-          totalVisible++;
-
-          let cls = '';
-          let roleBadge = '';
-          if (outId) {
-            const isDirect = (item.primaryOutputs || []).includes(outId);
-            const isAny = (item.outputs || []).includes(outId);
-            if (isDirect) {
-              cls = 'is-highlighted';
-              roleBadge = '<span class="ai-role-tag direct">直接产出</span>';
-              totalDirect++;
-            } else if (isAny) {
-              cls = 'is-support';
-              roleBadge = '<span class="ai-role-tag support">底层支撑</span>';
-              totalSupport++;
-            } else {
-              cls = 'is-dimmed';
-            }
-          } else if (q) {
-            cls = 'is-highlighted';
-          }
-
-          return `<a href="item.html?id=${encodeURIComponent(item.id)}" data-id="${esc(item.id)}" class="ai-card ${cls}">
-            <div>
-              <div class="ai-card-top">
-                <span class="ai-country" title="${esc(item.countryName)}">${highlight(item.countryCode, q)} · ${highlight(item.countryName, q)}</span>
-                ${roleBadge}
-              </div>
-              <div class="ai-card-company">${highlight(item.company, q)}</div>
-              <div class="ai-card-product">${highlight(item.product, q)}</div>
-              <p class="ai-card-desc">${highlight(item.summary, q)}</p>
-            </div>
-            <div class="ai-card-foot">
-              <span class="ai-card-srcs">${esc(linkSummaryText(item.links))}</span>
-              <span class="ai-card-go">详情 ›</span>
-            </div>
-          </a>`;
-        }).join('');
-
-        return `<div class="ai-cat">
-          <div class="ai-cat-head">
-            <h3>${highlight(cat.name, q)}</h3>
-            <span class="ai-cat-n">${matched.length}</span>
-            ${cat.plain ? `<span class="ai-cat-plain">· ${esc(cat.plain)}</span>` : ''}
-          </div>
-          <div class="ai-cards">${cardsHtml}</div>
-        </div>`;
-      }).filter(Boolean).join('');
-
-      if (!layerVisible) return;
-      blocks.push({
-        layer,
-        html: `<section class="ai-layer${filtering || openLevels.has(layer.level) ? '' : ' is-folded'}" data-level="${layer.level}">
-          <div class="ai-layer-head">
-            <div class="ai-layer-head-l">
-              <div class="ai-layer-title-row">
-                <span class="ai-layer-num">${esc(layer.num)} / ${esc(layer.code)}</span>
-                <h2>${esc(layer.title)}</h2>
-                <span class="ai-en">${esc(layer.enTitle)}</span>
-              </div>
-              ${layer.plain ? `<p class="ai-layer-plain">${esc(layer.plain)}</p>` : ''}
-            </div>
-            <div class="ai-layer-output"><b>本层产物</b><i></i><span>${highlight(layer.layerOutput, q)}</span></div>
-          </div>
-          ${filtering ? '' : `<button type="button" class="ai-layer-toggle" data-fold-level="${layer.level}" aria-expanded="${openLevels.has(layer.level)}" aria-controls="layer-body-${layer.level}">${foldLabel(layerVisible, openLevels.has(layer.level))}</button>`}
-          <div class="ai-layer-body" id="layer-body-${layer.level}">${catsHtml}</div>
-        </section>`
-      });
-    });
-
-    updateStatusBanner(totalVisible, totalDirect, totalSupport);
-
-    if (!blocks.length) {
-      layersContainer.innerHTML = '';
-      emptyState.classList.remove('hidden');
-      return;
-    }
-    emptyState.classList.add('hidden');
-
-    const isBottomUp = state.order === 'bottomUp';
-    const arrowPath = isBottomUp ? 'M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3' : 'M4.5 10.5L12 3m0 0l7.5 7.5M12 3v18';
-
-    layersContainer.innerHTML = blocks.map((b, idx) => {
-      if (idx === blocks.length - 1) return b.html;
-      const curr = b.layer;
-      const next = blocks[idx + 1].layer;
-      const label = isBottomUp
-        ? `${curr.code} 驱动 ${next.code} · ${curr.flowTextUp}`
-        : `由 ${next.code} 支撑 ${curr.code} · ${next.flowTextUp}`;
-      return `${b.html}<div class="ai-flow" aria-hidden="true">
-        <div class="ai-flow-line"></div>
-        <div class="ai-flow-pill"><svg viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${arrowPath}"/></svg><span>${esc(label)}</span></div>
-        <div class="ai-flow-line"></div>
-      </div>`;
-    }).join('');
   }
 
   // ---------- 增强速览弹窗 ----------
@@ -508,120 +812,134 @@
     if (lastTrigger && lastTrigger.focus) lastTrigger.focus();
   }
 
-  function setOrder(order) {
-    state.order = order;
-    orderTopDownBtn.classList.toggle('on', order === 'topDown');
-    orderBottomUpBtn.classList.toggle('on', order === 'bottomUp');
-    renderLayers();
-  }
-
-  function setCompactMode(enabled) {
-    state.isCompact = enabled;
-    document.body.classList.toggle('compact-mode', enabled);
-    compactNotice.classList.toggle('hidden', !enabled);
-    compactToggleBtn.classList.toggle('on', enabled);
-    compactToggleBtn.textContent = enabled ? '退出截图模式' : '全景截图模式';
-  }
-
   function resetAllFilters() {
     state.searchQuery = '';
     state.activeRegion = 'all';
     state.activeLevel = 'all';
+    state.activeCat = null;
     state.activeOutput = null;
     searchInput.value = '';
     clearSearchBtn.classList.add('hidden');
-    renderRegionFilters();
-    renderOutputsMatrix();
-    renderLayerFilters();
-    renderLayers();
+    renderFilters();
+    renderMainView();
   }
 
   // ---------- 事件绑定 ----------
-  document.querySelectorAll('[data-fold-tab]').forEach(a => {
-    a.addEventListener('click', e => {
+  document.querySelectorAll('[data-tab]').forEach(el => {
+    el.addEventListener('click', e => {
       e.preventDefault();
-      openFoldTab(a.dataset.foldTab, true);
+      switchTab(el.dataset.tab, true);
     });
   });
+  window.addEventListener('hashchange', () => switchTab(tabFromHash(), false));
 
-  const navHomeLink = document.querySelector('.snav-l [data-nav-home]');
-  if (navHomeLink) {
-    navHomeLink.addEventListener('click', e => {
-      e.preventDefault();
-      guideFold.open = false;
-      syncNavHighlight('');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-  }
-
-  guideFold.addEventListener('toggle', () => syncNavHighlight(state.foldTab));
-
-  window.addEventListener('hashchange', () => {
-    if (location.hash === '#guide') openFoldTab('guide', true);
-    else if (location.hash === '#glossary') openFoldTab('glossary', true);
+  orderTopDownBtn.addEventListener('click', () => {
+    state.order = 'topDown';
+    orderTopDownBtn.classList.add('on');
+    orderBottomUpBtn.classList.remove('on');
+    renderMainView();
+  });
+  orderBottomUpBtn.addEventListener('click', () => {
+    state.order = 'bottomUp';
+    orderBottomUpBtn.classList.add('on');
+    orderTopDownBtn.classList.remove('on');
+    renderMainView();
   });
 
-  const closeFoldBtn = $('closeFoldBtn');
-  if (closeFoldBtn) {
-    closeFoldBtn.addEventListener('click', () => {
-      guideFold.open = false;
-      syncNavHighlight('');
-      guideFold.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    });
-  }
+  modeTreeBtn.addEventListener('click', () => {
+    state.mode = 'tree';
+    modeTreeBtn.classList.add('on');
+    modeListBtn.classList.remove('on');
+    renderMainView();
+  });
+  modeListBtn.addEventListener('click', () => {
+    state.mode = 'list';
+    modeListBtn.classList.add('on');
+    modeTreeBtn.classList.remove('on');
+    drawChainOverlay(null);
+    renderMainView();
+  });
 
-  guideFold.addEventListener('click', e => {
-    const tabBtn = e.target.closest('[role="tab"]');
-    if (tabBtn) { setFoldTab(tabBtn.dataset.tab); return; }
-    const glossBtn = e.target.closest('[data-gloss]');
-    if (glossBtn) { state.glossGroup = glossBtn.dataset.gloss; renderGlossaryPane(); return; }
-    const jumpBtn = e.target.closest('[data-jump-level]');
-    if (jumpBtn) {
-      state.activeLevel = jumpBtn.dataset.jumpLevel;
-      guideFold.open = false;
-      syncNavHighlight('');
-      renderLayerFilters();
-      renderLayers();
-      layersContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+  outputFilterBar.addEventListener('click', e => {
+    const btn = e.target.closest('[data-output]');
+    if (!btn) return;
+    const id = btn.dataset.output;
+    state.activeOutput = state.activeOutput === id ? null : id;
+    renderFilters();
+    renderMainView();
   });
 
   regionFilterBar.addEventListener('click', e => {
     const btn = e.target.closest('[data-region]');
     if (!btn) return;
     state.activeRegion = btn.dataset.region;
-    renderRegionFilters();
-    renderLayers();
+    renderFilters();
+    renderMainView();
   });
 
-  outputsGrid.addEventListener('click', e => {
-    const card = e.target.closest('[data-output]');
-    if (!card) return;
-    const id = card.dataset.output;
-    state.activeOutput = state.activeOutput === id ? null : id;
-    renderOutputsMatrix();
-    renderLayers();
+  searchInput.addEventListener('input', e => {
+    state.searchQuery = e.target.value;
+    clearSearchBtn.classList.toggle('hidden', !state.searchQuery.trim());
+    renderMainView();
   });
 
-  layerFilterBar.addEventListener('click', e => {
-    const btn = e.target.closest('[data-level]');
-    if (!btn) return;
-    state.activeLevel = btn.dataset.level;
-    renderLayerFilters();
-    renderLayers();
+  clearSearchBtn.addEventListener('click', () => {
+    state.searchQuery = '';
+    searchInput.value = '';
+    clearSearchBtn.classList.add('hidden');
+    searchInput.focus();
+    renderMainView();
   });
 
-  layersContainer.addEventListener('click', e => {
-    const btn = e.target.closest('[data-fold-level]');
-    if (!btn) return;
-    const lv = Number(btn.dataset.foldLevel), sec = btn.closest('.ai-layer');
-    const open = sec.classList.toggle('is-folded') === false;
-    if (open) openLevels.add(lv); else openLevels.delete(lv);
-    btn.setAttribute('aria-expanded', String(open));
-    btn.innerHTML = foldLabel(sec.querySelectorAll('.ai-card').length, open);
+  clearAllFiltersBtn.addEventListener('click', resetAllFilters);
+  emptyResetBtn.addEventListener('click', resetAllFilters);
+
+  // 大树交互：点层级/领域聚焦，点叶片弹详情，悬停画上下游光弧
+  treeRoot.addEventListener('click', e => {
+    const retryBtn = e.target.closest('[data-retry-data]');
+    if (retryBtn) {
+      treeRoot.innerHTML = '<div class="empty"><b>正在重新加载 AI 行业大树…</b></div>';
+      boot();
+      return;
+    }
+    const lvBtn = e.target.closest('[data-pick-level]');
+    if (lvBtn) {
+      const lv = lvBtn.dataset.pickLevel;
+      state.activeLevel = state.activeLevel === lv ? 'all' : lv;
+      state.activeCat = null;
+      drawChainOverlay(null);
+      renderMainView();
+      return;
+    }
+    const catBtn = e.target.closest('[data-pick-cat]');
+    if (catBtn) {
+      const cat = catBtn.dataset.pickCat;
+      state.activeCat = state.activeCat === cat ? null : cat;
+      drawChainOverlay(null);
+      renderMainView();
+      return;
+    }
+    const leaf = e.target.closest('a.ai-leaf[data-id]');
+    if (!leaf) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    openModal(leaf.dataset.id, leaf);
   });
 
-  // 卡片点击：普通左键开增强速览弹窗；按住 Ctrl/Meta/Shift 或中键走原生链接直达 item.html
+  treeRoot.addEventListener('pointerover', e => {
+    if (e.pointerType === 'touch') return;
+    const leaf = e.target.closest('a.ai-leaf[data-id]');
+    if (leaf && leaf.dataset.id !== hoveredId) drawChainOverlay(leaf.dataset.id);
+  });
+  treeRoot.addEventListener('pointerout', e => {
+    if (e.pointerType === 'touch') return;
+    const leaving = e.target.closest('a.ai-leaf[data-id]');
+    if (!leaving) return;
+    const next = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('a.ai-leaf[data-id]');
+    if (!next) drawChainOverlay(null);
+  });
+
+  // 详单卡片点击同样弹速览弹窗
   layersContainer.addEventListener('click', e => {
     const card = e.target.closest('a.ai-card[data-id]');
     if (!card) return;
@@ -630,73 +948,62 @@
     openModal(card.dataset.id, card);
   });
 
-  searchInput.addEventListener('input', e => {
-    state.searchQuery = e.target.value;
-    clearSearchBtn.classList.toggle('hidden', !state.searchQuery.trim());
-    renderLayers();
+  // 三分钟看懂内点 6 层类比卡 → 跳回大树并聚焦该层
+  guidePane.addEventListener('click', e => {
+    const btn = e.target.closest('[data-jump-level]');
+    if (!btn) return;
+    state.activeLevel = btn.dataset.jumpLevel;
+    state.activeCat = null;
+    switchTab('tree', true);
+    renderMainView();
   });
 
-  clearSearchBtn.addEventListener('click', () => {
-    state.searchQuery = '';
-    searchInput.value = '';
-    clearSearchBtn.classList.add('hidden');
-    searchInput.focus();
-    renderLayers();
+  // 术语词典分组筛选
+  glossaryPane.addEventListener('click', e => {
+    const btn = e.target.closest('[data-gloss]');
+    if (!btn) return;
+    state.glossGroup = btn.dataset.gloss;
+    renderGlossaryView();
   });
 
-  toggleOutputsBtn.addEventListener('click', () => {
-    state.outputsExpanded = !state.outputsExpanded;
-    outputsGrid.classList.toggle('hidden', !state.outputsExpanded);
-    toggleOutputsLabel.textContent = state.outputsExpanded ? '收起矩阵' : '展开矩阵';
-    toggleOutputsBtn.setAttribute('aria-expanded', String(state.outputsExpanded));
-  });
-
-  clearOutputFilterBtn.addEventListener('click', () => {
-    state.activeOutput = null;
-    renderOutputsMatrix();
-    renderLayers();
-  });
-
-  clearAllFiltersBtn.addEventListener('click', resetAllFilters);
-  emptyResetBtn.addEventListener('click', resetAllFilters);
-  orderTopDownBtn.addEventListener('click', () => setOrder('topDown'));
-  orderBottomUpBtn.addEventListener('click', () => setOrder('bottomUp'));
-  compactToggleBtn.addEventListener('click', () => setCompactMode(!state.isCompact));
-  exitCompactBtn.addEventListener('click', () => setCompactMode(false));
   closeModalBtn.addEventListener('click', closeModal);
   modalBackdrop.addEventListener('click', closeModal);
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !detailModal.classList.contains('hidden')) closeModal();
   });
 
+  // 窗口变化时重绘大树 SVG 枝干曲线
+  if ('ResizeObserver' in window) {
+    let raf = 0;
+    new ResizeObserver(() => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(drawTreeBranches);
+    }).observe(treeStage);
+  } else {
+    window.addEventListener('resize', () => requestAnimationFrame(drawTreeBranches));
+  }
+
+  // ---------- 启动 ----------
+  switchTab(tabFromHash(), false);
+
   function boot() {
     loadLandscapeData()
       .then(data => {
         DATA = data;
         initData();
-        renderGuideContent();
         applyUrlParams();
-        renderRegionFilters();
-        renderOutputsMatrix();
-        renderLayerFilters();
-        renderLayers();
+        renderFilters();
+        renderMainView();
+        if (state.tab === 'guide') renderGuideView();
+        if (state.tab === 'glossary') renderGlossaryView();
       })
       .catch(() => {
-        const errHtml = '<div class="empty"><b>图谱数据加载失败</b><p>当前网络访问数据源超时，请点击重试。</p><button type="button" class="btn-primary" data-retry-data>重新加载</button></div>';
-        layersContainer.innerHTML = errHtml;
-        guidePane.innerHTML = '<p class="ai-fold-intro">导读数据加载失败，请点击下方「重新加载」。</p>';
-        glossaryPane.innerHTML = '<p class="ai-fold-intro">术语词典加载失败，请点击下方「重新加载」。</p>';
+        const err = '<div class="empty"><b>AI 产业数据加载失败</b><p>当前网络访问数据源超时，请点击重试。</p><button type="button" class="btn-primary" data-retry-data>重新加载</button></div>';
+        treeRoot.innerHTML = err;
+        guidePane.innerHTML = '<p class="ai-fold-intro">数据加载失败，请返回「产业大树」点击重新加载。</p>';
+        glossaryPane.innerHTML = '<p class="ai-fold-intro">数据加载失败，请返回「产业大树」点击重新加载。</p>';
       });
   }
 
-  layersContainer.addEventListener('click', e => {
-    if (e.target.closest('[data-retry-data]')) {
-      layersContainer.innerHTML = '<div class="empty"><b>正在重新加载 AI 行业全景数据…</b></div>';
-      boot();
-    }
-  });
-
-  if (location.hash === '#guide') openFoldTab('guide', false);
-  else if (location.hash === '#glossary') openFoldTab('glossary', false);
   boot();
 })();
