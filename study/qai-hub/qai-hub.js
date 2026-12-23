@@ -19,7 +19,7 @@
       gifImg.src = btn.dataset.src;
       gifImg.alt = btn.dataset.alt || '';
       if (gifDesc) gifDesc.textContent = btn.dataset.desc || '';
-      if (gifDl) gifDl.href = btn.dataset.src;
+      if (gifDl) gifDl.href = btn.dataset.dl || btn.dataset.src;
     });
   }
 
