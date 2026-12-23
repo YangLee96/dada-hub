@@ -1328,7 +1328,8 @@
               "touchpoint": "网页与 App 直接使用",
               "deliverable": "百万字级长文档要点提炼、跨文件比对分析与结构化知识输出。",
               "outputs": [
-                "text"
+                "text",
+                "code"
               ],
               "primaryOutputs": [
                 "text",
@@ -2002,7 +2003,8 @@
               "touchpoint": "IDE 插件与 GitHub 网页直接使用",
               "deliverable": "实时行级代码补全、单元测试生成、PR 代码审查与多模型协同编程。",
               "outputs": [
-                "code"
+                "code",
+                "agent"
               ],
               "primaryOutputs": [
                 "code",
@@ -2399,7 +2401,8 @@
               "outputs": [
                 "text",
                 "visual",
-                "audio"
+                "audio",
+                "code"
               ],
               "primaryOutputs": [
                 "code",
@@ -3386,13 +3389,13 @@
                 {
                   "id": "nvidia-gpu",
                   "note": "通过底层 PTX（英伟达底层指令集）级精细工程优化榨干受限版 GPU 集群的训练吞吐"
-                },
-                {
-                  "id": "huggingface",
-                  "note": "面向全球第一时间首发开源权重与技术报告"
                 }
               ],
               "downstream": [
+                {
+                  "id": "huggingface",
+                  "note": "面向全球第一时间首发开源权重与技术报告"
+                },
                 {
                   "id": "siliconflow",
                   "note": "各大推理云竞相接入提供满血版极速 API 服务"
@@ -3460,7 +3463,8 @@
               "outputs": [
                 "text",
                 "code",
-                "visual"
+                "visual",
+                "audio"
               ],
               "primaryOutputs": [
                 "text",
@@ -3547,7 +3551,8 @@
               "outputs": [
                 "text",
                 "visual",
-                "audio"
+                "audio",
+                "code"
               ],
               "primaryOutputs": [
                 "text",
@@ -3857,7 +3862,8 @@
               "deliverable": "无需从零巨额算力训练即可自动融合演化的轻量化专精模型与 AI 科学家系统。",
               "outputs": [
                 "text",
-                "physical"
+                "physical",
+                "code"
               ],
               "primaryOutputs": [
                 "text",
@@ -3931,7 +3937,8 @@
               "touchpoint": "Naver 生态产品与 Naver Cloud API",
               "deliverable": "深度理解韩语语境、法律与商业生态的本土化通用及行业基座模型。",
               "outputs": [
-                "text"
+                "text",
+                "agent"
               ],
               "primaryOutputs": [
                 "text",
@@ -3998,7 +4005,8 @@
               "touchpoint": "开源权重自由下载",
               "deliverable": "面向全球开发者免费开放的英文与阿拉伯语高性能开源基座权重。",
               "outputs": [
-                "text"
+                "text",
+                "code"
               ],
               "primaryOutputs": [
                 "text",
@@ -4426,7 +4434,8 @@
               "deliverable": "高表现力人物情绪视频生成与多语种超拟真语音合成 API。",
               "outputs": [
                 "visual",
-                "audio"
+                "audio",
+                "text"
               ],
               "primaryOutputs": [
                 "visual",
@@ -4948,13 +4957,13 @@
                 {
                   "id": "tsmc-cowos",
                   "note": "代工 AWS 自研 Trainium 训练与 Inferentia 推理芯片"
-                },
-                {
-                  "id": "anthropic-claude",
-                  "note": "战略重仓合作，作为 Bedrock 最核心的前沿闭源模型供给"
                 }
               ],
               "downstream": [
+                {
+                  "id": "anthropic-claude",
+                  "note": "战略重仓合作，作为 Bedrock 最核心的前沿闭源模型供给"
+                },
                 {
                   "id": "perplexity",
                   "note": "为高速增长的 AI 原生应用提供云基础设施与模型路由"
@@ -5027,13 +5036,13 @@
                 {
                   "id": "coreweave",
                   "note": "引入专业 Neocloud 算力补充高峰训练产能"
-                },
-                {
-                  "id": "openai-gpt",
-                  "note": "通过 Azure OpenAI 向全球企业提供合规托管调用"
                 }
               ],
               "downstream": [
+                {
+                  "id": "openai-gpt",
+                  "note": "通过 Azure OpenAI 向全球企业提供合规托管调用"
+                },
                 {
                   "id": "openai-chatgpt",
                   "note": "支撑全球数亿级用户实时访问的底层超算网络"
@@ -5107,13 +5116,13 @@
                 {
                   "id": "nvidia-gpu",
                   "note": "同步提供全系旗舰 GPU 满足客户异构需求"
-                },
-                {
-                  "id": "google-gemini",
-                  "note": "核心原生多模态基础模型供给"
                 }
               ],
               "downstream": [
+                {
+                  "id": "google-gemini",
+                  "note": "核心原生多模态基础模型供给"
+                },
                 {
                   "id": "anthropic-claude",
                   "note": "托管企业级 Claude API 并支撑前沿模型云端训练"
@@ -5187,13 +5196,13 @@
                 {
                   "id": "huawei-ascend",
                   "note": "兼容多芯异构国产算力生态扩展"
-                },
-                {
-                  "id": "alibaba-qwen",
-                  "note": "通义全家族旗舰与开源模型核心底座"
                 }
               ],
               "downstream": [
+                {
+                  "id": "alibaba-qwen",
+                  "note": "通义全家族旗舰与开源模型核心底座"
+                },
                 {
                   "id": "modelscope",
                   "note": "为魔搭社区开发者提供云端免费试用与训练算力"
@@ -5260,15 +5269,15 @@
               ],
               "upstream": [
                 {
-                  "id": "bytedance-doubao",
-                  "note": "深度集成并首发豆包全模态与视觉视频模型"
-                },
-                {
                   "id": "nvidia-gpu",
                   "note": "大规模异构 GPU 集群支撑高吞吐推理与训练"
                 }
               ],
               "downstream": [
+                {
+                  "id": "bytedance-doubao",
+                  "note": "深度集成并首发豆包全模态与视觉视频模型"
+                },
                 {
                   "id": "bytedance-dreamina",
                   "note": "承载即梦 AI 高并发图像与视频生成推理流量"
