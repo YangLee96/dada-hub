@@ -2,6 +2,27 @@
 (function () {
   const $ = id => document.getElementById(id);
 
+  // ---------- 0. 动图速看切换 ----------
+  const gifTabs = $('gifTabs');
+  const gifImg = $('gifImg');
+  const gifDesc = $('gifDesc');
+  const gifDl = $('gifDl');
+  if (gifTabs && gifImg) {
+    gifTabs.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-src]');
+      if (!btn) return;
+      gifTabs.querySelectorAll('button').forEach(b => {
+        const on = b === btn;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+      gifImg.src = btn.dataset.src;
+      gifImg.alt = btn.dataset.alt || '';
+      if (gifDesc) gifDesc.textContent = btn.dataset.desc || '';
+      if (gifDl) gifDl.href = btn.dataset.src;
+    });
+  }
+
   // ---------- 1. 一键复制 ----------
   function copyText(text, btn) {
     const done = () => {

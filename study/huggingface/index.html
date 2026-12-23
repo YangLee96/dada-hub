@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Hugging Face · 学习 · DADA.YOU 创意台</title>
+<meta name="description" content="Hugging Face 小白入门与入口速查：动图看懂四大板块、Models / Datasets / Spaces 官方直达入口、新版 hf CLI 上手步骤、交互式命令生成与常见避坑。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hugging Face · 学习 · DADA.YOU 创意台">
+<meta property="og:description" content="Hugging Face 官方入口、小白教学动图、新版 hf CLI 5 分钟上手、交互式命令生成与新旧命令对照。">
+<meta property="og:url" content="https://lab.dada.you/study/huggingface/">
+<meta property="og:image" content="https://lab.dada.you/assets/og/huggingface.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=4">
+<link rel="stylesheet" href="hf.css?v=1">
+</head>
+<body data-root="../../" data-page="huggingface">
+<nav class="snav" aria-label="Hugging Face 导航">
+  <div class="wrap">
+    <a class="snav-t" href="#top">Hugging Face</a>
+    <div class="snav-l" id="subnav">
+      <a href="#gifs" class="on">动图速看</a>
+      <a href="#portals">官方入口</a>
+      <a href="#arch">四大板块</a>
+      <a href="#start">快速上手</a>
+      <a href="#builder">命令生成</a>
+      <a href="#tips">对照与注意</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap c-yellow hf-main" id="top">
+  <section class="page-h hf-hero">
+    <div class="crumb reveal"><a href="../../">首页</a> › <a href="../">学习</a> › Hugging Face</div>
+    <h1 class="reveal">Hugging <span class="grad">Face</span></h1>
+    <p class="reveal">开源 AI 模型、数据集与在线 Demo 的集中仓库。把别人训好的模型直接下到本地跑，或在浏览器零配置试玩最新开源应用。</p>
+    <div class="hf-actions reveal">
+      <a class="btn-primary" href="https://huggingface.co/" target="_blank" rel="noopener noreferrer">打开 Hugging Face ↗</a>
+      <a class="hf-btn-sec" href="https://huggingface.co/models" target="_blank" rel="noopener noreferrer">浏览模型库 ↗</a>
+      <a class="btn-link" href="#builder">生成下载命令 ›</a>
+    </div>
+  </section>
+
+  <!-- ① 小白动图速看 -->
+  <section class="sec" id="gifs">
+    <div class="sec-h reveal">
+      <h2>动图速看</h2>
+      <span class="crumb">8 秒循环教学 GIF · 零基础先看懂全貌再动手</span>
+    </div>
+
+    <div class="hf-gif-box reveal">
+      <div class="hf-gif-tabs" id="gifTabs" role="tablist" aria-label="切换教学动图">
+        <button type="button" class="on" role="tab" aria-selected="true"
+                data-src="figures/01-hf-ecosystem.gif"
+                data-alt="一张动图看懂 Hugging Face 四大板块：Models、Datasets、Spaces 与开源工具库"
+                data-desc="30 秒分清 Models（模型库）、Datasets（数据集）、Spaces（在线试玩）和官方工具库各自管什么。">
+          ① 30 秒看懂四大板块
+        </button>
+        <button type="button" role="tab" aria-selected="false"
+                data-src="figures/02-download-and-run.gif"
+                data-alt="零基础 3 步把开源模型从 Hugging Face 拉到本地并跑通推理"
+                data-desc="演示从安装新版 hf CLI、拉取权重到本地目录，到 3 行 Python 跑通推理的完整闭环。">
+          ② 3 步下载并跑通本地推理
+        </button>
+      </div>
+      <div class="hf-gif-frame">
+        <img id="gifImg" src="figures/01-hf-ecosystem.gif" alt="一张动图看懂 Hugging Face 四大板块：Models、Datasets、Spaces 与开源工具库" width="1280" height="720">
+      </div>
+      <div class="hf-gif-bar">
+        <span id="gifDesc">30 秒分清 Models（模型库）、Datasets（数据集）、Spaces（在线试玩）和官方工具库各自管什么。</span>
+        <a class="btn" id="gifDl" href="figures/01-hf-ecosystem.gif" download>下载 GIF ↓</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② 官方入口 -->
+  <section class="sec" id="portals">
+    <div class="sec-h reveal">
+      <h2>官方入口</h2>
+      <span class="crumb">均为 Hugging Face 与 GitHub 公开页面，不包含任何个人账号信息</span>
+    </div>
+
+    <div class="hf-portal-groups">
+      <div class="hf-group reveal">
+        <div class="hf-group-head">
+          <span class="kicker">核心四大入口</span>
+          <small>日常 90% 的操作都在这四个页面</small>
+        </div>
+        <div class="hf-links-grid cols-4">
+          <a class="hf-link-card c-yellow" href="https://huggingface.co/models" target="_blank" rel="noopener noreferrer">
+            <div class="hf-lc-top"><b>Models 模型库</b><span>打开 ↗</span></div>
+            <p>按任务、参数量、下载量和协议筛选开源大模型、语音与视觉权重。</p>
+            <code class="hf-lc-host">huggingface.co/models</code>
+          </a>
+          <a class="hf-link-card c-cyan" href="https://huggingface.co/datasets" target="_blank" rel="noopener noreferrer">
+            <div class="hf-lc-top"><b>Datasets 数据集</b><span>打开 ↗</span></div>
+            <p>在线预览训练与评测语料表格，支持用 Python 一行流式读取。</p>
+            <code class="hf-lc-host">huggingface.co/datasets</code>
+          </a>
+          <a class="hf-link-card c-green" href="https://huggingface.co/spaces" target="_blank" rel="noopener noreferrer">
+            <div class="hf-lc-top"><b>Spaces 体验厅</b><span>打开 ↗</span></div>
+            <p>社区托管的免费在线 Demo，不用配环境也能在浏览器里直接试效果。</p>
+            <code class="hf-lc-host">huggingface.co/spaces</code>
+          </a>
+          <a class="hf-link-card c-purple" href="https://huggingface.co/papers" target="_blank" rel="noopener noreferrer">
+            <div class="hf-lc-top"><b>Daily Papers</b><span>打开 ↗</span></div>
+            <p>每天汇总最热的 AI 新论文，顺手关联对应的开源权重与在线 Demo。</p>
+            <code class="hf-lc-host">huggingface.co/papers</code>
+          </a>
+        </div>
+      </div>
+
+      <div class="hf-group reveal">
+        <div class="hf-group-head">
+          <span class="kicker">文档、免费课程与工具仓库</span>
+          <small>查命令、学入门、建只读 Token</small>
+        </div>
+        <div class="hf-links-grid cols-4">
+          <a class="hf-link-card compact" href="https://huggingface.co/learn" target="_blank" rel="noopener noreferrer">
+            <div class="hf-lc-top"><b>官方免费课程</b><span>↗</span></div>
+            <p>LLM、音频、计算机视觉与 Agent 实战课程，从零上手很友好。</p>
+          </a>
+          <a class="hf-link-card compact" href="https://huggingface.co/docs" target="_blank" rel="noopener noreferrer">
+            <div class="hf-lc-top"><b>官方文档总站</b><span>↗</span></div>
+            <p>全部开源库、CLI 与推理框架的官方文档索引。</p>
+          </a>
+          <a class="hf-link-card compact" href="https://huggingface.co/docs/huggingface_hub/guides/cli" target="_blank" rel="noopener noreferrer">
+            <div class="hf-lc-top"><b>hf CLI 指南</b><span>↗</span></div>
+            <p>新版 hf 命令行登录、下载、上传和缓存管理参数手册。</p>
+          </a>
+          <a class="hf-link-card compact" href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener noreferrer">
+            <div class="hf-lc-top"><b>Access Tokens</b><span>设置页 ↗</span></div>
+            <p>登录后创建 Read（只读下载）或 Fine-grained 令牌的通用入口。</p>
+          </a>
+          <a class="hf-link-card compact" href="https://huggingface.co/docs/transformers/index" target="_blank" rel="noopener noreferrer">
+            <div class="hf-lc-top"><b>Transformers 文档</b><span>↗</span></div>
+            <p>加载和运行绝大多数开源语言、语音、多模态模型的标准 Python 库。</p>
+          </a>
+          <a class="hf-link-card compact" href="https://huggingface.co/docs/datasets/index" target="_blank" rel="noopener noreferrer">
+            <div class="hf-lc-top"><b>Datasets 文档</b><span>↗</span></div>
+            <p>海量 Parquet / Arrow 数据集的高效加载、切片与流式处理文档。</p>
+          </a>
+          <a class="hf-link-card compact" href="https://huggingface.co/docs/diffusers/index" target="_blank" rel="noopener noreferrer">
+            <div class="hf-lc-top"><b>Diffusers 文档</b><span>↗</span></div>
+            <p>文生图、图生图与视频生成扩散模型的官方 Python 工具库。</p>
+          </a>
+          <a class="hf-link-card compact" href="https://github.com/huggingface/huggingface_hub" target="_blank" rel="noopener noreferrer">
+            <div class="hf-lc-top"><b>huggingface_hub</b><span>GitHub ↗</span></div>
+            <p>hf CLI 与 Hub Python SDK 源码仓库，可查最新发行说明。</p>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ 四大板块与看懂一个模型页 -->
+  <section class="sec" id="arch">
+    <div class="sec-h reveal">
+      <h2>打开模型页先看什么</h2>
+      <span class="crumb">进到任意模型页面，按这 4 步扫一眼就能决定能不能用</span>
+    </div>
+
+    <div class="hf-four reveal">
+      <div class="hf-card">
+        <span class="hf-num">01</span>
+        <h3>Model Card（首页说明）</h3>
+        <p>看懂这个模型擅长什么、最小可运行代码片段，以及顶部标注的 <b>License 开源协议</b>（如 Apache-2.0、MIT 或商用限制）。</p>
+      </div>
+      <div class="hf-card">
+        <span class="hf-num">02</span>
+        <h3>Files and versions</h3>
+        <p>直接看权重格式和文件总大小：Python 推理优先找 <code>.safetensors</code>；给 <code>ollama</code> 或 <code>llama.cpp</code> 本地跑找 <code>.gguf</code>。</p>
+      </div>
+      <div class="hf-card">
+        <span class="hf-num">03</span>
+        <h3>是否 Gated（受限访问）</h3>
+        <p>页面出现「Agree and access repository」提示的为受限模型，需先在网页点同意条款，再在本地配置带 Read 权限的 Token 才能下载。</p>
+      </div>
+      <div class="hf-card">
+        <span class="hf-num">04</span>
+        <h3>Spaces 试玩与社区</h3>
+        <p>点开右侧关联的 Spaces 先在线测几条样例，顺便扫一眼 <b>Community</b> 讨论区，经常能直接看到现成的量化版本和踩坑解答。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ④ 5 分钟上手 -->
+  <section class="sec" id="start">
+    <div class="sec-h reveal">
+      <h2>5 分钟上手</h2>
+      <span class="crumb">官方已从旧命令 huggingface-cli 升级为更简洁的 hf</span>
+    </div>
+
+    <div class="hf-steps-list">
+      <article class="hf-step-box reveal">
+        <div class="hf-sb-head">
+          <span class="hf-badge">1</span>
+          <div>
+            <h3>安装官方客户端（含新版 hf 命令）</h3>
+            <p>只需拉取模型或数据集时装 <code>huggingface_hub</code> 即可；要直接用 Python 跑推理再装 <code>transformers</code>。</p>
+          </div>
+        </div>
+        <div class="hf-code-wrap">
+          <div class="hf-code-bar">
+            <span>Shell</span>
+            <button type="button" class="hf-copy-btn" data-copy="cmd-install">复制</button>
+          </div>
+          <pre><code id="cmd-install">pip install -U huggingface_hub
+# 需要直接用 Python 跑模型推理时再安装：
+pip install -U transformers torch</code></pre>
+        </div>
+      </article>
+
+      <article class="hf-step-box reveal">
+        <div class="hf-sb-head">
+          <span class="hf-badge">2</span>
+          <div>
+            <h3>按需登录（公开仓库可跳过）</h3>
+            <p>下载受限（Gated）模型或上传内容时，先到 <a class="btn" href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener noreferrer">Access Tokens ↗</a> 创建一个 <b>Read</b> 权限令牌，再在终端登录。</p>
+          </div>
+        </div>
+        <div class="hf-code-wrap">
+          <div class="hf-code-bar">
+            <span>Shell</span>
+            <button type="button" class="hf-copy-btn" data-copy="cmd-login">复制</button>
+          </div>
+          <pre><code id="cmd-login">hf auth login
+# 验证当前登录状态：
+hf auth whoami</code></pre>
+        </div>
+        <div class="hf-warn">Token 默认加密缓存在本机用户目录下；不要把 <code>hf_...</code> 令牌明文写进脚本、截图或提交到公开 Git 仓库。</div>
+      </article>
+
+      <article class="hf-step-box reveal">
+        <div class="hf-sb-head">
+          <span class="hf-badge">3</span>
+          <div>
+            <h3>拉取一个公开小模型到本地目录</h3>
+            <p>加上 <code>--local-dir</code> 把文件直接放到指定文件夹，结构清晰、方便移动，不会悄悄占满系统默认缓存盘。</p>
+          </div>
+        </div>
+        <div class="hf-code-wrap">
+          <div class="hf-code-bar">
+            <span>Shell</span>
+            <button type="button" class="hf-copy-btn" data-copy="cmd-dl">复制</button>
+          </div>
+          <pre><code id="cmd-dl">hf download Qwen/Qwen3-0.6B --local-dir ./models/qwen3-0.6b</code></pre>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ⑤ 交互式命令 / 脚本生成器 -->
+  <section class="sec" id="builder">
+    <div class="sec-h reveal">
+      <h2>交互式命令生成</h2>
+      <span class="crumb">选好仓库和选项，一键拼出新版 hf 命令或 Python 代码</span>
+    </div>
+
+    <div class="hf-builder reveal">
+      <div class="hf-controls">
+        <div class="hf-field">
+          <label>操作类型</label>
+          <div class="hf-seg" id="modeSeg" role="group" aria-label="操作类型">
+            <button type="button" class="on" data-mode="download">下载仓库 (hf)</button>
+            <button type="button" data-mode="python">Python 跑推理</button>
+            <button type="button" data-mode="upload">上传文件 (hf)</button>
+          </div>
+        </div>
+
+        <div class="hf-field-row">
+          <div class="hf-field">
+            <label for="selPreset">常见公开示例</label>
+            <select id="selPreset">
+              <option value="Qwen/Qwen3-0.6B|model|text-generation">Qwen3-0.6B（轻量大模型）</option>
+              <option value="openai/whisper-small|model|automatic-speech-recognition">Whisper Small（语音转文字）</option>
+              <option value="BAAI/bge-m3|model|feature-extraction">BGE-M3（多语言向量模型）</option>
+              <option value="HuggingFaceH4/ultrachat_200k|dataset|dataset">UltraChat 200K（对话数据集）</option>
+            </select>
+          </div>
+
+          <div class="hf-field">
+            <label for="selRepoType">仓库类型</label>
+            <select id="selRepoType">
+              <option value="model">model（模型）</option>
+              <option value="dataset">dataset（数据集）</option>
+              <option value="space">space（应用空间）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="hf-field-row">
+          <div class="hf-field">
+            <label for="inpRepo">仓库 ID（组织名/仓库名）</label>
+            <input id="inpRepo" type="text" value="Qwen/Qwen3-0.6B" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="hf-field" id="localDirField">
+            <label for="inpDir">本地目录路径</label>
+            <input id="inpDir" type="text" value="./models/qwen3-0.6b" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+
+        <div class="hf-field" id="filterField">
+          <label for="inpInclude">只下载匹配的文件（可选，例如 <code>*.gguf</code> 或留空下载全部）</label>
+          <input id="inpInclude" type="text" placeholder="留空表示拉取整个仓库，如 *.safetensors 或 *.json" autocomplete="off" spellcheck="false">
+        </div>
+
+        <div class="hf-field" id="optsField">
+          <label>实用开关</label>
+          <div class="hf-checks">
+            <label class="hf-chk"><input type="checkbox" id="chkMirror"><span>附带国内镜像变量 (HF_ENDPOINT)</span></label>
+            <label class="hf-chk"><input type="checkbox" id="chkAuth"><span>包含受限仓库登录步骤</span></label>
+            <label class="hf-chk" id="chkLocalWrap"><input type="checkbox" id="chkLocal" checked><span>下载到独立目录 (--local-dir)</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="hf-output">
+        <div class="hf-code-wrap full">
+          <div class="hf-code-bar">
+            <span id="genLang">Shell · hf CLI</span>
+            <button type="button" class="hf-copy-btn" data-copy="genCode">复制代码</button>
+          </div>
+          <pre><code id="genCode"></code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑥ 新旧命令对照与常见注意 -->
+  <section class="sec" id="tips">
+    <div class="sec-h reveal">
+      <h2>新旧命令对照与注意</h2>
+      <span class="crumb">网上老教程常见 huggingface-cli，对应新版 hf 写法一眼换算</span>
+    </div>
+
+    <div class="hf-tbl-wrap reveal">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>用途</th>
+            <th>新版推荐命令</th>
+            <th>旧版命令（逐步废弃）</th>
+            <th>说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>登录 / 查状态</td>
+            <td><code>hf auth login</code> / <code>hf auth whoami</code></td>
+            <td class="muted"><code>huggingface-cli login</code></td>
+            <td class="muted">交互式粘贴 Access Token，自动保存到本机。</td>
+          </tr>
+          <tr>
+            <td>下载模型或文件</td>
+            <td><code>hf download &lt;repo_id&gt;</code></td>
+            <td class="muted"><code>huggingface-cli download</code></td>
+            <td class="muted">支持断点续传、<code>--include</code> 过滤与 <code>--local-dir</code>。</td>
+          </tr>
+          <tr>
+            <td>上传本地文件夹</td>
+            <td><code>hf upload &lt;repo_id&gt; &lt;dir&gt;</code></td>
+            <td class="muted"><code>huggingface-cli upload</code></td>
+            <td class="muted">需 Write 权限 Token；适合发布模型权重或数据集。</td>
+          </tr>
+          <tr>
+            <td>检查与清理缓存</td>
+            <td><code>hf cache scan</code> / <code>hf cache delete</code></td>
+            <td class="muted"><code>huggingface-cli scan-cache</code></td>
+            <td class="muted">快速找出占满硬盘的旧模型缓存并交互式删除。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="hf-tips-grid reveal">
+      <div class="hf-tip">
+        <b>分清 safetensors 与 GGUF</b>
+        <p>用 PyTorch / <code>transformers</code> / vLLM 跑选 <code>.safetensors</code>（安全且加载快）；用 <code>ollama</code> 或 <code>llama.cpp</code> 跑本地量化模型直接搜带 <code>GGUF</code> 的衍生仓库。</p>
+      </div>
+      <div class="hf-tip">
+        <b>遇到 401 / 403 报错先查两处</b>
+        <p>一是模型页顶部有没有需要手动勾选同意的许可协议（Gated Repo）；二是终端跑一遍 <code>hf auth whoami</code> 确认当前登录凭据有效。</p>
+      </div>
+      <div class="hf-tip">
+        <b>磁盘被缓存塞满怎么管</b>
+        <p>未传 <code>--local-dir</code> 时，权重默认存在 <code>~/.cache/huggingface/hub</code>。可用环境变量 <code>HF_HOME</code> 改到数据盘，或随时运行 <code>hf cache scan</code> 清理。</p>
+      </div>
+      <div class="hf-tip">
+        <b>令牌坚持最小权限、绝不入库</b>
+        <p>日常只拉模型用 <b>Read</b> 权限 Token；不要把令牌贴到公开笔记、截图或 Git 提交里，泄露后立刻到 Settings → Access Tokens 吊销重建。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="../../data/content.js?v=14"></script>
+<script src="../../assets/site.js?v=6"></script>
+<script src="../../assets/field.js"></script>
+<script src="hf.js?v=1"></script>
+</body>
+</html>

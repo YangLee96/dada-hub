@@ -18,14 +18,15 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=4">
-<link rel="stylesheet" href="qai-hub.css?v=1">
+<link rel="stylesheet" href="qai-hub.css?v=2">
 </head>
 <body data-root="../../" data-page="qai-hub">
 <nav class="snav" aria-label="Qualcomm AI Hub 导航">
   <div class="wrap">
     <a class="snav-t" href="#top">Qualcomm AI Hub</a>
     <div class="snav-l" id="subnav">
-      <a href="#portals" class="on">官方入口</a>
+      <a href="#gifs" class="on">动图速看</a>
+      <a href="#portals">官方入口</a>
       <a href="#arch">四件套</a>
       <a href="#start">快速上手</a>
       <a href="#builder">脚本生成</a>
@@ -43,6 +44,38 @@
       <a class="btn-primary" href="https://aihub.qualcomm.com/" target="_blank" rel="noopener noreferrer">打开 AI Hub 官网 ↗</a>
       <a class="qh-btn-sec" href="https://workbench.aihub.qualcomm.com/" target="_blank" rel="noopener noreferrer">打开 Workbench 控制台 ↗</a>
       <a class="btn-link" href="#builder">直接生成脚本 ›</a>
+    </div>
+  </section>
+
+  <!-- 0 小白动图速看 -->
+  <section class="sec" id="gifs">
+    <div class="sec-h reveal">
+      <h2>动图速看</h2>
+      <span class="crumb">8 秒循环教学 GIF · 零基础 1 分钟看懂</span>
+    </div>
+
+    <div class="qh-gif-box reveal">
+      <div class="qh-gif-tabs" id="gifTabs" role="tablist" aria-label="切换教学动图">
+        <button type="button" class="on" role="tab" aria-selected="true"
+                data-src="figures/01-cloud-pipeline.gif"
+                data-alt="你的模型怎么飞上云端骁龙真机：上传、瘦身量化、芯片编译、机房实测与产物下载"
+                data-desc="不用买真机、不用配底层 SDK：本地模型上传后，云端自动量化编译并送进高通真机机房跑出真实报告。">
+          ① 模型怎么跑上云端真机
+        </button>
+        <button type="button" role="tab" aria-selected="false"
+                data-src="figures/02-npu-vs-cpu.gif"
+                data-alt="CPU 硬扛与 Hexagon NPU 加速对比动图"
+                data-desc="直观对比未优化 CPU 串行排队与 AI Hub 编译跑满 Hexagon NPU 的速度与功耗差异。">
+          ② 为什么要跑满 NPU
+        </button>
+      </div>
+      <div class="qh-gif-frame">
+        <img id="gifImg" src="figures/01-cloud-pipeline.gif" alt="你的模型怎么飞上云端骁龙真机：上传、瘦身量化、芯片编译、机房实测与产物下载" width="1280" height="720">
+      </div>
+      <div class="qh-gif-bar">
+        <span id="gifDesc">不用买真机、不用配底层 SDK：本地模型上传后，云端自动量化编译并送进高通真机机房跑出真实报告。</span>
+        <a class="btn" id="gifDl" href="figures/01-cloud-pipeline.gif" download>下载 GIF ↓</a>
+      </div>
     </div>
   </section>
 
@@ -437,9 +470,9 @@ python -m qai_hub_models.models.mobilenet_v2.export --device "Samsung Galaxy S24
   </section>
 </main>
 
-<script src="../../data/content.js?v=13"></script>
+<script src="../../data/content.js?v=14"></script>
 <script src="../../assets/site.js?v=6"></script>
 <script src="../../assets/field.js"></script>
-<script src="qai-hub.js?v=1"></script>
+<script src="qai-hub.js?v=2"></script>
 </body>
 </html>

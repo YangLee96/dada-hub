@@ -18,7 +18,7 @@ window.DADA = {
     },
     study: {
       name: '学习', en: 'STUDY', color: 'yellow', href: 'study/',
-      desc: '词元大全、Qualcomm AI Hub。'
+      desc: '词元大全、Qualcomm AI Hub、Hugging Face。'
     }
   },
   ITEMS: [
@@ -63,11 +63,19 @@ window.DADA = {
     },
     {
       id: 'qai-hub', cat: 'study', status: 'live', date: '2026-12-23',
-      title: 'Qualcomm AI Hub', sub: '官方入口 · 云端真机用法',
-      desc: '高通端侧 AI 平台入口汇总与用法速查：分场景模型库、Workbench 云端真机 5 分钟上手、交互式脚本生成与运行时选型。',
+      title: 'Qualcomm AI Hub', sub: '官方入口 · 动图入门 · 云端真机用法',
+      desc: '高通端侧 AI 平台入口汇总与小白图解：动图看懂云端真机与 NPU 加速、5 分钟上手步骤、交互式脚本生成与运行时选型。',
       tags: ['端侧 AI', 'Qualcomm', 'NPU', 'QNN', 'Workbench'],
       cover: 'study/qai-hub/cover.svg',
       href: 'study/qai-hub/'
+    },
+    {
+      id: 'huggingface', cat: 'study', status: 'live', date: '2026-12-23',
+      title: 'Hugging Face', sub: '官方入口 · 动图入门 · hf 用法速查',
+      desc: '开源 AI 社区入门与入口导航：动图看懂 Models / Datasets / Spaces 四大板块、新版 hf CLI 5 分钟上手与交互式命令生成。',
+      tags: ['Hugging Face', '开源模型', 'hf CLI', 'Transformers', 'Datasets'],
+      cover: 'study/huggingface/cover.svg',
+      href: 'study/huggingface/'
     }
   ]
 };

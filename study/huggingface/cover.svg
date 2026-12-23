@@ -1,0 +1,104 @@
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans SC',-apple-system,system-ui,sans-serif">
+  <defs>
+    <pattern id="dots" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.6" fill="#1c2230"/>
+    </pattern>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffd60a" stop-opacity=".2"/>
+      <stop offset=".5" stop-color="#ff9f0a" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#05070d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="grad" x1="0" x2="1">
+      <stop offset="0" stop-color="#ffd60a"/>
+      <stop offset=".52" stop-color="#ff9f0a"/>
+      <stop offset="1" stop-color="#30d158"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1920" height="1080" fill="#05070d"/>
+  <rect width="1920" height="1080" fill="url(#dots)"/>
+  <circle cx="1380" cy="540" r="560" fill="url(#glow)"/>
+
+  <!-- ===== 右侧：四大板块与 hf CLI 示意 ===== -->
+  <!-- 卡片 1：四大板块 -->
+  <g transform="translate(950 130)">
+    <rect width="840" height="230" rx="26" fill="#0f121a" stroke="#262c3a" stroke-width="2"/>
+    <text x="36" y="54" font-size="24" font-weight="700" fill="#a1a1a6">Hugging Face · 开源 AI 社区四大核心</text>
+    <text x="804" y="54" font-size="23" font-weight="700" fill="#ffd60a" text-anchor="end">huggingface.co</text>
+    <g transform="translate(36 88)" font-size="24" font-weight="700">
+      <rect width="176" height="102" rx="18" fill="#ffd60a" fill-opacity=".14" stroke="#ffd60a" stroke-width="2"/>
+      <text x="22" y="48" fill="#f5f5f7">Models</text>
+      <text x="22" y="80" font-size="18" font-weight="500" fill="#a1a1a6">开源模型权重</text>
+    </g>
+    <g transform="translate(230 88)" font-size="24" font-weight="700">
+      <rect width="176" height="102" rx="18" fill="#64d2ff" fill-opacity=".14" stroke="#64d2ff" stroke-width="2"/>
+      <text x="22" y="48" fill="#f5f5f7">Datasets</text>
+      <text x="22" y="80" font-size="18" font-weight="500" fill="#a1a1a6">训练与评测语料</text>
+    </g>
+    <g transform="translate(424 88)" font-size="24" font-weight="700">
+      <rect width="176" height="102" rx="18" fill="#30d158" fill-opacity=".14" stroke="#30d158" stroke-width="2"/>
+      <text x="22" y="48" fill="#f5f5f7">Spaces</text>
+      <text x="22" y="80" font-size="18" font-weight="500" fill="#a1a1a6">免安装在线 Demo</text>
+    </g>
+    <g transform="translate(618 88)" font-size="24" font-weight="700">
+      <rect width="186" height="102" rx="18" fill="#bf5af2" fill-opacity=".14" stroke="#bf5af2" stroke-width="2"/>
+      <text x="22" y="48" fill="#f5f5f7">Papers</text>
+      <text x="22" y="80" font-size="18" font-weight="500" fill="#a1a1a6">每日精选论文</text>
+    </g>
+  </g>
+
+  <!-- 卡片 2：小白 3 步闭环 -->
+  <g transform="translate(950 390)">
+    <rect width="840" height="225" rx="26" fill="#0f121a" stroke="#262c3a" stroke-width="2"/>
+    <text x="36" y="54" font-size="24" font-weight="700" fill="#a1a1a6">零基础 3 步上手闭环</text>
+    <text x="804" y="54" font-size="23" font-weight="700" fill="#30d158" text-anchor="end">公开模型免登录直接下</text>
+    <g transform="translate(36 88)">
+      <rect width="234" height="100" rx="18" fill="#161a24" stroke="#3a4254" stroke-width="2"/>
+      <text x="117" y="46" font-size="24" font-weight="700" fill="#ffd60a" text-anchor="middle">① 挑模型</text>
+      <text x="117" y="78" font-size="18" fill="#9fb0cc" text-anchor="middle">Model Card / 协议</text>
+
+      <path d="M244 50 H268" stroke="#636366" stroke-width="3" stroke-linecap="round"/>
+      <polygon points="268,43 280,50 268,57" fill="#636366"/>
+
+      <rect x="286" width="234" height="100" rx="18" fill="#2997ff" fill-opacity=".16" stroke="#2997ff" stroke-width="2.5"/>
+      <text x="403" y="46" font-size="24" font-weight="700" fill="#f5f5f7" text-anchor="middle">② 拉到本地</text>
+      <text x="403" y="78" font-size="18" fill="#64d2ff" text-anchor="middle">hf download</text>
+
+      <path d="M530 50 H554" stroke="#636366" stroke-width="3" stroke-linecap="round"/>
+      <polygon points="554,43 566,50 554,57" fill="#636366"/>
+
+      <rect x="572" width="196" height="100" rx="18" fill="#30d158" fill-opacity=".16" stroke="#30d158" stroke-width="2.5"/>
+      <text x="670" y="46" font-size="24" font-weight="700" fill="#f5f5f7" text-anchor="middle">③ 跑推理</text>
+      <text x="670" y="78" font-size="18" fill="#30d158" text-anchor="middle">transformers</text>
+    </g>
+  </g>
+
+  <!-- 卡片 3：新版 hf CLI 命令预览 -->
+  <g transform="translate(950 645)">
+    <rect width="840" height="285" rx="26" fill="#0f121a" stroke="#262c3a" stroke-width="2"/>
+    <text x="36" y="54" font-size="24" font-weight="700" fill="#a1a1a6">新版 hf CLI · 3 行拉取模型到本地</text>
+    <rect x="36" y="80" width="768" height="168" rx="16" fill="#090b10" stroke="#232836" stroke-width="1.5"/>
+    <g font-family="ui-monospace,'SFMono-Regular',Menlo,monospace" font-size="23">
+      <text x="60" y="126" fill="#8e8e93">$</text><text x="88" y="126" fill="#f5f5f7">pip install -U huggingface_hub</text>
+      <text x="60" y="172" fill="#8e8e93">$</text><text x="88" y="172" fill="#ffd60a">hf auth login</text>
+      <text x="60" y="218" fill="#8e8e93">$</text><text x="88" y="218" fill="#64d2ff">hf download Qwen/Qwen3-0.6B --local-dir ./model</text>
+    </g>
+  </g>
+
+  <!-- ===== 左侧标题区 ===== -->
+  <text x="120" y="200" font-size="30" font-weight="600" letter-spacing="8" fill="#8e8e93">DADA.YOU · 学习笔记</text>
+  <text x="108" y="405" font-size="136" font-weight="800" letter-spacing="-4" fill="#f5f5f7">Hugging</text>
+  <text x="108" y="548" font-size="136" font-weight="800" letter-spacing="-4" fill="#ffd60a">Face</text>
+  <rect x="120" y="608" width="460" height="10" rx="5" fill="url(#grad)"/>
+  <text x="120" y="692" font-size="40" font-weight="600" fill="#d1d1d6">官方入口 · 动图入门 · hf 用法速查</text>
+
+  <g font-size="29" font-weight="600" fill="#f5f5f7">
+    <g transform="translate(120 762)"><rect width="260" height="64" rx="32" fill="#161a22" stroke="#2a3140" stroke-width="2"/><circle cx="34" cy="32" r="9" fill="#ffd60a"/><text x="56" y="43">小白动图图解</text></g>
+    <g transform="translate(400 762)"><rect width="280" height="64" rx="32" fill="#161a22" stroke="#2a3140" stroke-width="2"/><circle cx="34" cy="32" r="9" fill="#30d158"/><text x="56" y="43">官方入口汇总</text></g>
+    <g transform="translate(120 846)"><rect width="260" height="64" rx="32" fill="#161a22" stroke="#2a3140" stroke-width="2"/><circle cx="34" cy="32" r="9" fill="#64d2ff"/><text x="56" y="43">交互命令生成</text></g>
+    <g transform="translate(400 846)"><rect width="280" height="64" rx="32" fill="#161a22" stroke="#2a3140" stroke-width="2"/><circle cx="34" cy="32" r="9" fill="#bf5af2"/><text x="56" y="43">新旧 CLI 对照</text></g>
+  </g>
+
+  <text x="120" y="1000" font-size="22" fill="#636366">Models · Datasets · Spaces · hf CLI · transformers · diffusers · safetensors · GGUF</text>
+  <text x="1840" y="1040" font-size="24" fill="#48484a" text-anchor="end">lab.dada.you</text>
+</svg>
