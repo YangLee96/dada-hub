@@ -2,24 +2,27 @@
 (function () {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const QUOTES_API = 'https://api.dada.you/quotes';
-  const CACHE_KEY = 'dada_ai_quotes_v1';
+  const CACHE_KEY = 'dada_ai_quotes_v2';
   const CACHE_TTL_MS = 180_000;
 
   // 严格对应 landscape.json item.id（美股 / ADR 优先；无美股主板者使用主交易所代码）
   const STOCK_MAP = {
     'tesla-optimus':        { sym: 'TSLA' },
     'tesla-fsd':            { sym: 'TSLA' },
+    'unitree-g1-h1':        { sym: '688836.SS' },
     'waymo-driver':         { sym: 'GOOGL', parent: 'Alphabet' },
     'mobileye':             { sym: 'MBLY' },
     'apollo-go':            { sym: 'BIDU', parent: '百度' },
     'isomorphic-alphafold': { sym: 'GOOGL', parent: 'Alphabet' },
     'github-copilot':       { sym: 'MSFT', parent: 'Microsoft' },
     'modelscope':           { sym: 'BABA', parent: '阿里巴巴' },
+    'anthropic-claude':     { sym: 'ANT' },
     'google-gemini':        { sym: 'GOOGL', parent: 'Alphabet' },
     'alibaba-qwen':         { sym: 'BABA', parent: '阿里巴巴' },
     'naver-hyperclova':     { sym: '035420.KS' },
     'google-veo':           { sym: 'GOOGL', parent: 'Alphabet' },
     'kuaishou-kling':       { sym: '1024.HK' },
+    'minimax-hailuo':       { sym: '0100.HK' },
     'coreweave':            { sym: 'CRWV' },
     'nebius':               { sym: 'NBIS' },
     'aws-bedrock':          { sym: 'AMZN', parent: 'Amazon' },
@@ -32,12 +35,13 @@
     'amd-instinct':         { sym: 'AMD' },
     'google-tpu':           { sym: 'GOOGL', parent: 'Alphabet' },
     'arm-arch':             { sym: 'ARM' },
+    'cerebras-wse':         { sym: 'CBRS' },
     'sk-hynix-hbm':         { sym: '000660.KS' },
     'samsung-hbm':          { sym: '005930.KS' },
     'broadcom-asic':        { sym: 'AVGO' }
   };
 
-  const CUR_PREFIX = { USD: '$', HKD: 'HK$', KRW: '₩', TWD: 'NT$', EUR: '€' };
+  const CUR_PREFIX = { USD: '$', HKD: 'HK$', CNY: '¥', KRW: '₩', TWD: 'NT$', EUR: '€' };
 
   function dirOf(pct) {
     if (typeof pct !== 'number' || !Number.isFinite(pct) || Math.abs(pct) < 0.005) return 'flat';
