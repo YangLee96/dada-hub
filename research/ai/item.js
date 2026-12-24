@@ -197,6 +197,8 @@
             </nav>
           </div>
 
+          <div id="itemQuoteSlot"></div>
+
           <div class="ai-facts">
             <div class="ai-fact"><span>垂直层级</span><b>${esc(layer.shortLabel || layer.code)}</b></div>
             <div class="ai-fact"><span>触达方式</span><b>${esc(item.touchpoint || '企业/开发者服务')}</b></div>
@@ -321,6 +323,15 @@
         </nav>
         <div class="ai-fnav-back"><a href="./?level=${layer.level}">← 返回 AI 行业全景（${esc(layer.code)} ${esc(layer.title)}）</a></div>
       `;
+
+      const ST = window.AI_STOCKS;
+      if (ST && ST.STOCK_MAP[item.id]) {
+        ST.fetchQuotes().then(res => {
+          const slot = document.getElementById('itemQuoteSlot');
+          if (!slot || !res || !res.quotes) return;
+          slot.innerHTML = ST.renderQuoteCard(item.id, res.quotes, { compact: false });
+        });
+      }
     })
     .catch(() => {
       root.innerHTML = '<div class="empty ai-notfound"><b>研究数据加载失败</b><p>请刷新页面重试。</p></div>';

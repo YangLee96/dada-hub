@@ -151,6 +151,7 @@
     tab: 'tree',       // 'tree' | 'guide' | 'glossary'
     mode: 'tree',      // 'tree' | 'list'
     order: 'topDown',  // 'topDown' (L6->L1) | 'bottomUp' (L1->L6)
+    heat: false,       // 行情热力着色开关
     searchQuery: '',
     activeRegion: 'all',
     activeLevel: 'all',
@@ -162,6 +163,9 @@
   };
 
   let DATA = null;
+  let QUOTES = null;
+  let openModalId = null;
+  const ST = window.AI_STOCKS;
   const outputTitleMap = new Map();
   const itemLookup = new Map();
   let lastTrigger = null;
@@ -172,6 +176,7 @@
   const clearSearchBtn = $('clearSearchBtn');
   const orderTopDownBtn = $('orderTopDownBtn');
   const orderBottomUpBtn = $('orderBottomUpBtn');
+  const marketHeatBtn = $('marketHeatBtn');
   const modeTreeBtn = $('modeTreeBtn');
   const modeListBtn = $('modeListBtn');
   const outputFilterBar = $('outputFilterBar');
@@ -489,10 +494,21 @@
           const comp = COMP_SHORT[item.company] || item.company;
           const sub = LEAF_SUB[item.id] || '';
           const roleCls = role === 'direct' ? 'is-direct' : (role === 'support' ? 'is-support' : (role === 'dim' ? 'is-dim' : ''));
-          return `<a class="ai-leaf ${roleCls}" href="item.html?id=${encodeURIComponent(item.id)}" data-id="${esc(item.id)}" data-level="${layer.level}">
+          const stInfo = ST && ST.STOCK_MAP[item.id];
+          const qObj = stInfo && QUOTES && QUOTES[stInfo.sym];
+          let stockBadge = '';
+          let heatCls = 'is-unlisted';
+          if (qObj) {
+            const dir = ST.dirOf(qObj.pct);
+            const strong = Math.abs(qObj.pct) >= 2.0 ? '-strong' : '';
+            heatCls = `is-mkt-${dir}${strong}`;
+            stockBadge = `<span class="ai-leaf-chg is-${dir}" title="${esc(stInfo.sym)} ${esc(ST.formatPrice(qObj))}">${esc(ST.formatPct(qObj.pct))}</span>`;
+          }
+          return `<a class="ai-leaf ${roleCls} ${heatCls}" href="item.html?id=${encodeURIComponent(item.id)}" data-id="${esc(item.id)}" data-level="${layer.level}">
             <span class="ai-leaf-cc">${esc(item.countryCode.split('/')[0])}</span>
             <b class="ai-leaf-name">${highlight(comp, q)}</b>
             ${sub ? `<span class="ai-leaf-sub">${highlight(sub, q)}</span>` : ''}
+            ${stockBadge}
           </a>`;
         }).join('');
 
@@ -688,9 +704,15 @@
 
     const upCnt = upIds.size;
     const downCnt = downIds.size;
+    const stInfo = ST && ST.STOCK_MAP[item.id];
+    const qObj = stInfo && QUOTES && QUOTES[stInfo.sym];
+    const hbStock = qObj
+      ? `<span class="ai-hb-stock is-${ST.dirOf(qObj.pct)}">${stInfo.parent ? `母公司 ` : ''}${esc(stInfo.sym)} ${esc(ST.formatPrice(qObj))} ${esc(ST.formatPct(qObj.pct))}</span>`
+      : '';
     hoverBar.innerHTML = `
       <span class="ai-hb-code" data-level="${layer.level}">${esc(layer.code)} · ${esc(CAT_SHORT[categoryName] || categoryName)}</span>
       <strong>${esc(item.company)} · ${esc(item.product)}</strong>
+      ${hbStock}
       <span class="ai-hb-plain">${esc(item.plain || item.summary)}</span>
       <span class="ai-hb-chain">
         ${upCnt ? `<i class="up">上游 ${upCnt}</i>` : ''}
@@ -715,11 +737,16 @@
             const badge = role === 'direct' && state.activeOutput
               ? '<span class="ai-role-tag direct">直接产出</span>'
               : (role === 'support' ? '<span class="ai-role-tag support">底层支撑</span>' : '');
+            const stInfo = ST && ST.STOCK_MAP[item.id];
+            const qObj = stInfo && QUOTES && QUOTES[stInfo.sym];
+            const cardQuote = qObj
+              ? `<span class="ai-card-quote is-${ST.dirOf(qObj.pct)}">${esc(stInfo.sym)} ${esc(ST.formatPrice(qObj))} ${esc(ST.formatPct(qObj.pct))}</span>`
+              : '';
             return `<a href="item.html?id=${encodeURIComponent(item.id)}" data-id="${esc(item.id)}" class="ai-card ${cls}">
               <div>
                 <div class="ai-card-top">
                   <span class="ai-country">${highlight(item.countryCode, q)} · ${highlight(item.countryName, q)}</span>
-                  ${badge}
+                  ${badge || cardQuote}
                 </div>
                 <div class="ai-card-company">${highlight(item.company, q)}</div>
                 <div class="ai-card-product">${highlight(item.product, q)}</div>
@@ -832,9 +859,18 @@
     }).join('');
   }
 
+  function renderModalQuote(id) {
+    const box = $('modalQuoteBox');
+    if (!box) return;
+    const html = (ST && QUOTES) ? ST.renderQuoteCard(id, QUOTES, { compact: true }) : '';
+    box.innerHTML = html;
+    box.classList.toggle('hidden', !html);
+  }
+
   function openModal(id, triggerEl) {
     const rec = itemLookup.get(id);
     if (!rec) return;
+    openModalId = id;
     lastTrigger = triggerEl || null;
     const { layer, categoryName, item } = rec;
     $('modalLayerMeta').textContent = `${layer.code} ${layer.title} · ${categoryName}`;
@@ -843,6 +879,7 @@
     $('modalStageMeta').classList.toggle('hidden', !item.stage);
     $('modalCompanyTitle').textContent = item.company;
     $('modalProductName').textContent = item.product;
+    renderModalQuote(id);
     $('modalPlain').textContent = item.plain || item.summary;
     $('modalTouchpoint').textContent = item.touchpoint || '具体产出';
     $('modalDeliverable').textContent = item.deliverable || layer.layerOutput;
@@ -862,6 +899,7 @@
   }
 
   function closeModal() {
+    openModalId = null;
     detailModal.classList.add('hidden');
     document.body.style.overflow = '';
     if (lastTrigger && lastTrigger.focus) lastTrigger.focus();
@@ -900,6 +938,15 @@
     orderTopDownBtn.classList.remove('on');
     renderMainView();
   });
+
+  if (marketHeatBtn) {
+    marketHeatBtn.addEventListener('click', () => {
+      state.heat = !state.heat;
+      marketHeatBtn.classList.toggle('on', state.heat);
+      marketHeatBtn.setAttribute('aria-pressed', String(state.heat));
+      treeStage.classList.toggle('is-heat', state.heat);
+    });
+  }
 
   modeTreeBtn.addEventListener('click', () => {
     state.mode = 'tree';
@@ -1051,6 +1098,15 @@
         renderMainView();
         if (state.tab === 'guide') renderGuideView();
         if (state.tab === 'glossary') renderGlossaryView();
+        // 异步加载实时行情，不阻塞大树首屏渲染
+        if (ST) {
+          ST.fetchQuotes().then(res => {
+            if (!res || !res.quotes) return;
+            QUOTES = res.quotes;
+            renderMainView();
+            if (openModalId && !detailModal.classList.contains('hidden')) renderModalQuote(openModalId);
+          });
+        }
       })
       .catch(() => {
         const err = '<div class="empty"><b>AI 产业数据加载失败</b><p>当前网络访问数据源超时，请点击重试。</p><button type="button" class="btn-primary" data-retry-data>重新加载</button></div>';

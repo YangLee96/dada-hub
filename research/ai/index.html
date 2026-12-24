@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=5">
-<link rel="stylesheet" href="ai.css?v=5">
+<link rel="stylesheet" href="ai.css?v=6">
 </head>
 <body data-root="../../" data-page="ai">
 <nav class="snav" aria-label="AI 专题">
@@ -53,6 +53,7 @@
           <button id="orderTopDownBtn" type="button" class="on" data-order="topDown" title="树冠 L6 在上，树根 L1 在下">树冠→根</button>
           <button id="orderBottomUpBtn" type="button" data-order="bottomUp" title="树根 L1 在上，树冠 L6 在下">树根→冠</button>
         </div>
+        <button id="marketHeatBtn" type="button" class="ai-heat-btn" aria-pressed="false" title="按今日涨跌给上市公司着色（绿涨红跌）">行情热力</button>
         <div class="ai-seg" role="group" aria-label="展示模式">
           <button id="modeTreeBtn" type="button" class="on" data-mode="tree">大树</button>
           <button id="modeListBtn" type="button" data-mode="list">详单</button>
@@ -145,6 +146,8 @@
         <p id="modalProductName" class="ai-modal-product"></p>
       </div>
 
+      <div id="modalQuoteBox" class="hidden"></div>
+
       <div class="ai-modal-divider"></div>
 
       <div class="ai-modal-sec">
@@ -206,6 +209,7 @@
 <script src="../../data/content.js?v=14"></script>
 <script src="../../assets/site.js?v=8"></script>
 <script src="../../assets/field.js"></script>
-<script src="ai.js?v=8"></script>
+<script src="stocks.js?v=1"></script>
+<script src="ai.js?v=9"></script>
 </body>
 </html>
