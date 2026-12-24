@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=5">
-<link rel="stylesheet" href="ai.css?v=6">
+<link rel="stylesheet" href="ai.css?v=7">
 </head>
 <body data-root="../../" data-page="ai">
 <nav class="snav" aria-label="AI 专题">
@@ -54,6 +54,10 @@
           <button id="orderBottomUpBtn" type="button" data-order="bottomUp" title="树根 L1 在上，树冠 L6 在下">树根→冠</button>
         </div>
         <button id="marketHeatBtn" type="button" class="ai-heat-btn" aria-pressed="false" title="按今日涨跌给上市公司着色（绿涨红跌）">行情热力</button>
+        <button id="refreshQuotesBtn" type="button" class="ai-refresh-btn" title="手动刷新最新股价">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          <span>刷新股价</span>
+        </button>
         <div class="ai-seg" role="group" aria-label="展示模式">
           <button id="modeTreeBtn" type="button" class="on" data-mode="tree">大树</button>
           <button id="modeListBtn" type="button" data-mode="list">详单</button>
@@ -209,7 +213,7 @@
 <script src="../../data/content.js?v=14"></script>
 <script src="../../assets/site.js?v=8"></script>
 <script src="../../assets/field.js"></script>
-<script src="stocks.js?v=2"></script>
-<script src="ai.js?v=9"></script>
+<script src="stocks.js?v=3"></script>
+<script src="ai.js?v=10"></script>
 </body>
 </html>

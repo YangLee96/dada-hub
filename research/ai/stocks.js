@@ -128,22 +128,25 @@
   }
 
   let inflight = null;
-  function fetchQuotes() {
-    if (inflight) return inflight;
-    try {
-      const raw = sessionStorage.getItem(CACHE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && parsed.quotes && (Date.now() - parsed.savedAt) < CACHE_TTL_MS) {
-          return Promise.resolve(parsed);
-        }
-      }
-    } catch {}
-    inflight = (async () => {
-      const ctl = new AbortController();
-      const timer = setTimeout(() => ctl.abort(), 5500);
+  function fetchQuotes(force = false) {
+    if (!force && inflight) return inflight;
+    if (!force) {
       try {
-        const res = await fetch(QUOTES_API, { signal: ctl.signal });
+        const raw = sessionStorage.getItem(CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.quotes && (Date.now() - parsed.savedAt) < CACHE_TTL_MS) {
+            return Promise.resolve(parsed);
+          }
+        }
+      } catch {}
+    }
+    const reqUrl = force ? `${QUOTES_API}?fresh=1&_=${Date.now()}` : QUOTES_API;
+    const p = (async () => {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 7000);
+      try {
+        const res = await fetch(reqUrl, { signal: ctl.signal, cache: force ? 'no-store' : 'default' });
         if (!res.ok) return null;
         const data = await res.json();
         if (!data || !data.ok || !data.quotes) return null;
@@ -154,10 +157,11 @@
         return null;
       } finally {
         clearTimeout(timer);
-        inflight = null;
+        if (inflight === p) inflight = null;
       }
     })();
-    return inflight;
+    if (!force) inflight = p;
+    return p;
   }
 
   window.AI_STOCKS = {

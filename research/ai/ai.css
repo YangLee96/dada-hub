@@ -212,6 +212,17 @@
   color: #30d158; background: rgba(48, 209, 88, .14); border-color: rgba(48, 209, 88, .72);
   box-shadow: 0 0 0 1px rgba(48, 209, 88, .22);
 }
+.ai-refresh-btn {
+  display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px;
+  font: inherit; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+  color: var(--sub); background: var(--surface); border: 1px solid var(--hair-2);
+  cursor: pointer; transition: color .15s, border-color .15s, background .15s; white-space: nowrap;
+}
+.ai-refresh-btn:hover:not(:disabled) { color: var(--text); border-color: rgba(100, 210, 255, .55); }
+.ai-refresh-btn:disabled { opacity: .65; cursor: wait; }
+.ai-refresh-btn svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ai-refresh-btn.is-loading svg { animation: aiSpin .8s linear infinite; }
+@keyframes aiSpin { to { transform: rotate(360deg); } }
 .ai-tree-stage.is-heat .ai-leaf.is-unlisted { opacity: .34; }
 .ai-tree-stage.is-heat .ai-leaf.is-mkt-up {
   background: rgba(48, 209, 88, .14); border-color: rgba(48, 209, 88, .55);
@@ -755,7 +766,7 @@ a.ai-peer:hover { border-color: var(--hair-2); background: #141418; transform: t
   .ai-leaf, .ai-tier-node, .ai-cat-node, .ai-card, .ai-card-go,
   .ai-ref-card, .ai-peer, .ai-node-go { transition: none; }
   .ai-leaf:hover, .ai-card:hover, .ai-ref-card:hover, .ai-peer:hover { transform: none; }
-  .ai-modal-panel { animation: none; }
+  .ai-modal-panel, .ai-refresh-btn.is-loading svg { animation: none; }
 }
 
 /* ---------- 响应式断点 ---------- */

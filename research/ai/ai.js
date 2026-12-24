@@ -177,6 +177,7 @@
   const orderTopDownBtn = $('orderTopDownBtn');
   const orderBottomUpBtn = $('orderBottomUpBtn');
   const marketHeatBtn = $('marketHeatBtn');
+  const refreshQuotesBtn = $('refreshQuotesBtn');
   const modeTreeBtn = $('modeTreeBtn');
   const modeListBtn = $('modeListBtn');
   const outputFilterBar = $('outputFilterBar');
@@ -948,6 +949,44 @@
     });
   }
 
+  function formatRefreshTime(tsSec) {
+    const d = tsSec ? new Date(tsSec * 1000) : new Date();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return `${hh}:${mm}`;
+  }
+
+  async function refreshMarketQuotes(force) {
+    if (!ST) return;
+    if (refreshQuotesBtn) {
+      refreshQuotesBtn.disabled = true;
+      refreshQuotesBtn.classList.add('is-loading');
+    }
+    try {
+      const res = await ST.fetchQuotes(force);
+      if (res && res.quotes) {
+        QUOTES = res.quotes;
+        renderMainView();
+        if (openModalId && !detailModal.classList.contains('hidden')) renderModalQuote(openModalId);
+        if (refreshQuotesBtn) {
+          const span = refreshQuotesBtn.querySelector('span');
+          const t = formatRefreshTime(res.updatedAt);
+          if (span) span.textContent = force ? `已更新 ${t}` : `行情 ${t}`;
+          refreshQuotesBtn.title = `行情更新时间 ${t}（点击手动刷新）`;
+        }
+      }
+    } finally {
+      if (refreshQuotesBtn) {
+        refreshQuotesBtn.disabled = false;
+        refreshQuotesBtn.classList.remove('is-loading');
+      }
+    }
+  }
+
+  if (refreshQuotesBtn) {
+    refreshQuotesBtn.addEventListener('click', () => refreshMarketQuotes(true));
+  }
+
   modeTreeBtn.addEventListener('click', () => {
     state.mode = 'tree';
     modeTreeBtn.classList.add('on');
@@ -1099,14 +1138,7 @@
         if (state.tab === 'guide') renderGuideView();
         if (state.tab === 'glossary') renderGlossaryView();
         // 异步加载实时行情，不阻塞大树首屏渲染
-        if (ST) {
-          ST.fetchQuotes().then(res => {
-            if (!res || !res.quotes) return;
-            QUOTES = res.quotes;
-            renderMainView();
-            if (openModalId && !detailModal.classList.contains('hidden')) renderModalQuote(openModalId);
-          });
-        }
+        refreshMarketQuotes(false);
       })
       .catch(() => {
         const err = '<div class="empty"><b>AI 产业数据加载失败</b><p>当前网络访问数据源超时，请点击重试。</p><button type="button" class="btn-primary" data-retry-data>重新加载</button></div>';
