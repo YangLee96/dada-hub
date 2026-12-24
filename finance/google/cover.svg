@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#07111a"/>
+      <stop offset="55%" stop-color="#0a0e14"/>
+      <stop offset="100%" stop-color="#0b110d"/>
+    </linearGradient>
+    <radialGradient id="gBlue" cx="0.2" cy="0.22" r="0.55">
+      <stop offset="0%" stop-color="#4285f4" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#4285f4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="gGreen" cx="0.82" cy="0.72" r="0.52">
+      <stop offset="0%" stop-color="#30d158" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#30d158" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stockFill" x1="0" y1="150" x2="0" y2="310" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#30d158" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#30d158" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#gBlue)"/>
+  <rect width="640" height="360" fill="url(#gGreen)"/>
+
+  <!-- 网格 -->
+  <g stroke="#ffffff" stroke-opacity="0.055" stroke-width="1">
+    <line x1="36" y1="154" x2="604" y2="154"/>
+    <line x1="36" y1="206" x2="604" y2="206"/>
+    <line x1="36" y1="258" x2="604" y2="258"/>
+    <line x1="36" y1="310" x2="604" y2="310" stroke-opacity="0.16"/>
+  </g>
+
+  <!-- 顶部标识：Google 四色点 + Alphabet 标题 -->
+  <circle cx="42" cy="40" r="4.5" fill="#4285f4"/>
+  <circle cx="56" cy="40" r="4.5" fill="#ea4335"/>
+  <circle cx="70" cy="40" r="4.5" fill="#fbbc05"/>
+  <circle cx="84" cy="40" r="4.5" fill="#30d158"/>
+  <text x="98" y="46" fill="#f5f5f7" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="800" letter-spacing="-0.4">Alphabet · Google</text>
+  <text x="36" y="70" fill="#9aa4b2" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="600">1998–2026 DEEP DIVE · CEO · SEGMENTS · SEC 10-K/Q · GOOGL</text>
+
+  <rect x="478" y="28" width="126" height="26" rx="13" fill="#0d2416" stroke="#30d158" stroke-opacity="0.45"/>
+  <circle cx="494" cy="41" r="4" fill="#30d158"/>
+  <text x="505" y="45" fill="#9ef0b5" font-family="ui-monospace, monospace" font-size="11" font-weight="700">NASDAQ: GOOGL</text>
+
+  <!-- 3 张实证指标徽章 -->
+  <g font-family="ui-monospace, SFMono-Regular, monospace">
+    <rect x="36" y="88" width="178" height="46" rx="10" fill="#101722" stroke="#ffffff" stroke-opacity="0.09"/>
+    <text x="48" y="106" fill="#4285f4" font-size="10.5" font-weight="700">FY2025 REVENUE</text>
+    <text x="48" y="124" fill="#f5f5f7" font-size="14" font-weight="700">$402.84B</text>
+    <text x="128" y="124" fill="#30d158" font-size="10.5">TTM $471B</text>
+
+    <rect x="231" y="88" width="178" height="46" rx="10" fill="#101722" stroke="#ffffff" stroke-opacity="0.09"/>
+    <text x="243" y="106" fill="#64d2ff" font-size="10.5" font-weight="700">GOOGLE CLOUD Q3'26</text>
+    <text x="243" y="124" fill="#f5f5f7" font-size="14" font-weight="700">$30.71B</text>
+    <text x="318" y="124" fill="#30d158" font-size="10.5">+102.6%</text>
+
+    <rect x="426" y="88" width="178" height="46" rx="10" fill="#101722" stroke="#ffffff" stroke-opacity="0.09"/>
+    <text x="438" y="106" fill="#fbbc05" font-size="10.5" font-weight="700">SEC OFFICIAL ARCHIVE</text>
+    <text x="438" y="124" fill="#f5f5f7" font-size="14" font-weight="700">29 Filings</text>
+    <text x="530" y="124" fill="#9aa4b2" font-size="10.5">2004–26</text>
+  </g>
+
+  <!-- 8 年分部堆叠柱示意（严格控制在 y=158~310，与上方 KPI 面板留足净空） -->
+  <g opacity="0.86">
+    <!-- 2019 -->
+    <rect x="52" y="264" width="28" height="46" rx="3" fill="#4285f4"/>
+    <rect x="52" y="254" width="28" height="9" rx="2" fill="#ea4335"/>
+    <rect x="52" y="246" width="28" height="7" rx="2" fill="#fbbc05"/>
+    <rect x="52" y="240" width="28" height="5" rx="2" fill="#64d2ff"/>
+    <!-- 2020 -->
+    <rect x="128" y="258" width="28" height="52" rx="3" fill="#4285f4"/>
+    <rect x="128" y="246" width="28" height="11" rx="2" fill="#ea4335"/>
+    <rect x="128" y="236" width="28" height="9" rx="2" fill="#fbbc05"/>
+    <rect x="128" y="228" width="28" height="7" rx="2" fill="#64d2ff"/>
+    <!-- 2021 -->
+    <rect x="204" y="242" width="28" height="68" rx="3" fill="#4285f4"/>
+    <rect x="204" y="228" width="28" height="13" rx="2" fill="#ea4335"/>
+    <rect x="204" y="216" width="28" height="11" rx="2" fill="#fbbc05"/>
+    <rect x="204" y="206" width="28" height="9" rx="2" fill="#64d2ff"/>
+    <!-- 2022 -->
+    <rect x="280" y="236" width="28" height="74" rx="3" fill="#4285f4"/>
+    <rect x="280" y="222" width="28" height="13" rx="2" fill="#ea4335"/>
+    <rect x="280" y="209" width="28" height="12" rx="2" fill="#fbbc05"/>
+    <rect x="280" y="197" width="28" height="11" rx="2" fill="#64d2ff"/>
+    <!-- 2023 -->
+    <rect x="356" y="230" width="28" height="80" rx="3" fill="#4285f4"/>
+    <rect x="356" y="215" width="28" height="14" rx="2" fill="#ea4335"/>
+    <rect x="356" y="200" width="28" height="14" rx="2" fill="#fbbc05"/>
+    <rect x="356" y="186" width="28" height="13" rx="2" fill="#64d2ff"/>
+    <!-- 2024 -->
+    <rect x="432" y="223" width="28" height="87" rx="3" fill="#4285f4"/>
+    <rect x="432" y="206" width="28" height="16" rx="2" fill="#ea4335"/>
+    <rect x="432" y="189" width="28" height="16" rx="2" fill="#fbbc05"/>
+    <rect x="432" y="172" width="28" height="16" rx="2" fill="#64d2ff"/>
+    <!-- 2025 -->
+    <rect x="508" y="216" width="28" height="94" rx="3" fill="#4285f4"/>
+    <rect x="508" y="198" width="28" height="17" rx="2" fill="#ea4335"/>
+    <rect x="508" y="178" width="28" height="19" rx="2" fill="#fbbc05"/>
+    <rect x="508" y="156" width="28" height="21" rx="2" fill="#64d2ff"/>
+  </g>
+
+  <!-- 股价长期趋势绿线叠加 -->
+  <path d="M66 286 L142 276 L218 242 L294 266 L370 238 L446 212 L522 174 L582 158 L582 310 L66 310 Z" fill="url(#stockFill)"/>
+  <path d="M66 286 L142 276 L218 242 L294 266 L370 238 L446 212 L522 174 L582 158" stroke="#30d158" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="582" cy="158" r="5" fill="#30d158"/>
+  <circle cx="582" cy="158" r="10" fill="#30d158" fill-opacity="0.22"/>
+
+  <!-- 底部年份标注 -->
+  <g fill="#8c96a4" font-family="ui-monospace, monospace" font-size="10.5">
+    <text x="52" y="330">FY19</text>
+    <text x="204" y="330">FY21</text>
+    <text x="356" y="330">FY23</text>
+    <text x="508" y="330">FY25</text>
+    <text x="562" y="330" fill="#9ef0b5" font-weight="700">2026</text>
+  </g>
+</svg>

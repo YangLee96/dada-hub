@@ -390,7 +390,8 @@
           <h2>${esc(c.name)}${c.cnName && c.cnName !== c.name ? `<small>${esc(c.cnName)}</small>` : ''}</h2>
           <p class="fn-d-tagl">${esc(c.tagline)}</p>
           <div class="fn-d-links">
-            <a class="fn-d-link primary" href="${esc(c.secLatestUrl)}" target="_blank" rel="noopener noreferrer">SEC 官方最新财报原件 ↗</a>
+            ${c.id === 'googl' ? '<a class="fn-d-link primary" href="../google/">Google 深度拆解（发展史 / CEO / 22年原件）›</a>' : ''}
+            <a class="fn-d-link${c.id === 'googl' ? '' : ' primary'}" href="${esc(c.secLatestUrl)}" target="_blank" rel="noopener noreferrer">SEC 官方最新财报原件 ↗</a>
             <a class="fn-d-link" href="${esc(c.secBrowseUrl)}" target="_blank" rel="noopener noreferrer">EDGAR 历史公告库 ↗</a>
             ${c.aiId ? `<a class="fn-d-link" href="../../research/ai/item.html?id=${encodeURIComponent(c.aiId)}">去 AI 产业大树看上下游 ›</a>` : ''}
           </div>

@@ -18,7 +18,7 @@ window.DADA = {
     },
     finance: {
       name: '财经', en: 'FINANCE', color: 'green', href: 'finance/',
-      desc: '美股科技与 AI 龙头官方财报拆解。'
+      desc: '美股龙头财报解读、Google / Alphabet 深度拆解。'
     },
     study: {
       name: '学习', en: 'STUDY', color: 'yellow', href: 'study/',
@@ -64,6 +64,14 @@ window.DADA = {
       tags: ['美股', '财报', 'SEC', 'AI 龙头', 'CapEx', '自由现金流'],
       cover: 'finance/earnings/cover.svg',
       href: 'finance/earnings/'
+    },
+    {
+      id: 'google-deep', cat: 'finance', status: 'live', date: '2026-12-25',
+      title: 'Google / Alphabet 拆解', sub: '发展史 · CEO · 商业模式 · 22 年财报与股价',
+      desc: '基于 SEC 2004–2026 官方 10-K/10-Q/S-1 原件，拆解 28 年发展史、皮查伊履历与双层股权、分部赚钱逻辑、16 项业务及 22 年复权股价。',
+      tags: ['Google', 'Alphabet', 'GOOGL', '财报原件', '商业模式', 'AI 云'],
+      cover: 'finance/google/cover.svg',
+      href: 'finance/google/'
     },
     {
       id: 'ai-tokenizer', cat: 'study', status: 'live', date: '2026-12-21',

@@ -1,0 +1,238 @@
+{
+  "company": {
+    "name": "Alphabet Inc. (Google)",
+    "cnName": "谷歌母公司 · Alphabet",
+    "founded": "1998-09-04",
+    "hq": "美国加州山景城（Mountain View, CA）",
+    "exchange": "NASDAQ: GOOGL / GOOG",
+    "tagline": "全球搜索与在线视频的绝对基础设施，正在用搜索广告印钞机供血 Google Cloud、自研 TPU 与 Gemini 全栈 AI 军备赛。",
+    "officialLinks": [
+      { "label": "Alphabet 投资者关系", "url": "https://abc.xyz/investor/" },
+      { "label": "SEC EDGAR 全部公告", "url": "https://www.sec.gov/edgar/browse/?CIK=0001652044" },
+      { "label": "去 AI 产业大树看上下游", "url": "../../research/ai/item.html?id=google-gemini", "internal": true },
+      { "label": "回到 10 家龙头横向对比", "url": "../earnings/#detail=googl", "internal": true }
+    ]
+  },
+  "moneyModel": {
+    "summary": "Alphabet 的赚钱结构高度清晰：Google Services（搜索 + YouTube + 联盟广告 + 订阅硬件）是利润率超 40% 的超级印钞机；Google Cloud 经过多年巨额亏损后于 2023 年扭亏，2025–2026 借助 AI 算力需求与对外销售 TPU 系统迅速跃升为第二利润支柱；Other Bets（Waymo 等）则持续用母公司现金流押注下一个十年。",
+    "pillars": [
+      {
+        "title": "意图竞价印钞机（搜索广告）",
+        "tag": "占比约 50%–56%",
+        "desc": "用户主动输入需求时触发精准竞价广告，转换效率远高于信息流被动曝光；Chrome、Android、Safari 默认搜索协议共同筑牢入口壁垒。"
+      },
+      {
+        "title": "全球最大视频平台（YouTube 双轮变现）",
+        "tag": "广告 + 订阅双收",
+        "desc": "长视频 + Shorts 短视频 + 客厅电视大屏通吃；一方面收品牌与效果广告费，另一方面通过 YouTube Premium / Music / TV 收高频会员费。"
+      },
+      {
+        "title": "全栈 AI 云与自研芯片（Google Cloud & TPU）",
+        "tag": "2026 Q3 同比翻倍",
+        "desc": "全球极少数同时拥有自研算力芯片（TPU）、超大规模数据中心、基础大模型（Gemini）与企业办公套件（Workspace）的云厂商；2026 年财报已明确披露对外销售 TPU 系统创收。"
+      },
+      {
+        "title": "平台抽成与会员生态（Subscriptions / Play / Pixel）",
+        "tag": "稳步破 480 亿美元",
+        "desc": "涵盖 YouTube TV / Premium、Google One 云存储（叠加 Gemini 高级订阅）、Google Play 应用商店分成及 Pixel 硬件。"
+      }
+    ]
+  },
+  "shareStructure": [
+    {
+      "cls": "Class A",
+      "ticker": "GOOGL",
+      "votes": "1 票 / 股",
+      "desc": "面向公众流通的普通股，享有标准股东投票权；本站股价曲线与行情追踪采用 GOOGL。"
+    },
+    {
+      "cls": "Class B",
+      "ticker": "未公开交易",
+      "votes": "10 票 / 股",
+      "desc": "由两位联合创始人 Larry Page 与 Sergey Brin 集中持有，确保二者即使退居二线，仍牢牢掌握超过半数股东表决权，避免短视压力干扰长期研发。"
+    },
+    {
+      "cls": "Class C",
+      "ticker": "GOOG",
+      "votes": "0 票（无投票权）",
+      "desc": "2014 年拆股创设，用于员工股权激励与对外收购支付，可在不稀释创始人控制权的前提下扩充股本。"
+    }
+  ],
+  "ceo": {
+    "name": "Sundar Pichai",
+    "cnName": "桑达尔·皮查伊",
+    "role": "Alphabet 及 Google 首席执行官（CEO）",
+    "born": "1972 年生于印度泰米尔纳德邦钦奈（Chennai）",
+    "education": [
+      "印度理工学院卡拉格普尔分校（IIT Kharagpur）冶金工程学士（银质奖章）",
+      "美国斯坦福大学（Stanford University）材料科学与工程硕士",
+      "美国宾夕法尼亚大学沃顿商学院（Wharton）MBA（Siebel / Palmer 学者）"
+    ],
+    "preGoogle": "早年就职于半导体设备巨头 Applied Materials（应用材料）担任工程师与产品经理，随后加入麦肯锡（McKinsey & Company）担任管理咨询顾问。",
+    "style": "典型的工程产品出身、极擅长跨部门协调与长周期布局：当年力排众议做 Chrome 为 Google 守住浏览器入口，接手 Android 稳定全球生态；掌舵后带领公司从“移动优先”全面转向“AI First”，并忍住质疑多年死磕 Google Cloud 直至迎来爆发。",
+    "careerPath": [
+      { "year": "2004", "title": "入职 Google，负责 Google Toolbar", "detail": "2004 年 4 月 1 日面试当天正值 Gmail 发布。他主导的浏览器工具栏在 2006 年微软 IE7 改默认搜索为 Bing 时，成为保住 Google 搜索流量的关键防线。" },
+      { "year": "2008", "title": "力推 Chrome 浏览器问世", "detail": "时任 CEO 施密特曾反对造浏览器，但皮查伊与两位创始人坚持立项。2008 年 Chrome 推出后凭极速 V8 引擎横扫市场，成为全球第一大浏览器与 ChromeOS 底座。" },
+      { "year": "2013", "title": "接管 Android 操作系统", "detail": "在 Android 之父 Andy Rubin 转岗后接棒，整合 Chrome 与 Android 两大入口生态，推动 Android 覆盖全球超 30 亿台设备。" },
+      { "year": "2014", "title": "出任核心产品总负责人", "detail": "Larry Page 将搜索、地图、Google+、商务与广告产品全部交由皮查伊统管，正式确立二号人物地位。" },
+      { "year": "2015", "title": "Alphabet 重组，出任 Google CEO", "detail": "2015 年 8 月公司拆分控股架构，43 岁的皮查伊正式执掌最核心的 Google 业务，次年公开喊出“AI First”战略。" },
+      { "year": "2019–今", "title": "接任 Alphabet 掌门，迎战大模型时代", "detail": "2019 年 12 月两位创始人卸任高管，皮查伊兼任 Alphabet 与 Google CEO；任内推动合并 Brain 与 DeepMind、推出 Gemini 与自研 TPU 外售，带领年营收从 1618 亿美元跃升至 4028 亿美元以上。" }
+    ]
+  },
+  "executives": [
+    {
+      "name": "Larry Page & Sergey Brin",
+      "cnName": "拉里·佩奇 & 谢尔盖·布林",
+      "role": "联合创始人 · 董事 · 超级投票权实控人",
+      "bio": "1995 年相识于斯坦福计算机博士项目，发明 PageRank 奠基 Google。2019 年卸任管理职务，但借 Class B 股保留超半数投票权；2023 年生成式 AI 爆发后，Sergey Brin 重返一线高频参与 Gemini 技术研发与代码审阅。"
+    },
+    {
+      "name": "Demis Hassabis",
+      "cnName": "戴密斯·哈萨比斯",
+      "role": "Google DeepMind 联合创始人兼 CEO",
+      "bio": "国际象棋神童、剑桥计算机与 UCL 神经科学博士，2010 年创办 DeepMind（2014 年被 Google 收购）。2023 年统一 Google Brain 与 DeepMind 执掌全公司基础大模型 Gemini；2024 年凭借 AlphaFold 荣获诺贝尔化学奖。"
+    },
+    {
+      "name": "Thomas Kurian",
+      "cnName": "托马斯·库里安",
+      "role": "Google Cloud CEO",
+      "bio": "曾在甲骨文（Oracle）工作 22 年并官至产品开发总裁，2018 年底加盟接手 Google Cloud。大刀阔斧重建企业级销售与行业解决方案体系，让云业务从年亏 56 亿美元逆袭为 2026 Q3 单季营收 307 亿美元、利润率 36% 的超级引擎。"
+    },
+    {
+      "name": "Anat Ashkenazi",
+      "cnName": "阿纳特·阿什肯纳齐",
+      "role": "Alphabet 高级副总裁兼 CFO",
+      "bio": "2024 年 7 月从医药巨头礼来（Eli Lilly）CFO 任上加盟接棒 Ruth Porat。目前核心任务是在每年逾千亿美元 AI 算力资本开支的超级周期中，严控运营费用、优化折旧与股东回报。"
+    },
+    {
+      "name": "Ruth Porat",
+      "cnName": "露丝·波拉特",
+      "role": "Alphabet 总裁兼首席投资官（原 CFO）",
+      "bio": "前摩根士丹利 CFO，2015–2024 年担任 Alphabet CFO 长达 9 年，被称为“华尔街给 Google 请来的纪律守门人”——主导 Alphabet 控股架构财务落地、首次分部披露与 Other Bets 成本约束，现专职管理登月项目与全球基础设施投资。"
+    }
+  ],
+  "businesses": [
+    {
+      "group": "Google Services",
+      "groupCn": "消费生态与广告印钞机",
+      "color": "#30d158",
+      "summary": "贡献约 85% 营收与几乎全部基石现金流，营业利润率常年超 35%–40%。",
+      "items": [
+        { "name": "Google Search", "cn": "搜索引擎", "model": "搜索竞价广告", "desc": "全球市占率约 90% 的流量总闸门，已全面集成 AI Overviews 与 AI Mode。", "url": "https://www.google.com/" },
+        { "name": "YouTube", "cn": "全球视频平台", "model": "广告 + 会员订阅", "desc": "全球最大长短视频与客厅电视视频平台，广告加订阅合计年化规模已超 500 亿美元。", "url": "https://www.youtube.com/" },
+        { "name": "Android & Google Play", "cn": "移动系统与应用商店", "model": "应用分成 + 生态导流", "desc": "全球超 30 亿台活跃设备的移动操作系统，保障搜索与 Google 应用的默认触达。", "url": "https://www.android.com/" },
+        { "name": "Chrome", "cn": "桌面与移动浏览器", "model": "搜索入口护城河", "desc": "全球市占率超 65% 的第一大浏览器，Chromium 引擎成为现代 Web 事实标准。", "url": "https://www.google.com/chrome/" },
+        { "name": "Google Maps / Gmail", "cn": "地图与邮箱基建", "model": "本地广告 + 商业 API", "desc": "超 20 亿月活级刚需工具，连接本地商户广告与企业地图调用接口。", "url": "https://maps.google.com/" },
+        { "name": "Subscriptions & Pixel", "cn": "会员与自研硬件", "model": "订阅费 + 硬件销售", "desc": "涵盖 YouTube TV/Premium、Google One（含 Gemini 订阅）与 Pixel 手机/手表。", "url": "https://store.google.com/" }
+      ]
+    },
+    {
+      "group": "Google Cloud",
+      "groupCn": "全栈 AI 云与自研芯片",
+      "color": "#64d2ff",
+      "summary": "2023 年扭亏后高速爆发，2026 Q3 单季营收 307 亿美元（同比 +102.6%）、利润率达 36.2%。",
+      "items": [
+        { "name": "Google Cloud Platform", "cn": "超大规模公有云", "model": "算力/存储按量计费", "desc": "全球前三公有云，聚焦 AI 训练推理集群、BigQuery 数据仓库与 Kubernetes 原生云。", "url": "https://cloud.google.com/" },
+        { "name": "Cloud TPU Systems", "cn": "自研 AI 加速芯片", "model": "云租用 + TPU 系统外售", "desc": "自 2016 年起迭代至 Ironwood 等多代，大幅降低推理成本；2026 Q3 10-Q 披露已对外销售 TPU 系统创收。", "url": "https://cloud.google.com/tpu" },
+        { "name": "Vertex AI", "cn": "企业大模型平台", "model": "API Token + 平台订阅", "desc": "向企业提供 Gemini、开源模型托管、微调与 Agent 编排工具。", "url": "https://cloud.google.com/vertex-ai" },
+        { "name": "Google Workspace", "cn": "企业办公套件", "model": "SaaS 席位订阅", "desc": "Docs、Sheets、Gmail、Meet 企业协作体系，深度嵌入 Gemini 副驾驶提价变现。", "url": "https://workspace.google.com/" }
+      ]
+    },
+    {
+      "group": "Google DeepMind",
+      "groupCn": "前沿模型与科学大脑",
+      "color": "#bf5af2",
+      "summary": "2023 年由 Google Brain 与 DeepMind 合并而成，研发投入计入总部，赋能全线产品。",
+      "items": [
+        { "name": "Gemini 系列", "cn": "原生多模态大模型", "model": "全线产品赋能 + API", "desc": "覆盖文本、代码、图像、音视频与超长上下文的核心基础模型家族。", "url": "https://deepmind.google/technologies/gemini/" },
+        { "name": "Veo & Imagen", "cn": "世界与视觉生成模型", "model": "云 API + 创作者工具", "desc": "面向高保真视频与图像生成的旗舰多模态模型，服务 YouTube 创作者与企业客户。", "url": "https://deepmind.google/technologies/veo/" },
+        { "name": "AlphaFold / AI4S", "cn": "科研基础大模型", "model": "科研开源 + 商业授权", "desc": "破解蛋白质结构预测难题并斩获 2024 年诺贝尔化学奖，向天气预报、数学推理与新材料延伸。", "url": "https://deepmind.google/science/" }
+      ]
+    },
+    {
+      "group": "Other Bets",
+      "groupCn": "登月实验室与未来期权",
+      "color": "#ff9f0a",
+      "summary": "独立核算的前沿孵化板块，目前整体处于高投入亏损期，其中 Waymo 已率先跨过商业化拐点。",
+      "items": [
+        { "name": "Waymo", "cn": "全无人驾驶出行", "model": "Robotaxi 打车费", "desc": "全球商业化进度最领先的 L4 无人驾驶车队，在旧金山、凤凰城、洛杉矶、奥斯汀等城常态化运营。", "url": "https://waymo.com/" },
+        { "name": "Isomorphic Labs", "cn": "AI 药物研发", "model": "药企合作里程碑分成", "desc": "基于 AlphaFold 3 的商业化制药公司，与礼来、诺华签下数十亿美元研发合作。", "url": "https://www.isomorphiclabs.com/" },
+        { "name": "Wing / Verily / GFiber", "cn": "无人机 · 生命科学 · 光纤", "model": "配送费 / 宽带 / 医疗服务", "desc": "涵盖低空无人机商业配送（Wing）、精准医疗数据（Verily）及高速宽带（GFiber）。", "url": "https://abc.xyz/" }
+      ]
+    }
+  ],
+  "eras": [
+    { "id": "all", "label": "全部 28 年" },
+    { "id": "origin", "label": "1998–2004 车库到上市" },
+    { "id": "expansion", "label": "2005–2013 并购建帝国" },
+    { "id": "alphabet", "label": "2014–2018 控股与 AI 奠基" },
+    { "id": "cloud", "label": "2019–2023 交棒与云突围" },
+    { "id": "gemini", "label": "2024–2026 Gemini 算力潮" }
+  ],
+  "timeline": [
+    { "year": "1998", "date": "1998-09", "era": "origin", "tag": "创立", "title": "斯坦福车库创立 Google，发表 PageRank 论文", "desc": "Larry Page 与 Sergey Brin 凭借网页链接权重算法 PageRank，获得 Sun 联合创始人 Andy Bechtolsheim 开出的 10 万美元支票，在加州门洛帕克车库注册公司。", "refLabel": "PageRank 原始论文", "refUrl": "https://research.google/pubs/the-anatomy-of-a-large-scale-hypertextual-web-search-engine/" },
+    { "year": "2000", "date": "2000-10", "era": "origin", "tag": "商业模式", "title": "上线 AdWords，找到史上最赚钱商业引擎", "desc": "推出按关键词竞价与点击计费的搜索文字广告，在不破坏简洁首页的前提下将用户意图直接变现，奠定此后二十余年盈利基石。", "refLabel": "Google Ads 官网", "refUrl": "https://ads.google.com/" },
+    { "year": "2001", "date": "2001-08", "era": "origin", "tag": "治理", "title": "引入 Eric Schmidt 出任首任职业 CEO", "desc": "在风险投资方红杉与 KPCB 推动下，Novell 前 CEO 施密特加盟组成“三驾马车”（Schmidt + Page + Brin），掌舵长达十年，护航公司制度化成长与上市。" },
+    { "year": "2004", "date": "2004-08", "era": "origin", "tag": "IPO", "title": "发布 Gmail 并以 $85/股登陆纳斯达克", "desc": "4 月 1 日推出免费 1GB 容量 Gmail 震动行业（同日皮查伊入职）；8 月 19 日以荷兰式拍卖挂牌上市，首日市值约 230 亿美元，S-1 招股书首次确立双层投票权架构。", "refLabel": "2004 S-1 招股书原件", "refUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000119312504073639/ds1.htm" },
+    { "year": "2005", "date": "2005-07", "era": "expansion", "tag": "神级并购", "title": "仅 5000 万美元收购 Android", "desc": "赶在智能手机爆发前夜低调买下 Andy Rubin 创办的移动操作系统公司，事后被公认为科技史上回报率最高的收购之一，为 Google 锁死移动互联网入口。" },
+    { "year": "2006", "date": "2006-10", "era": "expansion", "tag": "神级并购", "title": "16.5 亿美元收购 YouTube", "desc": "在当时被华尔街质疑版权风险与高估值，但 YouTube 最终成长为全球第一大在线视频平台，仅 2025 年单年广告收入就达 403.7 亿美元（不含订阅）。" },
+    { "year": "2007", "date": "2007-04", "era": "expansion", "tag": "广告闭环", "title": "31 亿美元收购 DoubleClick", "desc": "补齐展示广告与全网程序化广告投放技术栈，构建从搜索到全网网站联盟（Google Network）的完整数字广告版图。" },
+    { "year": "2008", "date": "2008-09", "era": "expansion", "tag": "两大入口", "title": "推出 Chrome 浏览器与首款 Android 手机", "desc": "Sundar Pichai 力推的 Chrome 凭借 V8 引擎横空出世；同月首款 Android 手机 HTC Dream 上市。桌面与移动两大超级入口同年落子。" },
+    { "year": "2011", "date": "2011-04", "era": "expansion", "tag": "掌舵变更", "title": "Larry Page 复出担任 CEO", "desc": "Eric Schmidt 转任执行董事长，Larry Page 亲自抓产品精简、移动化转型，并大力布局 X 登月实验室与自动驾驶项目（Waymo 前身）。" },
+    { "year": "2014", "date": "2014-01", "era": "alphabet", "tag": "AI 落子", "title": "收购英国人工智能实验室 DeepMind", "desc": "以约 5–6 亿美元买下 Demis Hassabis 创办的强化学习前沿团队，与内部 Google Brain 构成未来十年 AI 研究双核；同年通过 2:1 拆股创设无投票权 Class C (GOOG)。" },
+    { "year": "2015", "date": "2015-08", "era": "alphabet", "tag": "架构重组", "title": "重组为控股公司 Alphabet，Sundar Pichai 任 Google CEO", "desc": "将核心搜索/广告/YouTube/Android 归入 Google 子公司由皮查伊统管，将自动驾驶、医疗等高亏损前沿项目剥离为 Other Bets 独立核算，财务透明度大幅提升。", "refLabel": "Alphabet 成立公开信", "refUrl": "https://abc.xyz/" },
+    { "year": "2016", "date": "2016-05", "era": "alphabet", "tag": "算力先手", "title": "AlphaGo 震撼世界，首次公开自研 TPU 芯片", "desc": "3 月 AlphaGo 4:1 击败围棋世界冠军李世石；5 月 Google I/O 公布专为神经网络设计的自研专用芯片 TPU，成为十年后 AI 基础设施成本优势的关键先手。" },
+    { "year": "2017", "date": "2017-06", "era": "alphabet", "tag": "技术拐点", "title": "Google Brain 发表 Transformer 论文", "desc": "8 位 Google 研究员发表《Attention Is All You Need》，提出自注意力 Transformer 架构，直接引爆此后全球大模型（GPT、Gemini、Claude、DeepSeek）的整个时代。", "refLabel": "arXiv 原始论文", "refUrl": "https://arxiv.org/abs/1706.03762" },
+    { "year": "2018", "date": "2018-11", "era": "alphabet", "tag": "云端换帅", "title": "聘请 Thomas Kurian 执掌 Google Cloud", "desc": "前甲骨文总裁加盟重塑企业级云战略，从极客工程导向转向大客户行业攻坚，拉开云业务七年逆袭序幕。" },
+    { "year": "2019", "date": "2019-12", "era": "cloud", "tag": "全面交棒", "title": "创始人退居二线，Sundar Pichai 兼任 Alphabet CEO", "desc": "Larry Page 与 Sergey Brin 辞去控股公司高管职务，仅留任董事并保留超级投票权；皮查伊正式全面掌舵整个 Alphabet 帝国。" },
+    { "year": "2021", "date": "2021-11", "era": "cloud", "tag": "规模跃升", "title": "疫情数字化爆发，市值首破 2 万亿美元", "desc": "全球电商与云办公需求激增，FY2021 营收同比暴涨 41.2% 至 2576 亿美元，净利润近乎翻倍至 760 亿美元。" },
+    { "year": "2022", "date": "2022-07", "era": "cloud", "tag": "拆股回调", "title": "实施 20:1 拆股，遭遇美联储加息与 ChatGPT 问世", "desc": "7 月完成 20 拆 1 降低散户门槛；全年受高利率与广告减速拖累股价大幅回撤；11 月 OpenAI 发布 ChatGPT，Google 内部拉响“红色警报（Code Red）”。" },
+    { "year": "2023", "date": "2023-12", "era": "cloud", "tag": "反击拐点", "title": "合并 Brain 与 DeepMind、发布 Gemini 1.0、云业务全年扭亏", "desc": "年初 Bard 演示失误曾令单日市值蒸发千亿；随后迅速整合两大 AI 研究院由 Hassabis 统领，12 月发布原生多模态 Gemini；同年 Google Cloud 实现首次全年营业盈利（17.2 亿美元）。" },
+    { "year": "2024", "date": "2024-04", "era": "gemini", "tag": "资本回报", "title": "上市 20 年首度派发季度现金分红，AlphaFold 获诺贝尔奖", "desc": "4 月宣布每股 $0.20 季度现金分红并追加 700 亿美元回购；10 月 Demis Hassabis 凭借 AlphaFold 荣获诺贝尔化学奖；Waymo 在美多城商业化放量；Anat Ashkenazi 出任新 CFO。" },
+    { "year": "2025", "date": "2025-12", "era": "gemini", "tag": "跨过 4000 亿", "title": "年营收首破 4000 亿美元大关，开启 AI 超级 CapEx 周期", "desc": "FY2025 营收达 4028.4 亿美元、净利润 1321.7 亿美元；Google Cloud 年营收冲至 587 亿美元、营业利润 139 亿美元；全年资本开支飙升至 914 亿美元全力扩建算力集群。" },
+    { "year": "2026", "date": "2026-10", "era": "gemini", "tag": "TPU 外售", "title": "2026 Q3 单季营收破 1275 亿，Google Cloud 同比翻倍且外售 TPU", "desc": "2026 Q3 10-Q 披露：Google Cloud 单季营收飙升至 307.1 亿美元（同比 +102.6%）、单季营业利润 111.2 亿美元，并明确开始对外销售 TPU 系统创收；单季 CapEx 同步冲上 513.5 亿美元。" }
+  ],
+  "stockEvents": [
+    { "ym": "2004-09", "label": "IPO 上市", "desc": "2004 年 8 月登陆纳斯达克（拆股前 $85，前复权约 $3.24）。" },
+    { "ym": "2008-11", "label": "金融危机底", "desc": "全球金融危机冲击广告预算，股价腰斩，同期低调发布 Chrome 与 Android。" },
+    { "ym": "2015-08", "label": "成立 Alphabet", "desc": "宣布控股重组、皮查伊任 Google CEO、增强分部披露，市场给出估值重估。" },
+    { "ym": "2020-03", "label": "疫情闪崩底", "desc": "新冠疫情初期广告主暂停投放导致急跌，随后迅速开启数字化牛市。" },
+    { "ym": "2021-11", "label": "首破 2 万亿", "desc": "疫情后数字广告与云需求共振，股价创当时历史新高（前复权约 $149）。" },
+    { "ym": "2022-10", "label": "加息熊市底", "desc": "2022 年 7 月完成 20:1 拆股，美联储激进加息叠加上半年广告降温，回撤近四成。" },
+    { "ym": "2023-02", "label": "ChatGPT 惊魂", "desc": "Bard 演示出错引发“搜索被 AI 颠覆”担忧，随后公司合并 Brain 与 DeepMind 展开反击。" },
+    { "ym": "2024-04", "label": "首度分红", "desc": "上市 20 年来首次宣布季度现金分红，Google Cloud 利润率大幅攀升，股价破新高。" },
+    { "ym": "2025-12", "label": "跨过 4000 亿", "desc": "FY2025 营收破 4028 亿美元，Gemini 全线商业化与 AI 搜索变现打消颠覆疑虑。" },
+    { "ym": "2026-10", "label": "Cloud 翻倍 & TPU", "desc": "2026 Q3 云业务单季 307 亿美元同比翻倍、确认对外销售 TPU，股价站稳高位区间。" }
+  ],
+  "filingNotes": {
+    "2026 Q3": "里程碑季报：单季总营收 $127.58B；Google Cloud 单季营收 $30.71B（同比 +102.6%）、营业利润 $11.12B（36.2%），首次在分部说明中明确列示对外销售 TPU 系统收入；单季 CapEx 达 $51.35B。",
+    "2026 Q2": "AI 算力建设全面提速，单季 CapEx 飙升至 $44.92B，搜索与 YouTube 广告维持双位数韧性，云业务盈利能力继续爬坡。",
+    "2026 Q1": "2026 年开局强劲，Google Cloud 与 Gemini 企业订阅接棒成为核心增量，AI 基础设施折旧开始显著抬升。",
+    "FY2025": "历史性跨越 4000 亿美元年营收（$402.84B），净利润突破 1320 亿美元；Google Cloud 年营收 $58.71B、营业利润翻倍至 $13.91B；全年 CapEx 激增至 $91.45B。",
+    "2025 Q3": "单季营收首破千亿美元（$102.35B），标志着 Alphabet 跨入“单季千亿美元俱乐部”。",
+    "2025 Q2": "AI Overviews 搜索广告变现效率与传统搜索持平，缓解华尔街对生成式 AI 蚕食搜索利润的担忧。",
+    "2025 Q1": "新任 CFO Anat Ashkenazi 完整执掌的首个财年开局，宣布大幅上调年度 AI 数据中心资本开支预算。",
+    "FY2024": "营收 $350.02B（+13.9%），净利润破千亿达 $100.12B；上市 20 年来首度发放季度现金股息，Cloud 营业利润暴涨至 $6.11B。",
+    "FY2023": "AI 反击与降本增效之年：营收 $307.39B 突破三千亿；Google Cloud 实现史上首次全年营业盈利（$1.72B）；合并 Brain 与 DeepMind 推出 Gemini。",
+    "FY2022": "宏观逆风与 20:1 拆股之年：营收增速放缓至 9.8%（$282.84B），营业利润承压回落；年底 ChatGPT 问世引发全面 AI 转型。",
+    "FY2021": "疫情数字化超级红利：营收暴涨 41.2% 至 $257.64B，净利润猛增至 $76.03B，市值首度站上 2 万亿美元。",
+    "FY2020": "首次按 Google Services / Google Cloud / Other Bets 新三大分部完整披露盈利：揭示 Cloud 当年亏损 $5.61B、核心服务狂赚 $54.61B。",
+    "FY2019": "首次单独披露 YouTube 广告（$15.15B）与 Google Cloud（$8.92B）真实营收；年底两位创始人交棒皮查伊任 Alphabet CEO。",
+    "FY2018": "营收 $136.82B，当年计提欧盟 Android 反垄断巨额罚款 $50.7 亿美元；年末 Thomas Kurian 空降接手 Google Cloud。",
+    "FY2017": "营收首破千亿美元大关（$110.86B），因美国税改法案计提近百亿美元一次性税负压低当期净利；同年团队发表 Transformer 论文。",
+    "FY2016": "Alphabet 架构下首个完整财年，移动搜索与 YouTube 成为双引擎，正式公开自研 TPU 芯片战略。",
+    "FY2015": "Alphabet 成立后首份年报：首次把核心 Google 与前沿登月项目 Other Bets 账目分开呈现，营收 $74.99B。",
+    "FY2014": "老 Google Inc. 时期最后一份完整年报：收购 DeepMind、实施 2:1 拆股创设无投票权 Class C（GOOG），营收 $66.00B。",
+    "FY2013": "皮查伊接管 Android 并将移动与 Chrome 融合；全年营收 $59.83B，移动广告点击快速攀升。",
+    "FY2012": "完成 125 亿美元收购摩托罗拉移动（后于 2014 年剥离手机业务保留专利），年营收首破 500 亿美元。",
+    "FY2011": "Larry Page 复出任 CEO 首年，收拢产品线并押注 Android、Chrome 与 YouTube，营收 $37.91B。",
+    "FY2010": "退出中国大陆搜索市场并迁往香港服务；Android 智能手机出货量开始爆发，营收 $29.32B。",
+    "FY2009": "穿越全球金融危机仍保持正增长与高现金流，营收 $23.65B，验证搜索广告的刚性周期韧性。",
+    "FY2008": "逆势推出 Chrome 浏览器与首款 Android 手机，完成 31 亿美元 DoubleClick 收购交割，营收 $21.80B。",
+    "FY2007": "营收 $16.59B，整合 YouTube 并宣布收购 DoubleClick，开启从单一搜索向全网生态平台演进。",
+    "FY2006": "营收首破百亿美元大关（$10.60B），以 16.5 亿美元收购成立不到两年的 YouTube。",
+    "FY2005": "上市后首个完整高速增长年，营收翻倍至 $6.14B；同年低调以 5000 万美元买下 Android。",
+    "FY2004": "Google 上市首份年度 10-K：全年营收仅 $3.19B（仅为 2025 年的 1/126），几乎 99% 来自搜索广告。",
+    "2004 IPO": "科技史必读招股书：收录 Larry Page & Sergey Brin 著名的《致股东的“所有者手册”》公开信，阐述长期主义、“不作恶”与双层投票权初衷。"
+  }
+}

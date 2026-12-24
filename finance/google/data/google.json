@@ -1,0 +1,2061 @@
+{
+  "entity": "Alphabet Inc.",
+  "cik": "0001652044",
+  "oldGoogleCik": "0001288776",
+  "symbol": "GOOGL",
+  "sources": {
+    "sec": "U.S. SEC EDGAR Official API (10-K / 10-Q / S-1)",
+    "stock": "Yahoo Finance Adjusted Monthly History + api.dada.you Live Quote"
+  },
+  "ttm": {
+    "revB": 471.11,
+    "oiB": 156.98,
+    "niB": 235.69,
+    "rdB": 74.46,
+    "ocfB": 179.55,
+    "capexB": 159.79,
+    "fcfB": 19.75,
+    "cashB": 265.1,
+    "latestQuarter": "2026 Q3"
+  },
+  "annuals": [
+    {
+      "year": 2015,
+      "end": "2015-12-31",
+      "revB": 74.99,
+      "gpB": 46.83,
+      "oiB": 19.36,
+      "niB": 16.35,
+      "rdB": 12.28,
+      "ocfB": 26.57,
+      "capexB": 9.95,
+      "fcfB": 16.62,
+      "buybackB": 1.78,
+      "divB": 0.05,
+      "cashB": 73.07,
+      "gmPct": 62.4,
+      "omPct": 25.8,
+      "nmPct": 21.8,
+      "rdPct": 16.4,
+      "capexPct": 13.3,
+      "revYoY": null
+    },
+    {
+      "year": 2016,
+      "end": "2016-12-31",
+      "revB": 90.27,
+      "gpB": 55.13,
+      "oiB": 23.72,
+      "niB": 19.48,
+      "rdB": 13.95,
+      "ocfB": 36.04,
+      "capexB": 10.21,
+      "fcfB": 25.82,
+      "buybackB": 3.69,
+      "divB": 0.0,
+      "cashB": 86.33,
+      "gmPct": 61.1,
+      "omPct": 26.3,
+      "nmPct": 21.6,
+      "rdPct": 15.5,
+      "capexPct": 11.3,
+      "revYoY": 20.4
+    },
+    {
+      "year": 2017,
+      "end": "2017-12-31",
+      "revB": 110.86,
+      "gpB": 65.27,
+      "oiB": 26.18,
+      "niB": 12.66,
+      "rdB": 16.62,
+      "ocfB": 37.09,
+      "capexB": 13.18,
+      "fcfB": 23.91,
+      "buybackB": 4.85,
+      "divB": 0.0,
+      "cashB": 101.87,
+      "gmPct": 58.9,
+      "omPct": 23.6,
+      "nmPct": 11.4,
+      "rdPct": 15.0,
+      "capexPct": 11.9,
+      "revYoY": 22.8
+    },
+    {
+      "year": 2018,
+      "end": "2018-12-31",
+      "revB": 136.82,
+      "gpB": 77.27,
+      "oiB": 27.52,
+      "niB": 30.74,
+      "rdB": 21.42,
+      "ocfB": 47.97,
+      "capexB": 25.14,
+      "fcfB": 22.83,
+      "buybackB": 9.07,
+      "divB": null,
+      "cashB": 109.14,
+      "gmPct": 56.5,
+      "omPct": 20.1,
+      "nmPct": 22.5,
+      "rdPct": 15.7,
+      "capexPct": 18.4,
+      "revYoY": 23.4
+    },
+    {
+      "year": 2019,
+      "end": "2019-12-31",
+      "revB": 161.86,
+      "gpB": 89.96,
+      "oiB": 34.23,
+      "niB": 34.34,
+      "rdB": 26.02,
+      "ocfB": 54.52,
+      "capexB": 23.55,
+      "fcfB": 30.97,
+      "buybackB": 18.4,
+      "divB": null,
+      "cashB": 119.67,
+      "gmPct": 55.6,
+      "omPct": 21.1,
+      "nmPct": 21.2,
+      "rdPct": 16.1,
+      "capexPct": 14.5,
+      "revYoY": 18.3
+    },
+    {
+      "year": 2020,
+      "end": "2020-12-31",
+      "revB": 182.53,
+      "gpB": 97.8,
+      "oiB": 41.22,
+      "niB": 40.27,
+      "rdB": 27.57,
+      "ocfB": 65.12,
+      "capexB": 22.28,
+      "fcfB": 42.84,
+      "buybackB": 31.15,
+      "divB": null,
+      "cashB": 136.69,
+      "gmPct": 53.6,
+      "omPct": 22.6,
+      "nmPct": 22.1,
+      "rdPct": 15.1,
+      "capexPct": 12.2,
+      "revYoY": 12.8
+    },
+    {
+      "year": 2021,
+      "end": "2021-12-31",
+      "revB": 257.64,
+      "gpB": 146.7,
+      "oiB": 78.71,
+      "niB": 76.03,
+      "rdB": 31.56,
+      "ocfB": 91.65,
+      "capexB": 24.64,
+      "fcfB": 67.01,
+      "buybackB": 50.27,
+      "divB": null,
+      "cashB": 139.65,
+      "gmPct": 56.9,
+      "omPct": 30.6,
+      "nmPct": 29.5,
+      "rdPct": 12.3,
+      "capexPct": 9.6,
+      "revYoY": 41.1
+    },
+    {
+      "year": 2022,
+      "end": "2022-12-31",
+      "revB": 282.84,
+      "gpB": 156.63,
+      "oiB": 74.84,
+      "niB": 59.97,
+      "rdB": 39.5,
+      "ocfB": 91.5,
+      "capexB": 31.48,
+      "fcfB": 60.01,
+      "buybackB": 59.3,
+      "divB": 0.0,
+      "cashB": 113.76,
+      "gmPct": 55.4,
+      "omPct": 26.5,
+      "nmPct": 21.2,
+      "rdPct": 14.0,
+      "capexPct": 11.1,
+      "revYoY": 9.8
+    },
+    {
+      "year": 2023,
+      "end": "2023-12-31",
+      "revB": 307.39,
+      "gpB": 174.06,
+      "oiB": 84.29,
+      "niB": 73.8,
+      "rdB": 45.43,
+      "ocfB": 101.75,
+      "capexB": 32.25,
+      "fcfB": 69.5,
+      "buybackB": 61.5,
+      "divB": 0.0,
+      "cashB": 110.92,
+      "gmPct": 56.6,
+      "omPct": 27.4,
+      "nmPct": 24.0,
+      "rdPct": 14.8,
+      "capexPct": 10.5,
+      "revYoY": 8.7
+    },
+    {
+      "year": 2024,
+      "end": "2024-12-31",
+      "revB": 350.02,
+      "gpB": 203.71,
+      "oiB": 112.39,
+      "niB": 100.12,
+      "rdB": 49.33,
+      "ocfB": 125.3,
+      "capexB": 52.53,
+      "fcfB": 72.76,
+      "buybackB": 62.22,
+      "divB": 7.36,
+      "cashB": 95.66,
+      "gmPct": 58.2,
+      "omPct": 32.1,
+      "nmPct": 28.6,
+      "rdPct": 14.1,
+      "capexPct": 15.0,
+      "revYoY": 13.9
+    },
+    {
+      "year": 2025,
+      "end": "2025-12-31",
+      "revB": 402.84,
+      "gpB": 240.3,
+      "oiB": 129.04,
+      "niB": 132.17,
+      "rdB": 61.09,
+      "ocfB": 164.71,
+      "capexB": 91.45,
+      "fcfB": 73.27,
+      "buybackB": 45.71,
+      "divB": 10.05,
+      "cashB": 126.84,
+      "gmPct": 59.7,
+      "omPct": 32.0,
+      "nmPct": 32.8,
+      "rdPct": 15.2,
+      "capexPct": 22.7,
+      "revYoY": 15.1
+    }
+  ],
+  "quarters": [
+    {
+      "label": "2024 Q4",
+      "end": "2024-12-31",
+      "form": "10-K",
+      "revB": 96.47,
+      "gpB": 55.86,
+      "oiB": 30.97,
+      "niB": 26.54,
+      "rdB": 13.12,
+      "ocfB": 39.11,
+      "capexB": 14.28,
+      "fcfB": 24.84,
+      "gmPct": 57.9,
+      "omPct": 32.1,
+      "nmPct": 27.5,
+      "rdPct": 13.6,
+      "capexPct": 14.8,
+      "revYoY": 11.8
+    },
+    {
+      "label": "2025 Q1",
+      "end": "2025-03-31",
+      "form": "10-Q",
+      "revB": 90.23,
+      "gpB": 53.87,
+      "oiB": 30.61,
+      "niB": 34.54,
+      "rdB": 13.56,
+      "ocfB": 36.15,
+      "capexB": 17.2,
+      "fcfB": 18.95,
+      "gmPct": 59.7,
+      "omPct": 33.9,
+      "nmPct": 38.3,
+      "rdPct": 15.0,
+      "capexPct": 19.1,
+      "revYoY": 12.0
+    },
+    {
+      "label": "2025 Q2",
+      "end": "2025-06-30",
+      "form": "10-Q",
+      "revB": 96.43,
+      "gpB": 57.39,
+      "oiB": 31.27,
+      "niB": 28.2,
+      "rdB": 13.81,
+      "ocfB": 27.75,
+      "capexB": 22.45,
+      "fcfB": 5.3,
+      "gmPct": 59.5,
+      "omPct": 32.4,
+      "nmPct": 29.2,
+      "rdPct": 14.3,
+      "capexPct": 23.3,
+      "revYoY": 13.8
+    },
+    {
+      "label": "2025 Q3",
+      "end": "2025-09-30",
+      "form": "10-Q",
+      "revB": 102.35,
+      "gpB": 60.98,
+      "oiB": 31.23,
+      "niB": 34.98,
+      "rdB": 15.15,
+      "ocfB": 48.41,
+      "capexB": 23.95,
+      "fcfB": 24.46,
+      "gmPct": 59.6,
+      "omPct": 30.5,
+      "nmPct": 34.2,
+      "rdPct": 14.8,
+      "capexPct": 23.4,
+      "revYoY": 15.9
+    },
+    {
+      "label": "2025 Q4",
+      "end": "2025-12-31",
+      "form": "10-K",
+      "revB": 113.83,
+      "gpB": 68.06,
+      "oiB": 35.93,
+      "niB": 34.45,
+      "rdB": 18.57,
+      "ocfB": 52.4,
+      "capexB": 27.85,
+      "fcfB": 24.55,
+      "gmPct": 59.8,
+      "omPct": 31.6,
+      "nmPct": 30.3,
+      "rdPct": 16.3,
+      "capexPct": 24.5,
+      "revYoY": 18.0
+    },
+    {
+      "label": "2026 Q1",
+      "end": "2026-03-31",
+      "form": "10-Q",
+      "revB": 109.9,
+      "gpB": 68.62,
+      "oiB": 39.7,
+      "niB": 62.58,
+      "rdB": 17.03,
+      "ocfB": 45.79,
+      "capexB": 35.67,
+      "fcfB": 10.12,
+      "gmPct": 62.4,
+      "omPct": 36.1,
+      "nmPct": 56.9,
+      "rdPct": 15.5,
+      "capexPct": 32.5,
+      "revYoY": 21.8
+    },
+    {
+      "label": "2026 Q2",
+      "end": "2026-06-30",
+      "form": "10-Q",
+      "revB": 119.8,
+      "gpB": 73.85,
+      "oiB": 40.77,
+      "niB": 112.19,
+      "rdB": 18.22,
+      "ocfB": 39.07,
+      "capexB": 44.92,
+      "fcfB": -5.86,
+      "gmPct": 61.6,
+      "omPct": 34.0,
+      "nmPct": 93.7,
+      "rdPct": 15.2,
+      "capexPct": 37.5,
+      "revYoY": 24.2
+    },
+    {
+      "label": "2026 Q3",
+      "end": "2026-09-30",
+      "form": "10-Q",
+      "revB": 127.58,
+      "gpB": 76.16,
+      "oiB": 40.58,
+      "niB": 26.47,
+      "rdB": 20.64,
+      "ocfB": 42.29,
+      "capexB": 51.35,
+      "fcfB": -9.06,
+      "gmPct": 59.7,
+      "omPct": 31.8,
+      "nmPct": 20.7,
+      "rdPct": 16.2,
+      "capexPct": 40.3,
+      "revYoY": 24.7
+    }
+  ],
+  "segmentsAnnual": [
+    {
+      "year": 2018,
+      "searchB": 85.3,
+      "youtubeB": 11.15,
+      "networkB": 20.01,
+      "subsB": 14.06,
+      "servicesB": 130.52,
+      "cloudB": 5.84,
+      "otherBetsB": 0.59,
+      "hedgingB": -0.14,
+      "totalB": 136.82,
+      "servicesOiB": 43.14,
+      "cloudOiB": -4.35,
+      "otherBetsOiB": -3.36,
+      "unallocatedOiB": -7.91,
+      "totalOiB": 27.52
+    },
+    {
+      "year": 2019,
+      "searchB": 98.11,
+      "youtubeB": 15.15,
+      "networkB": 21.55,
+      "subsB": 17.01,
+      "servicesB": 151.82,
+      "cloudB": 8.92,
+      "otherBetsB": 0.66,
+      "hedgingB": 0.46,
+      "totalB": 161.86,
+      "servicesOiB": 49.0,
+      "cloudOiB": -4.64,
+      "otherBetsOiB": -4.82,
+      "unallocatedOiB": -5.3,
+      "totalOiB": 34.23
+    },
+    {
+      "year": 2020,
+      "searchB": 104.06,
+      "youtubeB": 19.77,
+      "networkB": 23.09,
+      "subsB": 21.71,
+      "servicesB": 168.63,
+      "cloudB": 13.06,
+      "otherBetsB": 0.66,
+      "hedgingB": 0.18,
+      "totalB": 182.53,
+      "servicesOiB": 54.61,
+      "cloudOiB": -5.61,
+      "otherBetsOiB": -4.48,
+      "unallocatedOiB": -3.3,
+      "totalOiB": 41.22
+    },
+    {
+      "year": 2021,
+      "searchB": 148.95,
+      "youtubeB": 28.84,
+      "networkB": 31.7,
+      "subsB": 28.03,
+      "servicesB": 237.53,
+      "cloudB": 19.21,
+      "otherBetsB": 0.75,
+      "hedgingB": 0.15,
+      "totalB": 257.64,
+      "servicesOiB": 91.86,
+      "cloudOiB": -3.1,
+      "otherBetsOiB": -5.28,
+      "unallocatedOiB": -4.76,
+      "totalOiB": 78.71
+    },
+    {
+      "year": 2022,
+      "searchB": 162.45,
+      "youtubeB": 29.24,
+      "networkB": 32.78,
+      "subsB": 29.05,
+      "servicesB": 253.53,
+      "cloudB": 26.28,
+      "otherBetsB": 1.07,
+      "hedgingB": 1.96,
+      "totalB": 282.84,
+      "servicesOiB": 86.57,
+      "cloudOiB": -2.97,
+      "otherBetsOiB": -6.08,
+      "unallocatedOiB": -2.68,
+      "totalOiB": 74.84
+    },
+    {
+      "year": 2023,
+      "searchB": 175.03,
+      "youtubeB": 31.51,
+      "networkB": 31.31,
+      "subsB": 34.69,
+      "servicesB": 272.54,
+      "cloudB": 33.09,
+      "otherBetsB": 1.53,
+      "hedgingB": 0.24,
+      "totalB": 307.39,
+      "servicesOiB": 95.86,
+      "cloudOiB": 1.72,
+      "otherBetsOiB": -4.09,
+      "unallocatedOiB": -9.19,
+      "totalOiB": 84.29
+    },
+    {
+      "year": 2024,
+      "searchB": 198.08,
+      "youtubeB": 36.15,
+      "networkB": 30.36,
+      "subsB": 40.34,
+      "servicesB": 304.93,
+      "cloudB": 43.23,
+      "otherBetsB": 1.65,
+      "hedgingB": 0.21,
+      "totalB": 350.02,
+      "servicesOiB": 121.26,
+      "cloudOiB": 6.11,
+      "otherBetsOiB": -4.44,
+      "unallocatedOiB": -10.54,
+      "totalOiB": 112.39
+    },
+    {
+      "year": 2025,
+      "searchB": 224.53,
+      "youtubeB": 40.37,
+      "networkB": 29.79,
+      "subsB": 48.03,
+      "servicesB": 342.72,
+      "cloudB": 58.7,
+      "otherBetsB": 1.54,
+      "hedgingB": -0.13,
+      "totalB": 402.84,
+      "servicesOiB": 139.4,
+      "cloudOiB": 13.91,
+      "otherBetsOiB": -7.51,
+      "unallocatedOiB": -16.76,
+      "totalOiB": 129.04
+    }
+  ],
+  "segmentsLatest": {
+    "q3_2026": {
+      "period": "2026Q3",
+      "searchB": 63.35,
+      "youtubeB": 11.21,
+      "networkB": 7.46,
+      "subsB": 14.29,
+      "servicesB": 96.3,
+      "cloudB": 30.71,
+      "otherBetsB": 0.37,
+      "hedgingB": 0.19,
+      "totalB": 127.58,
+      "servicesOiB": 39.16,
+      "cloudOiB": 11.12,
+      "otherBetsOiB": -2.05,
+      "unallocatedOiB": -7.66,
+      "totalOiB": 40.58
+    },
+    "q3_2025": {
+      "period": "2025Q3",
+      "searchB": 56.57,
+      "youtubeB": 10.26,
+      "networkB": 7.35,
+      "subsB": 12.87,
+      "servicesB": 87.05,
+      "cloudB": 15.16,
+      "otherBetsB": 0.34,
+      "hedgingB": -0.21,
+      "totalB": 102.35,
+      "servicesOiB": 33.53,
+      "cloudOiB": 3.59,
+      "otherBetsOiB": -1.43,
+      "unallocatedOiB": -4.47,
+      "totalOiB": 31.23
+    },
+    "m9_2026": {
+      "period": "2026_9M",
+      "searchB": 187.02,
+      "youtubeB": 32.15,
+      "networkB": 21.73,
+      "subsB": 39.59,
+      "servicesB": 280.48,
+      "cloudB": 75.5,
+      "otherBetsB": 1.17,
+      "hedgingB": 0.12,
+      "totalB": 357.27,
+      "servicesOiB": 119.29,
+      "cloudOiB": 26.53,
+      "otherBetsOiB": -5.95,
+      "unallocatedOiB": -18.84,
+      "totalOiB": 121.04
+    }
+  },
+  "geo2025": [
+    {
+      "key": "United States",
+      "name": "美国本土",
+      "revB": 194.23,
+      "sharePct": 48.2
+    },
+    {
+      "key": "EMEA",
+      "name": "欧洲、中东与非洲 (EMEA)",
+      "revB": 117.15,
+      "sharePct": 29.1
+    },
+    {
+      "key": "APAC",
+      "name": "亚太区 (APAC)",
+      "revB": 67.68,
+      "sharePct": 16.8
+    },
+    {
+      "key": "Other Americas",
+      "name": "美洲其他地区",
+      "revB": 23.9,
+      "sharePct": 5.9
+    }
+  ],
+  "filings": [
+    {
+      "form": "10-Q",
+      "filingDate": "2026-10-29",
+      "reportDate": "2026-09-30",
+      "accn": "0001652044-26-000084",
+      "cik": 1652044,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/0001652044-26-000084-index.htm",
+      "period": "2026 Q3",
+      "entity": "Alphabet Inc."
+    },
+    {
+      "form": "10-Q",
+      "filingDate": "2026-07-23",
+      "reportDate": "2026-06-30",
+      "accn": "0001652044-26-000071",
+      "cik": 1652044,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000071/goog-20260630.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000071/0001652044-26-000071-index.htm",
+      "period": "2026 Q2",
+      "entity": "Alphabet Inc."
+    },
+    {
+      "form": "10-Q",
+      "filingDate": "2026-04-30",
+      "reportDate": "2026-03-31",
+      "accn": "0001652044-26-000048",
+      "cik": 1652044,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000048/goog-20260331.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000048/0001652044-26-000048-index.htm",
+      "period": "2026 Q1",
+      "entity": "Alphabet Inc."
+    },
+    {
+      "form": "10-K",
+      "filingDate": "2026-02-05",
+      "reportDate": "2025-12-31",
+      "accn": "0001652044-26-000018",
+      "cik": 1652044,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/0001652044-26-000018-index.htm",
+      "period": "FY2025",
+      "year": 2025,
+      "entity": "Alphabet Inc."
+    },
+    {
+      "form": "10-Q",
+      "filingDate": "2025-10-30",
+      "reportDate": "2025-09-30",
+      "accn": "0001652044-25-000091",
+      "cik": 1652044,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000091/goog-20250930.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000091/0001652044-25-000091-index.htm",
+      "period": "2025 Q3",
+      "entity": "Alphabet Inc."
+    },
+    {
+      "form": "10-Q",
+      "filingDate": "2025-07-24",
+      "reportDate": "2025-06-30",
+      "accn": "0001652044-25-000062",
+      "cik": 1652044,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000062/goog-20250630.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000062/0001652044-25-000062-index.htm",
+      "period": "2025 Q2",
+      "entity": "Alphabet Inc."
+    },
+    {
+      "form": "10-Q",
+      "filingDate": "2025-04-25",
+      "reportDate": "2025-03-31",
+      "accn": "0001652044-25-000043",
+      "cik": 1652044,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/0001652044-25-000043-index.htm",
+      "period": "2025 Q1",
+      "entity": "Alphabet Inc."
+    },
+    {
+      "form": "10-K",
+      "filingDate": "2025-02-05",
+      "reportDate": "2024-12-31",
+      "accn": "0001652044-25-000014",
+      "cik": 1652044,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000014/goog-20241231.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000014/0001652044-25-000014-index.htm",
+      "period": "FY2024",
+      "year": 2024,
+      "entity": "Alphabet Inc."
+    },
+    {
+      "form": "10-K",
+      "filingDate": "2024-01-31",
+      "reportDate": "2023-12-31",
+      "accn": "0001652044-24-000022",
+      "cik": 1652044,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000022/goog-20231231.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204424000022/0001652044-24-000022-index.htm",
+      "period": "FY2023",
+      "year": 2023,
+      "entity": "Alphabet Inc."
+    },
+    {
+      "form": "10-K",
+      "filingDate": "2023-02-03",
+      "reportDate": "2022-12-31",
+      "accn": "0001652044-23-000016",
+      "cik": 1652044,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000016/goog-20221231.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204423000016/0001652044-23-000016-index.htm",
+      "period": "FY2022",
+      "year": 2022,
+      "entity": "Alphabet Inc."
+    },
+    {
+      "form": "10-K",
+      "filingDate": "2022-02-02",
+      "reportDate": "2021-12-31",
+      "accn": "0001652044-22-000019",
+      "cik": 1652044,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204422000019/goog-20211231.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204422000019/0001652044-22-000019-index.htm",
+      "period": "FY2021",
+      "year": 2021,
+      "entity": "Alphabet Inc."
+    },
+    {
+      "form": "10-K",
+      "filingDate": "2021-02-03",
+      "reportDate": "2020-12-31",
+      "accn": "0001652044-21-000010",
+      "cik": 1652044,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204421000010/goog-20201231.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204421000010/0001652044-21-000010-index.htm",
+      "period": "FY2020",
+      "year": 2020,
+      "entity": "Alphabet Inc."
+    },
+    {
+      "form": "10-K",
+      "filingDate": "2020-02-04",
+      "reportDate": "2019-12-31",
+      "accn": "0001652044-20-000008",
+      "cik": 1652044,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204420000008/goog10-k2019.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204420000008/0001652044-20-000008-index.htm",
+      "period": "FY2019",
+      "year": 2019,
+      "entity": "Alphabet Inc."
+    },
+    {
+      "form": "10-K",
+      "filingDate": "2019-02-05",
+      "reportDate": "2018-12-31",
+      "accn": "0001652044-19-000004",
+      "cik": 1652044,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204419000004/goog10-kq42018.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204419000004/0001652044-19-000004-index.htm",
+      "period": "FY2018",
+      "year": 2018,
+      "entity": "Alphabet Inc."
+    },
+    {
+      "form": "10-K",
+      "filingDate": "2018-02-06",
+      "reportDate": "2017-12-31",
+      "accn": "0001652044-18-000007",
+      "cik": 1652044,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204418000007/goog10-kq42017.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204418000007/0001652044-18-000007-index.htm",
+      "period": "FY2017",
+      "year": 2017,
+      "entity": "Alphabet Inc."
+    },
+    {
+      "form": "10-K",
+      "filingDate": "2017-02-03",
+      "reportDate": "2016-12-31",
+      "accn": "0001652044-17-000008",
+      "cik": 1652044,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204417000008/goog10-kq42016.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204417000008/0001652044-17-000008-index.htm",
+      "period": "FY2016",
+      "year": 2016,
+      "entity": "Alphabet Inc."
+    },
+    {
+      "form": "10-K",
+      "filingDate": "2016-02-11",
+      "reportDate": "2015-12-31",
+      "accn": "0001652044-16-000012",
+      "cik": 1652044,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204416000012/goog10-k2015.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1652044/000165204416000012/0001652044-16-000012-index.htm",
+      "period": "FY2015",
+      "year": 2015,
+      "entity": "Alphabet Inc."
+    },
+    {
+      "form": "10-K",
+      "filingDate": "2015-02-09",
+      "reportDate": "2014-12-31",
+      "accn": "0001288776-15-000008",
+      "cik": 1288776,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000128877615000008/goog2014123110-k.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000128877615000008/0001288776-15-000008-index.htm",
+      "period": "FY2014",
+      "year": 2014,
+      "entity": "Google Inc."
+    },
+    {
+      "form": "10-K",
+      "filingDate": "2014-02-12",
+      "reportDate": "2013-12-31",
+      "accn": "0001288776-14-000020",
+      "cik": 1288776,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000128877614000020/goog2013123110-k.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000128877614000020/0001288776-14-000020-index.htm",
+      "period": "FY2013",
+      "year": 2013,
+      "entity": "Google Inc."
+    },
+    {
+      "form": "10-K",
+      "filingDate": "2013-01-29",
+      "reportDate": "2012-12-31",
+      "accn": "0001193125-13-028362",
+      "cik": 1288776,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000119312513028362/d452134d10k.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000119312513028362/0001193125-13-028362-index.htm",
+      "period": "FY2012",
+      "year": 2012,
+      "entity": "Google Inc."
+    },
+    {
+      "form": "10-K",
+      "filingDate": "2012-01-26",
+      "reportDate": "2011-12-31",
+      "accn": "0001193125-12-025336",
+      "cik": 1288776,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000119312512025336/d260164d10k.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000119312512025336/0001193125-12-025336-index.htm",
+      "period": "FY2011",
+      "year": 2011,
+      "entity": "Google Inc."
+    },
+    {
+      "form": "10-K",
+      "filingDate": "2011-02-11",
+      "reportDate": "2010-12-31",
+      "accn": "0001193125-11-032930",
+      "cik": 1288776,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000119312511032930/d10k.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000119312511032930/0001193125-11-032930-index.htm",
+      "period": "FY2010",
+      "year": 2010,
+      "entity": "Google Inc."
+    },
+    {
+      "form": "10-K",
+      "filingDate": "2010-02-12",
+      "reportDate": "2009-12-31",
+      "accn": "0001193125-10-030774",
+      "cik": 1288776,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000119312510030774/d10k.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000119312510030774/0001193125-10-030774-index.htm",
+      "period": "FY2009",
+      "year": 2009,
+      "entity": "Google Inc."
+    },
+    {
+      "form": "10-K",
+      "filingDate": "2009-02-13",
+      "reportDate": "2008-12-31",
+      "accn": "0001193125-09-029448",
+      "cik": 1288776,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000119312509029448/d10k.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000119312509029448/0001193125-09-029448-index.htm",
+      "period": "FY2008",
+      "year": 2008,
+      "entity": "Google Inc."
+    },
+    {
+      "form": "10-K",
+      "filingDate": "2008-02-15",
+      "reportDate": "2007-12-31",
+      "accn": "0001193125-08-032690",
+      "cik": 1288776,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000119312508032690/d10k.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000119312508032690/0001193125-08-032690-index.htm",
+      "period": "FY2007",
+      "year": 2007,
+      "entity": "Google Inc."
+    },
+    {
+      "form": "10-K",
+      "filingDate": "2007-03-01",
+      "reportDate": "2006-12-31",
+      "accn": "0001193125-07-044494",
+      "cik": 1288776,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000119312507044494/d10k.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000119312507044494/0001193125-07-044494-index.htm",
+      "period": "FY2006",
+      "year": 2006,
+      "entity": "Google Inc."
+    },
+    {
+      "form": "10-K",
+      "filingDate": "2006-03-16",
+      "reportDate": "2005-12-31",
+      "accn": "0001193125-06-056598",
+      "cik": 1288776,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000119312506056598/d10k.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000119312506056598/0001193125-06-056598-index.htm",
+      "period": "FY2005",
+      "year": 2005,
+      "entity": "Google Inc."
+    },
+    {
+      "form": "10-K",
+      "filingDate": "2005-03-30",
+      "reportDate": "2004-12-31",
+      "accn": "0001193125-05-065298",
+      "cik": 1288776,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000119312505065298/d10k.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000119312505065298/0001193125-05-065298-index.htm",
+      "period": "FY2004",
+      "year": 2004,
+      "entity": "Google Inc."
+    },
+    {
+      "form": "S-1",
+      "filingDate": "2004-04-29",
+      "reportDate": "",
+      "accn": "0001193125-04-073639",
+      "cik": 1288776,
+      "docUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000119312504073639/ds1.htm",
+      "indexUrl": "https://www.sec.gov/Archives/edgar/data/1288776/000119312504073639/0001193125-04-073639-index.htm",
+      "period": "2004 IPO",
+      "year": 2004,
+      "entity": "Google Inc."
+    }
+  ],
+  "stockHistory": {
+    "symbol": "GOOGL",
+    "currency": "USD",
+    "splitAdjustedNote": "已按 2014 年 2:1 及 2022 年 7 月 20:1 拆股完成前复权",
+    "lastMonth": "2026-12",
+    "lastClose": 292.8,
+    "athMonth": "2026-04",
+    "athClose": 384.8,
+    "ipoMonth": "2004-09",
+    "ipoClose": 3.24,
+    "returnsPct": {
+      "1y": -6.5,
+      "3y": 109.6,
+      "5y": 102.1,
+      "10y": 639.0,
+      "sinceIpo": 8937.0
+    },
+    "monthly": [
+      [
+        "2004-09",
+        3.24
+      ],
+      [
+        "2004-10",
+        4.77
+      ],
+      [
+        "2004-11",
+        4.55
+      ],
+      [
+        "2004-12",
+        4.82
+      ],
+      [
+        "2005-01",
+        4.9
+      ],
+      [
+        "2005-02",
+        4.7
+      ],
+      [
+        "2005-03",
+        4.52
+      ],
+      [
+        "2005-04",
+        5.51
+      ],
+      [
+        "2005-05",
+        6.94
+      ],
+      [
+        "2005-06",
+        7.36
+      ],
+      [
+        "2005-07",
+        7.2
+      ],
+      [
+        "2005-08",
+        7.16
+      ],
+      [
+        "2005-09",
+        7.92
+      ],
+      [
+        "2005-10",
+        9.31
+      ],
+      [
+        "2005-11",
+        10.13
+      ],
+      [
+        "2005-12",
+        10.38
+      ],
+      [
+        "2006-01",
+        10.83
+      ],
+      [
+        "2006-02",
+        9.07
+      ],
+      [
+        "2006-03",
+        9.76
+      ],
+      [
+        "2006-04",
+        10.46
+      ],
+      [
+        "2006-05",
+        9.3
+      ],
+      [
+        "2006-06",
+        10.49
+      ],
+      [
+        "2006-07",
+        9.67
+      ],
+      [
+        "2006-08",
+        9.47
+      ],
+      [
+        "2006-09",
+        10.06
+      ],
+      [
+        "2006-10",
+        11.92
+      ],
+      [
+        "2006-11",
+        12.13
+      ],
+      [
+        "2006-12",
+        11.52
+      ],
+      [
+        "2007-01",
+        12.55
+      ],
+      [
+        "2007-02",
+        11.25
+      ],
+      [
+        "2007-03",
+        11.47
+      ],
+      [
+        "2007-04",
+        11.8
+      ],
+      [
+        "2007-05",
+        12.46
+      ],
+      [
+        "2007-06",
+        13.08
+      ],
+      [
+        "2007-07",
+        12.76
+      ],
+      [
+        "2007-08",
+        12.89
+      ],
+      [
+        "2007-09",
+        14.2
+      ],
+      [
+        "2007-10",
+        17.69
+      ],
+      [
+        "2007-11",
+        17.34
+      ],
+      [
+        "2007-12",
+        17.3
+      ],
+      [
+        "2008-01",
+        14.12
+      ],
+      [
+        "2008-02",
+        11.79
+      ],
+      [
+        "2008-03",
+        11.02
+      ],
+      [
+        "2008-04",
+        14.37
+      ],
+      [
+        "2008-05",
+        14.66
+      ],
+      [
+        "2008-06",
+        13.17
+      ],
+      [
+        "2008-07",
+        11.86
+      ],
+      [
+        "2008-08",
+        11.59
+      ],
+      [
+        "2008-09",
+        10.02
+      ],
+      [
+        "2008-10",
+        8.99
+      ],
+      [
+        "2008-11",
+        7.33
+      ],
+      [
+        "2008-12",
+        7.7
+      ],
+      [
+        "2009-01",
+        8.47
+      ],
+      [
+        "2009-02",
+        8.46
+      ],
+      [
+        "2009-03",
+        8.71
+      ],
+      [
+        "2009-04",
+        9.91
+      ],
+      [
+        "2009-05",
+        10.44
+      ],
+      [
+        "2009-06",
+        10.55
+      ],
+      [
+        "2009-07",
+        11.09
+      ],
+      [
+        "2009-08",
+        11.55
+      ],
+      [
+        "2009-09",
+        12.41
+      ],
+      [
+        "2009-10",
+        13.42
+      ],
+      [
+        "2009-11",
+        14.59
+      ],
+      [
+        "2009-12",
+        15.52
+      ],
+      [
+        "2010-01",
+        13.26
+      ],
+      [
+        "2010-02",
+        13.18
+      ],
+      [
+        "2010-03",
+        14.19
+      ],
+      [
+        "2010-04",
+        13.16
+      ],
+      [
+        "2010-05",
+        12.15
+      ],
+      [
+        "2010-06",
+        11.13
+      ],
+      [
+        "2010-07",
+        12.13
+      ],
+      [
+        "2010-08",
+        11.26
+      ],
+      [
+        "2010-09",
+        13.16
+      ],
+      [
+        "2010-10",
+        15.36
+      ],
+      [
+        "2010-11",
+        13.91
+      ],
+      [
+        "2010-12",
+        14.86
+      ],
+      [
+        "2011-01",
+        15.02
+      ],
+      [
+        "2011-02",
+        15.35
+      ],
+      [
+        "2011-03",
+        14.68
+      ],
+      [
+        "2011-04",
+        13.62
+      ],
+      [
+        "2011-05",
+        13.24
+      ],
+      [
+        "2011-06",
+        12.67
+      ],
+      [
+        "2011-07",
+        15.11
+      ],
+      [
+        "2011-08",
+        13.54
+      ],
+      [
+        "2011-09",
+        12.89
+      ],
+      [
+        "2011-10",
+        14.83
+      ],
+      [
+        "2011-11",
+        15.0
+      ],
+      [
+        "2011-12",
+        16.16
+      ],
+      [
+        "2012-01",
+        14.52
+      ],
+      [
+        "2012-02",
+        15.47
+      ],
+      [
+        "2012-03",
+        16.05
+      ],
+      [
+        "2012-04",
+        15.14
+      ],
+      [
+        "2012-05",
+        14.54
+      ],
+      [
+        "2012-06",
+        14.52
+      ],
+      [
+        "2012-07",
+        15.84
+      ],
+      [
+        "2012-08",
+        17.14
+      ],
+      [
+        "2012-09",
+        18.88
+      ],
+      [
+        "2012-10",
+        17.02
+      ],
+      [
+        "2012-11",
+        17.48
+      ],
+      [
+        "2012-12",
+        17.7
+      ],
+      [
+        "2013-01",
+        18.91
+      ],
+      [
+        "2013-02",
+        20.05
+      ],
+      [
+        "2013-03",
+        19.87
+      ],
+      [
+        "2013-04",
+        20.63
+      ],
+      [
+        "2013-05",
+        21.8
+      ],
+      [
+        "2013-06",
+        22.03
+      ],
+      [
+        "2013-07",
+        22.22
+      ],
+      [
+        "2013-08",
+        21.19
+      ],
+      [
+        "2013-09",
+        21.92
+      ],
+      [
+        "2013-10",
+        25.79
+      ],
+      [
+        "2013-11",
+        26.52
+      ],
+      [
+        "2013-12",
+        28.05
+      ],
+      [
+        "2014-01",
+        29.55
+      ],
+      [
+        "2014-02",
+        30.42
+      ],
+      [
+        "2014-03",
+        27.89
+      ],
+      [
+        "2014-04",
+        26.74
+      ],
+      [
+        "2014-05",
+        28.58
+      ],
+      [
+        "2014-06",
+        29.23
+      ],
+      [
+        "2014-07",
+        28.98
+      ],
+      [
+        "2014-08",
+        29.12
+      ],
+      [
+        "2014-09",
+        29.42
+      ],
+      [
+        "2014-10",
+        28.39
+      ],
+      [
+        "2014-11",
+        27.45
+      ],
+      [
+        "2014-12",
+        26.53
+      ],
+      [
+        "2015-01",
+        26.88
+      ],
+      [
+        "2015-02",
+        28.13
+      ],
+      [
+        "2015-03",
+        27.74
+      ],
+      [
+        "2015-04",
+        27.44
+      ],
+      [
+        "2015-05",
+        27.27
+      ],
+      [
+        "2015-06",
+        27.0
+      ],
+      [
+        "2015-07",
+        32.88
+      ],
+      [
+        "2015-08",
+        32.39
+      ],
+      [
+        "2015-09",
+        31.92
+      ],
+      [
+        "2015-10",
+        36.87
+      ],
+      [
+        "2015-11",
+        38.14
+      ],
+      [
+        "2015-12",
+        38.9
+      ],
+      [
+        "2016-01",
+        38.07
+      ],
+      [
+        "2016-02",
+        35.86
+      ],
+      [
+        "2016-03",
+        38.15
+      ],
+      [
+        "2016-04",
+        35.39
+      ],
+      [
+        "2016-05",
+        37.44
+      ],
+      [
+        "2016-06",
+        35.18
+      ],
+      [
+        "2016-07",
+        39.57
+      ],
+      [
+        "2016-08",
+        39.49
+      ],
+      [
+        "2016-09",
+        40.2
+      ],
+      [
+        "2016-10",
+        40.49
+      ],
+      [
+        "2016-11",
+        38.79
+      ],
+      [
+        "2016-12",
+        39.62
+      ],
+      [
+        "2017-01",
+        41.01
+      ],
+      [
+        "2017-02",
+        42.25
+      ],
+      [
+        "2017-03",
+        42.39
+      ],
+      [
+        "2017-04",
+        46.23
+      ],
+      [
+        "2017-05",
+        49.35
+      ],
+      [
+        "2017-06",
+        46.48
+      ],
+      [
+        "2017-07",
+        47.28
+      ],
+      [
+        "2017-08",
+        47.76
+      ],
+      [
+        "2017-09",
+        48.69
+      ],
+      [
+        "2017-10",
+        51.65
+      ],
+      [
+        "2017-11",
+        51.81
+      ],
+      [
+        "2017-12",
+        52.67
+      ],
+      [
+        "2018-01",
+        59.11
+      ],
+      [
+        "2018-02",
+        55.2
+      ],
+      [
+        "2018-03",
+        51.86
+      ],
+      [
+        "2018-04",
+        50.93
+      ],
+      [
+        "2018-05",
+        55.0
+      ],
+      [
+        "2018-06",
+        56.46
+      ],
+      [
+        "2018-07",
+        61.36
+      ],
+      [
+        "2018-08",
+        61.59
+      ],
+      [
+        "2018-09",
+        60.35
+      ],
+      [
+        "2018-10",
+        54.53
+      ],
+      [
+        "2018-11",
+        55.48
+      ],
+      [
+        "2018-12",
+        52.25
+      ],
+      [
+        "2019-01",
+        56.29
+      ],
+      [
+        "2019-02",
+        56.33
+      ],
+      [
+        "2019-03",
+        58.84
+      ],
+      [
+        "2019-04",
+        59.95
+      ],
+      [
+        "2019-05",
+        55.33
+      ],
+      [
+        "2019-06",
+        54.14
+      ],
+      [
+        "2019-07",
+        60.91
+      ],
+      [
+        "2019-08",
+        59.53
+      ],
+      [
+        "2019-09",
+        61.06
+      ],
+      [
+        "2019-10",
+        62.94
+      ],
+      [
+        "2019-11",
+        65.2
+      ],
+      [
+        "2019-12",
+        66.97
+      ],
+      [
+        "2020-01",
+        71.64
+      ],
+      [
+        "2020-02",
+        66.96
+      ],
+      [
+        "2020-03",
+        58.1
+      ],
+      [
+        "2020-04",
+        67.33
+      ],
+      [
+        "2020-05",
+        71.68
+      ],
+      [
+        "2020-06",
+        70.9
+      ],
+      [
+        "2020-07",
+        74.4
+      ],
+      [
+        "2020-08",
+        81.48
+      ],
+      [
+        "2020-09",
+        73.28
+      ],
+      [
+        "2020-10",
+        80.81
+      ],
+      [
+        "2020-11",
+        87.72
+      ],
+      [
+        "2020-12",
+        87.63
+      ],
+      [
+        "2021-01",
+        91.37
+      ],
+      [
+        "2021-02",
+        101.1
+      ],
+      [
+        "2021-03",
+        103.13
+      ],
+      [
+        "2021-04",
+        117.68
+      ],
+      [
+        "2021-05",
+        117.84
+      ],
+      [
+        "2021-06",
+        122.09
+      ],
+      [
+        "2021-07",
+        134.73
+      ],
+      [
+        "2021-08",
+        144.7
+      ],
+      [
+        "2021-09",
+        133.68
+      ],
+      [
+        "2021-10",
+        148.05
+      ],
+      [
+        "2021-11",
+        141.9
+      ],
+      [
+        "2021-12",
+        144.85
+      ],
+      [
+        "2022-01",
+        135.3
+      ],
+      [
+        "2022-02",
+        135.06
+      ],
+      [
+        "2022-03",
+        139.07
+      ],
+      [
+        "2022-04",
+        114.11
+      ],
+      [
+        "2022-05",
+        113.76
+      ],
+      [
+        "2022-06",
+        108.96
+      ],
+      [
+        "2022-07",
+        116.32
+      ],
+      [
+        "2022-08",
+        108.22
+      ],
+      [
+        "2022-09",
+        95.65
+      ],
+      [
+        "2022-10",
+        94.51
+      ],
+      [
+        "2022-11",
+        100.99
+      ],
+      [
+        "2022-12",
+        88.23
+      ],
+      [
+        "2023-01",
+        98.84
+      ],
+      [
+        "2023-02",
+        90.06
+      ],
+      [
+        "2023-03",
+        103.73
+      ],
+      [
+        "2023-04",
+        107.34
+      ],
+      [
+        "2023-05",
+        122.87
+      ],
+      [
+        "2023-06",
+        119.7
+      ],
+      [
+        "2023-07",
+        132.72
+      ],
+      [
+        "2023-08",
+        136.17
+      ],
+      [
+        "2023-09",
+        130.86
+      ],
+      [
+        "2023-10",
+        124.08
+      ],
+      [
+        "2023-11",
+        132.53
+      ],
+      [
+        "2023-12",
+        139.69
+      ],
+      [
+        "2024-01",
+        140.1
+      ],
+      [
+        "2024-02",
+        138.46
+      ],
+      [
+        "2024-03",
+        150.93
+      ],
+      [
+        "2024-04",
+        162.78
+      ],
+      [
+        "2024-05",
+        172.5
+      ],
+      [
+        "2024-06",
+        182.15
+      ],
+      [
+        "2024-07",
+        171.54
+      ],
+      [
+        "2024-08",
+        163.38
+      ],
+      [
+        "2024-09",
+        165.85
+      ],
+      [
+        "2024-10",
+        171.11
+      ],
+      [
+        "2024-11",
+        168.95
+      ],
+      [
+        "2024-12",
+        189.3
+      ],
+      [
+        "2025-01",
+        204.02
+      ],
+      [
+        "2025-02",
+        170.28
+      ],
+      [
+        "2025-03",
+        154.64
+      ],
+      [
+        "2025-04",
+        158.8
+      ],
+      [
+        "2025-05",
+        171.74
+      ],
+      [
+        "2025-06",
+        176.23
+      ],
+      [
+        "2025-07",
+        191.9
+      ],
+      [
+        "2025-08",
+        212.91
+      ],
+      [
+        "2025-09",
+        243.1
+      ],
+      [
+        "2025-10",
+        281.19
+      ],
+      [
+        "2025-11",
+        320.18
+      ],
+      [
+        "2025-12",
+        313.0
+      ],
+      [
+        "2026-01",
+        338.0
+      ],
+      [
+        "2026-02",
+        311.76
+      ],
+      [
+        "2026-03",
+        287.56
+      ],
+      [
+        "2026-04",
+        384.8
+      ],
+      [
+        "2026-05",
+        380.34
+      ],
+      [
+        "2026-06",
+        357.37
+      ],
+      [
+        "2026-07",
+        356.13
+      ],
+      [
+        "2026-08",
+        339.35
+      ],
+      [
+        "2026-09",
+        344.08
+      ],
+      [
+        "2026-10",
+        279.84
+      ],
+      [
+        "2026-11",
+        295.16
+      ],
+      [
+        "2026-12",
+        292.8
+      ]
+    ]
+  }
+}

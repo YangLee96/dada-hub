@@ -273,7 +273,7 @@ main, .foot-bar { position: relative; z-index: 1; }
 }
 .snav .wrap { display: flex; align-items: center; gap: 18px; height: 100%; }
 .snav-t { font-weight: 600; font-size: 17px; letter-spacing: -.01em; flex: none; }
-.snav-l { display: flex; gap: 2px; margin-left: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.snav-l { position: relative; display: flex; gap: 2px; margin-left: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .snav-l::-webkit-scrollbar { display: none; }
 .snav-l a { padding: 5px 12px; border-radius: 999px; color: var(--sub); font-size: 14px; white-space: nowrap; flex: none; transition: color .2s, background .2s; }
 .snav-l a:hover { color: var(--text); }
