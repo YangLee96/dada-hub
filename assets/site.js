@@ -157,4 +157,20 @@
       }, { passive: true });
     });
   }
+
+  // ---------- 访问统计：仅线上静默上报至 api.dada.you ----------
+  if (location.hostname === 'lab.dada.you') {
+    const sendHit = () => {
+      try {
+        const body = JSON.stringify({ site: 'lab', path: location.pathname || '/', ref: document.referrer || '' });
+        if (navigator.sendBeacon) {
+          navigator.sendBeacon('https://api.dada.you/hit', new Blob([body], { type: 'text/plain' }));
+        } else {
+          fetch('https://api.dada.you/hit', { method: 'POST', body, keepalive: true }).catch(() => {});
+        }
+      } catch (_e) {}
+    };
+    if (document.prerendering) document.addEventListener('prerenderingchange', sendHit, { once: true });
+    else sendHit();
+  }
 })();
