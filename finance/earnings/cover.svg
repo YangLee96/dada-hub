@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#07130e"/>
+      <stop offset="55%" stop-color="#0a0f16"/>
+      <stop offset="100%" stop-color="#0b0c12"/>
+    </linearGradient>
+    <radialGradient id="glowG" cx="0.78" cy="0.28" r="0.58">
+      <stop offset="0%" stop-color="#30d158" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#30d158" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.18" cy="0.85" r="0.5">
+      <stop offset="0%" stop-color="#64d2ff" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#64d2ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="barRev" x1="0" y1="150" x2="0" y2="310" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#30d158"/>
+      <stop offset="100%" stop-color="#14532d" stop-opacity="0.85"/>
+    </linearGradient>
+    <linearGradient id="barCap" x1="0" y1="190" x2="0" y2="310" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff9f0a"/>
+      <stop offset="100%" stop-color="#7c3e04" stop-opacity="0.8"/>
+    </linearGradient>
+    <linearGradient id="areaLine" x1="0" y1="130" x2="0" y2="310" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#64d2ff" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#64d2ff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#glowG)"/>
+  <rect width="640" height="360" fill="url(#glowB)"/>
+
+  <!-- 终端细网格 -->
+  <g stroke="#ffffff" stroke-opacity="0.05" stroke-width="1">
+    <line x1="36" y1="148" x2="604" y2="148"/>
+    <line x1="36" y1="202" x2="604" y2="202"/>
+    <line x1="36" y1="256" x2="604" y2="256"/>
+    <line x1="36" y1="310" x2="604" y2="310" stroke-opacity="0.14"/>
+    <line x1="150" y1="148" x2="150" y2="310" stroke-dasharray="3 5"/>
+    <line x1="298" y1="148" x2="298" y2="310" stroke-dasharray="3 5"/>
+    <line x1="446" y1="148" x2="446" y2="310" stroke-dasharray="3 5"/>
+  </g>
+
+  <!-- 顶部标题与实时徽章 -->
+  <text x="36" y="48" fill="#f5f5f7" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="800" letter-spacing="-0.4">SEC 10-K / 10-Q</text>
+  <text x="36" y="70" fill="#8e9aa8" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" font-weight="600">REVENUE · MARGIN · CAPEX · FREE CASH FLOW</text>
+
+  <rect x="466" y="28" width="138" height="26" rx="13" fill="#0d2617" stroke="#30d158" stroke-opacity="0.45"/>
+  <circle cx="482" cy="41" r="4" fill="#30d158"/>
+  <text x="493" y="45" fill="#9ef0b5" font-family="ui-monospace, monospace" font-size="11" font-weight="700">10 US LEADERS</text>
+
+  <!-- 3 张微型终端数据徽章卡片 -->
+  <g font-family="ui-monospace, SFMono-Regular, monospace">
+    <rect x="36" y="88" width="178" height="44" rx="10" fill="#111922" stroke="#ffffff" stroke-opacity="0.09"/>
+    <text x="48" y="106" fill="#30d158" font-size="11" font-weight="700">NVDA</text>
+    <text x="92" y="106" fill="#9ef0b5" font-size="10.5">+103.2% YoY</text>
+    <text x="48" y="123" fill="#f5f5f7" font-size="13" font-weight="700">$115.84B</text>
+    <text x="128" y="123" fill="#8e9aa8" font-size="10.5">FCF $43.8B</text>
+
+    <rect x="231" y="88" width="178" height="44" rx="10" fill="#111922" stroke="#ffffff" stroke-opacity="0.09"/>
+    <text x="243" y="106" fill="#ff9f0a" font-size="11" font-weight="700">AMZN</text>
+    <text x="287" y="106" fill="#ffd27a" font-size="10.5">AI CapEx #1</text>
+    <text x="243" y="123" fill="#f5f5f7" font-size="13" font-weight="700">$77.26B</text>
+    <text x="316" y="123" fill="#8e9aa8" font-size="10.5">/ Quarter</text>
+
+    <rect x="426" y="88" width="178" height="44" rx="10" fill="#111922" stroke="#ffffff" stroke-opacity="0.09"/>
+    <text x="438" y="106" fill="#64d2ff" font-size="11" font-weight="700">MSFT</text>
+    <text x="482" y="106" fill="#a7e6ff" font-size="10.5">GM 67.8%</text>
+    <text x="438" y="123" fill="#f5f5f7" font-size="13" font-weight="700">$92.28B</text>
+    <text x="514" y="123" fill="#8e9aa8" font-size="10.5">8Q EDGAR</text>
+  </g>
+
+  <!-- 8 季度双柱（营收绿 + CapEx 橙） -->
+  <g>
+    <rect x="54"  y="258" width="22" height="52" rx="4" fill="url(#barRev)" opacity="0.88"/>
+    <rect x="80"  y="282" width="14" height="28" rx="3" fill="url(#barCap)" opacity="0.86"/>
+
+    <rect x="122" y="248" width="22" height="62" rx="4" fill="url(#barRev)" opacity="0.88"/>
+    <rect x="148" y="274" width="14" height="36" rx="3" fill="url(#barCap)" opacity="0.86"/>
+
+    <rect x="190" y="236" width="22" height="74" rx="4" fill="url(#barRev)" opacity="0.88"/>
+    <rect x="216" y="264" width="14" height="46" rx="3" fill="url(#barCap)" opacity="0.86"/>
+
+    <rect x="258" y="220" width="22" height="90" rx="4" fill="url(#barRev)" opacity="0.9"/>
+    <rect x="284" y="250" width="14" height="60" rx="3" fill="url(#barCap)" opacity="0.88"/>
+
+    <rect x="326" y="206" width="22" height="104" rx="4" fill="url(#barRev)" opacity="0.92"/>
+    <rect x="352" y="236" width="14" height="74" rx="3" fill="url(#barCap)" opacity="0.9"/>
+
+    <rect x="394" y="190" width="22" height="120" rx="4" fill="url(#barRev)" opacity="0.94"/>
+    <rect x="420" y="218" width="14" height="92" rx="3" fill="url(#barCap)" opacity="0.92"/>
+
+    <rect x="462" y="172" width="22" height="138" rx="4" fill="url(#barRev)" opacity="0.96"/>
+    <rect x="488" y="204" width="14" height="106" rx="3" fill="url(#barCap)" opacity="0.94"/>
+
+    <rect x="530" y="154" width="22" height="156" rx="4" fill="url(#barRev)"/>
+    <rect x="556" y="188" width="14" height="122" rx="3" fill="url(#barCap)"/>
+  </g>
+
+  <!-- 毛利率 / 趋势发光折线 -->
+  <path d="M65 244 L133 236 L201 224 L269 212 L337 196 L405 182 L473 166 L541 148 L541 310 L65 310 Z" fill="url(#areaLine)"/>
+  <path d="M65 244 L133 236 L201 224 L269 212 L337 196 L405 182 L473 166 L541 148" stroke="#64d2ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#64d2ff">
+    <circle cx="65" cy="244" r="3"/>
+    <circle cx="201" cy="224" r="3"/>
+    <circle cx="337" cy="196" r="3"/>
+    <circle cx="473" cy="166" r="3"/>
+    <circle cx="541" cy="148" r="5"/>
+  </g>
+  <circle cx="541" cy="148" r="9" fill="#64d2ff" fill-opacity="0.22"/>
+
+  <!-- 底部季度刻度与图例 -->
+  <g fill="#7d8794" font-family="ui-monospace, monospace" font-size="10.5">
+    <text x="62" y="330">24 Q4</text>
+    <text x="198" y="330">25 Q2</text>
+    <text x="334" y="330">25 Q4</text>
+    <text x="470" y="330">26 Q2</text>
+    <text x="534" y="330" fill="#d1d7e0" font-weight="700">26 Q3</text>
+  </g>
+</svg>

@@ -1,5 +1,5 @@
 // ===== DADA.YOU 创意台 · 公共脚本 =====
-// 每个页面在 <body> 上写 data-root（到站点根的相对路径）和 data-page（home / game / research / study / 专题 id）。
+// 每个页面在 <body> 上写 data-root（到站点根的相对路径）和 data-page（home / game / research / finance / study / 专题 id）。
 (function () {
   const D = window.DADA;
   const body = document.body;
@@ -55,7 +55,7 @@
   const catsEl = document.getElementById('cats');
   if (catsEl) {
     // 研究放最前，做成 bento 的大格
-    const order = ['research', 'game', 'study'].filter(k => D.CATS[k]);
+    const order = ['research', 'finance', 'game', 'study'].filter(k => D.CATS[k]);
     catsEl.innerHTML = order.map(k => {
       const c = D.CATS[k];
       const n = D.ITEMS.filter(i => i.cat === k).length;

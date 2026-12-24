@@ -285,6 +285,11 @@ html { scroll-padding-top: 110px; }
   .snav-l.end { mask-image: none; -webkit-mask-image: none; }
 }
 @media (max-width: 520px) {
+  .top .wrap { gap: 8px; padding: 0 12px; }
+  .logo { gap: 6px; font-size: 13.5px; white-space: nowrap; flex: none; }
+  .logo i { width: 15px; height: 15px; border-radius: 5px; }
+  .nav { gap: 1px; }
+  .nav a { padding: 5px 7px; font-size: 13px; }
   .snav .wrap { gap: 10px; padding: 0 12px 0 16px; }
   .snav-l a { padding: 5px 9px; font-size: 13.5px; }
   .snav ~ main .page-h { padding-top: 44px; }

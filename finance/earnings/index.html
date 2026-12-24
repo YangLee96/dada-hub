@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self' https://api.dada.you; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>美股科技与 AI 龙头财报解读：SEC 官方 10-K/10-Q 横向对比 · 财经 · DADA.YOU</title>
+<meta name="description" content="直连 SEC EDGAR 官方 10-K / 10-Q 财报数据：同屏对比 NVIDIA、微软、谷歌、亚马逊、苹果、Meta、博通、AMD、特斯拉、CoreWeave 近 8 季度营收、毛利率、净利率、研发与 AI 资本开支（CapEx）及自由现金流。">
+<link rel="canonical" href="https://lab.dada.you/finance/earnings/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="美股科技与 AI 龙头财报解读：SEC 官方 10-K/10-Q 横向对比 · 财经 · DADA.YOU">
+<meta property="og:description" content="直连 SEC EDGAR 官方 10-K / 10-Q 财报数据：同屏对比 10 家科技与 AI 龙头近 8 季度营收、毛利率、净利率、CapEx 与自由现金流。">
+<meta property="og:url" content="https://lab.dada.you/finance/earnings/">
+<meta property="og:image" content="https://lab.dada.you/assets/og/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=6">
+<link rel="stylesheet" href="earnings.css?v=2">
+</head>
+<body data-root="../../" data-page="earnings">
+<nav class="snav" aria-label="财经财报解读">
+  <div class="wrap">
+    <a class="snav-t" href="#compare" data-tab="compare">财报解读</a>
+    <div class="snav-l" role="tablist" aria-label="财报解读视图切换">
+      <a href="#compare" class="on" data-tab="compare" role="tab" aria-selected="true" aria-current="page">横向对比</a>
+      <a href="#detail" data-tab="detail" role="tab" aria-selected="false">单公司解剖</a>
+      <a href="#guide" data-tab="guide" role="tab" aria-selected="false">三分钟看懂财报</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap fn-wide c-green" id="top">
+  <!-- 视图 ①：10 家龙头横向对比（默认首屏） -->
+  <section class="fn-view" data-panel="compare" role="tabpanel" aria-label="横向对比">
+    <header class="fn-head">
+      <div class="fn-title-grp">
+        <h1><span class="grad">财报</span>横向对比</h1>
+        <span class="fn-meta" id="compareMeta">10 家美股科技与 AI 龙头 · SEC EDGAR 官方 10-K / 10-Q · 美元十亿 ($B)</span>
+      </div>
+      <div class="fn-acts">
+        <button id="refreshQuotesBtn" type="button" class="fn-refresh-btn" title="刷新最新美股股价">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          <span>刷新股价</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 可视化对比条形图（按指标切换） -->
+    <section class="fn-card fn-chart-card">
+      <div class="fn-chart-top">
+        <div id="metricPills" class="fn-pills" role="group" aria-label="切换横向对比指标"></div>
+        <span class="fn-chart-note" id="chartMetricDesc">点击柱条或下方任意公司行进入 8 季度深度解剖</span>
+      </div>
+      <div id="compareBarChart" class="fn-hbar-wrap">
+        <div class="empty"><b>正在加载官方财报数据…</b></div>
+      </div>
+    </section>
+
+    <!-- 一屏可排序完整数据矩阵 -->
+    <section class="fn-card fn-table-card">
+      <div class="fn-scroll-hint" aria-hidden="true">← 左右滑动查看全部指标 →</div>
+      <div class="fn-table-scroll">
+        <table class="fn-table" id="compareTable">
+          <thead>
+            <tr>
+              <th>公司</th>
+              <th data-sort="quote" class="num sortable">最新股价</th>
+              <th data-sort="revB" class="num sortable is-sort">单季营收</th>
+              <th data-sort="revYoY" class="num sortable">营收同比</th>
+              <th data-sort="gmPct" class="num sortable">毛利率</th>
+              <th data-sort="niB" class="num sortable">单季净利</th>
+              <th data-sort="nmPct" class="num sortable">净利率</th>
+              <th data-sort="capexB" class="num sortable">单季 CapEx</th>
+              <th data-sort="fcfB" class="num sortable">自由现金流</th>
+              <th data-sort="ttmRevB" class="num sortable">TTM 营收</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="compareBody"></tbody>
+        </table>
+      </div>
+      <div class="fn-table-foot">
+        <span>数据来源：美国证监会 SEC EDGAR 官方 XBRL（10-K / 10-Q），按季度中点对齐自然季（2026 Q3）；股价为延迟行情（绿涨红跌），仅供参考，非投资建议。</span>
+      </div>
+    </section>
+  </section>
+
+  <!-- 视图 ②：单公司 8 季度深度解剖 -->
+  <section class="fn-view" data-panel="detail" role="tabpanel" aria-label="单公司解剖" hidden>
+    <div id="companySwitchBar" class="fn-company-bar" role="group" aria-label="切换解读公司"></div>
+    <div id="detailRoot">
+      <div class="empty"><b>正在加载公司财报…</b></div>
+    </div>
+  </section>
+
+  <!-- 视图 ③：三分钟看懂美股财报 -->
+  <section class="fn-view" data-panel="guide" role="tabpanel" aria-label="三分钟看懂财报" hidden>
+    <header class="fn-head">
+      <div class="fn-title-grp">
+        <h1><span class="grad">三分钟</span>看懂美股财报</h1>
+        <span class="fn-meta">8 个看懂科技与 AI 公司财报最核心的指标与口径</span>
+      </div>
+      <button type="button" class="fn-btn-ghost" data-tab="compare">← 返回横向对比</button>
+    </header>
+    <div id="guideRoot" class="fn-guide-grid"></div>
+  </section>
+
+  <noscript>
+    <section>
+      <h2>美股科技与 AI 龙头官方财报目录</h2>
+      <p>本页基于 SEC EDGAR 官方 10-K / 10-Q 披露数据，持续追踪 NVIDIA (NVDA)、Microsoft (MSFT)、Alphabet (GOOGL)、Amazon (AMZN)、Apple (AAPL)、Meta (META)、Broadcom (AVGO)、AMD (AMD)、Tesla (TSLA)、CoreWeave (CRWV) 共 10 家公司近 8 季度营收、毛利率、净利率、研发费用、资本开支（CapEx）与自由现金流。</p>
+    </section>
+  </noscript>
+</main>
+
+<script src="../../data/content.js?v=15"></script>
+<script src="../../assets/site.js?v=9"></script>
+<script src="../../assets/field.js"></script>
+<script src="earnings.js?v=3"></script>
+</body>
+</html>

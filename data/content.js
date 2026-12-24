@@ -1,6 +1,6 @@
 // ============================================================
 // 创意台内容登记表：新增一个作品 / 研究 / 学习笔记，只需在 ITEMS 里加一条。
-//   cat     分类：game | research | study
+//   cat     分类：game | research | finance | study
 //   href    相对站点根目录的路径，或完整外链（https://...）
 //   status  live（已上线）| wip（进行中）| planned（规划中）
 //   date    最近更新日期，首页「最近更新」按它排序
@@ -15,6 +15,10 @@ window.DADA = {
     research: {
       name: '研究', en: 'RESEARCH', color: 'cyan', href: 'research/', cover: 'research/subway/figures/subway-cover.jpg',
       desc: '地铁、公交、AI 行业全景。'
+    },
+    finance: {
+      name: '财经', en: 'FINANCE', color: 'green', href: 'finance/',
+      desc: '美股科技与 AI 龙头官方财报拆解。'
     },
     study: {
       name: '学习', en: 'STUDY', color: 'yellow', href: 'study/',
@@ -52,6 +56,14 @@ window.DADA = {
       tags: ['AI', '产业链', '大模型', '算力芯片', '具身智能', '论文资料'],
       cover: 'research/ai/cover.svg',
       href: 'research/ai/'
+    },
+    {
+      id: 'earnings', cat: 'finance', status: 'live', date: '2026-12-24',
+      title: '财报解读', sub: '10 家美股科技与 AI 龙头 · SEC 10-K / 10-Q',
+      desc: '直连美国证监会 SEC EDGAR 官方财报，同屏对比 NVIDIA、微软、谷歌、亚马逊、苹果、Meta、博通、AMD、特斯拉、CoreWeave 近 8 季度营收、利润率、CapEx 与自由现金流。',
+      tags: ['美股', '财报', 'SEC', 'AI 龙头', 'CapEx', '自由现金流'],
+      cover: 'finance/earnings/cover.svg',
+      href: 'finance/earnings/'
     },
     {
       id: 'ai-tokenizer', cat: 'study', status: 'live', date: '2026-12-21',
