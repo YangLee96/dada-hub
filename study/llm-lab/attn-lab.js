@@ -1,33 +1,7 @@
-// ===== 大模型基础课 · 第 2 课（RMSNorm + RoPE + Causal GQA）交互引擎 =====
+// ===== 大模型基础课 · 第 2 课（RMSNorm + RoPE + Causal GQA）交互引擎（3 步闭环版） =====
 (function () {
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const TABS = new Set(['norm', 'rope', 'gqa']);
-
-  // ---------- 顶部三视图切换 ----------
-  const panels = document.querySelectorAll('[data-panel]');
-  const navTabs = document.querySelectorAll('.snav-l [data-tab]');
-
-  function switchTab(tab, pushHash) {
-    const target = TABS.has(tab) ? tab : 'norm';
-    panels.forEach(p => { p.hidden = p.dataset.panel !== target; });
-    navTabs.forEach(a => {
-      const on = a.dataset.tab === target;
-      a.classList.toggle('on', on);
-      a.setAttribute('aria-selected', on ? 'true' : 'false');
-      if (on) a.setAttribute('aria-current', 'page');
-      else a.removeAttribute('aria-current');
-    });
-    if (pushHash && location.hash !== '#' + target) {
-      history.replaceState(null, '', '#' + target);
-    }
-  }
-
-  navTabs.forEach(a => a.addEventListener('click', e => { e.preventDefault(); switchTab(a.dataset.tab, true); }));
-  window.addEventListener('hashchange', () => {
-    const h = location.hash.replace('#', '');
-    if (TABS.has(h)) switchTab(h, false);
-  });
 
   // ==========================================================
   // 视图 ①：RMSNorm 稳幅器
@@ -365,11 +339,198 @@
     btn.addEventListener('click', () => { curArch = btn.dataset.arch; renderGqaArch(); });
   });
 
-  // 初始化
+  // 初始化第 1 步直觉视图
   renderNorm();
   renderRope();
   renderGqaAttn();
   renderGqaArch();
-  const initHash = location.hash.replace('#', '');
-  if (TABS.has(initHash)) switchTab(initHash, false);
+
+  // 接入统一 3 步闭环引擎（① 直觉演示 → ② 类 Notebook 实验台 → ③ 自测打卡）
+  if (window.LLM_KIT) {
+    const colabBase = 'https://colab.research.google.com/github/YangLee96/dada-hub/blob/main/study/llm-lab/notebooks/';
+    window.LLM_KIT.initLesson({
+      id: 'attention',
+      subTabs: ['norm', 'rope', 'gqa'],
+      colabUrl: colabBase + '02_attention_rope.ipynb',
+      nextLesson: null,
+      cells: [
+        {
+          title: '实验 1 · RMSNorm 除零保护（eps=1e-6 vs eps=0）',
+          hint: '遇到全零 padding 或极小激活向量时，切换 eps 看数值会不会直接变成 NaN',
+          modes: [
+            {
+              label: 'eps = 1e-6（安全）',
+              codeHtml:
+                'def rms_norm(x, eps=<mark class="hl-ok">1e-6</mark>):\n' +
+                '    rms = sqrt(mean(x ** 2) + eps)\n' +
+                '    return x / rms\n' +
+                'y1 = rms_norm([10.0, -20.0, 30.0])  # 稳幅到 RMS=1\n' +
+                'y2 = rms_norm([0.0, 0.0, 0.0])      # 全零边界',
+              run: () => {
+                const runVec = (arr, eps) => {
+                  const ms = arr.reduce((s, v) => s + v * v, 0) / arr.length;
+                  const r = Math.sqrt(ms + eps);
+                  return arr.map(v => v / r);
+                };
+                const y1 = runVec([10, -20, 30], 1e-6);
+                const y2 = runVec([0, 0, 0], 1e-6);
+                const rms1 = Math.sqrt(y1.reduce((s, v) => s + v * v, 0) / y1.length);
+                return {
+                  pass: y2.every(Number.isFinite) && Math.abs(rms1 - 1) < 1e-4,
+                  stdout: `y1 = [${y1.map(v => v.toFixed(3)).join(', ')}] (RMS = ${rms1.toFixed(5)})\ny2 = [${y2.map(v => v.toFixed(3)).join(', ')}] (无 NaN 正常通过)`,
+                  explain: '加上极小正数 eps=1e-6 后，正常向量精度几乎零影响，遇到全零输入也能稳稳返回 0 而不崩溃。'
+                };
+              }
+            },
+            {
+              label: 'eps = 0（故意改坏）',
+              codeHtml:
+                'def rms_norm(x, eps=<mark class="hl-err">0.0</mark>):\n' +
+                '    rms = sqrt(mean(x ** 2) + eps)\n' +
+                '    return x / rms\n' +
+                'y2 = rms_norm([0.0, 0.0, 0.0])  # 0.0 / 0.0 -> NaN!',
+              run: () => {
+                const y2 = [0, 0, 0].map(v => v / Math.sqrt(0));
+                return {
+                  pass: false,
+                  stdout: `y2 = [${y2.join(', ')}]\nAssertionError: 检测到 NaN！一旦出现 NaN，后续所有 24 层都会瞬间传染成 NaN`,
+                  explain: '分母缺少 eps 保护时，全零向量触发 0/0 = NaN，深层网络反向传播会直接整批训练崩盘。'
+                };
+              }
+            }
+          ]
+        },
+        {
+          title: '实验 2 · RoPE 相对距离不变性验证',
+          hint: '对比「旋转注入位置」与「直接把位置加到向量上」，同步平移 +12 后看内积是否保持恒等',
+          modes: [
+            {
+              label: 'RoPE 旋转（正确）',
+              codeHtml:
+                'q_m, k_n   = apply_rope(q, pos=3),  apply_rope(k, pos=10)\n' +
+                '<mark class="hl-ok">q_m2, k_n2 = apply_rope(q, pos=15), apply_rope(k, pos=22)</mark>\n' +
+                'assert abs(dot(q_m, k_n) - dot(q_m2, k_n2)) &lt; 1e-6',
+              run: () => {
+                const q1 = rot2d(Q_BASE, 3 * STEP_RAD), k1 = rot2d(K_BASE, 10 * STEP_RAD);
+                const q2 = rot2d(Q_BASE, 15 * STEP_RAD), k2 = rot2d(K_BASE, 22 * STEP_RAD);
+                const d1 = q1[0] * k1[0] + q1[1] * k1[1];
+                const d2 = q2[0] * k2[0] + q2[1] * k2[1];
+                const diff = Math.abs(d1 - d2);
+                return {
+                  pass: diff < 1e-6,
+                  stdout: `位置 (3, 10)  间距 Δ=7  点积 = ${d1.toFixed(6)}\n位置 (15, 22) 间距 Δ=7  点积 = ${d2.toFixed(6)}\n绝对误差 = ${diff.toExponential(2)} < 1e-6`,
+                  explain: '正交旋转矩阵满足 (R_m q)^T (R_n k) = q^T R_(n-m) k，因此只要两词相距 7 格，不管出现在句首还是第 2000 词，点积完全相同。'
+                };
+              }
+            },
+            {
+              label: '绝对位置直接相加（对比）',
+              codeHtml:
+                'q_m, k_n   = q + 0.1 * 3,  k + 0.1 * 10\n' +
+                '<mark class="hl-err">q_m2, k_n2 = q + 0.1 * 15, k + 0.1 * 22</mark>\n' +
+                'assert abs(dot(q_m, k_n) - dot(q_m2, k_n2)) &lt; 1e-6',
+              run: () => {
+                const add = (v, p) => [v[0] + 0.1 * p, v[1] + 0.1 * p];
+                const q1 = add(Q_BASE, 3), k1 = add(K_BASE, 10);
+                const q2 = add(Q_BASE, 15), k2 = add(K_BASE, 22);
+                const d1 = q1[0] * k1[0] + q1[1] * k1[1];
+                const d2 = q2[0] * k2[0] + q2[1] * k2[1];
+                const diff = Math.abs(d1 - d2);
+                return {
+                  pass: false,
+                  stdout: `位置 (3, 10)  点积 = ${d1.toFixed(6)}\n位置 (15, 22) 点积 = ${d2.toFixed(6)}\nAssertionError: 误差高达 ${diff.toFixed(4)}，平移后注意力分数彻底走样！`,
+                  explain: '直接把位置加到向量上会破坏相对位置不变性，导致模型一碰到超出训练长度的长文本就泛化崩盘。'
+                };
+              }
+            }
+          ]
+        },
+        {
+          title: '实验 3 · 因果掩码零泄露检测（篡改未来 Token）',
+          hint: '将句尾第 5 个词的值暴力 +100，对比「有掩码」与「删掉掩码」时前面第 2 个词的输出变化',
+          modes: [
+            {
+              label: '加上三角 −∞ 掩码（正确）',
+              codeHtml:
+                'scores = (Q @ K.T) / sqrt(d_h)\n' +
+                '<mark class="hl-ok">scores = scores.masked_fill(triu_mask, -inf)</mark>\n' +
+                'out = softmax(scores) @ V\n' +
+                'assert max_abs(out[:4] - out_perturbed[:4]) &lt; 1e-6',
+              run: () => {
+                const runAttn = (vSeq, causal) => {
+                  const T = vSeq.length;
+                  const out = [];
+                  for (let i = 0; i < T; i++) {
+                    const logits = [];
+                    for (let j = 0; j < T; j++) logits.push(causal && j > i ? -1e9 : 0.5);
+                    const mx = Math.max(...logits);
+                    const exps = logits.map(z => Math.exp(z - mx));
+                    const sum = exps.reduce((a, b) => a + b, 0);
+                    let acc = 0;
+                    for (let j = 0; j < T; j++) acc += (exps[j] / sum) * vSeq[j];
+                    out.push(acc);
+                  }
+                  return out;
+                };
+                const base = [1.0, 2.0, 1.5, 0.5, 1.2, 0.8];
+                const pert = [1.0, 2.0, 1.5, 0.5, 101.2, 100.8];
+                const o1 = runAttn(base, true), o2 = runAttn(pert, true);
+                const leak = Math.max(...o1.slice(0, 4).map((v, i) => Math.abs(v - o2[i])));
+                return {
+                  pass: leak < 1e-6,
+                  stdout: `修改位置 4~5 (+100.0) 后，前 4 个词输出最大变化:\nleak = ${leak.toExponential(2)} (严格零泄露)`,
+                  explain: 'softmax(-∞) = 0，未来词的权重被严格压成 0，保证自回归训练和推理完全一致。'
+                };
+              }
+            },
+            {
+              label: '删掉因果掩码（故意改坏）',
+              codeHtml:
+                'scores = (Q @ K.T) / sqrt(d_h)\n' +
+                '<mark class="hl-err"># 已注释 masked_fill，每个词都能偷看后面的答案！</mark>\n' +
+                'out = softmax(scores) @ V\n' +
+                'assert max_abs(out[:4] - out_perturbed[:4]) &lt; 1e-6',
+              run: () => {
+                const runAttn = vSeq => {
+                  const avg = vSeq.reduce((a, b) => a + b, 0) / vSeq.length;
+                  return vSeq.map(() => avg);
+                };
+                const base = [1.0, 2.0, 1.5, 0.5, 1.2, 0.8];
+                const pert = [1.0, 2.0, 1.5, 0.5, 101.2, 100.8];
+                const o1 = runAttn(base), o2 = runAttn(pert);
+                const leak = Math.max(...o1.slice(0, 4).map((v, i) => Math.abs(v - o2[i])));
+                return {
+                  pass: false,
+                  stdout: `修改位置 4~5 (+100.0) 后，前 4 个词输出最大变化:\nAssertionError: 检测到未来信息泄露！前序输出偏移高达 ${leak.toFixed(4)}`,
+                  explain: '去掉因果掩码后，模型训练时直接偷看标准答案导致 Loss 虚低到 0，但真正生成时因为没有未来词会立刻胡言乱语。'
+                };
+              }
+            }
+          ]
+        }
+      ],
+      quizzes: [
+        {
+          q: '为什么 RoPE 旋转位置编码只作用在 Q 和 K 上，而不作用在 V 上？',
+          options: [
+            '因为 V 向量维度不是偶数，没法旋转',
+            'Q 和 K 做点积负责算「相对位置相关性」，旋转后刚好把位置差 (n−m) 融进注意力分数；而 V 承载的是词的语义内容，不应被绝对位置扭曲',
+            '因为对 V 旋转会增加 KV Cache 显存占用'
+          ],
+          answer: 1,
+          explain: '位置信息的作用是决定「该看距离多远的哪个词」（由 Q·K 计算），而真正被加权汇总进隐藏状态的是语义内容 V。'
+        },
+        {
+          q: 'Qwen2.5-0.5B 采用 14 个 Q 头配 2 个 KV 头（7:1 分组 GQA），它最直接的工程收益是什么？',
+          options: [
+            '把推理阶段的 KV Cache 显存占用与访存带宽直接降为原来的 1/7（节省 85.7%），同时几乎保持多头表达能力',
+            '把词表大小缩小为原来的 1/7',
+            '让模型不再需要 RMSNorm 归一化'
+          ],
+          answer: 0,
+          explain: '推理 Decode 阶段极度受限于 KV Cache 显存与带宽，GQA 让每 7 个 Q 头复用同一份 K/V 缓存，是现代长上下文与端侧模型标配。'
+        }
+      ]
+    });
+  }
 })();

@@ -1,41 +1,9 @@
-// ===== 大模型原理实验室 · 第 1 课 Byte-Level BPE 交互引擎 =====
+// ===== 大模型基础课 · 第 1 课 Byte-Level BPE 交互引擎（3 步闭环版） =====
 (function () {
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const TE = new TextEncoder();
   const TD = new TextDecoder('utf-8', { fatal: false });
-  const TABS = new Set(['step', 'order', 'tradeoff']);
-
-  // ---------- 顶部三视图切换 ----------
-  const panels = document.querySelectorAll('[data-panel]');
-  const navTabs = document.querySelectorAll('.snav-l [data-tab]');
-
-  function switchTab(tab, pushHash) {
-    const target = TABS.has(tab) ? tab : 'step';
-    panels.forEach(p => { p.hidden = p.dataset.panel !== target; });
-    navTabs.forEach(a => {
-      const on = a.dataset.tab === target;
-      a.classList.toggle('on', on);
-      a.setAttribute('aria-selected', on ? 'true' : 'false');
-      if (on) a.setAttribute('aria-current', 'page');
-      else a.removeAttribute('aria-current');
-    });
-    stopAuto();
-    if (pushHash && location.hash !== '#' + target) {
-      history.replaceState(null, '', '#' + target);
-    }
-  }
-
-  navTabs.forEach(a => {
-    a.addEventListener('click', e => {
-      e.preventDefault();
-      switchTab(a.dataset.tab, true);
-    });
-  });
-  window.addEventListener('hashchange', () => {
-    const h = location.hash.replace('#', '');
-    if (TABS.has(h)) switchTab(h, false);
-  });
 
   // ==========================================================
   // 视图 ①：BPE 步进合体演示
@@ -260,7 +228,7 @@
   });
 
   const bpeInput = $('bpeInput');
-  const presetBtns = document.querySelectorAll('[data-panel="step"] .lab-chip');
+  const presetBtns = document.querySelectorAll('[data-sub-panel="step"] .lab-chip');
   presetBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       presetBtns.forEach(x => x.classList.toggle('on', x === btn));
@@ -357,19 +325,6 @@
   $('orderPrev').addEventListener('click', () => { if (orderStep > 0) { orderStep--; renderOrder(); } });
   $('orderReset').addEventListener('click', () => { orderStep = 0; renderOrder(); });
 
-  document.querySelectorAll('[data-ans]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const fb = $('quizFeedback');
-      if (btn.dataset.ans === '256') {
-        fb.className = 'quiz-feedback ok';
-        fb.textContent = '✅ 答对了！必须优先合编号更小的 #256，才能继续凑出依赖它的 #257。';
-      } else {
-        fb.className = 'quiz-feedback err';
-        fb.textContent = '❌ 先合 #300 会变成 [a, #300]，把 #256 拆散了，导致整词 #257 永远触发不了。';
-      }
-    });
-  });
-
   // ==========================================================
   // 视图 ③：词表大小权衡（滑块联动算力与显存）
   // ==========================================================
@@ -450,10 +405,211 @@
     btn.addEventListener('click', () => renderTradeoff(Number(btn.dataset.vocab)));
   });
 
-  // 初始化
+  // 初始化第 1 步直觉视图
   buildSnapshots('大模型大模型');
   renderOrder();
   renderTradeoff(3);
-  const initHash = location.hash.replace('#', '');
-  if (TABS.has(initHash)) switchTab(initHash, false);
+
+  // 接入统一 3 步闭环引擎（① 直觉演示 → ② 类 Notebook 实验台 → ③ 自测打卡）
+  if (window.LLM_KIT) {
+    const colabBase = 'https://colab.research.google.com/github/YangLee96/dada-hub/blob/main/study/llm-lab/notebooks/';
+    window.LLM_KIT.initLesson({
+      id: 'bpe',
+      subTabs: ['step', 'order', 'tradeoff'],
+      onStageChange: stage => { if (stage !== 'demo') stopAuto(); },
+      colabUrl: colabBase + '01_bpe_tokenizer.ipynb',
+      nextLesson: { href: '02-attention.html', label: '下一课：02 注意力与 RoPE →' },
+      cells: [
+        {
+          title: '实验 1 · merge_ids 连续重复元素步进测试',
+          hint: '切换下方步进值（i += 2 vs i += 1），测试输入 [5, 5, 5] 合并 (5, 5) 会发生什么',
+          modes: [
+            {
+              label: 'i += 2（正确）',
+              codeHtml:
+                'def merge_ids(ids, pair, new_id):\n' +
+                '    out, i = [], 0\n' +
+                '    while i &lt; len(ids):\n' +
+                '        if i &lt; len(ids) - 1 and (ids[i], ids[i+1]) == pair:\n' +
+                '            out.append(new_id)\n' +
+                '            <mark class="hl-ok">i += 2  # 跳过已合并的两个元素</mark>\n' +
+                '        else:\n' +
+                '            out.append(ids[i]); i += 1\n' +
+                '    return out\n' +
+                'assert merge_ids([5, 5, 5], (5, 5), 256) == [256, 5]',
+              run: () => {
+                const res = mergeOnce([5, 5, 5], 5, 5, 256);
+                const pass = JSON.stringify(res) === JSON.stringify([256, 5]);
+                return {
+                  pass,
+                  stdout: `输入: ids = [5, 5, 5], pair = (5, 5), new_id = 256\n输出: ${JSON.stringify(res)}\n期望: [256, 5]`,
+                  explain: '前两个 5 合成 256 后指针跳 2 格指向第 3 个 5，绝不会重复消费中间那个 5。'
+                };
+              }
+            },
+            {
+              label: 'i += 1（故意改坏）',
+              codeHtml:
+                'def merge_ids(ids, pair, new_id):\n' +
+                '    out, i = [], 0\n' +
+                '    while i &lt; len(ids):\n' +
+                '        if i &lt; len(ids) - 1 and (ids[i], ids[i+1]) == pair:\n' +
+                '            out.append(new_id)\n' +
+                '            <mark class="hl-err">i += 1  # 错误：只跳 1 格，导致中间元素被算两次！</mark>\n' +
+                '        else:\n' +
+                '            out.append(ids[i]); i += 1\n' +
+                '    return out\n' +
+                'assert merge_ids([5, 5, 5], (5, 5), 256) == [256, 5]',
+              run: () => {
+                const ids = [5, 5, 5];
+                const out = [];
+                let i = 0;
+                while (i < ids.length) {
+                  if (i < ids.length - 1 && ids[i] === 5 && ids[i + 1] === 5) { out.push(256); i += 1; }
+                  else { out.push(ids[i]); i += 1; }
+                }
+                return {
+                  pass: false,
+                  stdout: `输入: ids = [5, 5, 5], pair = (5, 5), new_id = 256\n输出: ${JSON.stringify(out)}\nAssertionError: 期望 [256, 5]，实际得到 ${JSON.stringify(out)}`,
+                  explain: '下标只加 1 时，中间的 5 先和左边合了一次，下一轮又和右边合了一次，解包还原会平白多出一个 5，彻底破坏无损性！'
+                };
+              }
+            }
+          ]
+        },
+        {
+          title: '实验 2 · encode 合并顺序（Rank 优先 vs 先合大编号）',
+          hint: '规则表：{256:(a,b), 257:(256,c), 300:(b,c)}，对比编码 "abc" 的输出差异',
+          modes: [
+            {
+              label: '最小 new_id 优先（正确）',
+              codeHtml:
+                'while len(ids) >= 2:\n' +
+                '    stats = get_pair_stats(ids)\n' +
+                '    <mark class="hl-ok">pair = min(stats, key=lambda p: merges.get(p, inf))</mark>\n' +
+                '    if pair not in merges: break\n' +
+                '    ids = merge_ids(ids, pair, merges[pair])\n' +
+                'assert encode("abc") == [257]',
+              run: () => {
+                const merges = new Map([['97,98', 256], ['256,99', 257], ['98,99', 300]]);
+                let ids = [97, 98, 99];
+                const trace = [];
+                while (ids.length >= 2) {
+                  let bestK = null, bestRank = Infinity;
+                  for (let i = 0; i < ids.length - 1; i++) {
+                    const k = ids[i] + ',' + ids[i + 1];
+                    const r = merges.has(k) ? merges.get(k) : Infinity;
+                    if (r < bestRank) { bestRank = r; bestK = k; }
+                  }
+                  if (!bestK) break;
+                  const [a, b] = bestK.split(',').map(Number);
+                  ids = mergeOnce(ids, a, b, bestRank);
+                  trace.push(`应用 #${bestRank} (${a},${b}) -> ${JSON.stringify(ids)}`);
+                }
+                return {
+                  pass: JSON.stringify(ids) === '[257]',
+                  stdout: trace.join('\n') + `\n最终输出: ${JSON.stringify(ids)} == [257]`,
+                  explain: '先触发小编号 #256 合成 ab，才凑出了 #257 所需的 (256, 99)，顺利把整词压缩成 1 个 Token。'
+                };
+              }
+            },
+            {
+              label: '最大 new_id 优先（故意改坏）',
+              codeHtml:
+                'while len(ids) >= 2:\n' +
+                '    stats = get_pair_stats(ids)\n' +
+                '    <mark class="hl-err">pair = max(stats, key=lambda p: merges.get(p, -1))</mark>\n' +
+                '    if pair not in merges: break\n' +
+                '    ids = merge_ids(ids, pair, merges[pair])\n' +
+                'assert encode("abc") == [257]',
+              run: () => {
+                const merges = new Map([['97,98', 256], ['256,99', 257], ['98,99', 300]]);
+                let ids = [97, 98, 99];
+                const trace = [];
+                while (ids.length >= 2) {
+                  let bestK = null, bestRank = -1;
+                  for (let i = 0; i < ids.length - 1; i++) {
+                    const k = ids[i] + ',' + ids[i + 1];
+                    const r = merges.has(k) ? merges.get(k) : -1;
+                    if (r > bestRank) { bestRank = r; bestK = k; }
+                  }
+                  if (!bestK) break;
+                  const [a, b] = bestK.split(',').map(Number);
+                  ids = mergeOnce(ids, a, b, bestRank);
+                  trace.push(`应用 #${bestRank} (${a},${b}) -> ${JSON.stringify(ids)}`);
+                }
+                return {
+                  pass: false,
+                  stdout: trace.join('\n') + `\nAssertionError: 期望 [257]，实际卡死在 ${JSON.stringify(ids)}`,
+                  explain: '先合 #300 把中间的 b 抢走了，字典里没有 (97, 300)，编码提前终止，与训练切分彻底错位。'
+                };
+              }
+            }
+          ]
+        },
+        {
+          title: '实验 3 · decode 遇到半个非法 UTF-8 字节的容错测试',
+          hint: '模型采样偶尔会吐出单个残缺字节 [228]，切换 errors 策略看解码器会不会崩溃',
+          modes: [
+            {
+              label: 'errors="replace"（安全）',
+              codeHtml:
+                'def decode(ids):\n' +
+                '    raw = b"".join(vocab[i] for i in ids)\n' +
+                '    <mark class="hl-ok">return raw.decode("utf-8", errors="replace")</mark>\n' +
+                'out = decode([228])  # 仅半个汉字的孤立首字节',
+              run: () => {
+                const s = new TextDecoder('utf-8', { fatal: false }).decode(new Uint8Array([228]));
+                return {
+                  pass: true,
+                  stdout: `输入字节: [228] (0xE4，缺少后续 2 字节)\n安全返回: "${s}" (Unicode 替换符 U+FFFD，进程零崩溃)`,
+                  explain: '流式输出逐 token 解码时常出现跨 token 拆开的多字节字符，replace 策略保证服务永不因半个汉字抛异常。'
+                };
+              }
+            },
+            {
+              label: 'errors="strict"（故意改坏）',
+              codeHtml:
+                'def decode(ids):\n' +
+                '    raw = b"".join(vocab[i] for i in ids)\n' +
+                '    <mark class="hl-err">return raw.decode("utf-8", errors="strict")</mark>\n' +
+                'out = decode([228])  # 仅半个汉字的孤立首字节',
+              run: () => {
+                let errMsg = '';
+                try { new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array([228])); }
+                catch (e) { errMsg = String(e); }
+                return {
+                  pass: false,
+                  stdout: `输入字节: [228] (0xE4)\nUnicodeDecodeError: ${errMsg || 'invalid start byte 0xe4'}`,
+                  explain: '严格模式下，只要模型生成一个不完整 UTF-8 字节就会直接抛出解码异常导致推理中断。'
+                };
+              }
+            }
+          ]
+        }
+      ],
+      quizzes: [
+        {
+          q: '为什么现代大模型用 Byte-Level BPE，而不是直接按 UTF-8 字节或按整词切分？',
+          options: [
+            '按整词切会遇到未收录生僻词报错，直接喂字节则 1 汉字占 3 字节导致序列过长、注意力算力暴涨；Byte-Level BPE 既无损兜底又压缩长度',
+            '因为 UTF-8 字节无法还原回英文和 Emoji',
+            '因为 Byte-Level BPE 词表永远固定为 256 个'
+          ],
+          answer: 0,
+          explain: '0~255 基础字节保证了全世界任何字符 100% 无损兜底不出现 <UNK>，逐轮高频合并则把常见中英文压缩为 1 个 Token，大幅降低 O(N²) 注意力开销。'
+        },
+        {
+          q: '规则表含 256:(a,b)→ab、257:(256,c)→abc、300:(b,c)→bc，对 "abc" 做 encode 时为什么必须优先合 #256？',
+          options: [
+            '因为 #256 的字符串长度比 #300 更长',
+            '因为大编号规则可能依赖小编号产物；先合 #300 会拆散 #256，导致 #257 永远无法触发且切分与训练不一致',
+            '因为 Python 字典只能按从小到大遍历'
+          ],
+          answer: 1,
+          explain: '合并规则是一棵有先后依赖的树，必须按训练时学到的 rank（最小 new_id）从底层小积木向上拼接。'
+        }
+      ]
+    });
+  }
 })();

@@ -1,6 +1,6 @@
 // ===== 大模型基础课 · 置顶全貌活图引擎 + 课程总览页渲染 =====
 (function () {
-  // 兼容旧链接：直接访问 #step / #order / #tradeoff 时无缝跳至第 1 课
+  // 兼容旧链接：直接访问旧锚点时无缝跳至第 1 课
   function checkLegacyHash() {
     const legacy = location.hash.replace('#', '');
     if (legacy === 'step' || legacy === 'order' || legacy === 'tradeoff') {
@@ -161,18 +161,27 @@
   const host = document.getElementById('courseParts');
   if (!data || !host) return;
 
+  // 读取访客本地浏览器打卡进度（零服务端）
+  let progress = {};
+  try {
+    const raw = localStorage.getItem('dada_llm_lab_progress_v1');
+    if (raw) progress = JSON.parse(raw);
+  } catch (_e) {}
+
   const allLessons = data.PARTS.flatMap(p => p.lessons);
   const liveCount = allLessons.filter(l => l.status === 'live').length;
+  const doneCount = allLessons.filter(l => l.status === 'live' && progress[l.id] && progress[l.id].done).length;
   const statEl = document.getElementById('courseStats');
   if (statEl) {
-    statEl.innerHTML = `<span>已上线 <b>${liveCount}</b> / ${allLessons.length} 课</span><span>零代码纯前端交互</span>`;
+    statEl.innerHTML = `<span>已上线 <b>${liveCount}</b> / ${allLessons.length} 课</span><span>本地打卡 <b>${doneCount}</b> / ${liveCount}</span>`;
   }
 
   function renderPart(part) {
     const cards = part.lessons.map(l => {
       const isLive = l.status === 'live';
-      const tag = isLive ? 'tag-live' : 'tag-plan';
-      const label = isLive ? '已上线' : '待解锁';
+      const isDone = isLive && progress[l.id] && progress[l.id].done;
+      const tag = isDone ? 'tag-done' : (isLive ? 'tag-live' : 'tag-plan');
+      const label = isDone ? '✓ 已掌握' : (isLive ? '已上线' : '待解锁');
       const body = `
         <div class="lesson-top">
           <span class="lesson-no">${esc(l.no)}</span>
@@ -181,9 +190,9 @@
         <h3>${esc(l.title)}</h3>
         <p>${esc(l.desc)}</p>
         <div class="lesson-views">${l.views.map(v => `<span>${esc(v)}</span>`).join('')}</div>
-        ${isLive ? '<span class="lesson-go">进入互动实验 ›</span>' : ''}`;
+        ${isLive ? '<span class="lesson-go">直觉 → 实验台 → 自测 ›</span>' : ''}`;
       return isLive
-        ? `<a class="lesson-card is-live" href="${esc(l.href)}">${body}</a>`
+        ? `<a class="lesson-card is-live${isDone ? ' is-done' : ''}" href="${esc(l.href)}">${body}</a>`
         : `<div class="lesson-card is-plan" aria-disabled="true">${body}</div>`;
     }).join('');
 
