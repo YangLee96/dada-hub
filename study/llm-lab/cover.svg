@@ -22,15 +22,15 @@
   <!-- 左侧主标题（严格留出右栏安全间距） -->
   <text x="120" y="206" font-size="30" font-weight="600" letter-spacing="8" fill="#8e8e93">DADA.YOU · AI 基础知识</text>
   <text x="114" y="396" font-size="130" font-weight="800" letter-spacing="-4" fill="#f5f5f7">大模型基础</text>
-  <text x="116" y="538" font-size="88" font-weight="800" letter-spacing="-3" fill="#ffd60a">Demo · Colab · 问答题</text>
+  <text x="116" y="538" font-size="94" font-weight="800" letter-spacing="-3" fill="#ffd60a">Demo · Colab · Quiz</text>
   <rect x="120" y="586" width="440" height="10" rx="5" fill="url(#grad)"/>
   <text x="120" y="668" font-size="34" font-weight="600" fill="#d1d1d6">前向流程 · BPE · RMSNorm · RoPE · GQA</text>
 
   <g font-size="28" font-weight="600" fill="#f5f5f7">
-    <g transform="translate(120 792)"><rect width="248" height="62" rx="31" fill="#161a22" stroke="#2a3140" stroke-width="2"/><circle cx="34" cy="31" r="8" fill="#ffd60a"/><text x="56" y="41">交互 Demo</text></g>
-    <g transform="translate(388 792)"><rect width="268" height="62" rx="31" fill="#161a22" stroke="#2a3140" stroke-width="2"/><circle cx="34" cy="31" r="8" fill="#30d158"/><text x="56" y="41">Colab 代码</text></g>
-    <g transform="translate(120 874)"><rect width="248" height="62" rx="31" fill="#161a22" stroke="#2a3140" stroke-width="2"/><circle cx="34" cy="31" r="8" fill="#64d2ff"/><text x="56" y="41">问答题</text></g>
-    <g transform="translate(388 874)"><rect width="268" height="62" rx="31" fill="#161a22" stroke="#2a3140" stroke-width="2"/><circle cx="34" cy="31" r="8" fill="#ff375f"/><text x="56" y="41">纯前端运行</text></g>
+    <g transform="translate(120 792)"><rect width="212" height="62" rx="31" fill="#161a22" stroke="#2a3140" stroke-width="2"/><circle cx="34" cy="31" r="8" fill="#ffd60a"/><text x="56" y="41">Demo</text></g>
+    <g transform="translate(352 792)"><rect width="212" height="62" rx="31" fill="#161a22" stroke="#2a3140" stroke-width="2"/><circle cx="34" cy="31" r="8" fill="#30d158"/><text x="56" y="41">Colab</text></g>
+    <g transform="translate(120 874)"><rect width="212" height="62" rx="31" fill="#161a22" stroke="#2a3140" stroke-width="2"/><circle cx="34" cy="31" r="8" fill="#64d2ff"/><text x="56" y="41">Quiz</text></g>
+    <g transform="translate(352 874)"><rect width="212" height="62" rx="31" fill="#161a22" stroke="#2a3140" stroke-width="2"/><circle cx="34" cy="31" r="8" fill="#ff375f"/><text x="56" y="41">纯前端</text></g>
   </g>
   <text x="120" y="1012" font-size="22" fill="#636366">UTF-8 字节流 → 统计相邻对 → 逐轮合并 → 词表权衡</text>
 

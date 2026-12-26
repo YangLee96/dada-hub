@@ -190,7 +190,7 @@
         <h3>${esc(l.title)}</h3>
         <p>${esc(l.desc)}</p>
         <div class="lesson-views">${l.views.map(v => `<span>${esc(v)}</span>`).join('')}</div>
-        ${isLive ? '<span class="lesson-go">Demo · Colab · 问答题 ›</span>' : ''}`;
+        ${isLive ? '<span class="lesson-go">Demo · Colab · Quiz ›</span>' : ''}`;
       return isLive
         ? `<a class="lesson-card is-live${isDone ? ' is-done' : ''}" href="${esc(l.href)}">${body}</a>`
         : `<div class="lesson-card is-plan" aria-disabled="true">${body}</div>`;

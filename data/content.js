@@ -83,9 +83,9 @@ window.DADA = {
     },
     {
       id: 'llm-lab', cat: 'study', section: 'basics', status: 'live', date: '2026-12-26',
-      title: '大模型基础', sub: 'Demo · Colab · 问答题（01 BPE / 02 注意力）',
-      desc: '单次前向流程拆解，以及 BPE 分词、RMSNorm、RoPE 与 GQA 注意力的网页 Demo、Colab Notebook 与问答题。',
-      tags: ['基础知识', 'Demo', 'Colab', '问答题', 'BPE', '注意力'],
+      title: '大模型基础', sub: 'Demo · Colab · Quiz（01 BPE / 02 Attention）',
+      desc: '单次前向流程拆解，以及 BPE、RMSNorm、RoPE 与 GQA 的网页 Demo、Colab 与 Quiz。',
+      tags: ['基础知识', 'Demo', 'Colab', 'Quiz', 'BPE', 'Attention'],
       cover: 'study/llm-lab/cover.svg',
       href: 'study/llm-lab/'
     },

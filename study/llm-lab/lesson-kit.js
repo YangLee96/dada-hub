@@ -96,18 +96,18 @@
     const labHost = document.getElementById('labCellsHost');
     if (labHost && Array.isArray(cfg.cells)) {
       const colabHtml = cfg.colabUrl
-        ? `<a class="lab-btn primary" href="${esc(cfg.colabUrl)}" target="_blank" rel="noopener noreferrer">在 Google Colab 打开 ↗</a>`
+        ? `<a class="lab-btn primary" href="${esc(cfg.colabUrl)}" target="_blank" rel="noopener noreferrer">Google Colab ↗</a>`
         : '';
 
       labHost.innerHTML = `
         <header class="lab-head">
           <div class="lab-title-row">
-            <h1><span class="grad">Colab</span> 代码</h1>
-            <span class="lab-lesson-tag">下方单元格可在浏览器直接试跑</span>
+            <h1><span class="grad">Colab</span></h1>
+            <span class="lab-lesson-tag">下方 Cell 可在浏览器直接试跑</span>
           </div>
           <div class="lab-ctrl">
             ${colabHtml}
-            <button type="button" class="lab-btn" data-goto-stage="quiz">去做问答题 →</button>
+            <button type="button" class="lab-btn" data-goto-stage="quiz">Quiz →</button>
           </div>
         </header>
         <div class="nb-grid">
@@ -127,9 +127,9 @@
               <pre class="nb-code"><code></code></pre>
               <div class="nb-bar">
                 <span class="nb-hint">${esc(cell.hint)}</span>
-                <button type="button" class="lab-btn primary nb-run-btn" data-run="${ci}">▶ 运行 Cell</button>
+                <button type="button" class="lab-btn primary nb-run-btn" data-run="${ci}">▶ Run</button>
               </div>
-              <div class="nb-out" aria-live="polite"><span class="nb-placeholder">点击「▶ 运行 Cell」查看真实输出与断言结果</span></div>
+              <div class="nb-out" aria-live="polite"><span class="nb-placeholder">点击「▶ Run」查看输出与断言结果</span></div>
             </article>
           `).join('')}
         </div>`;
@@ -203,7 +203,7 @@
           <div class="chk-pills">
             <span class="chk-pill${st.demo ? ' on' : ''}">${st.demo ? '✓' : '○'} Demo</span>
             <span class="chk-pill${st.lab ? ' on' : ''}">${st.lab ? '✓' : '○'} Colab</span>
-            <span class="chk-pill${st.quiz ? ' on' : ''}">${st.quiz ? '✓' : '○'} 问答题</span>
+            <span class="chk-pill${st.quiz ? ' on' : ''}">${st.quiz ? '✓' : '○'} Quiz</span>
           </div>
           <span class="chk-note">完成记录保存在当前浏览器本地。</span>
         </div>
@@ -227,16 +227,16 @@
       quizHost.innerHTML = `
         <header class="lab-head">
           <div class="lab-title-row">
-            <h1><span class="grad">问答</span>题</h1>
+            <h1><span class="grad">Quiz</span></h1>
             <span class="lab-lesson-tag">共 ${cfg.quizzes.length} 题</span>
           </div>
-          <button type="button" class="lab-btn" data-goto-stage="lab">‹ 返回 Colab</button>
+          <button type="button" class="lab-btn" data-goto-stage="lab">‹ Colab</button>
         </header>
         <div class="qz-grid">
           ${cfg.quizzes.map((q, qi) => `
             <article class="lab-card qz-card" data-qi="${qi}">
               <div class="card-head">
-                <h2>问题 ${qi + 1}：${esc(q.q)}</h2>
+                <h2>Q${qi + 1} · ${esc(q.q)}</h2>
                 <span class="card-sub">单选</span>
               </div>
               <div class="qz-opts">
