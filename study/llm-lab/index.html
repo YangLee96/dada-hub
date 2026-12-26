@@ -20,7 +20,7 @@
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=6">
 <link rel="stylesheet" href="../../assets/katex/katex.min.css?v=1">
-<link rel="stylesheet" href="lab.css?v=14">
+<link rel="stylesheet" href="lab.css?v=15">
 </head>
 <body data-root="../../" data-page="llm-lab">
 <nav class="snav" aria-label="大模型基础导航">
@@ -31,6 +31,7 @@
       <a href="#part1" data-tab="part1">架构</a>
       <a href="#part2" data-tab="part2">推理</a>
       <a href="#part3" data-tab="part3">后训练</a>
+      <a href="#blindspots" data-tab="blindspots">盲区自测</a>
       <a href="../ai/" class="snav-ext">词元大全</a>
     </div>
   </div>
@@ -46,6 +47,7 @@
     <div class="hub-top-right">
       <div class="hub-stats" id="courseStats"></div>
       <div class="hub-quick">
+        <a href="#blindspots" class="lab-btn" id="quickBlindBtn">盲区 Quiz</a>
         <a href="01-bpe.html" class="lab-btn">01 BPE</a>
         <a href="02-attention.html" class="lab-btn primary">02 注意力与 RoPE →</a>
       </div>
@@ -171,6 +173,9 @@
   <!-- 10 节课程总目录（仅点击 架构 / 推理 / 后训练 时显示） -->
   <div id="courseParts" class="course-parts" hidden></div>
 
+  <!-- 认知盲区自测（仅点击 盲区自测 时显示） -->
+  <section id="blindspotPanel" class="bs-panel" aria-label="认知盲区自测" hidden></section>
+
   <!-- 全站术语全称速查 -->
   <div id="glossaryHost"></div>
 
@@ -192,6 +197,6 @@
 <script src="lesson-kit.js?v=8"></script>
 <script src="qwen-trace.js?v=2"></script>
 <script src="lessons.js?v=3"></script>
-<script src="hub.js?v=9"></script>
+<script src="hub.js?v=10"></script>
 </body>
 </html>

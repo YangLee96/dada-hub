@@ -554,8 +554,174 @@
   }
 
   const navLinks = document.querySelectorAll('.snav-l [data-tab]');
+  const blindPanel = document.getElementById('blindspotPanel');
+
+  // ==========================================================
+  // 3. 个人认知盲区自测 Quiz（本地持久化已攻克状态，支持筛选未掌握重刷）
+  // ==========================================================
+  const BS_STORE_KEY = 'dada_llm_blindspots_v1';
+  const BLINDSPOTS = [
+    {
+      id: 'w-vs-act',
+      tag: '盲区 01 · 权重 vs 特征 & 维度账',
+      srcLabel: '02 注意力 ›',
+      srcHref: '02-attention.html#rope',
+      q: 'Qwen2.5-0.5B 中，词「小猫」对应的 896 个数分给 14 个头（每头 64 个数），它们到底是什么？',
+      options: [
+        '模型的 896 个固定权重参数，每个头拿 64 根指针',
+        '单个词的动态特征向量（不是权重），每头 64 个特征两两配对成 32 根箭头',
+        'BPE 分词器学到的 896 条合并规则'
+      ],
+      answer: 1,
+      anchor: '896 是单个字的动态特征卡（Activation），不是固定权重；896 ÷ 14 = 64 个特征/头，每两个数 (x, y) 组成 1 根平面箭头，共 32 根而非 64 根。'
+    },
+    {
+      id: 'rope-timing',
+      tag: '盲区 02 · RoPE 插入时机 & V 不转',
+      srcLabel: '02 RoPE ›',
+      srcHref: '02-attention.html#rope',
+      q: '流水线中，RoPE 旋转到底应该插在哪一步？要旋转哪些张量？',
+      options: [
+        '算 Q、K、V 之前，直接把原始特征卡整体旋转',
+        '算完 Q·K 匹配分数之后，再旋转 V',
+        '先算出 Q、K、V，然后只旋转 Q 和 K，绝对不旋转 V'
+      ],
+      answer: 2,
+      anchor: '位置只用来决定「该不该关注谁（Q 碰 K）」，不能篡改词本身的语义内容（V）。因此必须先算 QKV，再只转 Q/K，抄走原味 V。'
+    },
+    {
+      id: 'rope-origin',
+      tag: '盲区 03 · 箭头初始朝向是谁定的',
+      srcLabel: '02 RoPE ›',
+      srcHref: '02-attention.html#rope',
+      q: '做 RoPE 位置旋转之前，一对特征 (特征1, 特征2) 画出来的箭头初始朝向是谁决定的？',
+      options: [
+        '由这个字自身的语义特征决定（不同词天生朝向不同）',
+        '所有字一开始都统一指向 12 点钟方向',
+        '由它在句子里排第几个位置决定'
+      ],
+      answer: 0,
+      anchor: '不是额外挂手表！(x, y) 两个特征数画在坐标纸上本身就是箭头，初始方向即词意；RoPE 是在词意方向上额外叠加位置转角。'
+    },
+    {
+      id: 'rope-speed',
+      tag: '盲区 04 · 快慢转分布与长效影响',
+      srcLabel: '02 RoPE ›',
+      srcHref: '02-attention.html#rope',
+      q: '关于 RoPE 的 32 档「快转 → 慢转」，下面哪一句是准确的？',
+      options: [
+        '896 维从头到尾单调变慢，慢转纯粹是为了减少计算量',
+        '14 个头各自内部从快到慢；快转盯眼前 1~3 字语法并滤掉远处噪音，慢转保住几千字前设定（如「左撇子」）持续影响结尾',
+        '快转只给中文用，慢转只给英文用'
+      ],
+      answer: 1,
+      anchor: '14 个头各自内部都是 32 档从快到慢。快转对只对邻居敏锐；慢转对隔着 2000 字也只偏十几度，让开头关键设定一路传到结尾。'
+    },
+    {
+      id: 'bpe-order',
+      tag: '盲区 05 · BPE 编码依赖顺序',
+      srcLabel: '01 BPE ›',
+      srcHref: '01-bpe.html#order',
+      q: '规则表有 #256:(a,b)→ab、#257:(#256,c)→abc、#300:(b,c)→bc。编码 "abc" 时为何必须先合 #256？',
+      options: [
+        '因为 (a,b) 在 "abc" 里出现次数比 (b,c) 多',
+        '大积木 #257 依赖小积木 #256，先合 #300 会拆散 #256 导致 #257 永远触发不了',
+        '顺序无所谓，先合 #300 也能合并成 1 个 Token'
+      ],
+      answer: 1,
+      anchor: 'BPE 规则是有先后依赖的层级积木树，编码必须按 merges 编号从小到大（最小 new_id 优先）合并，才能与训练切法完全一致。'
+    },
+    {
+      id: 'bpe-gqa-scale',
+      tag: '盲区 06 · 词表超参与 GQA 省显存',
+      srcLabel: '02 GQA ›',
+      srcHref: '02-attention.html#gqa',
+      q: '关于 BPE 合并次数与 Qwen2.5-0.5B 的 GQA（14Q : 2KV），哪句准确？',
+      options: [
+        'BPE 固定合并 80 次；GQA 让 14 个头各自维护独立 KV 缓存',
+        '词表越大越好，合并到无限大就不需要注意力层了',
+        '合并次数是序列算力与词表显存的权衡超参（Qwen2.5 约 15 万次）；GQA 让每 7 个 Q 共用 1 套 KV，显存直省 85.7%'
+      ],
+      answer: 2,
+      anchor: '词表大小 = 256 基础字节 + 合并次数；GQA 让 14 个查询头共用 2 套历史 KV 档案，把推理显存与内存搬运直接砍成 1/7。'
+    }
+  ];
+
+  let bsFilter = 'all'; // 'all' | 'todo'
+  let bsState = {};
+  try {
+    const rawBs = localStorage.getItem(BS_STORE_KEY);
+    if (rawBs) bsState = JSON.parse(rawBs);
+  } catch (_e) {}
+
+  function saveBsState() {
+    try { localStorage.setItem(BS_STORE_KEY, JSON.stringify(bsState)); } catch (_e) {}
+  }
+
+  function renderBlindspots() {
+    if (!blindPanel) return;
+    const mastered = BLINDSPOTS.filter(q => bsState[q.id] === q.answer).length;
+    const shown = bsFilter === 'todo' ? BLINDSPOTS.filter(q => bsState[q.id] !== q.answer) : BLINDSPOTS;
+    const letters = ['A', 'B', 'C'];
+
+    const cardsHtml = shown.length
+      ? `<div class="qz-grid">${shown.map((q, idx) => {
+          const picked = bsState[q.id];
+          const hasPicked = typeof picked === 'number';
+          const isOk = hasPicked && picked === q.answer;
+          const fbHtml = hasPicked
+            ? `<div class="qz-fb ${isOk ? 'ok' : 'err'}">${isOk ? '✅ 避坑成功 · ' : '❌ 踩中旧盲区 · '}${esc(q.anchor)}</div>`
+            : '<div class="qz-fb" aria-live="polite"></div>';
+          return `<article class="lab-card qz-card" data-bs-id="${esc(q.id)}">
+            <div class="bs-card-top">
+              <span class="bs-tag${isOk ? ' is-ok' : ''}">${isOk ? '✓ ' : ''}${esc(q.tag)}</span>
+              <a class="bs-src" href="${esc(q.srcHref)}">${esc(q.srcLabel)}</a>
+            </div>
+            <div class="card-head"><h2>Q${idx + 1} · ${esc(q.q)}</h2></div>
+            <div class="qz-opts">
+              ${q.options.map((opt, oi) => {
+                let cls = 'qz-opt';
+                if (hasPicked && oi === picked) cls += (oi === q.answer ? ' is-ok' : ' is-err');
+                return `<button type="button" class="${cls}" data-bs-oi="${oi}"><span class="qz-key">${letters[oi]}</span><span class="qz-txt">${esc(opt)}</span></button>`;
+              }).join('')}
+            </div>
+            ${fbHtml}
+          </article>`;
+        }).join('')}</div>`
+      : `<div class="bs-empty"><strong>全部 ${BLINDSPOTS.length} 项盲区均已攻克</strong>点击「全部」或「重置作答」可随时复刷。</div>`;
+
+    blindPanel.innerHTML = `
+      <div class="bs-head">
+        <div class="bs-head-left">
+          <h2>认知盲区自测</h2>
+          <span class="lab-lesson-tag${mastered === BLINDSPOTS.length ? ' qz-score-ok' : ''}">已攻克 ${mastered} / ${BLINDSPOTS.length}</span>
+        </div>
+        <div class="bs-head-ctrl">
+          <button type="button" class="lab-chip${bsFilter === 'all' ? ' on' : ''}" data-bs-filter="all">全部 (${BLINDSPOTS.length})</button>
+          <button type="button" class="lab-chip${bsFilter === 'todo' ? ' on' : ''}" data-bs-filter="todo">只看未掌握 (${BLINDSPOTS.length - mastered})</button>
+          <button type="button" class="lab-btn ghost" id="bsResetBtn">重置作答</button>
+        </div>
+      </div>
+      ${cardsHtml}`;
+  }
+
+  if (blindPanel) {
+    blindPanel.addEventListener('click', e => {
+      const fb = e.target.closest('[data-bs-filter]');
+      if (fb) { bsFilter = fb.dataset.bsFilter; renderBlindspots(); return; }
+      if (e.target.closest('#bsResetBtn')) { bsState = {}; saveBsState(); bsFilter = 'all'; renderBlindspots(); return; }
+      const ob = e.target.closest('[data-bs-oi]');
+      if (!ob) return;
+      const card = ob.closest('[data-bs-id]');
+      if (!card) return;
+      bsState[card.dataset.bsId] = Number(ob.dataset.bsOi);
+      saveBsState();
+      renderBlindspots();
+    });
+  }
+
   function switchTab(tab, pushHash) {
-    const valid = ['flow', 'part1', 'part2', 'part3'].includes(tab) ? tab : 'flow';
+    const valid = ['flow', 'part1', 'part2', 'part3', 'blindspots'].includes(tab) ? tab : 'flow';
     navLinks.forEach(x => {
       const on = x.dataset.tab === valid;
       x.classList.toggle('on', on);
@@ -565,11 +731,23 @@
     if (valid === 'flow') {
       if (pipeSec) pipeSec.hidden = false;
       host.hidden = true;
+      if (blindPanel) blindPanel.hidden = true;
+    } else if (valid === 'blindspots') {
+      stopPipe();
+      stopLayerAnim();
+      stopStepAnim();
+      if (pipeSec) pipeSec.hidden = true;
+      host.hidden = true;
+      if (blindPanel) {
+        blindPanel.hidden = false;
+        renderBlindspots();
+      }
     } else {
       stopPipe();
       stopLayerAnim();
       stopStepAnim();
       if (pipeSec) pipeSec.hidden = true;
+      if (blindPanel) blindPanel.hidden = true;
       host.hidden = false;
       const list = data.PARTS.filter(p => p.id === valid);
       host.innerHTML = list.map(renderPart).join('');
@@ -580,6 +758,14 @@
     }
   }
 
+  const quickBlindBtn = document.getElementById('quickBlindBtn');
+  if (quickBlindBtn) {
+    quickBlindBtn.addEventListener('click', e => {
+      e.preventDefault();
+      switchTab('blindspots', true);
+    });
+  }
+
   navLinks.forEach(a => {
     a.addEventListener('click', e => {
       e.preventDefault();
@@ -588,7 +774,7 @@
   });
 
   const initHash = location.hash.replace('#', '');
-  switchTab(['flow', 'part1', 'part2', 'part3'].includes(initHash) ? initHash : 'flow', false);
+  switchTab(['flow', 'part1', 'part2', 'part3', 'blindspots'].includes(initHash) ? initHash : 'flow', false);
 
   if (window.LLM_KIT && window.LLM_KIT.initGlossary) {
     window.LLM_KIT.initGlossary([
