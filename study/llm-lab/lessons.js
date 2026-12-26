@@ -20,10 +20,10 @@ window.LLM_LAB = {
           no: '02',
           id: 'attention',
           title: 'RMSNorm、RoPE 与 GQA 注意力',
-          desc: '拖动幅度看 RMSNorm 稳幅、旋转向量验证 RoPE 相对距离不变性、点词看因果 GQA 注意力连线。',
+          desc: 'RMSNorm 幅度缩放、RoPE 二维旋转相对距离不变性、因果掩码与 GQA 分组显存对比。',
           href: '02-attention.html',
           status: 'live',
-          views: ['RMSNorm 稳幅', 'RoPE 旋转', 'GQA 注意力']
+          views: ['RMSNorm', 'RoPE', 'GQA']
         },
         {
           no: '03',

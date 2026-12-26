@@ -96,18 +96,18 @@
     const labHost = document.getElementById('labCellsHost');
     if (labHost && Array.isArray(cfg.cells)) {
       const colabHtml = cfg.colabUrl
-        ? `<a class="lab-btn" href="${esc(cfg.colabUrl)}" target="_blank" rel="noopener noreferrer">在 Colab 打开完整 Notebook ↗</a>`
+        ? `<a class="lab-btn primary" href="${esc(cfg.colabUrl)}" target="_blank" rel="noopener noreferrer">在 Google Colab 打开 ↗</a>`
         : '';
 
       labHost.innerHTML = `
         <header class="lab-head">
           <div class="lab-title-row">
-            <h1><span class="grad">实验台</span> · 改一行看结果</h1>
-            <span class="lab-lesson-tag">纯前端本地运行 · 零服务端开销</span>
+            <h1><span class="grad">Colab</span> 代码</h1>
+            <span class="lab-lesson-tag">下方单元格可在浏览器直接试跑</span>
           </div>
           <div class="lab-ctrl">
             ${colabHtml}
-            <button type="button" class="lab-btn primary" data-goto-stage="quiz">下一步：去自测打卡 →</button>
+            <button type="button" class="lab-btn" data-goto-stage="quiz">去做问答题 →</button>
           </div>
         </header>
         <div class="nb-grid">
@@ -201,17 +201,17 @@
       box.innerHTML = `
         <div class="chk-left">
           <div class="chk-pills">
-            <span class="chk-pill${st.demo ? ' on' : ''}">${st.demo ? '✓' : '○'} ① 直觉演示</span>
-            <span class="chk-pill${st.lab ? ' on' : ''}">${st.lab ? '✓' : '○'} ② 实验运行</span>
-            <span class="chk-pill${st.quiz ? ' on' : ''}">${st.quiz ? '✓' : '○'} ③ 概念自测</span>
+            <span class="chk-pill${st.demo ? ' on' : ''}">${st.demo ? '✓' : '○'} Demo</span>
+            <span class="chk-pill${st.lab ? ' on' : ''}">${st.lab ? '✓' : '○'} Colab</span>
+            <span class="chk-pill${st.quiz ? ' on' : ''}">${st.quiz ? '✓' : '○'} 问答题</span>
           </div>
-          <span class="chk-note">学习状态仅保存在你的当前浏览器本地，刷新不丢失。</span>
+          <span class="chk-note">完成记录保存在当前浏览器本地。</span>
         </div>
         <div class="chk-actions">
           <button type="button" class="lab-btn ${done ? 'btn-done' : 'primary'}" id="toggleDoneBtn">
-            ${done ? '✓ 已掌握本课（点击可取消）' : '标记本课已掌握 ✓'}
+            ${done ? '已完成（点击取消）' : '标记完成'}
           </button>
-          ${cfg.nextLesson ? `<a class="lab-btn" href="${esc(cfg.nextLesson.href)}">${esc(cfg.nextLesson.label)}</a>` : '<a class="lab-btn" href="./">返回全部课程 ‹</a>'}
+          ${cfg.nextLesson ? `<a class="lab-btn" href="${esc(cfg.nextLesson.href)}">${esc(cfg.nextLesson.label)}</a>` : '<a class="lab-btn" href="./">返回目录 ‹</a>'}
         </div>`;
 
       const doneBtn = document.getElementById('toggleDoneBtn');
@@ -227,10 +227,10 @@
       quizHost.innerHTML = `
         <header class="lab-head">
           <div class="lab-title-row">
-            <h1><span class="grad">自测</span>与进度打卡</h1>
-            <span class="lab-lesson-tag">2 道边界检验题 · 检验是否真正吃透</span>
+            <h1><span class="grad">问答</span>题</h1>
+            <span class="lab-lesson-tag">共 ${cfg.quizzes.length} 题</span>
           </div>
-          <button type="button" class="lab-btn" data-goto-stage="lab">‹ 返回实验台</button>
+          <button type="button" class="lab-btn" data-goto-stage="lab">‹ 返回 Colab</button>
         </header>
         <div class="qz-grid">
           ${cfg.quizzes.map((q, qi) => `

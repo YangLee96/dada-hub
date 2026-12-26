@@ -9,8 +9,8 @@
   const STATUS = { live: '已上线', wip: '进行中', planned: '规划中' };
 
   const GROUPS = [
-    { key: 'basics', title: '基础知识', sub: '大模型底层原理与互动实验' },
-    { key: 'tools', title: '平台与工具', sub: '端侧部署与开源社区上手' }
+    { key: 'basics', title: '基础知识', sub: 'Demo · Colab · 词表对比' },
+    { key: 'tools', title: '平台与工具', sub: '端侧部署与开源社区' }
   ];
 
   const studyItems = D.ITEMS.filter(i => i.cat === 'study');

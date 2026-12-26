@@ -332,7 +332,7 @@
     { name: '纯 UTF-8 字节', short: '纯字节', vocab: 256, merges: '0 次', tokPer1kZh: 3000, verdict: '序列过长 · 算力爆炸', vCls: 'bad' },
     { name: '课堂迷你词表', short: '小练习 (336)', vocab: 336, merges: '80 次', tokPer1kZh: 2150, verdict: '仅作教学演示', vCls: 'warn' },
     { name: 'GPT-2 (r50k)', short: 'GPT-2', vocab: 50257, merges: '约 5 万次', tokPer1kZh: 1950, verdict: '中文词少 · 易碎字节', vCls: 'warn' },
-    { name: 'Qwen2.5 / Qwen3', short: 'Qwen2.5', vocab: 151936, merges: '约 15.1 万次', tokPer1kZh: 640, verdict: '中英文黄金平衡区', vCls: '' },
+    { name: 'Qwen2.5 / Qwen3', short: 'Qwen2.5', vocab: 151936, merges: '约 15.1 万次', tokPer1kZh: 640, verdict: '中英文平衡', vCls: '' },
     { name: 'Gemma 2 (256K)', short: 'Gemma 2', vocab: 256000, merges: '约 25.5 万次', tokPer1kZh: 590, verdict: '小模型词表显存偏重', vCls: 'warn' }
   ];
 
@@ -421,7 +421,7 @@
       nextLesson: { href: '02-attention.html', label: '下一课：02 注意力与 RoPE →' },
       cells: [
         {
-          title: '实验 1 · merge_ids 连续重复元素步进测试',
+          title: '用例 1 · merge_ids 连续重复元素步进测试',
           hint: '切换下方步进值（i += 2 vs i += 1），测试输入 [5, 5, 5] 合并 (5, 5) 会发生什么',
           modes: [
             {
@@ -478,7 +478,7 @@
           ]
         },
         {
-          title: '实验 2 · encode 合并顺序（Rank 优先 vs 先合大编号）',
+          title: '用例 2 · encode 合并顺序（Rank 优先 vs 先合大编号）',
           hint: '规则表：{256:(a,b), 257:(256,c), 300:(b,c)}，对比编码 "abc" 的输出差异',
           modes: [
             {
@@ -548,7 +548,7 @@
           ]
         },
         {
-          title: '实验 3 · decode 遇到半个非法 UTF-8 字节的容错测试',
+          title: '用例 3 · decode 遇到半个非法 UTF-8 字节的容错测试',
           hint: '模型采样偶尔会吐出单个残缺字节 [228]，切换 errors 策略看解码器会不会崩溃',
           modes: [
             {

@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self' https://api.dada.you; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>大模型基础课 · 全貌流水线与互动原理实验 · DADA.YOU</title>
-<meta name="description" content="大模型基础知识互动课集合：先用交互全貌流水线看懂一句话如何走完 24 层再吐字，再逐课动手体验 BPE 分词、RMSNorm、RoPE、GQA 注意力、KV Cache、量化与后训练。">
+<title>大模型基础 · Demo · Colab · 问答题 · DADA.YOU</title>
+<meta name="description" content="大模型基础知识目录：Qwen2.5-0.5B 单次前向流程、BPE 分词、RMSNorm、RoPE、GQA 注意力、KV Cache、量化与后训练的 Demo、Colab 与问答题。">
 <link rel="canonical" href="https://lab.dada.you/study/llm-lab/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="大模型基础课 · 全貌流水线与互动原理实验 · DADA.YOU">
-<meta property="og:description" content="先用动态全貌流水线看懂一句话走完大模型的完整步骤，再逐课交互体验底层原理。">
+<meta property="og:title" content="大模型基础 · Demo · Colab · 问答题 · DADA.YOU">
+<meta property="og:description" content="大模型单次前向流程，以及 BPE、RMSNorm、RoPE、GQA 等章节的 Demo、Colab 与问答题。">
 <meta property="og:url" content="https://lab.dada.you/study/llm-lab/">
 <meta property="og:image" content="https://lab.dada.you/assets/og/llm-lab.jpg">
 <meta property="og:image:width" content="1200">
@@ -22,9 +22,9 @@
 <link rel="stylesheet" href="lab.css?v=8">
 </head>
 <body data-root="../../" data-page="llm-lab">
-<nav class="snav" aria-label="大模型基础课导航">
+<nav class="snav" aria-label="大模型基础导航">
   <div class="wrap">
-    <a class="snav-t" href="./">基础课</a>
+    <a class="snav-t" href="./">大模型基础</a>
     <div class="snav-l" aria-label="阶段筛选">
       <a href="#all" class="on" data-part="all" aria-current="page">全部</a>
       <a href="#part1" data-part="part1">架构</a>
@@ -39,27 +39,27 @@
   <!-- 紧凑页头 -->
   <section class="hub-top">
     <div class="hub-top-left">
-      <div class="crumb"><a href="../../">首页</a> › <a href="../">学习</a> › 大模型基础课</div>
-      <h1>大模型<span class="grad">基础课</span></h1>
+      <div class="crumb"><a href="../../">首页</a> › <a href="../">学习</a> › 大模型基础</div>
+      <h1>大模型<span class="grad">基础</span></h1>
     </div>
     <div class="hub-top-right">
       <div class="hub-stats" id="courseStats"></div>
       <div class="hub-quick">
-        <a href="01-bpe.html" class="lab-btn">01 BPE 分词</a>
+        <a href="01-bpe.html" class="lab-btn">01 BPE</a>
         <a href="02-attention.html" class="lab-btn primary">02 注意力与 RoPE →</a>
       </div>
     </div>
   </section>
 
-  <!-- 置顶核心：一句话走完大模型全貌交互活图 -->
-  <section class="pipe-card" aria-label="一句话走完大模型全貌动态流水线">
+  <!-- 置顶：单次前向计算步骤 -->
+  <section class="pipe-card" aria-label="Qwen2.5-0.5B 单次前向流程">
     <div class="pipe-head">
       <div class="pipe-title">
-        <span class="part-code">全貌地图</span>
-        <h2>一句话如何走完大模型并吐出下一个字？（以 Qwen2.5-0.5B 为例）</h2>
+        <span class="part-code">前向流程</span>
+        <h2>Qwen2.5-0.5B 单次前向推理：从输入句子到吐出下一个字</h2>
       </div>
       <div class="lab-ctrl">
-        <button type="button" class="lab-btn primary" id="pipeToggle">暂停动画</button>
+        <button type="button" class="lab-btn primary" id="pipeToggle">暂停</button>
         <button type="button" class="lab-btn" id="pipeNext">下一步 →</button>
       </div>
     </div>
@@ -86,10 +86,10 @@
 
       <button type="button" class="pipe-node pipe-node-core" data-pnode="2">
         <div class="p-core-top">
-          <span class="p-step">03 核心加工厂</span>
+          <span class="p-step">03 Transformer × 24</span>
           <span class="p-loop" id="pipeLayerPill">重复 × 24 层</span>
         </div>
-        <strong>单层 4 小步，首尾相连转 24 圈</strong>
+        <strong>单层 4 步，首尾相连重复 24 层</strong>
         <div class="p-subs">
           <span class="p-sub" id="psub0">① Attn前Norm</span>
           <span class="p-sub" id="psub1">② RoPE+GQA</span>
@@ -142,10 +142,10 @@
   </noscript>
 </main>
 
-<script src="../../data/content.js?v=19"></script>
+<script src="../../data/content.js?v=21"></script>
 <script src="../../assets/site.js?v=9"></script>
 <script src="../../assets/field.js"></script>
-<script src="lessons.js?v=2"></script>
-<script src="hub.js?v=4"></script>
+<script src="lessons.js?v=3"></script>
+<script src="hub.js?v=5"></script>
 </body>
 </html>

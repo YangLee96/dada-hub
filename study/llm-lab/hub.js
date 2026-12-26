@@ -23,7 +23,7 @@
       title: '第 1 站 · BPE 分词（把文字压成数字编号）',
       io: '"今天天气"  →  [1006, 4218]',
       desc: '模型不认识汉字，先按词表把文字切成整数 ID。此时每个编号只是门牌号，还没有任何语义。',
-      cta: { text: '进入第 1 课：BPE 分词 ›', href: '01-bpe.html' }
+      cta: { text: '打开 01 BPE Demo ›', href: '01-bpe.html' }
     },
     {
       node: 1, sub: -1, layer: '重复 × 24 层', gen: '今天天气',
@@ -37,14 +37,14 @@
       title: '第 3 站 · 单层 ① RMSNorm（进门先稳住数值幅度）',
       io: '[2, 896]  →  按均方根缩放，使幅度稳定在 ~1.0',
       desc: '连乘 24 层很容易数值爆炸或消失，进注意力前先统一量纲，保证训练与推理数值稳定。',
-      cta: { text: '进入第 2 课：RMSNorm 滑块实验 ›', href: '02-attention.html#norm' }
+      cta: { text: '打开 RMSNorm Demo ›', href: '02-attention.html#norm' }
     },
     {
       node: 2, sub: 1, layer: '第 1 / 24 层', gen: '今天天气',
       title: '第 3 站 · 单层 ② RoPE + GQA 注意力 + 残差相加',
       io: '算出 Q/K/V → RoPE 旋转注入位置 → 「天气」回头吸收「今天」的信息 → 加回原向量',
       desc: '全模型唯一让「词与词互相交流」的地方：每个词只能回头看前面（因果遮罩），并把结果加回主干。',
-      cta: { text: '进入第 2 课：RoPE 与 GQA 交互 ›', href: '02-attention.html#gqa' }
+      cta: { text: '打开 RoPE / GQA Demo ›', href: '02-attention.html#gqa' }
     },
     {
       node: 2, sub: 2, layer: '第 1 / 24 层', gen: '今天天气',
@@ -115,7 +115,7 @@
     if (pipeTimer) clearInterval(pipeTimer);
     pipePlaying = true;
     const btn = document.getElementById('pipeToggle');
-    if (btn) btn.textContent = '暂停动画';
+    if (btn) btn.textContent = '暂停';
     pipeTimer = setInterval(() => {
       pipeIdx = (pipeIdx + 1) % PIPE_STEPS.length;
       renderPipe();
@@ -126,7 +126,7 @@
     if (pipeTimer) { clearInterval(pipeTimer); pipeTimer = null; }
     pipePlaying = false;
     const btn = document.getElementById('pipeToggle');
-    if (btn) btn.textContent = '自动播放';
+    if (btn) btn.textContent = '播放';
   }
 
   const toggleBtn = document.getElementById('pipeToggle');
@@ -173,7 +173,7 @@
   const doneCount = allLessons.filter(l => l.status === 'live' && progress[l.id] && progress[l.id].done).length;
   const statEl = document.getElementById('courseStats');
   if (statEl) {
-    statEl.innerHTML = `<span>已上线 <b>${liveCount}</b> / ${allLessons.length} 课</span><span>本地打卡 <b>${doneCount}</b> / ${liveCount}</span>`;
+    statEl.innerHTML = `<span>已上线 <b>${liveCount}</b> / ${allLessons.length}</span><span>已完成 <b>${doneCount}</b> / ${liveCount}</span>`;
   }
 
   function renderPart(part) {
@@ -181,7 +181,7 @@
       const isLive = l.status === 'live';
       const isDone = isLive && progress[l.id] && progress[l.id].done;
       const tag = isDone ? 'tag-done' : (isLive ? 'tag-live' : 'tag-plan');
-      const label = isDone ? '✓ 已掌握' : (isLive ? '已上线' : '待解锁');
+      const label = isDone ? '已完成' : (isLive ? '已上线' : '规划中');
       const body = `
         <div class="lesson-top">
           <span class="lesson-no">${esc(l.no)}</span>
@@ -190,7 +190,7 @@
         <h3>${esc(l.title)}</h3>
         <p>${esc(l.desc)}</p>
         <div class="lesson-views">${l.views.map(v => `<span>${esc(v)}</span>`).join('')}</div>
-        ${isLive ? '<span class="lesson-go">直觉 → 实验台 → 自测 ›</span>' : ''}`;
+        ${isLive ? '<span class="lesson-go">Demo · Colab · 问答题 ›</span>' : ''}`;
       return isLive
         ? `<a class="lesson-card is-live${isDone ? ' is-done' : ''}" href="${esc(l.href)}">${body}</a>`
         : `<div class="lesson-card is-plan" aria-disabled="true">${body}</div>`;

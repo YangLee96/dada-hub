@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self' https://api.dada.you; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>第 1 课 · Byte-Level BPE 分词 · 大模型基础课 · DADA.YOU</title>
-<meta name="description" content="大模型基础课第 1 课：通过直觉演示、浏览器本地实验台与概念自测三步闭环，彻底看懂 Byte-Level BPE 分词原理。">
+<title>01 · Byte-Level BPE 分词 · 大模型基础 · DADA.YOU</title>
+<meta name="description" content="Byte-Level BPE 分词：Demo 演示、Colab 代码与问答题。">
 <link rel="canonical" href="https://lab.dada.you/study/llm-lab/01-bpe.html">
 <meta property="og:type" content="website">
-<meta property="og:title" content="第 1 课 · Byte-Level BPE 分词 · 大模型基础课 · DADA.YOU">
-<meta property="og:description" content="直觉演示 → 改参实验台 → 概念自测，三步看懂 Byte-Level BPE 分词原理。">
+<meta property="og:title" content="01 · Byte-Level BPE 分词 · 大模型基础 · DADA.YOU">
+<meta property="og:description" content="Byte-Level BPE 分词：Demo 演示、Colab 代码与问答题。">
 <meta property="og:url" content="https://lab.dada.you/study/llm-lab/01-bpe.html">
 <meta property="og:image" content="https://lab.dada.you/assets/og/llm-lab.jpg">
 <meta property="og:image:width" content="1200">
@@ -22,29 +22,29 @@
 <link rel="stylesheet" href="lab.css?v=8">
 </head>
 <body data-root="../../" data-page="llm-lab">
-<nav class="snav" aria-label="第 1 课 3 步学习导航">
+<nav class="snav" aria-label="01 BPE 导航">
   <div class="wrap">
-    <a class="snav-t snav-back" href="./" title="返回全部课程与全貌地图">‹ 课程</a>
-    <div class="snav-l" role="tablist" aria-label="第 1 课三步学习切换">
-      <a href="#demo" class="on" data-stage-tab="demo" role="tab" aria-selected="true" aria-current="page">① 直觉演示</a>
-      <a href="#lab" data-stage-tab="lab" role="tab" aria-selected="false">② 实验台</a>
-      <a href="#quiz" data-stage-tab="quiz" role="tab" aria-selected="false">③ 自测打卡</a>
+    <a class="snav-t snav-back" href="./" title="返回目录">‹ 目录</a>
+    <div class="snav-l" role="tablist" aria-label="视图切换">
+      <a href="#demo" class="on" data-stage-tab="demo" role="tab" aria-selected="true" aria-current="page">Demo</a>
+      <a href="#lab" data-stage-tab="lab" role="tab" aria-selected="false">Colab</a>
+      <a href="#quiz" data-stage-tab="quiz" role="tab" aria-selected="false">问答题</a>
     </div>
   </div>
 </nav>
 
 <main class="wrap c-yellow lab-main">
-  <!-- ========== Step 1：直觉演示（3 个子视图） ========== -->
-  <section class="stage-panel" data-stage="demo" role="tabpanel" aria-label="第一步 直觉演示">
+  <!-- ========== Demo ========== -->
+  <section class="stage-panel" data-stage="demo" role="tabpanel" aria-label="Demo">
     <div class="subbar">
-      <div class="subbar-left" role="group" aria-label="第 1 课直觉子视图">
+      <div class="subbar-left" role="group" aria-label="BPE Demo 切换">
         <button type="button" class="sub-tab on" data-sub-tab="step" aria-pressed="true">步进合体</button>
         <button type="button" class="sub-tab" data-sub-tab="order" aria-pressed="false">编码顺序</button>
         <button type="button" class="sub-tab" data-sub-tab="tradeoff" aria-pressed="false">词表权衡</button>
       </div>
       <div class="subbar-right">
-        <a href="../ai/" class="sub-ext">10 模型词元大全 ↗</a>
-        <button type="button" class="lab-btn primary sub-next" data-goto-stage="lab">下一步：进实验台 →</button>
+        <a href="../ai/" class="sub-ext">词元大全 ↗</a>
+        <button type="button" class="lab-btn primary sub-next" data-goto-stage="lab">打开 Colab →</button>
       </div>
     </div>
 
@@ -181,7 +181,7 @@
       <div class="trade-slider-card">
         <div class="slider-top">
           <label for="vocabSlider">拖动切换词表规模：<strong id="vocabLabel">151,936（Qwen2.5 · 合并约 15.1 万次）</strong></label>
-          <span class="slider-hint" id="vocabVerdict">黄金平衡区</span>
+          <span class="slider-hint" id="vocabVerdict">中英文平衡</span>
         </div>
         <input id="vocabSlider" class="trade-range" type="range" min="0" max="4" step="1" value="3">
         <div class="slider-ticks" aria-hidden="true">
@@ -213,28 +213,28 @@
     </div>
   </section>
 
-  <!-- ========== Step 2：类 Notebook 改参实验台 ========== -->
-  <section class="stage-panel" data-stage="lab" role="tabpanel" aria-label="第二步 实验台" hidden>
+  <!-- ========== Colab ========== -->
+  <section class="stage-panel" data-stage="lab" role="tabpanel" aria-label="Colab" hidden>
     <div id="labCellsHost"></div>
   </section>
 
-  <!-- ========== Step 3：概念自测与本地打卡 ========== -->
-  <section class="stage-panel" data-stage="quiz" role="tabpanel" aria-label="第三步 自测打卡" hidden>
+  <!-- ========== 问答题 ========== -->
+  <section class="stage-panel" data-stage="quiz" role="tabpanel" aria-label="问答题" hidden>
     <div id="quizStageHost"></div>
   </section>
 
   <noscript>
     <section>
-      <h2>第 1 课：Byte-Level BPE 分词原理</h2>
-      <p>包含直觉演示、浏览器本地运行实验台与概念自测三步闭环。</p>
+      <h2>01 · Byte-Level BPE 分词</h2>
+      <p>包含 Demo 演示、Colab 代码与问答题。</p>
     </section>
   </noscript>
 </main>
 
-<script src="../../data/content.js?v=19"></script>
+<script src="../../data/content.js?v=21"></script>
 <script src="../../assets/site.js?v=9"></script>
 <script src="../../assets/field.js"></script>
-<script src="lesson-kit.js?v=1"></script>
-<script src="bpe-lab.js?v=4"></script>
+<script src="lesson-kit.js?v=2"></script>
+<script src="bpe-lab.js?v=5"></script>
 </body>
 </html>

@@ -355,7 +355,7 @@
       nextLesson: null,
       cells: [
         {
-          title: '实验 1 · RMSNorm 除零保护（eps=1e-6 vs eps=0）',
+          title: '用例 1 · RMSNorm 除零保护（eps=1e-6 vs eps=0）',
           hint: '遇到全零 padding 或极小激活向量时，切换 eps 看数值会不会直接变成 NaN',
           modes: [
             {
@@ -401,7 +401,7 @@
           ]
         },
         {
-          title: '实验 2 · RoPE 相对距离不变性验证',
+          title: '用例 2 · RoPE 相对距离不变性验证',
           hint: '对比「旋转注入位置」与「直接把位置加到向量上」，同步平移 +12 后看内积是否保持恒等',
           modes: [
             {
@@ -446,7 +446,7 @@
           ]
         },
         {
-          title: '实验 3 · 因果掩码零泄露检测（篡改未来 Token）',
+          title: '用例 3 · 因果掩码零泄露检测（篡改未来 Token）',
           hint: '将句尾第 5 个词的值暴力 +100，对比「有掩码」与「删掉掩码」时前面第 2 个词的输出变化',
           modes: [
             {

@@ -22,7 +22,7 @@ window.DADA = {
     },
     study: {
       name: '学习', en: 'STUDY', color: 'yellow', href: 'study/',
-      desc: '大模型基础课、词元大全、Qualcomm AI Hub、Hugging Face。'
+      desc: '大模型基础、词元大全、Qualcomm AI Hub、Hugging Face。'
     }
   },
   ITEMS: [
@@ -83,9 +83,9 @@ window.DADA = {
     },
     {
       id: 'llm-lab', cat: 'study', section: 'basics', status: 'live', date: '2026-12-26',
-      title: '大模型基础课', sub: '全貌流水线 · 01 BPE / 02 注意力已上线',
-      desc: '先用动态全貌流水线看懂一句话走完 24 层的完整流转，再逐课交互体验 BPE、RMSNorm、RoPE 与 GQA 注意力。',
-      tags: ['基础知识', 'BPE', '注意力', 'KV Cache', '量化', '后训练'],
+      title: '大模型基础', sub: 'Demo · Colab · 问答题（01 BPE / 02 注意力）',
+      desc: '单次前向流程拆解，以及 BPE 分词、RMSNorm、RoPE 与 GQA 注意力的网页 Demo、Colab Notebook 与问答题。',
+      tags: ['基础知识', 'Demo', 'Colab', '问答题', 'BPE', '注意力'],
       cover: 'study/llm-lab/cover.svg',
       href: 'study/llm-lab/'
     },
