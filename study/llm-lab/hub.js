@@ -1,4 +1,4 @@
-// ===== 大模型基础 · 置顶真实 24 层前向推理监视器 + 课程总览目录 =====
+// ===== 大模型基础 · 整体流程（真实 24 层 Qwen2.5-0.5B 动态算式）+ 分板块目录 =====
 (function () {
   // 兼容旧链接：直接访问旧锚点时无缝跳至第 1 课
   function checkLegacyHash() {
@@ -13,104 +13,199 @@
   window.addEventListener('hashchange', checkLegacyHash);
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const tex = expr => (window.LLM_KIT && window.LLM_KIT.tex) ? window.LLM_KIT.tex(expr, false) : `<code>${esc(expr)}</code>`;
   const fmtSigned = (v, d = 2) => (v >= 0 ? '+' : '') + Number(v).toFixed(d);
   const fmtVec = arr => '[' + arr.map(v => fmtSigned(v, 2)).join(', ') + ', …]';
 
   // ==========================================================
-  // 1. 置顶交互前向流程 + 真实 Qwen2.5-0.5B 24 层数值循环计算
+  // 1. 置顶交互前向流程 + 真实 Qwen2.5-0.5B 24 层动态计算演示
   // ==========================================================
   const TRACES = window.QWEN_TRACE || {};
   let traceKey = TRACES.weather ? 'weather' : Object.keys(TRACES)[0];
-  let curLayer = 24; // 1..24
-  let pipeIdx = 0;   // 0..7
+  let curLayer = 24;   // 1..24
+  let pipeIdx = 5;     // 0..7
   let pipePlaying = false;
   let pipeTimer = null;
   let layerAnimTimer = null;
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function curTrace() {
-    return TRACES[traceKey] || null;
-  }
+  // 单步微动画状态（step: 1..4 对应 ①..④，null 表示收起；beat: 0..2 当前亮灯拍）
+  let openStep = null;
+  let animBeat = 0;
+  let stepAnimTimer = null;
+
+  const curTrace = () => TRACES[traceKey] || null;
 
   function buildSteps(tr) {
     const T = tr.ids.length;
     const lastTok = tr.toks[T - 1];
-    const l1 = tr.layers[0];
     const lCur = tr.layers[curLayer - 1];
     const l24 = tr.layers[23];
     const topStr = l24.top3.map(([w, p]) => `"${w}" ${p}%`).join(' · ');
     return [
       {
         node: 0, sub: -1, layerPill: '重复 × 24 层', gen: tr.text,
-        title: '第 1 站 · BPE（字节对编码）分词：把文字压成整数 ID',
-        io: `"${tr.text}"  →  ${JSON.stringify(tr.toks)}  →  [${tr.ids.join(', ')}]`,
-        desc: '模型不认识汉字，先按 Qwen2.5 官方 151,936 词表把文字切分为整数 Token ID，此时只是编号，尚无语义。',
-        cta: { text: '打开 01 BPE Demo ›', href: '01-bpe.html' }
+        title: '第 1 站 · BPE 分词',
+        io: `"${tr.text}" → ${JSON.stringify(tr.toks)} → [${tr.ids.join(', ')}]`,
+        desc: '按 Qwen2.5 官方 151,936 词表把文字压成整数 Token ID。',
+        cta: { text: '01 BPE Demo ›', href: '01-bpe.html' }
       },
       {
         node: 1, sub: -1, layerPill: '重复 × 24 层', gen: tr.text,
-        title: '第 2 站 · 词嵌入（Embedding）查表：每个 ID 领一条 896 维向量',
-        io: `[${tr.ids.join(', ')}]  →  形状 [${T}, 896]，末词 "${lastTok}" 前 4 维 = ${fmtVec(tr.emb4)}（RMS = ${tr.embR.toFixed(3)}）`,
-        desc: `用每个编号查 Embedding 矩阵得到 896 维浮点向量。接下来跑完 24 层，张量形状始终保持 [${T}, 896]。`,
+        title: '第 2 站 · Embedding 词嵌入查表',
+        io: `[${tr.ids.join(', ')}] → [${T}, 896]，末词 "${lastTok}" = ${fmtVec(tr.emb4)}`,
+        desc: `查表领取 896 维浮点向量，后续 24 层张量形状始终保持 [${T}, 896]。`,
         cta: null
       },
       {
         node: 2, sub: 0, layerPill: `第 ${curLayer} / 24 层`, gen: tr.text,
-        title: `第 3 站 · 第 ${curLayer} 层 ① Attn 前 RMSNorm（均方根层归一化）`,
-        io: `h_in RMS=${lCur.inR.toFixed(3)} → 归一化后 n1 前 4 维 = ${fmtVec(lCur.n14)}（RMS = ${lCur.n1R.toFixed(3)}）`,
-        desc: '连乘 24 层极易数值爆炸或消失，进入注意力计算前先按均方根统一向量量纲，保证数值稳定。',
-        cta: { text: '打开 RMSNorm Demo ›', href: '02-attention.html#norm' }
+        title: `第 3 站 · Layer ${curLayer} ① Attn 前 RMSNorm`,
+        io: `RMS = ${lCur.inR.toFixed(2)} → 归一化并乘 γ₁ → RMS = ${lCur.n1R.toFixed(2)}`,
+        desc: '稳住向量能量，防止 24 层连乘爆炸或衰减。点下方 ① 右侧 ▶ 看逐拍算式。',
+        cta: { text: 'RMSNorm Demo ›', href: '02-attention.html#norm' }
       },
       {
         node: 2, sub: 1, layerPill: `第 ${curLayer} / 24 层`, gen: tr.text,
-        title: `第 3 站 · 第 ${curLayer} 层 ② RoPE + GQA 注意力 + Residual 残差相加`,
-        io: `h_mid[0] = ${fmtSigned(lCur.in4[0])} + (${fmtSigned(lCur.da4[0])}) = ${fmtSigned(lCur.mid4[0])}（Δ_attn RMS=${lCur.daR.toFixed(3)}）`,
-        desc: `全模型唯一让词与词交流的步骤：末词 "${lastTok}" 回头按权重吸收前文信息，增量 Δ_attn 直接加回原输入 h_in。`,
-        cta: { text: '打开 RoPE / GQA Demo ›', href: '02-attention.html#gqa' }
+        title: `第 3 站 · Layer ${curLayer} ② RoPE + GQA + Residual`,
+        io: `${fmtSigned(lCur.in4[0])} + (${fmtSigned(lCur.da4[0])}) = ${fmtSigned(lCur.mid4[0])}`,
+        desc: `末词 "${lastTok}" 按相位差回查前文，把增量加回输入。点下方 ② 右侧 ▶ 看动态过程。`,
+        cta: { text: 'RoPE / GQA Demo ›', href: '02-attention.html#gqa' }
       },
       {
         node: 2, sub: 2, layerPill: `第 ${curLayer} / 24 层`, gen: tr.text,
-        title: `第 3 站 · 第 ${curLayer} 层 ③ MLP 前 RMSNorm（前馈前二次归一化）`,
-        io: `h_mid RMS=${lCur.midR.toFixed(3)} → 归一化后 n2 前 4 维 = ${fmtVec(lCur.n24)}（RMS = ${lCur.n2R.toFixed(3)}）`,
-        desc: '注意力加完残差后，再次整理幅度，准备送进每个词独立计算的 SwiGLU 多层感知机。',
+        title: `第 3 站 · Layer ${curLayer} ③ MLP 前 RMSNorm`,
+        io: `RMS = ${lCur.midR.toFixed(2)} → 归一化并乘 γ₂ → RMS = ${lCur.n2R.toFixed(2)}`,
+        desc: '送进前馈网络前再稳一次幅度。点下方 ③ 右侧 ▶ 看逐拍算式。',
         cta: null
       },
       {
         node: 2, sub: 3, layerPill: `第 ${curLayer} / 24 层`, gen: tr.text,
-        title: `第 3 站 · 第 ${curLayer} 层 ④ SwiGLU 前馈 + Residual → 喂入下一层`,
-        io: `h_out[0] = ${fmtSigned(lCur.mid4[0])} + (${fmtSigned(lCur.dm4[0])}) = ${fmtSigned(lCur.out4[0])}（从 L1 RMS=${l1.inR.toFixed(3)} 累积至 L${curLayer} RMS=${lCur.outR.toFixed(3)}）`,
-        desc: 'SwiGLU 把 896 维升维到 4864 维提取参数记忆再降回 896 维；本层输出 h_out 原封不动作为下一层输入，首尾串联重复 24 遍。',
+        title: `第 3 站 · Layer ${curLayer} ④ SwiGLU + Residual`,
+        io: `${fmtSigned(lCur.mid4[0])} + (${fmtSigned(lCur.dm4[0])}) = ${fmtSigned(lCur.out4[0])}`,
+        desc: '升维 4864 门控提取知识再降回 896，加回主干并直接送进下一层。点 ④ 右侧 ▶ 看算式。',
         cta: null
       },
       {
         node: 3, sub: -1, layerPill: '24 层完成', gen: tr.text,
-        title: '第 4 站 · Final Norm + LM Head 词表打分（151,936 选 1）',
-        io: `第 24 层输出 [896] × 词表矩阵 [896, 151936] → Softmax Top-3：${topStr}`,
-        desc: `末词 "${lastTok}" 已融合整句全部语义，与词表矩阵相乘并经 Softmax 算出全部 15 万候选词概率。`,
+        title: '第 4 站 · Final Norm + LM Head 词表打分',
+        io: `[896] × [896, 151936] → Softmax Top-3：${topStr}`,
+        desc: '末词与全词表做点积打分，经 Softmax 指数放大后选出概率最高词。',
         cta: null
       },
       {
         node: 4, sub: -1, layerPill: '↺ 下一轮', gen: `${tr.text} → ${tr.target}`,
-        title: '第 5 站 · 采样吐出 1 个词 + 回环续写（KV Cache 加速）',
-        io: `输出 "${tr.target}" (${l24.tp.toFixed(1)}%) → 拼成 "${tr.text}${tr.target}" 喂回第 1 站循环吐下一字，直到 EOS 结束符`,
-        desc: '大模型写一整段话，就是把第 1~5 站循环几十上百次；推理时把历史 K/V 放进 KV Cache 即可免重算旧词。',
+        title: '第 5 站 · 吐出 1 词 + 回环（KV Cache 复用）',
+        io: `输出 "${tr.target}" (${l24.tp.toFixed(1)}%) → 拼成 "${tr.text}${tr.target}" 进入下一轮`,
+        desc: '整套 24 层每跑一圈只吐 1 个词；历史 K/V 进 KV Cache 免重算，直到 EOS。',
         cta: null
       }
     ];
   }
 
-  function layerInsight(tr, l) {
-    const L = tr.layers[l - 1];
-    if (l <= 6) {
-      return `<b>浅层（L1–L6）</b>：刚接过词嵌入（RMS 从 ${tr.embR.toFixed(3)} 抬升到 ${L.outR.toFixed(3)}），正在建立字面搭配与局部语法，此时提前猜词（Logit Lens）还很散乱，目标词 "${esc(tr.target)}" 概率仅 ${L.tp.toFixed(1)}%。`;
+  /**
+   * 为步骤 ①②③④ 生成 3 拍真实计算过程（以第 0 维真实 Qwen2.5-0.5B 浮点值演示，严丝合缝可心算）
+   */
+  function buildStepStages(step, tr, L) {
+    const lastTok = tr.toks[tr.toks.length - 1];
+    if (step === 1) {
+      const unit0 = L.in4[0] / L.inR;
+      return {
+        title: `① Attn 前 RMSNorm · Layer ${L.l} 第 0 维实算`,
+        stages: [
+          { lbl: '1. 求均方根', eq: `\\operatorname{RMS}(H_{\\text{in}}) = \\sqrt{\\frac{1}{896}\\sum x_i^2 + \\epsilon} = \\textcolor{#ffd60a}{${L.inR.toFixed(3)}}` },
+          { lbl: '2. 能量归一', eq: `\\frac{H_{\\text{in}}[0]}{\\operatorname{RMS}} = \\frac{${fmtSigned(L.in4[0], 3)}}{${L.inR.toFixed(3)}} = \\textcolor{#64d2ff}{${fmtSigned(unit0, 3)}}` },
+          { lbl: '3. 乘权重 γ₁', eq: `${fmtSigned(unit0, 3)} \\times \\gamma_1[0]\\,(${L.g1[0].toFixed(3)}) = \\textcolor{#30d158}{${fmtSigned(L.n14[0], 3)}} = \\tilde{H}_1[0]` }
+        ]
+      };
     }
-    if (l <= 18) {
-      return `<b>中层（L7–L18）</b>：连续 Attention 与 SwiGLU 在做跨词语义与概念路由（甚至会先浮现英文或符号概念），残差流能量稳步累积到 RMS=${L.outR.toFixed(3)}。`;
+    if (step === 2) {
+      const awExpr = tr.toks.map((tk, i) => `\\text{${tk.replace(/[\\{}_^$%#&~]/g, '')}}\\;${L.aw[i].toFixed(0)}\\%`).join(',\\;');
+      return {
+        title: `② RoPE + GQA + Residual · Layer ${L.l} 第 0 维实算`,
+        stages: [
+          { lbl: '1. 旋转匹配权重', eq: `\\alpha_{\\text{${lastTok.replace(/[\\{}_^$%#&~]/g, '')}}} = [${awExpr}]` },
+          { lbl: '2. 融合 V 得增量', eq: `\\Delta_{\\text{attn}}[0] = \\left(\\sum \\alpha_j V_j\\right)W_O = \\textcolor{#ffd60a}{${fmtSigned(L.da4[0], 3)}}` },
+          { lbl: '3. 残差相加', eq: `H_{\\text{mid}}[0] = ${fmtSigned(L.in4[0], 3)} + (${fmtSigned(L.da4[0], 3)}) = \\textcolor{#30d158}{${fmtSigned(L.mid4[0], 3)}}` }
+        ]
+      };
     }
-    if (l < 24) {
-      return `<b>深层收敛（L19–L23）</b>：语义开始映射回中文词表空间，SwiGLU 增量（Δ_mlp RMS=${L.dmR.toFixed(3)}）显著放大，目标词 "${esc(tr.target)}" 概率已跃升至 <b>${L.tp.toFixed(1)}%</b>。`;
+    if (step === 3) {
+      const unit0 = L.mid4[0] / L.midR;
+      return {
+        title: `③ MLP 前 RMSNorm · Layer ${L.l} 第 0 维实算`,
+        stages: [
+          { lbl: '1. 求均方根', eq: `\\operatorname{RMS}(H_{\\text{mid}}) = \\sqrt{\\frac{1}{896}\\sum x_i^2 + \\epsilon} = \\textcolor{#ffd60a}{${L.midR.toFixed(3)}}` },
+          { lbl: '2. 能量归一', eq: `\\frac{H_{\\text{mid}}[0]}{\\operatorname{RMS}} = \\frac{${fmtSigned(L.mid4[0], 3)}}{${L.midR.toFixed(3)}} = \\textcolor{#64d2ff}{${fmtSigned(unit0, 3)}}` },
+          { lbl: '3. 乘权重 γ₂', eq: `${fmtSigned(unit0, 3)} \\times \\gamma_2[0]\\,(${L.g2[0].toFixed(3)}) = \\textcolor{#30d158}{${fmtSigned(L.n24[0], 3)}} = \\tilde{H}_2[0]` }
+        ]
+      };
     }
-    return `<b>最终第 24 层（L24）</b>：末层 SwiGLU 猛拉 Δ_mlp（RMS=${L.dmR.toFixed(3)}）一锤定音，将 "${esc(tr.target)}" 的概率推上 <b>${L.tp.toFixed(1)}%</b>，直接送入第 4 站输出。`;
+    // step === 4: SwiGLU + Residual
+    const prod0 = L.gt[0] * L.up[0];
+    return {
+      title: `④ SwiGLU (896→4864→896) + Residual · Layer ${L.l}`,
+      stages: [
+        { lbl: '1. 升维门控 × 内容', eq: `\\operatorname{SiLU}(W_g\\tilde{H}_2)[0] = \\textcolor{#ffd60a}{${fmtSigned(L.gt[0], 3)}},\\; (W_u\\tilde{H}_2)[0] = \\textcolor{#64d2ff}{${fmtSigned(L.up[0], 3)}}` },
+        { lbl: '2. 门控放行 + 降维', eq: `\\text{gate}\\odot\\text{up} = ${fmtSigned(prod0, 3)} \\xrightarrow{W_{\\text{down}}} \\Delta_{\\text{mlp}}[0] = \\textcolor{#ffd60a}{${fmtSigned(L.dm4[0], 3)}}` },
+        { lbl: '3. 残差输出', eq: `H_{\\text{out}}[0] = ${fmtSigned(L.mid4[0], 3)} + (${fmtSigned(L.dm4[0], 3)}) = \\textcolor{#30d158}{${fmtSigned(L.out4[0], 3)}}` }
+      ]
+    };
+  }
+
+  function renderStepAnimHtml(step, tr, L) {
+    if (openStep !== step) return '';
+    const cfg = buildStepStages(step, tr, L);
+    return `
+      <div class="lc-anim" data-anim-step="${step}">
+        <div class="lc-anim-head">
+          <span class="lc-anim-dots">
+            ${[0, 1, 2].map(i => `<i class="lc-dot${i === animBeat ? ' on' : (i < animBeat ? ' done' : '')}"></i>`).join('')}
+            <span>${esc(cfg.title)}</span>
+          </span>
+          <span class="lc-anim-acts">
+            <button type="button" class="lc-mini-btn" data-replay="${step}">重播 ↻</button>
+            <button type="button" class="lc-mini-btn" data-close-anim="1">收起</button>
+          </span>
+        </div>
+        ${cfg.stages.map((st, i) => `
+          <div class="lc-stage${i === animBeat ? ' is-cur' : (i < animBeat ? ' is-done' : '')}">
+            <span class="lc-stage-lbl">${esc(st.lbl)}</span>
+            <span class="lc-stage-eq">${tex(st.eq)}</span>
+          </div>
+        `).join('')}
+      </div>`;
+  }
+
+  function stopStepAnim() {
+    if (stepAnimTimer) { clearInterval(stepAnimTimer); stepAnimTimer = null; }
+  }
+
+  function playStepAnim(step) {
+    stopPipe();
+    stopLayerAnim();
+    stopStepAnim();
+    openStep = step;
+    animBeat = 0;
+    pipeIdx = step + 1; // 同步亮起 03 节点里的对应子步骤
+    renderPipe();
+    stepAnimTimer = setInterval(() => {
+      if (animBeat >= 2) { stopStepAnim(); return; }
+      animBeat += 1;
+      renderLayerCalc();
+    }, 850);
+  }
+
+  function layerInsight(tr, L) {
+    const prev = L.l > 1 ? tr.layers[L.l - 2] : null;
+    if (L.dz > 0) {
+      const ratio = Math.exp(L.dz);
+      const ratioTxt = ratio >= 100 ? `${ratio.toFixed(0)}×` : `${ratio.toFixed(1)}×`;
+      const prevTxt = prev ? `较上层分差 ${fmtSigned(L.dz - prev.dz, 2)}，` : '';
+      return `残差持续往 "${esc(tr.target)}" 方向叠加推力：${prevTxt}领先次优 <b>+${L.dz.toFixed(2)} 分</b>，经 Softmax 指数放大 <b>${ratioTxt}</b> → 概率跃升至 <b>${L.tp.toFixed(1)}%</b>。`;
+    }
+    if (L.l <= 6) {
+      return `浅层刚建立字面与局部语法，"${esc(tr.target)}" 原始分还落后次优 ${L.dz.toFixed(2)} 分，向量仍在积累特征。`;
+    }
+    return `中层做跨词语义融合，残差能量升至 RMS=${L.outR.toFixed(2)}，尚未把 "${esc(tr.target)}" 推到第 1。`;
   }
 
   function renderLayerCalc() {
@@ -133,75 +228,89 @@
     const badge = document.getElementById('lcLayerBadge');
     if (badge) badge.textContent = `Layer ${curLayer} / 24`;
     const sub = document.getElementById('lcTokSub');
-    if (sub) sub.textContent = `追踪末词 "${lastTok}"（896 维前 4 维真实 Qwen2.5-0.5B 浮点数值）`;
+    if (sub) sub.textContent = `末词 "${lastTok}" 前 4 维真实数值（Qwen2.5-0.5B）`;
     const slider = document.getElementById('lcSlider');
     if (slider && Number(slider.value) !== curLayer) slider.value = String(curLayer);
     const tpEl = document.getElementById('lcTargetProb');
-    if (tpEl) tpEl.textContent = `第 ${curLayer} 层猜 "${tr.target}" 概率：${L.tp.toFixed(1)}%`;
+    if (tpEl) tpEl.textContent = `L${curLayer} 猜 "${tr.target}"：${L.tp.toFixed(1)}%`;
 
-    // 24 根迷你柱状图（高度映射目标词真实概率）
+    // 24 根迷你柱状图
     const spark = document.getElementById('lcSpark');
     if (spark) {
       const maxP = Math.max(10, ...tr.layers.map(x => x.tp));
       spark.innerHTML = tr.layers.map(item => {
         const hPct = Math.max(10, Math.round((item.tp / maxP) * 100));
         const on = item.l === curLayer ? ' on' : '';
-        return `<button type="button" class="lc-bar-btn${on}" data-lbtn="${item.l}" title="第 ${item.l} 层 · 目标词 ${esc(tr.target)} 概率 ${item.tp}%">
+        return `<button type="button" class="lc-bar-btn${on}" data-lbtn="${item.l}" title="L${item.l} · ${esc(tr.target)} ${item.tp}%">
           <span class="lc-bar-col" style="height:${hPct}%"></span>
           <span class="lc-bar-lbl">${item.l === 1 || item.l === 12 || item.l === 24 || item.l === curLayer ? item.l : ''}</span>
         </button>`;
       }).join('');
     }
 
-    // 左栏：本层真实 4 步向量与残差加法流
+    // 左栏：本层真实 4 步公式符号 + 右侧 ▶ 播放键
     const flow = document.getElementById('lcFlow');
     if (flow) {
-      const fromLbl = curLayer === 1 ? '← 来自词嵌入查表' : `← 原样接自 Layer ${curLayer - 1} 的 h_out`;
-      const toLbl = curLayer === 24 ? '→ 送入 Final Norm + LM Head' : `→ 原样喂给 Layer ${curLayer + 1} 的 h_in`;
+      const fromLbl = curLayer === 1 ? '← Embedding 查表' : `← 接 L${curLayer - 1} 的 ${tex('H_{\\text{out}}')}`;
+      const toLbl = curLayer === 24 ? '→ 送入 LM Head' : `→ 喂 L${curLayer + 1} 的 ${tex('H_{\\text{in}}')}`;
       const awChips = tr.toks.map((tk, i) => `<span class="lc-aw-chip">"${esc(tk)}" <b>${L.aw[i].toFixed(1)}%</b></span>`).join('');
+      const playBtn = s => `<button type="button" class="lc-play${openStep === s ? ' is-on' : ''}" data-play-step="${s}" title="播放步骤 ${s} 动态计算过程" aria-label="播放步骤 ${s}">${openStep === s ? '⏹' : '▶'}</button>`;
 
       flow.innerHTML = `
         <div class="lc-row">
-          <div class="lc-k"><span>输入 h_in</span><small>${fromLbl}</small></div>
+          <div class="lc-k"><span>输入 ${tex('H_{\\text{in}}')}</span><small>${fromLbl}</small></div>
           <div class="lc-v"><span class="lc-line">${fmtVec(L.in4)}</span></div>
           <div class="lc-rms">RMS ${L.inR.toFixed(2)}</div>
+          <span class="lc-play-gap"></span>
         </div>
         <div class="lc-row${activeSub === 0 ? ' is-lit' : ''}">
-          <div class="lc-k"><span>① Attn 前 RMSNorm</span><small>均方根归一化</small></div>
+          <div class="lc-k"><span>① Attn 前 Norm ${tex('\\tilde{H}_1')}</span><small>均方根归一化</small></div>
           <div class="lc-v"><span class="lc-line">${fmtVec(L.n14)}</span></div>
           <div class="lc-rms">RMS ${L.n1R.toFixed(2)}</div>
+          ${playBtn(1)}
+          ${renderStepAnimHtml(1, tr, L)}
         </div>
         <div class="lc-row${activeSub === 1 ? ' is-lit' : ''}">
-          <div class="lc-k"><span>② RoPE + GQA (+残差)</span><small>h_mid = h_in + Δ_attn</small></div>
+          <div class="lc-k"><span>② RoPE+GQA ${tex('H_{\\text{mid}}')}</span><small>${tex('H_{\\text{in}} + \\Delta_{\\text{attn}}')}</small></div>
           <div class="lc-v">
             <span class="lc-line"><i class="lc-tag">Δ</i> <span class="lc-delta">${fmtVec(L.da4)}</span></span>
             <span class="lc-line"><i class="lc-tag">=</i> <span class="lc-res">${fmtVec(L.mid4)}</span></span>
           </div>
           <div class="lc-rms">RMS ${L.midR.toFixed(2)}</div>
-          <div class="lc-aw-bar"><span>本层 14 头平均注意力（末词 "${esc(lastTok)}" 看向）：</span>${awChips}</div>
+          ${playBtn(2)}
+          <div class="lc-aw-bar"><span>本层注意力：</span>${awChips}</div>
+          ${renderStepAnimHtml(2, tr, L)}
         </div>
         <div class="lc-row${activeSub === 2 ? ' is-lit' : ''}">
-          <div class="lc-k"><span>③ MLP 前 RMSNorm</span><small>二次均方根归一化</small></div>
+          <div class="lc-k"><span>③ MLP 前 Norm ${tex('\\tilde{H}_2')}</span><small>二次均方根归一化</small></div>
           <div class="lc-v"><span class="lc-line">${fmtVec(L.n24)}</span></div>
           <div class="lc-rms">RMS ${L.n2R.toFixed(2)}</div>
+          ${playBtn(3)}
+          ${renderStepAnimHtml(3, tr, L)}
         </div>
         <div class="lc-row is-out${activeSub === 3 ? ' is-lit' : ''}">
-          <div class="lc-k"><span>④ SwiGLU (+残差) → h_out</span><small>${toLbl}</small></div>
+          <div class="lc-k"><span>④ SwiGLU ${tex('H_{\\text{out}}')}</span><small>${toLbl}</small></div>
           <div class="lc-v">
             <span class="lc-line"><i class="lc-tag">Δ</i> <span class="lc-delta">${fmtVec(L.dm4)}</span></span>
             <span class="lc-line"><i class="lc-tag">=</i> <span class="lc-res">${fmtVec(L.out4)}</span></span>
           </div>
           <div class="lc-rms">RMS ${L.outR.toFixed(2)}</div>
+          ${playBtn(4)}
+          ${renderStepAnimHtml(4, tr, L)}
         </div>`;
     }
 
-    // 右栏：第 L 层 Logit Lens 提前交卷 Top-3 概率
+    // 右栏：Logit Lens 猜词 + 指数放大公式
     const lens = document.getElementById('lcLens');
     if (lens) {
+      const expVal = Math.exp(L.dz);
+      const expStr = expVal >= 100 ? expVal.toFixed(0) : expVal.toFixed(1);
+      const dzColor = L.dz >= 0 ? '#30d158' : '#ff9f0a';
+      const logitTex = `z = ${L.tz.toFixed(2)},\\; \\Delta z = \\textcolor{${dzColor}}{${fmtSigned(L.dz, 2)}} \\;\\Longrightarrow\\; e^{\\Delta z} \\approx \\textcolor{${dzColor}}{${expStr}\\times}`;
       lens.innerHTML = `
         <div class="lc-lens-head">
           <h3>第 ${curLayer} 层透视猜词（Logit Lens）</h3>
-          <span>若只算到第 ${curLayer} 层提前交卷</span>
+          <span>提前送 LM Head</span>
         </div>
         <div class="lc-top3">
           ${L.top3.map(([w, p], idx) => {
@@ -214,7 +323,8 @@
             </div>`;
           }).join('')}
         </div>
-        <div class="lc-note">${layerInsight(tr, curLayer)}</div>`;
+        <div class="lc-logit-box">${tex(logitTex)}</div>
+        <div class="lc-note">${layerInsight(tr, L)}</div>`;
       if (window.LLM_KIT && window.LLM_KIT.decorateTerms) window.LLM_KIT.decorateTerms(lens);
     }
   }
@@ -242,7 +352,7 @@
       detail.innerHTML = `
         <div class="pipe-detail-top">
           <strong>${esc(s.title)}</strong>
-          <span class="pipe-step-num">步骤 ${pipeIdx + 1} / ${steps.length}</span>
+          <span class="pipe-step-num">${pipeIdx + 1} / ${steps.length}</span>
         </div>
         <div class="pipe-detail-io">${esc(s.io)}</div>
         <div class="pipe-detail-bot">
@@ -269,6 +379,8 @@
 
   function startPipe() {
     stopLayerAnim();
+    stopStepAnim();
+    openStep = null;
     if (pipeTimer) clearInterval(pipeTimer);
     pipePlaying = true;
     const btn = document.getElementById('pipeToggle');
@@ -283,17 +395,37 @@
 
   function jumpToLayer(l) {
     stopPipe();
+    stopStepAnim();
     curLayer = Math.max(1, Math.min(24, Number(l)));
     if (pipeIdx < 2 || pipeIdx > 5) pipeIdx = 5;
+    if (openStep) animBeat = 2; // 切层时如果已展开算式，直接显示该层 3 拍完整结果
     renderPipe();
   }
 
-  // 24 层快速连播（从第 1 层一路真实跳到第 24 层）
+  // 事件委托：步骤 ①②③④ 右侧 ▶ 播放 / 重播 / 收起
+  const flowEl = document.getElementById('lcFlow');
+  if (flowEl) {
+    flowEl.addEventListener('click', e => {
+      const pbtn = e.target.closest('[data-play-step]');
+      if (pbtn) {
+        const st = Number(pbtn.dataset.playStep);
+        if (openStep === st) { stopStepAnim(); openStep = null; renderLayerCalc(); }
+        else playStepAnim(st);
+        return;
+      }
+      const rbtn = e.target.closest('[data-replay]');
+      if (rbtn) { playStepAnim(Number(rbtn.dataset.replay)); return; }
+      if (e.target.closest('[data-close-anim]')) { stopStepAnim(); openStep = null; renderLayerCalc(); }
+    });
+  }
+
   const runAllBtn = document.getElementById('lcRunAll');
   if (runAllBtn) {
     runAllBtn.addEventListener('click', () => {
       if (layerAnimTimer) { stopLayerAnim(); return; }
       stopPipe();
+      stopStepAnim();
+      openStep = null;
       curLayer = 1;
       pipeIdx = 5;
       runAllBtn.textContent = '⏸ 停止连播';
@@ -327,6 +459,8 @@
     btn.addEventListener('click', () => {
       stopLayerAnim();
       stopPipe();
+      stopStepAnim();
+      openStep = null;
       traceKey = btn.dataset.trace;
       document.querySelectorAll('[data-trace]').forEach(x => x.classList.toggle('on', x === btn));
       curLayer = 24;
@@ -341,6 +475,8 @@
   if (nextBtn) nextBtn.addEventListener('click', () => {
     stopLayerAnim();
     stopPipe();
+    stopStepAnim();
+    openStep = null;
     pipeIdx = (pipeIdx + 1) % 8;
     if (pipeIdx === 2) curLayer = 1;
     else if (pipeIdx === 5) curLayer = 24;
@@ -351,6 +487,7 @@
     el.addEventListener('click', () => {
       stopLayerAnim();
       stopPipe();
+      stopStepAnim();
       const targetNode = Number(el.dataset.pnode);
       if (targetNode === 2 && pipeIdx >= 2 && pipeIdx <= 5) {
         pipeIdx = pipeIdx < 5 ? pipeIdx + 1 : 2;
@@ -361,16 +498,15 @@
     });
   });
 
-  pipeIdx = 5;
-  curLayer = 24;
   renderPipe();
-  if (!reducedMotion) stopPipe(); // 默认静止在第 24 层方便直接拖动与点击，想看全自动点「播放」或「跑完 24 层」
+  stopPipe();
 
   // ==========================================================
-  // 2. 课程总览目录渲染
+  // 2. 顶栏板块互斥切换：点谁只显示谁（整体流程 | 架构 | 推理 | 后训练）
   // ==========================================================
   const data = window.LLM_LAB;
   const host = document.getElementById('courseParts');
+  const pipeSec = document.getElementById('pipeSection');
   if (!data || !host) return;
 
   let progress = {};
@@ -417,27 +553,43 @@
     </section>`;
   }
 
-  function renderCourses(filterPart) {
-    const list = filterPart === 'all' ? data.PARTS : data.PARTS.filter(p => p.id === filterPart);
-    host.innerHTML = list.map(renderPart).join('');
+  const navLinks = document.querySelectorAll('.snav-l [data-tab]');
+  function switchTab(tab, pushHash) {
+    const valid = ['flow', 'part1', 'part2', 'part3'].includes(tab) ? tab : 'flow';
+    navLinks.forEach(x => {
+      const on = x.dataset.tab === valid;
+      x.classList.toggle('on', on);
+      if (on) x.setAttribute('aria-current', 'page');
+      else x.removeAttribute('aria-current');
+    });
+    if (valid === 'flow') {
+      if (pipeSec) pipeSec.hidden = false;
+      host.hidden = true;
+    } else {
+      stopPipe();
+      stopLayerAnim();
+      stopStepAnim();
+      if (pipeSec) pipeSec.hidden = true;
+      host.hidden = false;
+      const list = data.PARTS.filter(p => p.id === valid);
+      host.innerHTML = list.map(renderPart).join('');
+      if (window.LLM_KIT && window.LLM_KIT.decorateTerms) window.LLM_KIT.decorateTerms(host);
+    }
+    if (pushHash && history.replaceState) {
+      history.replaceState(null, '', '#' + valid);
+    }
   }
 
-  const navLinks = document.querySelectorAll('.snav-l [data-part]');
   navLinks.forEach(a => {
     a.addEventListener('click', e => {
       e.preventDefault();
-      const target = a.dataset.part;
-      navLinks.forEach(x => {
-        const on = x === a;
-        x.classList.toggle('on', on);
-        if (on) x.setAttribute('aria-current', 'page');
-        else x.removeAttribute('aria-current');
-      });
-      renderCourses(target);
+      switchTab(a.dataset.tab, true);
     });
   });
 
-  renderCourses('all');
+  const initHash = location.hash.replace('#', '');
+  switchTab(['flow', 'part1', 'part2', 'part3'].includes(initHash) ? initHash : 'flow', false);
+
   if (window.LLM_KIT && window.LLM_KIT.initGlossary) {
     window.LLM_KIT.initGlossary([
       'Byte-Level BPE', 'UTF-8', 'Token', 'Embedding', 'Transformer',

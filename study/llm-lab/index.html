@@ -19,17 +19,18 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=6">
-<link rel="stylesheet" href="lab.css?v=13">
+<link rel="stylesheet" href="../../assets/katex/katex.min.css?v=1">
+<link rel="stylesheet" href="lab.css?v=14">
 </head>
 <body data-root="../../" data-page="llm-lab">
 <nav class="snav" aria-label="大模型基础导航">
   <div class="wrap">
     <a class="snav-t" href="./">大模型基础</a>
-    <div class="snav-l" aria-label="阶段筛选">
-      <a href="#all" class="on" data-part="all" aria-current="page">全部</a>
-      <a href="#part1" data-part="part1">架构</a>
-      <a href="#part2" data-part="part2">推理</a>
-      <a href="#part3" data-part="part3">后训练</a>
+    <div class="snav-l" aria-label="板块切换">
+      <a href="#flow" class="on" data-tab="flow" aria-current="page">整体流程</a>
+      <a href="#part1" data-tab="part1">架构</a>
+      <a href="#part2" data-tab="part2">推理</a>
+      <a href="#part3" data-tab="part3">后训练</a>
       <a href="../ai/" class="snav-ext">词元大全</a>
     </div>
   </div>
@@ -51,8 +52,8 @@
     </div>
   </section>
 
-  <!-- 置顶：单次前向计算步骤 -->
-  <section class="pipe-card" aria-label="Qwen2.5-0.5B 单次前向流程">
+  <!-- 置顶：单次前向计算步骤（仅「整体流程」Tab 显示） -->
+  <section class="pipe-card" id="pipeSection" aria-label="Qwen2.5-0.5B 单次前向流程">
     <div class="pipe-head">
       <div class="pipe-title">
         <span class="part-code">前向流程</span>
@@ -144,7 +145,7 @@
       <!-- 24 层目标词概率迷你柱状图（点击直达任意一层） -->
       <div class="lc-spark-wrap">
         <div class="lc-spark-cap">
-          <span>点击或拖动任意层，看上一层输出如何喂入下一层输入（柱高 = 该层提前猜中目标词概率）</span>
+          <span>点柱或拖滑块切换层 · 点每行右侧 ▶ 看该步动态算式</span>
           <span class="lc-tp" id="lcTargetProb">目标词概率：87.6%</span>
         </div>
         <div class="lc-spark" id="lcSpark" role="group" aria-label="第 1 到 24 层快速切换"></div>
@@ -167,8 +168,8 @@
     <div class="pipe-detail" id="pipeDetail" aria-live="polite"></div>
   </section>
 
-  <!-- 10 节课程总目录 -->
-  <div id="courseParts" class="course-parts"></div>
+  <!-- 10 节课程总目录（仅点击 架构 / 推理 / 后训练 时显示） -->
+  <div id="courseParts" class="course-parts" hidden></div>
 
   <!-- 全站术语全称速查 -->
   <div id="glossaryHost"></div>
@@ -187,9 +188,10 @@
 <script src="../../data/content.js?v=22"></script>
 <script src="../../assets/site.js?v=10"></script>
 <script src="../../assets/field.js"></script>
+<script src="../../assets/katex/katex.min.js?v=1"></script>
 <script src="lesson-kit.js?v=8"></script>
-<script src="qwen-trace.js?v=1"></script>
+<script src="qwen-trace.js?v=2"></script>
 <script src="lessons.js?v=3"></script>
-<script src="hub.js?v=8"></script>
+<script src="hub.js?v=9"></script>
 </body>
 </html>
