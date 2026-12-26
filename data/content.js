@@ -22,7 +22,7 @@ window.DADA = {
     },
     study: {
       name: '学习', en: 'STUDY', color: 'yellow', href: 'study/',
-      desc: '词元大全、Qualcomm AI Hub、Hugging Face。'
+      desc: '大模型原理实验室、词元大全、Qualcomm AI Hub、Hugging Face。'
     }
   },
   ITEMS: [
@@ -96,6 +96,14 @@ window.DADA = {
       tags: ['Hugging Face', '开源模型', 'hf CLI', 'Transformers', 'Datasets'],
       cover: 'study/huggingface/cover.svg',
       href: 'study/huggingface/'
+    },
+    {
+      id: 'llm-lab', cat: 'study', status: 'live', date: '2026-12-26',
+      title: '大模型原理实验室', sub: '第 1 课 · Byte-Level BPE 分词',
+      desc: '零代码交互看懂 BPE 分词原理：步进合体看汉字如何从 3 字节压缩成 1 词元，对照编码顺序坑与词表算力权衡。',
+      tags: ['AI 基础', 'BPE', '分词器', '交互实验', '大模型原理'],
+      cover: 'study/llm-lab/cover.svg',
+      href: 'study/llm-lab/'
     }
   ]
 };
