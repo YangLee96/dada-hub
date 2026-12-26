@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self' https://api.dada.you; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>大模型基础课 · 互动原理实验 · DADA.YOU</title>
-<meta name="description" content="大模型基础知识互动课集合：覆盖核心架构（BPE、RoPE、注意力、KV Cache、LoRA、量化）、纯 C++ 端侧推理与后训练（SFT、DPO、GRPO）。">
+<title>大模型基础课 · 全貌流水线与互动原理实验 · DADA.YOU</title>
+<meta name="description" content="大模型基础知识互动课集合：先用交互全貌流水线看懂一句话如何走完 24 层再吐字，再逐课动手体验 BPE 分词、RMSNorm、RoPE、GQA 注意力、KV Cache、量化与后训练。">
 <link rel="canonical" href="https://lab.dada.you/study/llm-lab/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="大模型基础课 · 互动原理实验 · DADA.YOU">
-<meta property="og:description" content="零代码互动看懂大模型核心架构、端侧推理与后训练算法，按课程陆续解锁。">
+<meta property="og:title" content="大模型基础课 · 全貌流水线与互动原理实验 · DADA.YOU">
+<meta property="og:description" content="先用动态全貌流水线看懂一句话走完大模型的完整步骤，再逐课交互体验底层原理。">
 <meta property="og:url" content="https://lab.dada.you/study/llm-lab/">
 <meta property="og:image" content="https://lab.dada.you/assets/og/llm-lab.jpg">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=6">
-<link rel="stylesheet" href="lab.css?v=4">
+<link rel="stylesheet" href="lab.css?v=6">
 </head>
 <body data-root="../../" data-page="llm-lab">
 <nav class="snav" aria-label="大模型基础课导航">
@@ -36,45 +36,116 @@
 </nav>
 
 <main class="wrap c-yellow lab-main">
-  <section class="hub-hero">
-    <div class="crumb"><a href="../../">首页</a> › <a href="../">学习</a> › 大模型基础课</div>
-    <div class="hub-hero-row">
-      <div>
-        <h1>大模型<span class="grad">基础课</span></h1>
-        <p class="hub-sub">按模块拆解大模型底层原理，每课配纯前端交互演示，直接动手点着看懂。</p>
-      </div>
-      <div class="hub-actions">
-        <a href="01-bpe.html" class="lab-btn primary">开始第 1 课：BPE 分词 →</a>
-        <div class="hub-stats" id="courseStats"></div>
+  <!-- 紧凑页头 -->
+  <section class="hub-top">
+    <div class="hub-top-left">
+      <div class="crumb"><a href="../../">首页</a> › <a href="../">学习</a> › 大模型基础课</div>
+      <h1>大模型<span class="grad">基础课</span></h1>
+    </div>
+    <div class="hub-top-right">
+      <div class="hub-stats" id="courseStats"></div>
+      <div class="hub-quick">
+        <a href="01-bpe.html" class="lab-btn">01 BPE 分词</a>
+        <a href="02-attention.html" class="lab-btn primary">02 注意力与 RoPE →</a>
       </div>
     </div>
   </section>
 
+  <!-- 置顶核心：一句话走完大模型全貌交互活图 -->
+  <section class="pipe-card" aria-label="一句话走完大模型全貌动态流水线">
+    <div class="pipe-head">
+      <div class="pipe-title">
+        <span class="part-code">全貌地图</span>
+        <h2>一句话如何走完大模型并吐出下一个字？（以 Qwen2.5-0.5B 为例）</h2>
+      </div>
+      <div class="lab-ctrl">
+        <button type="button" class="lab-btn primary" id="pipeToggle">暂停动画</button>
+        <button type="button" class="lab-btn" id="pipeNext">下一步 →</button>
+      </div>
+    </div>
+
+    <!-- 5 大主站 + 24 层重复子循环 -->
+    <div class="pipe-track" id="pipeTrack">
+      <button type="button" class="pipe-node" data-pnode="0">
+        <span class="p-step">01 分词</span>
+        <strong>文字 → ID</strong>
+        <span class="p-io">[1006, 4218]</span>
+        <span class="p-tag live">第 1 课</span>
+      </button>
+
+      <span class="pipe-arrow" aria-hidden="true">→</span>
+
+      <button type="button" class="pipe-node" data-pnode="1">
+        <span class="p-step">02 词嵌入</span>
+        <strong>ID → 向量</strong>
+        <span class="p-io">[2, 896]</span>
+        <span class="p-tag">查表</span>
+      </button>
+
+      <span class="pipe-arrow" aria-hidden="true">→</span>
+
+      <button type="button" class="pipe-node pipe-node-core" data-pnode="2">
+        <div class="p-core-top">
+          <span class="p-step">03 核心加工厂</span>
+          <span class="p-loop" id="pipeLayerPill">重复 × 24 层</span>
+        </div>
+        <strong>单层 4 小步，首尾相连转 24 圈</strong>
+        <div class="p-subs">
+          <span class="p-sub" id="psub0">① RMSNorm</span>
+          <span class="p-sub" id="psub1">② RoPE+GQA</span>
+          <span class="p-sub" id="psub2">③ RMSNorm</span>
+          <span class="p-sub" id="psub3">④ SwiGLU</span>
+        </div>
+        <span class="p-tag live">第 2–3 课</span>
+      </button>
+
+      <span class="pipe-arrow" aria-hidden="true">→</span>
+
+      <button type="button" class="pipe-node" data-pnode="3">
+        <span class="p-step">04 词表打分</span>
+        <strong>算 15 万词概率</strong>
+        <span class="p-io">[151,936]</span>
+        <span class="p-tag">LM Head</span>
+      </button>
+
+      <span class="pipe-arrow" aria-hidden="true">→</span>
+
+      <button type="button" class="pipe-node" data-pnode="4">
+        <span class="p-step">05 吐字回环</span>
+        <strong>输出 1 词再循环</strong>
+        <span class="p-io">+ "真" ↺</span>
+        <span class="p-tag">第 4 课</span>
+      </button>
+    </div>
+
+    <!-- 自回归回环进度条 -->
+    <div class="pipe-loop-bar">
+      <span class="loop-txt">↻ 整套跑完 24 层只吐出 <b>1 个新词</b>，再拼回句子末尾重新走一圈（历史 K/V 进缓存免重算）：</span>
+      <span class="loop-gen" id="pipeGenText">今天天气</span>
+    </div>
+
+    <!-- 当前站点放大说明（输入 → 动作 → 输出 + 直达课程按钮） -->
+    <div class="pipe-detail" id="pipeDetail" aria-live="polite"></div>
+  </section>
+
+  <!-- 10 节课程总目录 -->
   <div id="courseParts" class="course-parts"></div>
 
   <noscript>
     <section>
       <h2>大模型基础课目录</h2>
       <ul>
-        <li><a href="01-bpe.html">第 1 课：Byte-Level BPE 分词（步进合体、编码顺序、词表权衡）</a></li>
-        <li>第 2 课：RMSNorm、RoPE 与 GQA 注意力</li>
-        <li>第 3 课：Mini-Qwen 组装与预训练</li>
-        <li>第 4 课：Prefill / Decode 与 KV Cache</li>
-        <li>第 5 课：LoRA 低秩微调与无损合并</li>
-        <li>第 6 课：INT8 / INT4 分组量化</li>
-        <li>第 7 课：纯 C++ 端侧推理与 Roofline 带宽墙</li>
-        <li>第 8 课：SFT 指令微调与 Loss Mask</li>
-        <li>第 9 课：DPO 直接偏好优化</li>
-        <li>第 10 课：GRPO 群体相对策略优化</li>
+        <li><a href="01-bpe.html">第 1 课：Byte-Level BPE 分词</a></li>
+        <li><a href="02-attention.html">第 2 课：RMSNorm、RoPE 与 GQA 注意力</a></li>
       </ul>
     </section>
   </noscript>
 </main>
 
-<script src="../../data/content.js?v=18"></script>
+<script src="../../data/content.js?v=19"></script>
 <script src="../../assets/site.js?v=9"></script>
 <script src="../../assets/field.js"></script>
-<script src="lessons.js?v=1"></script>
-<script src="hub.js?v=2"></script>
+<script src="lessons.js?v=2"></script>
+<script src="hub.js?v=3"></script>
 </body>
 </html>

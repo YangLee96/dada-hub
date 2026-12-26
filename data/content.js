@@ -75,8 +75,8 @@ window.DADA = {
     },
     {
       id: 'llm-lab', cat: 'study', section: 'basics', status: 'live', date: '2026-12-26',
-      title: '大模型基础课', sub: '10 节互动原理课 · 第 1 课 BPE 已上线',
-      desc: '按模块集合大模型核心架构、纯 C++ 推理与后训练互动课，零代码直接点着看懂底层原理。',
+      title: '大模型基础课', sub: '全貌流水线 · 01 BPE / 02 注意力已上线',
+      desc: '先用动态全貌流水线看懂一句话走完 24 层的完整流转，再逐课交互体验 BPE、RMSNorm、RoPE 与 GQA 注意力。',
       tags: ['基础知识', 'BPE', '注意力', 'KV Cache', '量化', '后训练'],
       cover: 'study/llm-lab/cover.svg',
       href: 'study/llm-lab/'

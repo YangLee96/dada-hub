@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self' https://api.dada.you; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>第 2 课 · RMSNorm、RoPE 与 GQA 注意力 · 大模型基础课 · DADA.YOU</title>
+<meta name="description" content="大模型基础课第 2 课：拖动滑块看 RMSNorm 稳幅，旋转二维箭头验证 RoPE 相对距离不变性，点击词元查看因果 GQA 注意力连线与 7:1 KV 显存压缩。">
+<link rel="canonical" href="https://lab.dada.you/study/llm-lab/02-attention.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="第 2 课 · RMSNorm、RoPE 与 GQA 注意力 · 大模型基础课 · DADA.YOU">
+<meta property="og:description" content="交互体验现代大模型单层核心三大件：RMSNorm 稳幅、RoPE 旋转编码与因果 GQA 分组注意力。">
+<meta property="og:url" content="https://lab.dada.you/study/llm-lab/02-attention.html">
+<meta property="og:image" content="https://lab.dada.you/assets/og/llm-lab.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=6">
+<link rel="stylesheet" href="lab.css?v=6">
+</head>
+<body data-root="../../" data-page="llm-lab">
+<nav class="snav" aria-label="第 2 课 RMSNorm、RoPE 与 GQA">
+  <div class="wrap">
+    <a class="snav-t snav-back" href="./" title="返回课程总览与全貌图">‹ 课程</a>
+    <div class="snav-l" role="tablist" aria-label="第 2 课交互视图切换">
+      <a href="#norm" class="on" data-tab="norm" role="tab" aria-selected="true" aria-current="page">RMSNorm</a>
+      <a href="#rope" data-tab="rope" role="tab" aria-selected="false">RoPE</a>
+      <a href="#gqa" data-tab="gqa" role="tab" aria-selected="false">GQA</a>
+      <a href="01-bpe.html" class="snav-ext">01 BPE</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap c-yellow lab-main">
+  <!-- 视图 ①：RMSNorm 稳幅器 -->
+  <section class="lab-panel" data-panel="norm" role="tabpanel" aria-label="RMSNorm 稳幅演示">
+    <header class="lab-head">
+      <div class="lab-title-row">
+        <h1><span class="grad">RMSNorm</span> 稳幅器</h1>
+        <span class="lab-lesson-tag">全貌第 3 站 · 单层步骤 ①</span>
+      </div>
+      <div class="lab-presets" role="group" aria-label="信号幅度预设">
+        <button type="button" class="lab-chip on" data-nmode="normal">正常 (1×)</button>
+        <button type="button" class="lab-chip" data-nmode="explode">数值暴涨 (12×)</button>
+        <button type="button" class="lab-chip" data-nmode="tiny">微弱信号 (0.1×)</button>
+        <button type="button" class="lab-chip" data-nmode="spike">单维尖峰</button>
+      </div>
+    </header>
+
+    <div class="lab-toolbar">
+      <div class="norm-slider-row">
+        <label for="normScale">拉动输入整体放大倍数：<strong id="normScaleVal">1.0×</strong></label>
+        <input id="normScale" class="trade-range norm-range" type="range" min="0.1" max="15" step="0.1" value="1.0">
+      </div>
+      <div class="norm-slider-row">
+        <label for="normGamma">可学习缩放 γ：<strong id="normGammaVal">1.0×</strong></label>
+        <input id="normGamma" class="trade-range norm-range-sm" type="range" min="0.5" max="2.0" step="0.1" value="1.0">
+      </div>
+    </div>
+
+    <div class="attn-split">
+      <div class="lab-card">
+        <div class="card-head">
+          <h2>输入原始向量 x（6 维示例）</h2>
+          <span class="card-sub" id="rmsInBadge">RMS = 0.00</span>
+        </div>
+        <div id="normInBars" class="vec-bars"></div>
+        <div class="norm-note" id="normInNote"></div>
+      </div>
+
+      <div class="lab-card norm-out-card">
+        <div class="card-head">
+          <h2>经 RMSNorm(x) 稳幅后的输出</h2>
+          <span class="card-sub norm-ok-badge" id="rmsOutBadge">RMS = 1.00</span>
+        </div>
+        <div id="normOutBars" class="vec-bars"></div>
+        <div class="norm-note">无论左边放大 15 倍还是缩小 10 倍，右边总均方根始终锁在 <b>γ</b>，且 6 根柱子高低比例完全不变。</div>
+      </div>
+    </div>
+
+    <!-- 实时代入数值的公式拆解 -->
+    <div class="formula-strip" id="normFormula"></div>
+  </section>
+
+  <!-- 视图 ②：RoPE 旋转位置编码 -->
+  <section class="lab-panel" data-panel="rope" role="tabpanel" aria-label="RoPE 旋转位置编码演示" hidden>
+    <header class="lab-head">
+      <div class="lab-title-row">
+        <h1><span class="grad">RoPE</span> 旋转位置编码</h1>
+        <span class="lab-lesson-tag">点积只看相对距离 Δ = n − m</span>
+      </div>
+      <div class="lab-ctrl">
+        <button type="button" class="lab-btn primary" id="ropeShiftBtn">同步右移 +1（验证不变性）</button>
+        <button type="button" class="lab-btn" id="ropeResetBtn">重置位置</button>
+      </div>
+    </header>
+
+    <div class="lab-toolbar">
+      <div class="norm-slider-row">
+        <label for="posM">词 Q 位置 m = <strong id="posMVal">3</strong></label>
+        <input id="posM" class="trade-range norm-range" type="range" min="0" max="20" step="1" value="3">
+      </div>
+      <div class="norm-slider-row">
+        <label for="posN">词 K 位置 n = <strong id="posNVal">8</strong></label>
+        <input id="posN" class="trade-range norm-range" type="range" min="0" max="20" step="1" value="8">
+      </div>
+    </div>
+
+    <div class="rope-grid">
+      <div class="lab-card rope-compass-card">
+        <div class="card-head">
+          <h2>第 0 对维度二维旋转罗盘</h2>
+          <span class="card-sub">x₁' = x₁cos − x₂sin</span>
+        </div>
+        <div id="ropeSvgWrap" class="rope-svg-wrap"></div>
+        <div id="ropeAngleCap" class="rope-angle-cap"></div>
+      </div>
+
+      <div class="rope-right">
+        <div class="rope-kpis" id="ropeKpis"></div>
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>4 组高低频时钟（短距看快针 · 长距看慢针）</h2>
+            <span class="card-sub">θ_k = base^(-2k/d)</span>
+          </div>
+          <div id="ropeClocks" class="clock-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 视图 ③：因果 GQA 注意力 -->
+  <section class="lab-panel" data-panel="gqa" role="tabpanel" aria-label="因果 GQA 注意力与显存演示" hidden>
+    <header class="lab-head">
+      <div class="lab-title-row">
+        <h1><span class="grad">因果 GQA</span> 注意力</h1>
+        <span class="lab-lesson-tag">点任意词看它回头关注谁</span>
+      </div>
+      <div class="lab-presets" role="group" aria-label="示例句子">
+        <button type="button" class="lab-chip on" data-sent="cat">小猫跳上桌子因为它饿了</button>
+        <button type="button" class="lab-chip" data-sent="phone">手机芯片发烫于是主动降频</button>
+      </div>
+    </header>
+
+    <div class="gqa-top-grid">
+      <!-- 左：弧线连线 + 词元点选 -->
+      <div class="lab-card">
+        <div class="card-head">
+          <h2>点击词元看注意力连线</h2>
+          <span class="card-sub" id="gqaQueryInfo">Query：它</span>
+        </div>
+        <div id="gqaArcs" class="gqa-arcs-wrap"></div>
+        <div id="gqaTokens" class="gqa-tokens" role="group" aria-label="选择 Query 词元"></div>
+      </div>
+
+      <!-- 右：下三角因果矩阵 -->
+      <div class="lab-card">
+        <div class="card-head">
+          <h2>因果掩码矩阵</h2>
+          <span class="card-sub">右上角 −∞</span>
+        </div>
+        <div id="gqaMatrix" class="gqa-matrix-wrap"></div>
+      </div>
+    </div>
+
+    <!-- 下半：MHA vs GQA vs MQA 显存对照 -->
+    <div class="lab-card gqa-mem-card">
+      <div class="gqa-mem-head">
+        <div>
+          <h2>为什么 Qwen2.5 用 GQA（14 个 Q 头共享 2 个 KV 头）？</h2>
+          <span class="card-sub">点击切换方案，看 4K 上下文 24 层 BF16 KV Cache 显存变化</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="注意力头分组方案">
+          <button type="button" class="lab-chip" data-arch="mha">MHA (14Q : 14KV)</button>
+          <button type="button" class="lab-chip on" data-arch="gqa">GQA (14Q : 2KV · Qwen2.5)</button>
+          <button type="button" class="lab-chip" data-arch="mqa">MQA (14Q : 1KV)</button>
+        </div>
+      </div>
+      <div class="gqa-mem-body">
+        <div id="gqaHeadSvg" class="gqa-head-svg"></div>
+        <div id="gqaMemStats" class="gqa-mem-stats"></div>
+      </div>
+    </div>
+  </section>
+
+  <noscript>
+    <section>
+      <h2>第 2 课：RMSNorm、RoPE 与 GQA 注意力</h2>
+      <p>本页通过交互滑块与原生 SVG 演示大模型单层核心组件：RMSNorm 均方根归一化、RoPE 旋转位置编码的相对距离不变性，以及因果掩码与 GQA 分组查询注意力的 KV Cache 显存优势。</p>
+    </section>
+  </noscript>
+</main>
+
+<script src="../../data/content.js?v=19"></script>
+<script src="../../assets/site.js?v=9"></script>
+<script src="../../assets/field.js"></script>
+<script src="attn-lab.js?v=2"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-// ===== 大模型基础课 · 统一课程登记表（后续新增第 2、3、4 课只需在此登记并改为 live） =====
+// ===== 大模型基础课 · 统一课程登记表（后续新增第 3、4 课只需在此改为 live） =====
 window.LLM_LAB = {
   PARTS: [
     {
@@ -20,10 +20,10 @@ window.LLM_LAB = {
           no: '02',
           id: 'attention',
           title: 'RMSNorm、RoPE 与 GQA 注意力',
-          desc: '拖动位置滑块看向量旋转角度，悬停词元看因果注意力连线与分组 KV 显存节省。',
-          href: '',
-          status: 'planned',
-          views: ['向量旋转', '注意力连线', 'GQA 省显存']
+          desc: '拖动幅度看 RMSNorm 稳幅、旋转向量验证 RoPE 相对距离不变性、点词看因果 GQA 注意力连线。',
+          href: '02-attention.html',
+          status: 'live',
+          views: ['RMSNorm 稳幅', 'RoPE 旋转', 'GQA 注意力']
         },
         {
           no: '03',
