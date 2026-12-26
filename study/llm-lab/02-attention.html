@@ -19,7 +19,8 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=6">
-<link rel="stylesheet" href="lab.css?v=8">
+<link rel="stylesheet" href="../../assets/katex/katex.min.css?v=1">
+<link rel="stylesheet" href="lab.css?v=9">
 </head>
 <body data-root="../../" data-page="llm-lab">
 <nav class="snav" aria-label="02 注意力与 RoPE 导航">
@@ -86,7 +87,7 @@
 
         <div class="lab-card norm-out-card">
           <div class="card-head">
-            <h2>经 RMSNorm(x) 稳幅后的输出</h2>
+            <h2>经 RMSNorm(x) 归一化后的输出</h2>
             <span class="card-sub norm-ok-badge" id="rmsOutBadge">RMS = 1.00</span>
           </div>
           <div id="normOutBars" class="vec-bars"></div>
@@ -125,7 +126,7 @@
         <div class="lab-card rope-compass-card">
           <div class="card-head">
             <h2>第 0 对维度二维旋转罗盘</h2>
-            <span class="card-sub">x₁' = x₁cos − x₂sin</span>
+            <span class="card-sub" id="ropeRotSub">2D 旋转</span>
           </div>
           <div id="ropeSvgWrap" class="rope-svg-wrap"></div>
           <div class="rope-cap" id="ropeAngleCap"></div>
@@ -135,13 +136,15 @@
           <div class="rope-kpis" id="ropeKpis"></div>
           <div class="lab-card">
             <div class="card-head">
-              <h2>4 组高低频时钟（短距看快针 · 长距看慢针）</h2>
-              <span class="card-sub">θ_k = base^(-2k/d)</span>
+              <h2>4 组高低频时钟</h2>
+              <span class="card-sub" id="ropeFreqSub">多频角速度</span>
             </div>
             <div id="ropeClocks" class="clock-grid"></div>
           </div>
         </div>
       </div>
+
+      <div class="formula-strip cols-2" id="ropeFormula"></div>
     </div>
 
     <!-- 子视图 2c：因果 GQA 注意力 -->
@@ -170,7 +173,7 @@
         <div class="lab-card">
           <div class="card-head">
             <h2>因果注意力矩阵（右上角 −∞）</h2>
-            <span class="card-sub">只看历史，不偷看未来</span>
+            <span class="card-sub">未来掩码</span>
           </div>
           <div id="gqaMatrix" class="gqa-matrix-wrap"></div>
         </div>
@@ -193,6 +196,8 @@
           <div id="gqaMemStats" class="gqa-mem-stats"></div>
         </div>
       </div>
+
+      <div class="formula-strip cols-2" id="gqaFormula"></div>
     </div>
   </section>
 
@@ -217,7 +222,8 @@
 <script src="../../data/content.js?v=22"></script>
 <script src="../../assets/site.js?v=9"></script>
 <script src="../../assets/field.js"></script>
-<script src="lesson-kit.js?v=3"></script>
-<script src="attn-lab.js?v=3"></script>
+<script src="../../assets/katex/katex.min.js?v=1"></script>
+<script src="lesson-kit.js?v=4"></script>
+<script src="attn-lab.js?v=4"></script>
 </body>
 </html>

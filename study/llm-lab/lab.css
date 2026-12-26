@@ -877,20 +877,79 @@ body[data-page="llm-lab"] .foot-bar {
 .norm-note b { color: var(--text); }
 
 .formula-strip {
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--surface);
   border: 1px solid var(--hair-2);
-  padding: 12px 16px;
+  padding: 16px 18px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: 1.25fr 1.15fr 0.92fr;
+  gap: 14px;
+  margin-top: 12px;
 }
-.f-step { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--sub); }
-.f-step > span:first-child { font-weight: 700; color: var(--yellow); font-size: 12.5px; }
-.f-step code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: var(--text);
+.formula-strip.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.f-step {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .025);
+  border: 1px solid var(--hair);
+  font-size: 13px;
+  color: var(--sub);
+}
+.f-step > .f-label {
+  font-weight: 700;
+  color: var(--yellow);
   font-size: 12.5px;
+  letter-spacing: .01em;
+}
+.f-eq {
+  color: var(--text);
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+  scrollbar-width: thin;
+}
+.f-eq .katex-display {
+  margin: .15em 0;
+  text-align: left;
+}
+.f-eq .katex {
+  font-size: 1.12em;
+  color: var(--text);
+}
+.f-live {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, .35);
+  border: 1px solid rgba(255, 255, 255, .06);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+.f-live .katex-display {
+  margin: .08em 0;
+  text-align: left;
+}
+.f-live .katex {
+  font-size: .96em;
+  color: #d1d1d6;
+}
+.f-desc {
+  line-height: 1.65;
+  color: var(--sub);
+  font-size: 13px;
+}
+.f-desc b { color: var(--green); }
+.f-desc .katex, .card-sub .katex, .kpi-card .katex {
+  font-size: 1.02em;
+  color: var(--text);
+  white-space: nowrap;
 }
 .f-step b { color: var(--green); }
 
@@ -1282,7 +1341,7 @@ body[data-page="llm-lab"] .foot-bar {
   .pipe-arrow { transform: rotate(90deg); height: 14px; }
 }
 @media (max-width: 860px) {
-  .lab-split, .order-compare, .trade-visual, .drawer-grid, .attn-split, .rope-grid, .gqa-top-grid, .gqa-mem-body, .formula-strip, .nb-grid, .qz-grid { grid-template-columns: minmax(0, 1fr); }
+  .lab-split, .order-compare, .trade-visual, .drawer-grid, .attn-split, .rope-grid, .gqa-top-grid, .gqa-mem-body, .formula-strip, .formula-strip.cols-2, .nb-grid, .qz-grid { grid-template-columns: minmax(0, 1fr); }
   .trade-kpis, .rope-kpis { grid-template-columns: minmax(0, 1fr); }
   .clock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hub-top-right { align-items: flex-start; }
@@ -1293,6 +1352,10 @@ body[data-page="llm-lab"] .foot-bar {
   .gqa-tok { padding: 6px 2px; border-radius: 8px; }
   .gqa-tok b { font-size: 12.5px; }
   .gqa-tok span { font-size: 11px; }
+  .formula-strip { padding: 12px; gap: 10px; }
+  .f-step { padding: 10px 12px; }
+  .f-eq .katex { font-size: .92em; }
+  .f-live .katex { font-size: .88em; }
 }
 @media (max-width: 520px) {
   .lab-head { padding: 10px 0 8px; }

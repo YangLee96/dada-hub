@@ -295,5 +295,19 @@
     applyHash();
   }
 
-  window.LLM_KIT = { initLesson, getLessonState, readStore };
+  /**
+   * 渲染 LaTeX 数学公式（基于本地自托管 KaTeX，未加载时安全降级）
+   */
+  function tex(expr, displayMode = false) {
+    if (window.katex && typeof window.katex.renderToString === 'function') {
+      return window.katex.renderToString(expr, {
+        displayMode: Boolean(displayMode),
+        throwOnError: false,
+        strict: false
+      });
+    }
+    return `<code>${esc(expr)}</code>`;
+  }
+
+  window.LLM_KIT = { initLesson, getLessonState, readStore, tex };
 })();

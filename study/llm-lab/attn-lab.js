@@ -2,9 +2,10 @@
 (function () {
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const tex = (expr, display = false) => window.LLM_KIT && window.LLM_KIT.tex ? window.LLM_KIT.tex(expr, display) : `<code>${esc(expr)}</code>`;
 
   // ==========================================================
-  // 视图 ①：RMSNorm 稳幅器
+  // 视图 ①：RMSNorm 归一化
   // ==========================================================
   const BASE_VEC = [1.4, -0.8, 2.2, 0.5, -1.6, 0.9];
   let normBase = BASE_VEC.slice();
@@ -44,9 +45,20 @@
     $('normOutBars').innerHTML = renderBars(y, 4, true);
 
     $('normFormula').innerHTML =
-      `<div class="f-step"><span>① 求均方根</span><code>RMS(x) = √(mean(x²) + ε) = √(${meanSq.toFixed(2)}) = <b>${rms.toFixed(2)}</b></code></div>` +
-      `<div class="f-step"><span>② 逐维缩放</span><code>y[0] = ${x[0].toFixed(2)} / ${rms.toFixed(2)} × ${gamma.toFixed(1)} = <b>${y[0].toFixed(2)}</b></code></div>` +
-      `<div class="f-step"><span>③ 为何弃用 LayerNorm</span><span>省去「算均值 + 减均值」与偏置项，GPU/NPU 实测提速 <b>15%~30%</b>，精度几乎无损。</span></div>`;
+      `<div class="f-step">
+        <span class="f-label">① 求均方根</span>
+        <div class="f-eq">${tex('\\operatorname{RMS}(\\mathbf{x}) = \\sqrt{\\frac{1}{D}\\sum_{i=1}^{D} x_i^2 + \\epsilon}', true)}</div>
+        <div class="f-live">${tex(`= \\sqrt{${meanSq.toFixed(2)} + 10^{-6}} = \\textcolor{#30d158}{${rms.toFixed(2)}}`, true)}</div>
+      </div>` +
+      `<div class="f-step">
+        <span class="f-label">② 逐维缩放</span>
+        <div class="f-eq">${tex('\\operatorname{RMSNorm}(\\mathbf{x}) = \\frac{\\mathbf{x}}{\\operatorname{RMS}(\\mathbf{x})} \\odot \\boldsymbol{\\gamma}', true)}</div>
+        <div class="f-live">${tex(`y_0 = \\frac{${x[0].toFixed(2)}}{${rms.toFixed(2)}} \\times ${gamma.toFixed(1)} = \\textcolor{#30d158}{${y[0].toFixed(2)}}`, true)}</div>
+      </div>` +
+      `<div class="f-step">
+        <span class="f-label">③ 为何弃用 LayerNorm</span>
+        <div class="f-desc">去掉均值中心化 ${tex('\\mu = \\frac{1}{D}\\sum_{i=1}^{D} x_i')} 与偏置项 ${tex('\\boldsymbol{\\beta}')}，仅做均方根缩放。GPU / NPU 实测提速 <b>15%~30%</b>，大模型精度几乎无损。</div>
+      </div>`;
   }
 
   document.querySelectorAll('[data-nmode]').forEach(btn => {
@@ -124,8 +136,26 @@
     $('ropeAngleCap').textContent = `绿弧夹角 = ${Math.abs(diffDeg).toFixed(1)}°（随 Δ = ${n - m} 唯一确定）`;
 
     $('ropeKpis').innerHTML = `
-      <div class="kpi-card"><span>相对距离 Δ = n − m</span><b>${n - m >= 0 ? '+' : ''}${n - m}</b><small>同步平移时保持锁定</small></div>
-      <div class="kpi-card"><span>向量点积 (Rₘq)·(Rₙk)</span><b class="kpi-green">${dot.toFixed(4)}</b><small>点上方「同步右移 +1」看它纹丝不动</small></div>`;
+      <div class="kpi-card"><span>相对距离 ${tex('\\Delta = n - m')}</span><b>${n - m >= 0 ? '+' : ''}${n - m}</b><small>同步平移时保持锁定</small></div>
+      <div class="kpi-card"><span>向量点积 ${tex('(\\mathbf{R}_m \\mathbf{q})^\\top (\\mathbf{R}_n \\mathbf{k})')}</span><b class="kpi-green">${dot.toFixed(4)}</b><small>点上方「同步右移 +1」看它纹丝不动</small></div>`;
+
+    if ($('ropeRotSub')) $('ropeRotSub').innerHTML = tex('\\mathbf{R}_m \\mathbf{x}');
+    if ($('ropeFreqSub')) $('ropeFreqSub').innerHTML = tex('\\theta_k = 10000^{-2k/d}');
+    if ($('ropeFormula')) {
+      const delta = n - m;
+      const dSign = delta >= 0 ? `+${delta}` : `${delta}`;
+      $('ropeFormula').innerHTML =
+        `<div class="f-step">
+          <span class="f-label">① 2D 分组旋转矩阵</span>
+          <div class="f-eq">${tex('\\begin{pmatrix} x\'_{2k} \\\\ x\'_{2k+1} \\end{pmatrix} = \\begin{pmatrix} \\cos m\\theta_k & -\\sin m\\theta_k \\\\ \\sin m\\theta_k & \\cos m\\theta_k \\end{pmatrix} \\begin{pmatrix} x_{2k} \\\\ x_{2k+1} \\end{pmatrix}', true)}</div>
+          <div class="f-live">${tex(`\\theta_k = 10000^{-2k/d},\\quad m = ${m},\\; n = ${n}`, true)}</div>
+        </div>` +
+        `<div class="f-step">
+          <span class="f-label">② 相对位置点积不变性</span>
+          <div class="f-eq">${tex('(\\mathbf{R}_m \\mathbf{q})^\\top (\\mathbf{R}_n \\mathbf{k}) = \\mathbf{q}^\\top \\mathbf{R}_{n - m} \\mathbf{k}', true)}</div>
+          <div class="f-live">${tex(`\\Delta = n - m = ${dSign} \\;\\Longrightarrow\\; \\text{dot} = \\textcolor{#30d158}{${dot.toFixed(4)}}`, true)}</div>
+        </div>`;
+    }
 
     // 4 组不同频率表盘（高频看近邻、低频看远距）
     const freqs = [
@@ -333,6 +363,20 @@
     $('gqaMemStats').innerHTML = `
       <div class="gqa-stat-num"><b>${kvMB.toFixed(0)} MB</b><span>4K 上下文 KV 显存（省 ${savePct.toFixed(1)}%）</span></div>
       <p>${esc(a.note)}</p>`;
+
+    if ($('gqaFormula')) {
+      $('gqaFormula').innerHTML =
+        `<div class="f-step">
+          <span class="f-label">① 因果缩放点积注意力</span>
+          <div class="f-eq">${tex('\\operatorname{Attention}(\\mathbf{Q},\\mathbf{K},\\mathbf{V}) = \\operatorname{softmax}\\!\\left(\\frac{\\mathbf{Q}\\mathbf{K}^\\top}{\\sqrt{d_h}} + \\mathbf{M}\\right)\\mathbf{V}', true)}</div>
+          <div class="f-live">${tex('M_{i,j} = \\begin{cases} 0 & j \\le i \\\\ -\\infty & j > i \\end{cases}', true)}</div>
+        </div>` +
+        `<div class="f-step">
+          <span class="f-label">② KV Cache 显存公式（BF16 · 4K）</span>
+          <div class="f-eq">${tex('\\text{VRAM}_{\\text{KV}} = 2 \\cdot L \\cdot H_{\\text{kv}} \\cdot d_h \\cdot S \\cdot 2\\,\\text{B}', true)}</div>
+          <div class="f-live">${tex(`= 2 \\times 24 \\times \\textcolor{#ffd60a}{${a.kv}} \\times 64 \\times 4096 \\times 2\\,\\text{B} = \\textcolor{#30d158}{${kvMB.toFixed(0)}\\,\\text{MB}}`, true)}</div>
+        </div>`;
+    }
   }
 
   document.querySelectorAll('[data-arch]').forEach(btn => {
