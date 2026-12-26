@@ -22,7 +22,7 @@ window.DADA = {
     },
     study: {
       name: '学习', en: 'STUDY', color: 'yellow', href: 'study/',
-      desc: '大模型原理实验室、词元大全、Qualcomm AI Hub、Hugging Face。'
+      desc: '大模型基础课、词元大全、Qualcomm AI Hub、Hugging Face。'
     }
   },
   ITEMS: [
@@ -74,15 +74,23 @@ window.DADA = {
       href: 'finance/google/'
     },
     {
-      id: 'ai-tokenizer', cat: 'study', status: 'live', date: '2026-12-21',
+      id: 'llm-lab', cat: 'study', section: 'basics', status: 'live', date: '2026-12-26',
+      title: '大模型基础课', sub: '10 节互动原理课 · 第 1 课 BPE 已上线',
+      desc: '按模块集合大模型核心架构、纯 C++ 推理与后训练互动课，零代码直接点着看懂底层原理。',
+      tags: ['基础知识', 'BPE', '注意力', 'KV Cache', '量化', '后训练'],
+      cover: 'study/llm-lab/cover.svg',
+      href: 'study/llm-lab/'
+    },
+    {
+      id: 'ai-tokenizer', cat: 'study', section: 'basics', status: 'live', date: '2026-12-21',
       title: '词元大全', sub: '10 个模型的分词对比',
       desc: '输入文字，看 GPT-4o、DeepSeek-V3、Qwen2.5、Kimi K2 等 10 个模型的词典怎么切分，附 Token ID、中英文占比和词典反查。',
-      tags: ['AI 基础', '词元', 'Tokenizer', 'BPE', '中英文占比'],
+      tags: ['基础知识', '词元', 'Tokenizer', 'BPE', '中英文占比'],
       cover: 'study/ai/cover.svg',
       href: 'study/ai/'
     },
     {
-      id: 'qai-hub', cat: 'study', status: 'live', date: '2026-12-23',
+      id: 'qai-hub', cat: 'study', section: 'tools', status: 'live', date: '2026-12-23',
       title: 'Qualcomm AI Hub', sub: '官方入口 · 动图入门 · 云端真机用法',
       desc: '高通端侧 AI 平台入口汇总与小白图解：动图看懂云端真机与 NPU 加速、5 分钟上手步骤、交互式脚本生成与运行时选型。',
       tags: ['端侧 AI', 'Qualcomm', 'NPU', 'QNN', 'Workbench'],
@@ -90,20 +98,12 @@ window.DADA = {
       href: 'study/qai-hub/'
     },
     {
-      id: 'huggingface', cat: 'study', status: 'live', date: '2026-12-23',
+      id: 'huggingface', cat: 'study', section: 'tools', status: 'live', date: '2026-12-23',
       title: 'Hugging Face', sub: '官方入口 · 动图入门 · hf 用法速查',
       desc: '开源 AI 社区入门与入口导航：动图看懂 Models / Datasets / Spaces 四大板块、新版 hf CLI 5 分钟上手与交互式命令生成。',
       tags: ['Hugging Face', '开源模型', 'hf CLI', 'Transformers', 'Datasets'],
       cover: 'study/huggingface/cover.svg',
       href: 'study/huggingface/'
-    },
-    {
-      id: 'llm-lab', cat: 'study', status: 'live', date: '2026-12-26',
-      title: '大模型原理实验室', sub: '第 1 课 · Byte-Level BPE 分词',
-      desc: '零代码交互看懂 BPE 分词原理：步进合体看汉字如何从 3 字节压缩成 1 词元，对照编码顺序坑与词表算力权衡。',
-      tags: ['AI 基础', 'BPE', '分词器', '交互实验', '大模型原理'],
-      cover: 'study/llm-lab/cover.svg',
-      href: 'study/llm-lab/'
     }
   ]
 };

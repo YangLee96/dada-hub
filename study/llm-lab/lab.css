@@ -625,15 +625,124 @@ body[data-page="llm-lab"] .foot-bar {
 
 .trade-cta { margin-top: auto; padding-top: 8px; }
 
+/* ========== 课程总览页（study/llm-lab/index.html） ========== */
+.snav-back { color: var(--sub); transition: color .15s; }
+.snav-back:hover { color: var(--text); }
+
+.hub-hero { padding: 26px 0 20px; border-bottom: 1px solid var(--hair); margin-bottom: 24px; }
+.hub-hero-row {
+  margin-top: 10px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.hub-hero h1 {
+  margin: 0;
+  font-size: clamp(34px, 5vw, 52px);
+  line-height: 1.06;
+  font-weight: 700;
+  letter-spacing: -.032em;
+}
+.hub-sub { margin: 10px 0 0; color: var(--sub); font-size: 16px; max-width: 560px; }
+.hub-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.hub-stats {
+  display: flex;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+.hub-stats b { color: var(--green); }
+
+.course-parts { display: flex; flex-direction: column; gap: 30px; }
+.part-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.part-code {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--yellow);
+  background: rgba(255, 214, 10, .12);
+  border: 1px solid rgba(255, 214, 10, .26);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+.part-head h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.part-sub { color: var(--mute); font-size: 14px; }
+
+.lesson-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.lesson-card {
+  border-radius: 16px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--hair-2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform .25s var(--ease), border-color .2s;
+}
+.lesson-card.is-live {
+  border-color: rgba(48, 209, 88, .42);
+  background: linear-gradient(160deg, rgba(48, 209, 88, .08), var(--surface) 48%);
+}
+.lesson-card.is-live:hover { transform: translateY(-3px); border-color: var(--green); }
+.lesson-card.is-plan {
+  background: rgba(13, 13, 15, .58);
+  border-style: dashed;
+  border-color: var(--hair);
+}
+.lesson-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lesson-no {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sub);
+}
+.lesson-card.is-live .lesson-no { color: var(--yellow); }
+.lesson-st { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+.tag-live { color: var(--green); background: rgba(48, 209, 88, .14); }
+.tag-plan { color: var(--mute); background: rgba(255, 255, 255, .06); }
+
+.lesson-card h3 { margin: 2px 0 0; font-size: 17px; font-weight: 700; line-height: 1.3; color: var(--text); }
+.lesson-card.is-plan h3 { color: #d2d2d7; }
+.lesson-card p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--sub); }
+.lesson-views { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
+.lesson-views span {
+  font-size: 12px;
+  color: var(--sub);
+  background: rgba(255, 255, 255, .06);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.lesson-go { margin-top: 6px; font-size: 14px; font-weight: 600; color: var(--link); }
+
 /* 动效降级 */
 @media (prefers-reduced-motion: reduce) {
-  .tok-box, .compress-fill, .pair-fill, .order-step-row { transition: none; }
+  .tok-box, .compress-fill, .pair-fill, .order-step-row, .lesson-card { transition: none; }
 }
 
 /* 移动端适配（390px 零横向溢出） */
+@media (max-width: 960px) {
+  .lesson-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 860px) {
   .lab-split, .order-compare, .trade-visual, .drawer-grid { grid-template-columns: minmax(0, 1fr); }
   .trade-kpis { grid-template-columns: minmax(0, 1fr); }
+  .hub-actions { align-items: flex-start; }
+}
+@media (max-width: 580px) {
+  .lesson-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 520px) {
   .lab-head { padding: 10px 0 8px; }

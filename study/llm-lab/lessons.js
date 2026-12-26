@@ -1,0 +1,119 @@
+// ===== 大模型基础课 · 统一课程登记表（后续新增第 2、3、4 课只需在此登记并改为 live） =====
+window.LLM_LAB = {
+  PARTS: [
+    {
+      id: 'part1',
+      code: 'PART 1',
+      title: '大模型核心架构',
+      sub: '从文字进模型，到训练、推理、微调与量化',
+      lessons: [
+        {
+          no: '01',
+          id: 'bpe',
+          title: 'Byte-Level BPE 分词',
+          desc: '看懂汉字如何从 3 个 UTF-8 字节逐轮合并成 1 个 Token，对照编码顺序坑与词表代价。',
+          href: '01-bpe.html',
+          status: 'live',
+          views: ['步进合体', '编码顺序', '词表权衡']
+        },
+        {
+          no: '02',
+          id: 'attention',
+          title: 'RMSNorm、RoPE 与 GQA 注意力',
+          desc: '拖动位置滑块看向量旋转角度，悬停词元看因果注意力连线与分组 KV 显存节省。',
+          href: '',
+          status: 'planned',
+          views: ['向量旋转', '注意力连线', 'GQA 省显存']
+        },
+        {
+          no: '03',
+          id: 'pretrain',
+          title: 'Mini-Qwen 组装与预训练',
+          desc: 'SwiGLU 门控、残差高速路、错位预测下一词与 Loss 下降全过程。',
+          href: '',
+          status: 'planned',
+          views: ['结构拆解', '错位算 Loss', '学习率曲线']
+        },
+        {
+          no: '04',
+          id: 'kv-cache',
+          title: 'Prefill / Decode 与 KV Cache',
+          desc: '左右双轨赛跑对比「每次重算」与「缓存复用」，互动调节 Temperature 与 Top-P 采样。',
+          href: '',
+          status: 'planned',
+          views: ['双轨赛跑', 'KV 缓存槽', '采样调节']
+        },
+        {
+          no: '05',
+          id: 'lora',
+          title: 'LoRA 低秩微调与无损合并',
+          desc: '直观拆解瘦矩阵 A×B 旁路、B=0 零扰动初始化以及部署前无损合并。',
+          href: '',
+          status: 'planned',
+          views: ['低秩拆解', 'B=0 意义', '合并对比']
+        },
+        {
+          no: '06',
+          id: 'quant',
+          title: 'INT8 / INT4 分组量化',
+          desc: '切换位宽看权重锯齿误差，注入单点异常值对比 Per-Tensor 与 Group-32 抗噪能力。',
+          href: '',
+          status: 'planned',
+          views: ['位宽滑块', '异常值爆表', 'Group-32']
+        }
+      ]
+    },
+    {
+      id: 'part2',
+      code: 'PART 2',
+      title: '纯 C++ 端侧推理',
+      sub: '脱离 Python，直面内存带宽墙与算子优化',
+      lessons: [
+        {
+          no: '07',
+          id: 'cpp-infer',
+          title: 'mmap 零拷贝与 Roofline 带宽墙',
+          desc: '对比融合反量化 GEMV、单核与多核 SIMD 吞吐曲线，看懂 Decode 为何卡在内存带宽。',
+          href: '',
+          status: 'planned',
+          views: ['mmap 映射', 'Q8/Q4 解包', '带宽天花板']
+        }
+      ]
+    },
+    {
+      id: 'part3',
+      code: 'PART 3',
+      title: '后训练与强化学习',
+      sub: '从听懂指令到偏好对齐与推理涌现',
+      lessons: [
+        {
+          no: '08',
+          id: 'sft',
+          title: 'SFT 指令微调与 Loss Mask',
+          desc: '一键开关 -100 掩码，看哪些词亮起梯度，直观理解为何绝不能屏蔽 EOS 结束符。',
+          href: '',
+          status: 'planned',
+          views: ['模板展开', '梯度亮灭', 'EOS 陷阱']
+        },
+        {
+          no: '09',
+          id: 'dpo',
+          title: 'DPO 直接偏好优化',
+          desc: '拖动好/坏回答概率条，实时看隐式奖励差与 Loss 如何从 ln(2) 向下拉开。',
+          href: '',
+          status: 'planned',
+          views: ['偏好拉扯', '隐式奖励', '单模省显存']
+        },
+        {
+          no: '10',
+          id: 'grpo',
+          title: 'GRPO 群体相对策略优化',
+          desc: '拖动同组 4 条回答得分条，实时看无 Critic 组内相对优势正负变色与 k3 KL 约束。',
+          href: '',
+          status: 'planned',
+          views: ['组内归一化', '零方差边界', 'k3 KL 约束']
+        }
+      ]
+    }
+  ]
+};

@@ -20,9 +20,9 @@
   <circle cx="1380" cy="540" r="540" fill="url(#glow)"/>
 
   <!-- 左侧主标题（严格留出右栏安全间距） -->
-  <text x="120" y="206" font-size="30" font-weight="600" letter-spacing="8" fill="#8e8e93">DADA.YOU · AI 原理实验室</text>
-  <text x="114" y="396" font-size="130" font-weight="800" letter-spacing="-4" fill="#f5f5f7">大模型原理</text>
-  <text x="116" y="538" font-size="98" font-weight="800" letter-spacing="-3" fill="#ffd60a">01 · BPE 分词</text>
+  <text x="120" y="206" font-size="30" font-weight="600" letter-spacing="8" fill="#8e8e93">DADA.YOU · AI 基础知识</text>
+  <text x="114" y="396" font-size="130" font-weight="800" letter-spacing="-4" fill="#f5f5f7">大模型基础课</text>
+  <text x="116" y="538" font-size="92" font-weight="800" letter-spacing="-3" fill="#ffd60a">10 节互动原理实验</text>
   <rect x="120" y="586" width="440" height="10" rx="5" fill="url(#grad)"/>
   <text x="120" y="668" font-size="34" font-weight="600" fill="#d1d1d6">点一步合一对 · 看懂汉字如何变成 Token</text>
 

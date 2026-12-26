@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self' https://api.dada.you; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>大模型原理实验室 · 第 1 课 BPE 分词 · DADA.YOU</title>
-<meta name="description" content="纯前端交互式大模型原理实验室：通过步进合体动画、编码顺序对照与词表大小权衡滑块，零代码直观看懂 Byte-Level BPE 分词原理。">
+<title>大模型基础课 · 互动原理实验 · DADA.YOU</title>
+<meta name="description" content="大模型基础知识互动课集合：覆盖核心架构（BPE、RoPE、注意力、KV Cache、LoRA、量化）、纯 C++ 端侧推理与后训练（SFT、DPO、GRPO）。">
 <link rel="canonical" href="https://lab.dada.you/study/llm-lab/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="大模型原理实验室 · 第 1 课 BPE 分词 · DADA.YOU">
-<meta property="og:description" content="纯前端交互式大模型原理实验室：步进看懂 UTF-8 字节如何逐轮合并成词元，对照编码顺序与词表代价。">
+<meta property="og:title" content="大模型基础课 · 互动原理实验 · DADA.YOU">
+<meta property="og:description" content="零代码互动看懂大模型核心架构、端侧推理与后训练算法，按课程陆续解锁。">
 <meta property="og:url" content="https://lab.dada.you/study/llm-lab/">
 <meta property="og:image" content="https://lab.dada.you/assets/og/llm-lab.jpg">
 <meta property="og:image:width" content="1200">
@@ -19,216 +19,62 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=6">
-<link rel="stylesheet" href="lab.css?v=3">
+<link rel="stylesheet" href="lab.css?v=4">
 </head>
 <body data-root="../../" data-page="llm-lab">
-<nav class="snav" aria-label="大模型原理实验室">
+<nav class="snav" aria-label="大模型基础课导航">
   <div class="wrap">
-    <a class="snav-t" href="#step" data-tab="step">01 · BPE</a>
-    <div class="snav-l" role="tablist" aria-label="BPE 交互视图切换">
-      <a href="#step" class="on" data-tab="step" role="tab" aria-selected="true" aria-current="page">步进合体</a>
-      <a href="#order" data-tab="order" role="tab" aria-selected="false">编码顺序</a>
-      <a href="#tradeoff" data-tab="tradeoff" role="tab" aria-selected="false">词表权衡</a>
+    <a class="snav-t" href="./">基础课</a>
+    <div class="snav-l" aria-label="阶段筛选">
+      <a href="#all" class="on" data-part="all" aria-current="page">全部</a>
+      <a href="#part1" data-part="part1">架构</a>
+      <a href="#part2" data-part="part2">推理</a>
+      <a href="#part3" data-part="part3">后训练</a>
       <a href="../ai/" class="snav-ext">词元大全</a>
     </div>
   </div>
 </nav>
 
 <main class="wrap c-yellow lab-main">
-  <!-- 视图 ①：BPE 步进合体演示 -->
-  <section class="lab-panel" data-panel="step" role="tabpanel" aria-label="步进合体演示">
-    <header class="lab-head">
-      <div class="lab-title-row">
-        <h1><span class="grad">BPE</span> 步进合体</h1>
-        <span class="lab-lesson-tag">第 1 课 · 分词器</span>
+  <section class="hub-hero">
+    <div class="crumb"><a href="../../">首页</a> › <a href="../">学习</a> › 大模型基础课</div>
+    <div class="hub-hero-row">
+      <div>
+        <h1>大模型<span class="grad">基础课</span></h1>
+        <p class="hub-sub">按模块拆解大模型底层原理，每课配纯前端交互演示，直接动手点着看懂。</p>
       </div>
-      <div class="lab-presets" role="group" aria-label="示例文本">
-        <button type="button" class="lab-chip on" data-preset="大模型大模型">大模型大模型</button>
-        <button type="button" class="lab-chip" data-preset="ababc">ababc</button>
-        <button type="button" class="lab-chip" data-preset="你好你好🚀">你好你好🚀</button>
-        <button type="button" class="lab-chip" data-preset="55555">55555（防重叠）</button>
-      </div>
-    </header>
-
-    <div class="lab-toolbar">
-      <div class="lab-input-wrap">
-        <label class="sr-only" for="bpeInput">自定义输入文本</label>
-        <input id="bpeInput" class="lab-input" type="text" maxlength="24" value="大模型大模型" spellcheck="false" autocomplete="off" placeholder="输入任意中英文或 Emoji（如：人工智能人工智能）">
-      </div>
-      <div class="lab-ctrl" role="group" aria-label="步进控制">
-        <button type="button" class="lab-btn" id="btnPrev">上一步</button>
-        <button type="button" class="lab-btn primary" id="btnNext">下一步合并 →</button>
-        <button type="button" class="lab-btn" id="btnPlay">自动演示</button>
-        <button type="button" class="lab-btn ghost" id="btnReset">重置</button>
-      </div>
-    </div>
-
-    <!-- 压缩指标与主积木画布 -->
-    <div class="lab-stage">
-      <div class="stage-top">
-        <div class="stage-hint" id="stepHint"></div>
-        <div class="stage-metrics" id="stageMetrics"></div>
-      </div>
-
-      <div class="compress-bar" aria-label="序列长度压缩条">
-        <div class="compress-fill" id="compressFill"></div>
-      </div>
-
-      <div class="token-strip" id="tokenStrip" aria-live="polite"></div>
-
-      <div class="stage-legend">
-        <span><i class="lg-dot lg-hit"></i>本轮将合并的最高频相邻对</span>
-        <span><i class="lg-dot lg-new"></i>刚合并生成的新 Token</span>
-        <span><i class="lg-dot lg-frag"></i>未拼完的 UTF-8 半字节</span>
-        <button type="button" class="lab-link-btn" id="toggleNoteBtn" aria-expanded="false">查看 4 步核心对照 ▾</button>
-      </div>
-
-      <div class="lab-drawer" id="noteDrawer" hidden>
-        <div class="drawer-grid">
-          <div class="drawer-item"><b>1. UTF-8 拆字节</b><span>所有文字先变成 0~255 的字节数字（1 汉字 = 3 字节，Emoji = 4 字节），永远不会出现未知词报错。</span></div>
-          <div class="drawer-item"><b>2. 统计相邻对</b><span>扫描当前序列里所有紧挨着的两个编号 (a, b)，找出出现次数最多的冠军对。</span></div>
-          <div class="drawer-item"><b>3. 不重叠替换</b><span>给冠军对分配新编号（从 256 递增），从左向右替换；命中一次跳 2 格（如 555 合成 [256, 5]）。</span></div>
-          <div class="drawer-item"><b>4. 循环成词典</b><span>重复第 2~3 步直到达到目标词表大小，记录 merges 合并规则表与 vocab 还原表。</span></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 下方双栏：实时频次榜 + 合并规则时间轴 -->
-    <div class="lab-split">
-      <div class="lab-card">
-        <div class="card-head">
-          <h2>本轮相邻对频次榜</h2>
-          <span class="card-sub">get_pair_stats(ids)</span>
-        </div>
-        <div class="pair-bars" id="pairBars"></div>
-      </div>
-
-      <div class="lab-card">
-        <div class="card-head">
-          <h2>已学合并规则表</h2>
-          <span class="card-sub" id="rulesCount">0 条规则 · 点击可跳转该轮</span>
-        </div>
-        <div class="rules-grid" id="rulesList"></div>
+      <div class="hub-actions">
+        <a href="01-bpe.html" class="lab-btn primary">开始第 1 课：BPE 分词 →</a>
+        <div class="hub-stats" id="courseStats"></div>
       </div>
     </div>
   </section>
 
-  <!-- 视图 ②：编码顺序对照（为什么必须按编号从小到大合） -->
-  <section class="lab-panel" data-panel="order" role="tabpanel" aria-label="编码顺序对照" hidden>
-    <header class="lab-head">
-      <div class="lab-title-row">
-        <h1><span class="grad">编码</span>顺序实验</h1>
-        <span class="lab-lesson-tag">Rank 优先 vs 乱序卡死</span>
-      </div>
-      <div class="lab-presets" role="group" aria-label="顺序实验案例">
-        <button type="button" class="lab-chip on" data-case="abc">案例 A：abc</button>
-        <button type="button" class="lab-chip" data-case="zh">案例 B：大模型</button>
-      </div>
-    </header>
-
-    <div class="order-rules-bar" id="orderRulesBar"></div>
-
-    <div class="order-ctrl-bar">
-      <div class="order-step-text" id="orderStepText"></div>
-      <div class="lab-ctrl">
-        <button type="button" class="lab-btn" id="orderPrev">上一步</button>
-        <button type="button" class="lab-btn primary" id="orderNext">同步推进一步 →</button>
-        <button type="button" class="lab-btn ghost" id="orderReset">重来</button>
-      </div>
-    </div>
-
-    <div class="order-compare">
-      <div class="order-col ok">
-        <div class="order-col-head">
-          <span class="badge-ok">正确做法</span>
-          <strong>按规则编号从小到大合（最小 new_id 优先）</strong>
-        </div>
-        <div class="order-timeline" id="orderGoodCol"></div>
-      </div>
-      <div class="order-col err">
-        <div class="order-col-head">
-          <span class="badge-err">错误做法</span>
-          <strong>跳过小编号，先合大编号规则</strong>
-        </div>
-        <div class="order-timeline" id="orderBadCol"></div>
-      </div>
-    </div>
-
-    <!-- 1 题快测巩固 -->
-    <div class="quiz-box" id="orderQuiz">
-      <div class="quiz-head">
-        <strong>随堂 1 题确认</strong>
-        <span id="quizPrompt">序列 <code>[a, b, c]</code> 同时出现可合并的 <code>(a,b)→#256</code> 与 <code>(b,c)→#300</code>，编码时下一步必须先合哪一对？</span>
-      </div>
-      <div class="quiz-opts">
-        <button type="button" class="lab-btn" data-ans="256">先合 (a, b) → #256</button>
-        <button type="button" class="lab-btn" data-ans="300">先合 (b, c) → #300</button>
-      </div>
-      <div class="quiz-feedback" id="quizFeedback" aria-live="polite"></div>
-    </div>
-  </section>
-
-  <!-- 视图 ③：词表大小与计算/显存权衡 -->
-  <section class="lab-panel" data-panel="tradeoff" role="tabpanel" aria-label="词表大小权衡" hidden>
-    <header class="lab-head">
-      <div class="lab-title-row">
-        <h1><span class="grad">词表大小</span>权衡</h1>
-        <span class="lab-lesson-tag">为什么不是 80 次，也不是无限大？</span>
-      </div>
-      <div class="lab-presets" role="group" aria-label="典型模型档位">
-        <button type="button" class="lab-chip" data-vocab="0">256 · 纯字节</button>
-        <button type="button" class="lab-chip" data-vocab="1">336 · 课堂练习</button>
-        <button type="button" class="lab-chip" data-vocab="2">50K · GPT-2</button>
-        <button type="button" class="lab-chip on" data-vocab="3">152K · Qwen2.5</button>
-        <button type="button" class="lab-chip" data-vocab="4">256K · Gemma 2</button>
-      </div>
-    </header>
-
-    <div class="trade-slider-card">
-      <div class="slider-top">
-        <label for="vocabSlider">拖动切换词表规模：<strong id="vocabLabel">151,936（Qwen2.5 · 合并约 15.1 万次）</strong></label>
-        <span class="slider-hint" id="vocabVerdict">黄金平衡区</span>
-      </div>
-      <input id="vocabSlider" class="trade-range" type="range" min="0" max="4" step="1" value="3">
-      <div class="slider-ticks" aria-hidden="true">
-        <span>256</span><span>336</span><span>50K</span><span>152K</span><span>256K</span>
-      </div>
-    </div>
-
-    <div class="trade-kpis" id="tradeKpis"></div>
-
-    <div class="trade-visual">
-      <div class="lab-card">
-        <div class="card-head">
-          <h2>1,000 个汉字的实际 Token 数 & 注意力算力对比</h2>
-          <span class="card-sub">Attention 复杂度 O(N²)</span>
-        </div>
-        <div id="tradeChart" class="trade-svg-wrap"></div>
-      </div>
-      <div class="lab-card">
-        <div class="card-head">
-          <h2>0.5B 模型词表显存</h2>
-          <span class="card-sub">BF16 · d=896</span>
-        </div>
-        <div id="embedChart" class="embed-bars"></div>
-        <div class="trade-cta">
-          <a href="../ai/" class="lab-btn primary">去「词元大全」实测 10 个官方模型 ›</a>
-        </div>
-      </div>
-    </div>
-  </section>
+  <div id="courseParts" class="course-parts"></div>
 
   <noscript>
     <section>
-      <h2>第 1 课：Byte-Level BPE 分词原理</h2>
-      <p>本页通过纯前端交互演示 UTF-8 字节流如何通过统计相邻对与逐轮合并生成 BPE 词表，并对照编码阶段按训练编号顺序合并的原因及词表大小对注意力算力与显存占用的影响。</p>
+      <h2>大模型基础课目录</h2>
+      <ul>
+        <li><a href="01-bpe.html">第 1 课：Byte-Level BPE 分词（步进合体、编码顺序、词表权衡）</a></li>
+        <li>第 2 课：RMSNorm、RoPE 与 GQA 注意力</li>
+        <li>第 3 课：Mini-Qwen 组装与预训练</li>
+        <li>第 4 课：Prefill / Decode 与 KV Cache</li>
+        <li>第 5 课：LoRA 低秩微调与无损合并</li>
+        <li>第 6 课：INT8 / INT4 分组量化</li>
+        <li>第 7 课：纯 C++ 端侧推理与 Roofline 带宽墙</li>
+        <li>第 8 课：SFT 指令微调与 Loss Mask</li>
+        <li>第 9 课：DPO 直接偏好优化</li>
+        <li>第 10 课：GRPO 群体相对策略优化</li>
+      </ul>
     </section>
   </noscript>
 </main>
 
-<script src="../../data/content.js?v=17"></script>
+<script src="../../data/content.js?v=18"></script>
 <script src="../../assets/site.js?v=9"></script>
 <script src="../../assets/field.js"></script>
-<script src="bpe-lab.js?v=3"></script>
+<script src="lessons.js?v=1"></script>
+<script src="hub.js?v=2"></script>
 </body>
 </html>
