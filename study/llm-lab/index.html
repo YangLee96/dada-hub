@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=6">
-<link rel="stylesheet" href="lab.css?v=11">
+<link rel="stylesheet" href="lab.css?v=12">
 </head>
 <body data-root="../../" data-page="llm-lab">
 <nav class="snav" aria-label="大模型基础导航">
@@ -56,11 +56,18 @@
     <div class="pipe-head">
       <div class="pipe-title">
         <span class="part-code">前向流程</span>
-        <h2>Qwen2.5-0.5B 单次前向推理：从输入句子到吐出下一个字</h2>
+        <h2>Qwen2.5-0.5B 单次前向推理（真实模型 24 层实测数值）</h2>
       </div>
-      <div class="lab-ctrl">
-        <button type="button" class="lab-btn primary" id="pipeToggle">暂停</button>
-        <button type="button" class="lab-btn" id="pipeNext">下一步 →</button>
+      <div class="pipe-head-right">
+        <div class="lab-presets" role="group" aria-label="选择实测例句">
+          <button type="button" class="lab-chip on" data-trace="weather">今天天气真</button>
+          <button type="button" class="lab-chip" data-trace="poem">春眠不觉</button>
+          <button type="button" class="lab-chip" data-trace="math">1+1=</button>
+        </div>
+        <div class="lab-ctrl">
+          <button type="button" class="lab-btn primary" id="pipeToggle">暂停</button>
+          <button type="button" class="lab-btn" id="pipeNext">下一步 →</button>
+        </div>
       </div>
     </div>
 
@@ -69,7 +76,7 @@
       <button type="button" class="pipe-node" data-pnode="0">
         <span class="p-step">01 分词</span>
         <strong>文字 → ID</strong>
-        <span class="p-io">[1006, 4218]</span>
+        <span class="p-io" id="pIo0">[100644, 104307, 88051]</span>
         <span class="p-tag live">第 1 课</span>
       </button>
 
@@ -78,7 +85,7 @@
       <button type="button" class="pipe-node" data-pnode="1">
         <span class="p-step">02 词嵌入</span>
         <strong>ID → 向量</strong>
-        <span class="p-io">[2, 896]</span>
+        <span class="p-io" id="pIo1">[3, 896]</span>
         <span class="p-tag">查表</span>
       </button>
 
@@ -87,7 +94,7 @@
       <button type="button" class="pipe-node pipe-node-core" data-pnode="2">
         <div class="p-core-top">
           <span class="p-step">03 Transformer × 24</span>
-          <span class="p-loop" id="pipeLayerPill">重复 × 24 层</span>
+          <span class="p-loop" id="pipeLayerPill">第 1 / 24 层</span>
         </div>
         <strong>单层 4 步，首尾相连重复 24 层</strong>
         <div class="p-subs">
@@ -104,7 +111,7 @@
       <button type="button" class="pipe-node" data-pnode="3">
         <span class="p-step">04 词表打分</span>
         <strong>算 15 万词概率</strong>
-        <span class="p-io">[151,936]</span>
+        <span class="p-io" id="pIo3">"好" 87.6%</span>
         <span class="p-tag">LM Head</span>
       </button>
 
@@ -113,15 +120,47 @@
       <button type="button" class="pipe-node" data-pnode="4">
         <span class="p-step">05 吐字回环</span>
         <strong>输出 1 词再循环</strong>
-        <span class="p-io">+ "真" ↺</span>
+        <span class="p-io" id="pIo4">+ "好" ↺</span>
         <span class="p-tag">第 4 课</span>
       </button>
+    </div>
+
+    <!-- 24 层循环真实数值计算监视器（来自官方 Qwen2.5-0.5B-Instruct 实跑权重） -->
+    <div class="lc-box" id="layerCalcBox">
+      <div class="lc-head">
+        <div class="lc-title">
+          <span class="lc-badge" id="lcLayerBadge">Layer 24 / 24</span>
+          <strong>24 层内部真实计算流</strong>
+          <span class="lc-sub" id="lcTokSub">追踪最后一个词 896 维向量的前 4 维（真实 Qwen2.5-0.5B 浮点值）</span>
+        </div>
+        <div class="lc-ctrl">
+          <button type="button" class="lab-btn" id="lcPrev" aria-label="上一层">◀</button>
+          <input type="range" id="lcSlider" class="lc-range" min="1" max="24" step="1" value="24" aria-label="选择第 1 到 24 层">
+          <button type="button" class="lab-btn" id="lcNext" aria-label="下一层">▶</button>
+          <button type="button" class="lab-btn primary" id="lcRunAll">▶ 跑完 24 层</button>
+        </div>
+      </div>
+
+      <!-- 24 层目标词概率迷你柱状图（点击直达任意一层） -->
+      <div class="lc-spark-wrap">
+        <div class="lc-spark-cap">
+          <span>点击或拖动任意层，看上一层输出如何喂入下一层输入（柱高 = 该层提前猜中目标词概率）</span>
+          <span class="lc-tp" id="lcTargetProb">目标词概率：87.6%</span>
+        </div>
+        <div class="lc-spark" id="lcSpark" role="group" aria-label="第 1 到 24 层快速切换"></div>
+      </div>
+
+      <!-- 左右双栏：左=本层 4 步真实向量与残差加法，右=本层 Logit Lens 猜词 Top-3 -->
+      <div class="lc-grid">
+        <div class="lc-flow" id="lcFlow"></div>
+        <div class="lc-lens" id="lcLens"></div>
+      </div>
     </div>
 
     <!-- 自回归回环进度条 -->
     <div class="pipe-loop-bar">
       <span class="loop-txt">↻ 整套跑完 24 层只吐出 <b>1 个新词</b>，再拼回句子末尾重新走一圈（历史 K/V 进缓存免重算）：</span>
-      <span class="loop-gen" id="pipeGenText">今天天气</span>
+      <span class="loop-gen" id="pipeGenText">今天天气真 → 好</span>
     </div>
 
     <!-- 当前站点放大说明（输入 → 动作 → 输出 + 直达课程按钮） -->
@@ -148,8 +187,9 @@
 <script src="../../data/content.js?v=22"></script>
 <script src="../../assets/site.js?v=10"></script>
 <script src="../../assets/field.js"></script>
-<script src="lesson-kit.js?v=6"></script>
+<script src="lesson-kit.js?v=7"></script>
+<script src="qwen-trace.js?v=1"></script>
 <script src="lessons.js?v=3"></script>
-<script src="hub.js?v=7"></script>
+<script src="hub.js?v=8"></script>
 </body>
 </html>

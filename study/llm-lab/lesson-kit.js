@@ -348,7 +348,9 @@
     'Value': { full: 'Value Vector (V)', zh: '值向量', desc: '历史词实际携带的语义内容，按注意力权重加权汇总给当前词。' },
     'Rank': { full: 'Merge Rank', zh: '合并优先级编号', desc: 'BPE 训练时学到的先后次序（new_id 越小优先级越高）。' },
     'Padding': { full: 'Sequence Padding', zh: '序列补齐填充', desc: '批量训练时给短句末尾补 0 对齐长度的占位位置。' },
-    'Critic': { full: 'Critic Value Network', zh: '价值评估网络', desc: '传统 PPO 强化学习中专门预测预期回报的独立神经网络，GRPO 省去了它。' }
+    'Critic': { full: 'Critic Value Network', zh: '价值评估网络', desc: '传统 PPO 强化学习中专门预测预期回报的独立神经网络，GRPO 省去了它。' },
+    'Logit Lens': { full: 'Logit Lens (Intermediate Layer Projection)', zh: '中间层透视猜词', desc: '把第 L 层的中间向量提前送进输出头 LM Head，观察模型跑到这一层时心里在猜什么词。' },
+    'Residual': { full: 'Residual Connection (Skip Connection)', zh: '残差连接', desc: '把子模块增量直接加回原输入 h_out = h_in + Δ，让 24 层深网络梯度顺畅回传不消失。' }
   };
 
   let glossPopEl = null;
