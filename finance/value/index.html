@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self' https://api.dada.you; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>价值与红利 Top 10：美股与 A 股官方财报选股与红利防雷 · 财经 · DADA.YOU</title>
+<meta name="description" content="基于美股 SEC EDGAR 10-K 与 A 股经审计年报的 Top 10 价值投资与红利股观察池：双轨筛选复利护城河与红利现金牛，附 5 年自由现金流派息防雷、安全边际估值器与 10 年股息再投资模拟器。">
+<link rel="canonical" href="https://lab.dada.you/finance/value/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="价值与红利 Top 10：美股与 A 股官方财报选股与红利防雷 · 财经 · DADA.YOU">
+<meta property="og:description" content="美股 5 只 + A 股 5 只官方财报双轨观察池：最新价值思路、红利防雷雷达、5 年现金流趋势与安全边际估值器。">
+<meta property="og:url" content="https://lab.dada.you/finance/value/">
+<meta property="og:image" content="https://lab.dada.you/assets/og/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=6">
+<link rel="stylesheet" href="value.css?v=1">
+</head>
+<body data-root="../../" data-page="value-top10">
+<nav class="snav" aria-label="价值与红利研究">
+  <div class="wrap">
+    <a class="snav-t" href="#overview" data-tab="overview">价值与红利</a>
+    <div class="snav-l" role="tablist" aria-label="价值投资视图切换">
+      <a href="#overview" id="tab-overview" class="on" data-tab="overview" role="tab" aria-selected="true" aria-current="page">最新思路 · Top 10</a>
+      <a href="#dividend" id="tab-dividend" data-tab="dividend" role="tab" aria-selected="false">红利防雷雷达</a>
+      <a href="#detail" id="tab-detail" data-tab="detail" role="tab" aria-selected="false">单标的体检</a>
+      <a href="#framework" id="tab-framework" data-tab="framework" role="tab" aria-selected="false">框架与复盘</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap vl-wide c-green" id="top">
+  <div id="srStatus" class="sr-only" role="status" aria-live="polite"></div>
+
+  <!-- 视图 ①：最新价值思路 + Top 10 双轨观察池（默认首屏） -->
+  <section class="vl-view" data-panel="overview" role="tabpanel" aria-labelledby="tab-overview">
+    <header class="vl-head">
+      <div class="vl-title-grp">
+        <h1><span class="grad">价值与红利</span> Top 10</h1>
+        <span class="vl-meta" id="overviewMeta">美股 5 + A 股 5 · SEC 10-K 与经审计年报 · 白盒财报规则 + 实时行情</span>
+      </div>
+      <div class="vl-acts">
+        <button id="refreshQuotesBtn" type="button" class="vl-refresh-btn" title="刷新美股与 A 股最新延迟行情">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          <span>刷新股价</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 本期最新价值投资思路简报 -->
+    <section class="vl-card vl-brief-card" id="briefingRoot" aria-label="本期价值投资思路">
+      <div class="empty"><b>正在加载最新价值思路与财报数据…</b></div>
+    </section>
+
+    <!-- 双维筛选器（市场 × 轨道）+ 可切换指标横向对比图 -->
+    <section class="vl-card vl-chart-card">
+      <div class="vl-filter-bar">
+        <div class="vl-filter-grp" id="marketFilters" role="group" aria-label="按市场筛选"></div>
+        <div class="vl-filter-grp" id="trackFilters" role="group" aria-label="按策略轨道筛选"></div>
+      </div>
+      <div class="vl-chart-top">
+        <div id="metricPills" class="vl-pills" role="group" aria-label="切换横向对比指标"></div>
+        <span class="vl-chart-note" id="chartMetricDesc">点击柱条或下方任意标的进入 5 年体检卡与估值模拟器</span>
+      </div>
+      <div id="overviewBarChart" class="vl-hbar-wrap"></div>
+    </section>
+
+    <!-- 可排序 Top 10 完整数据矩阵 -->
+    <section class="vl-card vl-table-card">
+      <div class="vl-scroll-hint" aria-hidden="true">← 左右滑动查看全部指标 →</div>
+      <div class="vl-table-scroll" role="region" tabindex="0" aria-labelledby="valueTableCaption">
+        <table class="vl-table" id="valueTable">
+          <caption id="valueTableCaption" class="sr-only">价值与红利 Top 10 观察池核心财务与估值对照表</caption>
+          <thead>
+            <tr>
+              <th scope="col">标的</th>
+              <th scope="col" class="num" data-sort="price" data-type="number">
+                <button type="button" class="vl-sort-btn" aria-description="Sortable" commandfor="valueTable" command="--sort">最新股价<i class="vl-sort-ico" aria-hidden="true"></i></button>
+              </th>
+              <th scope="col" class="num" data-sort="pe" data-type="number">
+                <button type="button" class="vl-sort-btn" aria-description="Sortable" commandfor="valueTable" command="--sort">动态 PE<i class="vl-sort-ico" aria-hidden="true"></i></button>
+              </th>
+              <th scope="col" class="num" data-sort="divYield" data-type="number">
+                <button type="button" class="vl-sort-btn" aria-description="Sortable" commandfor="valueTable" command="--sort">动态股息率<i class="vl-sort-ico" aria-hidden="true"></i></button>
+              </th>
+              <th scope="col" class="num" data-sort="shYield" data-type="number" aria-sort="descending">
+                <button type="button" class="vl-sort-btn" aria-description="Sortable" commandfor="valueTable" command="--sort">总股东回报<i class="vl-sort-ico" aria-hidden="true"></i></button>
+              </th>
+              <th scope="col" class="num" data-sort="roe5y" data-type="number">
+                <button type="button" class="vl-sort-btn" aria-description="Sortable" commandfor="valueTable" command="--sort">5Y ROE<i class="vl-sort-ico" aria-hidden="true"></i></button>
+              </th>
+              <th scope="col" class="num" data-sort="roic5y" data-type="number">
+                <button type="button" class="vl-sort-btn" aria-description="Sortable" commandfor="valueTable" command="--sort">5Y ROIC<i class="vl-sort-ico" aria-hidden="true"></i></button>
+              </th>
+              <th scope="col" class="num" data-sort="fcfConv5y" data-type="number">
+                <button type="button" class="vl-sort-btn" aria-description="Sortable" commandfor="valueTable" command="--sort">5Y FCF转化<i class="vl-sort-ico" aria-hidden="true"></i></button>
+              </th>
+              <th scope="col" class="num" data-sort="fcfPay5y" data-type="number">
+                <button type="button" class="vl-sort-btn" aria-description="Sortable" commandfor="valueTable" command="--sort">5Y 派息/FCF<i class="vl-sort-ico" aria-hidden="true"></i></button>
+              </th>
+              <th scope="col">状态灯</th>
+              <th scope="col"><span class="sr-only">进入详情</span></th>
+            </tr>
+          </thead>
+          <tbody id="valueBody"></tbody>
+        </table>
+      </div>
+      <div class="vl-table-foot">
+        <span>口径说明：美股取自美国证监会 SEC EDGAR 10-K（总股东回报 = 现金分红 + 官方披露股票回购）；A 股取自经审计年报与已实施分红明细（含中期 + 年度，不估算回购）。行情为延迟报价，本站仅为个人财报研究记录，不构成任何投资建议。</span>
+      </div>
+    </section>
+  </section>
+
+  <!-- 视图 ②：红利防雷雷达 -->
+  <section class="vl-view" data-panel="dividend" role="tabpanel" aria-labelledby="tab-dividend" hidden>
+    <header class="vl-head">
+      <div class="vl-title-grp">
+        <h1><span class="grad-gold">红利防雷</span>雷达</h1>
+        <span class="vl-meta">分红与回购双视角 · 用 5 年自由现金流安全垫过滤「高息陷阱」</span>
+      </div>
+      <button type="button" class="vl-btn-ghost" data-tab="overview">← 返回 Top 10 总览</button>
+    </header>
+
+    <div class="vl-kpi-4" id="divKpiStrip"></div>
+
+    <section class="vl-card vl-chart-card">
+      <div class="vl-chart-top">
+        <div>
+          <h2 class="vl-sub-h">名义股息率 vs 总股东回报率（现金分红 + 股票回购）</h2>
+          <p class="vl-chart-note">美股龙头常用注销式回购替代高派息；看总股东回报才能与 A 股高现金分红在同一标尺上比较</p>
+        </div>
+        <div class="vl-mc-leg">
+          <span><i style="background:#ffd60a"></i>现金股息率</span>
+          <span><i style="background:#64d2ff"></i>股票回购增厚</span>
+        </div>
+      </div>
+      <div id="divCompareChart" class="vl-hbar-wrap"></div>
+    </section>
+
+    <section class="vl-card vl-table-card">
+      <div class="vl-scroll-hint" aria-hidden="true">← 左右滑动查看防雷体检 →</div>
+      <div class="vl-table-scroll" role="region" tabindex="0" aria-labelledby="divTableCaption">
+        <table class="vl-table" id="divTable">
+          <caption id="divTableCaption" class="sr-only">Top 10 红利股息与自由现金流防雷体检表</caption>
+          <thead>
+            <tr>
+              <th scope="col">标的</th>
+              <th scope="col" class="num" data-sort="divYield" data-type="number" aria-sort="descending">
+                <button type="button" class="vl-sort-btn" aria-description="Sortable" commandfor="divTable" command="--sort">动态股息率<i class="vl-sort-ico" aria-hidden="true"></i></button>
+              </th>
+              <th scope="col" class="num" data-sort="shYield" data-type="number">
+                <button type="button" class="vl-sort-btn" aria-description="Sortable" commandfor="divTable" command="--sort">总股东回报<i class="vl-sort-ico" aria-hidden="true"></i></button>
+              </th>
+              <th scope="col" class="num" data-sort="streak" data-type="number">
+                <button type="button" class="vl-sort-btn" aria-description="Sortable" commandfor="divTable" command="--sort">连续分红<i class="vl-sort-ico" aria-hidden="true"></i></button>
+              </th>
+              <th scope="col" class="num" data-sort="fcfPayLatest" data-type="number">
+                <button type="button" class="vl-sort-btn" aria-description="Sortable" commandfor="divTable" command="--sort">单年 派息/FCF<i class="vl-sort-ico" aria-hidden="true"></i></button>
+              </th>
+              <th scope="col" class="num" data-sort="fcfPay5y" data-type="number">
+                <button type="button" class="vl-sort-btn" aria-description="Sortable" commandfor="divTable" command="--sort">5Y 派息/FCF<i class="vl-sort-ico" aria-hidden="true"></i></button>
+              </th>
+              <th scope="col" class="num" data-sort="debtRatio" data-type="number">
+                <button type="button" class="vl-sort-btn" aria-description="Sortable" commandfor="divTable" command="--sort">资产负债率<i class="vl-sort-ico" aria-hidden="true"></i></button>
+              </th>
+              <th scope="col">四项防雷体检</th>
+            </tr>
+          </thead>
+          <tbody id="divBody"></tbody>
+        </table>
+      </div>
+      <div class="vl-table-foot">
+        <span>防雷体检规则：● 绿 = 通过硬门槛 · ▲ 黄 = 单年现金流/负债偏紧，需持续盯盘 · ■ 红 = 触发长期警示。点击任意行进入该标的 5 年现金流覆盖图与 10 年 DRIP 复利模拟器。</span>
+      </div>
+    </section>
+  </section>
+
+  <!-- 视图 ③：单标的 5 年价值体检卡 + 交互模拟器 -->
+  <section class="vl-view" data-panel="detail" role="tabpanel" aria-labelledby="tab-detail" hidden>
+    <div id="stockSwitchBar" class="vl-company-bar" role="group" aria-label="切换体检标的"></div>
+    <div id="detailRoot">
+      <div class="empty"><b>正在加载标的体检卡…</b></div>
+    </div>
+  </section>
+
+  <!-- 视图 ④：选股框架与观点复盘日志 -->
+  <section class="vl-view" data-panel="framework" role="tabpanel" aria-labelledby="tab-framework" hidden>
+    <header class="vl-head">
+      <div class="vl-title-grp">
+        <h1><span class="grad">选股框架</span>与复盘日志</h1>
+        <span class="vl-meta">白盒筛选清单、红利防雷红线与历史观察池基准价回溯</span>
+      </div>
+      <button type="button" class="vl-btn-ghost" data-tab="overview">← 返回 Top 10 总览</button>
+    </header>
+    <div id="frameworkRoot"></div>
+  </section>
+
+  <noscript>
+    <section>
+      <h2>价值与红利 Top 10 观察池</h2>
+      <p>本页基于美股 SEC EDGAR 10-K 与 A 股经审计年报，追踪复利护城河 Top 5（微软 MSFT、Alphabet GOOGL、Visa V、贵州茅台 600519.SH、美的集团 000333.SZ）与红利现金牛 Top 5（强生 JNJ、宝洁 PG、长江电力 600900.SH、中国神华 601088.SH、中国移动 600941.SH）。仅供个人财报研究，非投资建议。</p>
+    </section>
+  </noscript>
+</main>
+
+<script src="../../data/content.js?v=20"></script>
+<script src="../../assets/site.js?v=9"></script>
+<script src="../../assets/field.js"></script>
+<script src="value.js?v=1"></script>
+</body>
+</html>

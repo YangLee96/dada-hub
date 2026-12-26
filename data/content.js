@@ -18,7 +18,7 @@ window.DADA = {
     },
     finance: {
       name: '财经', en: 'FINANCE', color: 'green', href: 'finance/',
-      desc: '美股龙头财报解读、Google / Alphabet 深度拆解。'
+      desc: '美股与 A 股价值红利 Top 10、SEC 财报解读、Google 深度拆解。'
     },
     study: {
       name: '学习', en: 'STUDY', color: 'yellow', href: 'study/',
@@ -56,6 +56,14 @@ window.DADA = {
       tags: ['AI', '产业链', '大模型', '算力芯片', '具身智能', '论文资料'],
       cover: 'research/ai/cover.svg',
       href: 'research/ai/'
+    },
+    {
+      id: 'value-top10', cat: 'finance', status: 'live', date: '2026-12-26',
+      title: '价值与红利 Top 10', sub: '美股 5 + A 股 5 · 复利护城河与红利防雷',
+      desc: '基于美股 SEC 10-K 与 A 股经审计年报的双轨价值投资观察池：输出最新价值思路、5 年 FCF 派息防雷雷达、安全边际估值器与 10 年股息再投资模拟。',
+      tags: ['价值投资', '红利股', '美股', 'A股', '自由现金流', '护城河'],
+      cover: 'finance/value/cover.svg',
+      href: 'finance/value/'
     },
     {
       id: 'earnings', cat: 'finance', status: 'live', date: '2026-12-24',
