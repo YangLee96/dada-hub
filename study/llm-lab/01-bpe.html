@@ -20,7 +20,7 @@
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=6">
 <link rel="stylesheet" href="../../assets/katex/katex.min.css?v=1">
-<link rel="stylesheet" href="lab.css?v=12">
+<link rel="stylesheet" href="lab.css?v=13">
 </head>
 <body data-root="../../" data-page="llm-lab">
 <nav class="snav" aria-label="01 BPE 导航">
@@ -63,6 +63,7 @@
           <button type="button" class="lab-chip" data-preset="55555">55555（防重叠）</button>
         </div>
       </header>
+      <p class="phys-line"><b>物理意义 · 无损变长压缩</b>：以 0~255 UTF-8 字节兜底零未知词，把高频字节打包成单 Token 缩短序列长度。</p>
 
       <div class="lab-toolbar">
         <div class="lab-input-wrap">
@@ -238,7 +239,7 @@
 <script src="../../assets/site.js?v=10"></script>
 <script src="../../assets/field.js"></script>
 <script src="../../assets/katex/katex.min.js?v=1"></script>
-<script src="lesson-kit.js?v=7"></script>
+<script src="lesson-kit.js?v=8"></script>
 <script src="bpe-lab.js?v=8"></script>
 </body>
 </html>

@@ -20,7 +20,7 @@
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=6">
 <link rel="stylesheet" href="../../assets/katex/katex.min.css?v=1">
-<link rel="stylesheet" href="lab.css?v=12">
+<link rel="stylesheet" href="lab.css?v=13">
 </head>
 <body data-root="../../" data-page="llm-lab">
 <nav class="snav" aria-label="02 注意力与 RoPE 导航">
@@ -54,7 +54,7 @@
       <header class="lab-head">
         <div class="lab-title-row">
           <h1><span class="grad">RMSNorm</span> 均方根层归一化</h1>
-          <span class="lab-lesson-tag">Root Mean Square Layer Normalization · 步骤 ①</span>
+          <span class="lab-lesson-tag">Root Mean Square Layer Normalization</span>
         </div>
         <div class="lab-presets" role="group" aria-label="信号幅度预设">
           <button type="button" class="lab-chip on" data-nmode="normal">正常 (1×)</button>
@@ -63,10 +63,11 @@
           <button type="button" class="lab-chip" data-nmode="spike">单维尖峰</button>
         </div>
       </header>
+      <p class="phys-line"><b>物理意义 · AGC 功率稳压器</b>：只保向量方向（语义），把总能量锁死在 γ，防止 24 层连乘爆炸或衰减。</p>
 
       <div class="lab-toolbar">
         <div class="norm-slider-row">
-          <label for="normScale">拉动输入整体放大倍数：<strong id="normScaleVal">1.0×</strong></label>
+          <label for="normScale">输入缩放：<strong id="normScaleVal">1.0×</strong></label>
           <input id="normScale" class="trade-range norm-range" type="range" min="0.1" max="15" step="0.1" value="1.0">
         </div>
         <div class="norm-slider-row">
@@ -78,7 +79,7 @@
       <div class="attn-split">
         <div class="lab-card">
           <div class="card-head">
-            <h2>输入原始向量 x（6 维示例）</h2>
+            <h2>输入向量 x（6 维）</h2>
             <span class="card-sub" id="rmsInBadge">RMS = 0.00</span>
           </div>
           <div id="normInBars" class="vec-bars"></div>
@@ -87,11 +88,11 @@
 
         <div class="lab-card norm-out-card">
           <div class="card-head">
-            <h2>经 RMSNorm(x) 归一化后的输出</h2>
+            <h2>输出 RMSNorm(x)</h2>
             <span class="card-sub norm-ok-badge" id="rmsOutBadge">RMS = 1.00</span>
           </div>
           <div id="normOutBars" class="vec-bars"></div>
-          <div class="norm-note">无论左边放大 15 倍还是缩小 10 倍，右边总均方根始终锁在 <b>γ</b>，且 6 根柱子高低比例完全不变。</div>
+          <div class="norm-note">各维比例不变，总均方根恒锁 <b>γ</b></div>
         </div>
       </div>
 
@@ -103,13 +104,14 @@
       <header class="lab-head">
         <div class="lab-title-row">
           <h1><span class="grad">RoPE</span> 旋转位置编码</h1>
-          <span class="lab-lesson-tag">Rotary Position Embedding · 点积只看相对距离 Δ = n − m</span>
+          <span class="lab-lesson-tag">Rotary Position Embedding</span>
         </div>
         <div class="lab-ctrl">
-          <button type="button" class="lab-btn primary" id="ropeShiftBtn">同步右移 +1（验证不变性）</button>
-          <button type="button" class="lab-btn" id="ropeResetBtn">重置位置</button>
+          <button type="button" class="lab-btn primary" id="ropeShiftBtn">同步右移 +1</button>
+          <button type="button" class="lab-btn" id="ropeResetBtn">重置</button>
         </div>
       </header>
+      <p class="phys-line"><b>物理意义 · 多频载波相位差</b>：按位置 m 旋转相位且保能量，点积解调只剩相对距 n−m（高频看近邻、低频看远距）。</p>
 
       <div class="lab-toolbar">
         <div class="norm-slider-row">
@@ -152,19 +154,20 @@
       <header class="lab-head">
         <div class="lab-title-row">
           <h1><span class="grad">GQA</span> 分组查询注意力</h1>
-          <span class="lab-lesson-tag">Grouped-Query Attention · 点任意词看它回头关注谁</span>
+          <span class="lab-lesson-tag">Grouped-Query Attention</span>
         </div>
         <div class="lab-presets" role="group" aria-label="示例句子">
           <button type="button" class="lab-chip on" data-sent="cat">小猫跳上桌子因为它饿了</button>
           <button type="button" class="lab-chip" data-sent="phone">手机芯片发烫于是主动降频</button>
         </div>
       </header>
+      <p class="phys-line"><b>物理意义 · 多视角软寻址 + 带宽压缩</b>：Q 匹配历史 K 汇总语义 V；多 Q 共享 KV 缓存，将推理内存带宽压成 1/7。</p>
 
       <div class="gqa-top-grid">
         <div class="lab-card">
           <div class="card-head">
-            <h2>点击词元作为 Query（右侧未来词被因果锁死）</h2>
-            <span class="card-sub" id="gqaQueryInfo">当前 Query：它</span>
+            <h2>点击词元选 Query</h2>
+            <span class="card-sub" id="gqaQueryInfo">Query：它</span>
           </div>
           <div id="gqaArcs" class="gqa-arcs-wrap"></div>
           <div id="gqaTokens" class="gqa-tokens" role="group" aria-label="选择 Query 词元"></div>
@@ -172,8 +175,8 @@
 
         <div class="lab-card">
           <div class="card-head">
-            <h2>因果注意力矩阵（右上角 −∞）</h2>
-            <span class="card-sub">未来掩码</span>
+            <h2>因果注意力矩阵</h2>
+            <span class="card-sub">右上角 −∞</span>
           </div>
           <div id="gqaMatrix" class="gqa-matrix-wrap"></div>
         </div>
@@ -182,13 +185,12 @@
       <div class="lab-card gqa-mem-card">
         <div class="gqa-mem-head">
           <div>
-            <h2>为什么 Qwen2.5 用 GQA（14 个 Q 头共享 2 个 KV 头）？</h2>
-            <span class="card-sub">点击切换方案，看 4K 上下文 24 层 BF16 KV Cache 显存变化</span>
+            <h2>KV Cache 头分组（24 层 · 4K · BF16）</h2>
           </div>
           <div class="lab-presets" role="group" aria-label="注意力头分组方案">
-            <button type="button" class="lab-chip" data-arch="mha">MHA (14Q : 14KV)</button>
-            <button type="button" class="lab-chip on" data-arch="gqa">GQA (14Q : 2KV · Qwen2.5)</button>
-            <button type="button" class="lab-chip" data-arch="mqa">MQA (14Q : 1KV)</button>
+            <button type="button" class="lab-chip" data-arch="mha">MHA 14:14</button>
+            <button type="button" class="lab-chip on" data-arch="gqa">GQA 14:2 (Qwen2.5)</button>
+            <button type="button" class="lab-chip" data-arch="mqa">MQA 14:1</button>
           </div>
         </div>
         <div class="gqa-mem-body">
@@ -225,7 +227,7 @@
 <script src="../../assets/site.js?v=10"></script>
 <script src="../../assets/field.js"></script>
 <script src="../../assets/katex/katex.min.js?v=1"></script>
-<script src="lesson-kit.js?v=7"></script>
-<script src="attn-lab.js?v=6"></script>
+<script src="lesson-kit.js?v=8"></script>
+<script src="attn-lab.js?v=7"></script>
 </body>
 </html>

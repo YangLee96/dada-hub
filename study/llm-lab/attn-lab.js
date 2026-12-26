@@ -22,11 +22,11 @@
     const y = x.map(v => (v / rms) * gamma);
     const rmsOut = Math.sqrt(y.reduce((s, v) => s + v * v, 0) / y.length);
 
-    const warn = rms > 6 ? '（偏大 · 连乘 24 层易爆炸）' : (rms < 0.25 ? '（过弱 · 易梯度消失）' : '（安全范围）');
+    const warn = rms > 6 ? '偏大 · 易爆炸' : (rms < 0.25 ? '过弱 · 易衰减' : '正常范围');
     $('rmsInBadge').textContent = `RMS = ${rms.toFixed(2)}`;
     $('rmsInBadge').className = 'card-sub' + (rms > 6 ? ' badge-warn-txt' : '');
     $('rmsOutBadge').textContent = `RMS = ${rmsOut.toFixed(2)}`;
-    $('normInNote').innerHTML = `当前输入均方根 <b>${rms.toFixed(2)}</b> ${warn}`;
+    $('normInNote').innerHTML = `输入均方根 <b>${rms.toFixed(2)}</b> · ${warn}`;
 
     const renderBars = (vals, refMax, isOut) => vals.map((v, i) => {
       const pct = Math.min(100, Math.round((Math.abs(v) / refMax) * 100));
@@ -56,15 +56,14 @@
         <div class="f-live">${tex(`y_0 = \\frac{${x[0].toFixed(2)}}{${rms.toFixed(2)}} \\times ${gamma.toFixed(1)} = \\textcolor{#30d158}{${y[0].toFixed(2)}}`, true)}</div>
       </div>` +
       `<div class="f-step">
-        <span class="f-label">③ 对比 LayerNorm（层归一化）</span>
-        <div class="f-desc">去掉均值中心化 ${tex('\\mu = \\frac{1}{D}\\sum_{i=1}^{D} x_i')} 与偏置项 ${tex('\\boldsymbol{\\beta}')}，仅做均方根缩放。GPU / NPU 实测提速 <b>15%~30%</b>，大模型精度几乎无损。</div>
+        <span class="f-label">③ 对比 LayerNorm</span>
+        <div class="f-desc">省去均值 ${tex('\\mu = \\frac{1}{D}\\sum x_i')} 与偏置 ${tex('\\boldsymbol{\\beta}')}，GPU / NPU 提速 <b>15%~30%</b>，精度几乎无损。</div>
       </div>` +
       `<div class="f-legend">
-        <span class="f-leg-item"><b>RMSNorm</b>：Root Mean Square Layer Normalization（均方根层归一化）</span>
-        <span class="f-leg-item">${tex('D')} <b>向量维度</b>（本例 6，Qwen2.5 为 896）</span>
-        <span class="f-leg-item">${tex('\\epsilon')} <b>Epsilon（希腊字母，不是自然常数 e）</b>：防除零保护极小数（${tex('10^{-6}')}）— 下一步要除以 ${tex('\\operatorname{RMS}(\\mathbf{x})')}，若输入全为 0 不加它就会触发 0/0 = NaN 崩盘；正常数据加上它几乎零影响</span>
-        <span class="f-leg-item">${tex('\\boldsymbol{\\gamma}')} <b>Gamma</b>：可学习缩放权重</span>
-        <span class="f-leg-item">${tex('\\odot')} <b>逐元素相乘</b>（Hadamard Product）</span>
+        <span class="f-leg-item">${tex('D')} 维度（本例 6 / Qwen2.5 为 896）</span>
+        <span class="f-leg-item">${tex('\\epsilon')} <b>Epsilon（非自然常数 e）</b>：防全零输入 0/0=NaN 的 ${tex('10^{-6}')} 保护值</span>
+        <span class="f-leg-item">${tex('\\boldsymbol{\\gamma}')} Gamma 缩放权重</span>
+        <span class="f-leg-item">${tex('\\odot')} 逐元素相乘</span>
       </div>`;
   }
 
@@ -140,11 +139,11 @@
       <text x="${(cx + q[0] * (R + 21)).toFixed(1)}" y="${(cy - q[1] * (R + 21) + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#64d2ff">Q@${m}</text>
       <text x="${(cx + k[0] * (R + 21)).toFixed(1)}" y="${(cy - k[1] * (R + 21) + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#ffd60a">K@${n}</text>
     </svg>`;
-    $('ropeAngleCap').textContent = `绿弧夹角 = ${Math.abs(diffDeg).toFixed(1)}°（随 Δ = ${n - m} 唯一确定）`;
+    $('ropeAngleCap').textContent = `夹角 = ${Math.abs(diffDeg).toFixed(1)}°`;
 
     $('ropeKpis').innerHTML = `
-      <div class="kpi-card"><span>相对距离 ${tex('\\Delta = n - m')}</span><b>${n - m >= 0 ? '+' : ''}${n - m}</b><small>同步平移时保持锁定</small></div>
-      <div class="kpi-card"><span>向量点积 ${tex('(\\mathbf{R}_m \\mathbf{q})^\\top (\\mathbf{R}_n \\mathbf{k})')}</span><b class="kpi-green">${dot.toFixed(4)}</b><small>点上方「同步右移 +1」看它纹丝不动</small></div>`;
+      <div class="kpi-card"><span>相对距离 ${tex('\\Delta = n - m')}</span><b>${n - m >= 0 ? '+' : ''}${n - m}</b></div>
+      <div class="kpi-card"><span>点积 ${tex('(\\mathbf{R}_m \\mathbf{q})^\\top (\\mathbf{R}_n \\mathbf{k})')}</span><b class="kpi-green">${dot.toFixed(4)}</b></div>`;
 
     if ($('ropeRotSub')) $('ropeRotSub').innerHTML = tex('\\mathbf{R}_m \\mathbf{x}');
     if ($('ropeFreqSub')) $('ropeFreqSub').innerHTML = tex('\\theta_k = 10000^{-2k/d}');
@@ -163,12 +162,11 @@
           <div class="f-live">${tex(`\\Delta = n - m = ${dSign} \\;\\Longrightarrow\\; \\text{dot} = \\textcolor{#30d158}{${dot.toFixed(4)}}`, true)}</div>
         </div>` +
         `<div class="f-legend">
-          <span class="f-leg-item"><b>RoPE</b>：Rotary Position Embedding（旋转位置编码）</span>
-          <span class="f-leg-item">${tex('m, n')} <b>词位置下标</b>（Position Index）</span>
-          <span class="f-leg-item">${tex('\\theta_k')} <b>Theta</b>：第 ${tex('k')} 组维度的旋转角速度</span>
-          <span class="f-leg-item">${tex('\\mathbf{R}_m')} <b>位置 m 的旋转矩阵</b></span>
-          <span class="f-leg-item">${tex('\\mathbf{q}, \\mathbf{k}')} <b>Query（查询）/ Key（键）向量</b>，${tex('^\\top')} 为矩阵转置（Transpose）</span>
-          <span class="f-leg-item">${tex('\\Delta')} <b>Delta</b>：相对距离 ${tex('n - m')}</span>
+          <span class="f-leg-item">${tex('m, n')} 位置下标</span>
+          <span class="f-leg-item">${tex('\\theta_k')} Theta 角速度</span>
+          <span class="f-leg-item">${tex('\\mathbf{R}_m')} 旋转矩阵</span>
+          <span class="f-leg-item">${tex('\\mathbf{q}, \\mathbf{k}')} Query / Key（${tex('^\\top')} 转置）</span>
+          <span class="f-leg-item">${tex('\\Delta')} Delta 相对距</span>
         </div>`;
     }
 
@@ -329,9 +327,9 @@
 
   // 下半：MHA vs GQA vs MQA 显存与连线对比
   const ARCHS = {
-    mha: { name: 'MHA 多头注意力', q: 14, kv: 14, note: '每个 Q 头配专属 KV 头，效果上限高但 KV 显存最重。' },
-    gqa: { name: 'GQA 分组查询（Qwen2.5-0.5B）', q: 14, kv: 2, note: '每 7 个 Q 头共享 1 组 KV，显存直降 85.7%，效果几乎持平 MHA。' },
-    mqa: { name: 'MQA 多查询注意力', q: 14, kv: 1, note: '全部 14 个 Q 头共用 1 组 KV，显存最省但长文精度略有折损。' }
+    mha: { name: 'MHA 多头注意力', q: 14, kv: 14, note: '每 Q 独享 1 组 KV，表达上限最高，显存最重。' },
+    gqa: { name: 'GQA 分组查询', q: 14, kv: 2, note: '每 7 个 Q 复用 1 组 KV，省带宽且精度几乎持平 MHA。' },
+    mqa: { name: 'MQA 多查询注意力', q: 14, kv: 1, note: '全部 Q 共用 1 组 KV，最省显存，长文精度略降。' }
   };
 
   function renderGqaArch() {
@@ -376,7 +374,7 @@
     const kvMB = (24 * 2 * a.kv * 64 * 4096 * 2) / (1024 * 1024);
     const savePct = ((14 - a.kv) / 14) * 100;
     $('gqaMemStats').innerHTML = `
-      <div class="gqa-stat-num"><b>${kvMB.toFixed(0)} MB</b><span>4K 上下文 KV 显存（省 ${savePct.toFixed(1)}%）</span></div>
+      <div class="gqa-stat-num"><b>${kvMB.toFixed(0)} MB</b><span>省 ${savePct.toFixed(1)}%</span></div>
       <p>${esc(a.note)}</p>`;
 
     if ($('gqaFormula')) {
@@ -387,16 +385,16 @@
           <div class="f-live">${tex('M_{i,j} = \\begin{cases} 0 & j \\le i \\\\ -\\infty & j > i \\end{cases}', true)}</div>
         </div>` +
         `<div class="f-step">
-          <span class="f-label">② KV Cache 显存公式（BF16 · 4K）</span>
+          <span class="f-label">② KV Cache 显存公式</span>
           <div class="f-eq">${tex('\\text{VRAM}_{\\text{KV}} = 2 \\cdot L \\cdot H_{\\text{kv}} \\cdot d_h \\cdot S \\cdot 2\\,\\text{B}', true)}</div>
           <div class="f-live">${tex(`= 2 \\times 24 \\times \\textcolor{#ffd60a}{${a.kv}} \\times 64 \\times 4096 \\times 2\\,\\text{B} = \\textcolor{#30d158}{${kvMB.toFixed(0)}\\,\\text{MB}}`, true)}</div>
         </div>` +
         `<div class="f-legend">
-          <span class="f-leg-item"><b>GQA / MHA / MQA</b>：Grouped-Query / Multi-Head / Multi-Query Attention（分组查询 / 多头 / 多查询注意力）</span>
-          <span class="f-leg-item">${tex('\\mathbf{Q},\\mathbf{K},\\mathbf{V}')} <b>Query / Key / Value</b>（查询 / 键 / 值矩阵）</span>
-          <span class="f-leg-item">${tex('d_h')} <b>Head Dimension</b>（单头维度 64）</span>
-          <span class="f-leg-item">${tex('\\mathbf{M}')} <b>Causal Mask</b>（因果掩码，未来词填 ${tex('-\\infty')}）</span>
-          <span class="f-leg-item"><b>VRAM</b>：Video RAM 显存（${tex('L')}=24 层，${tex('H_{\\text{kv}}')}=KV 头数，${tex('S')}=4096 序列长度，${tex('2\\,\\text{B}')}=BF16 脑浮点 16 位）</span>
+          <span class="f-leg-item"><b>MHA / MQA</b>：Multi-Head / Multi-Query Attention</span>
+          <span class="f-leg-item">${tex('\\mathbf{Q},\\mathbf{K},\\mathbf{V}')} Query / Key / Value</span>
+          <span class="f-leg-item">${tex('d_h')} 单头维 64</span>
+          <span class="f-leg-item">${tex('\\mathbf{M}')} Causal Mask 因果掩码</span>
+          <span class="f-leg-item"><b>VRAM</b> 显存（${tex('L')}=24 层，${tex('H_{\\text{kv}}')}=KV 头数，${tex('S')}=4096，${tex('2\\,\\text{B}')}=BF16）</span>
         </div>`;
     }
   }

@@ -350,7 +350,8 @@
     'Padding': { full: 'Sequence Padding', zh: '序列补齐填充', desc: '批量训练时给短句末尾补 0 对齐长度的占位位置。' },
     'Critic': { full: 'Critic Value Network', zh: '价值评估网络', desc: '传统 PPO 强化学习中专门预测预期回报的独立神经网络，GRPO 省去了它。' },
     'Logit Lens': { full: 'Logit Lens (Intermediate Layer Projection)', zh: '中间层透视猜词', desc: '把第 L 层的中间向量提前送进输出头 LM Head，观察模型跑到这一层时心里在猜什么词。' },
-    'Residual': { full: 'Residual Connection (Skip Connection)', zh: '残差连接', desc: '把子模块增量直接加回原输入 h_out = h_in + Δ，让 24 层深网络梯度顺畅回传不消失。' }
+    'Residual': { full: 'Residual Connection (Skip Connection)', zh: '残差连接', desc: '把子模块增量直接加回原输入 h_out = h_in + Δ，让 24 层深网络梯度顺畅回传不消失。' },
+    'AGC': { full: 'Automatic Gain Control', zh: '自动增益控制', desc: '通信接收机里把输入信号功率稳在恒定水平的电路，类比 RMSNorm 对向量能量的稳压作用。' }
   };
 
   let glossPopEl = null;
