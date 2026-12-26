@@ -981,6 +981,90 @@ body[data-page="llm-lab"] .foot-bar {
   color: var(--green) !important;
 }
 .f-step b { color: var(--green); }
+.f-legend {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .02);
+  border-top: 1px dashed rgba(255, 255, 255, .1);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--sub);
+}
+.f-leg-item { display: inline; }
+.f-leg-item b { color: var(--text); font-weight: 600; }
+.f-leg-item .katex { font-size: 1.02em; color: var(--yellow); margin-right: 2px; }
+.f-leg-note { color: var(--sub); }
+
+/* 术语全称悬浮提示与速查抽屉 */
+.term {
+  text-decoration: underline dotted rgba(255, 214, 10, .55);
+  text-underline-offset: 3px;
+  cursor: help;
+  color: inherit;
+}
+.term:hover, .term:focus {
+  text-decoration-color: var(--yellow);
+  color: #fff;
+  outline: none;
+}
+.gloss-pop {
+  position: fixed;
+  z-index: 999;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: #141720;
+  border: 1px solid rgba(255, 214, 10, .35);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .65);
+  pointer-events: none;
+}
+.gp-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.gp-head b { font-size: 13.5px; color: var(--yellow); }
+.gp-head span { font-size: 12px; color: var(--text); font-weight: 600; }
+.gp-full { font-size: 11.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--cyan); margin: 3px 0 5px; }
+.gp-desc { font-size: 12px; line-height: 1.5; color: var(--sub); }
+
+.gloss-drawer {
+  margin-top: 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--hair-2);
+  padding: 10px 16px;
+}
+.gloss-drawer summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sub);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.gloss-drawer summary::-webkit-details-marker { display: none; }
+.gloss-drawer summary::after { content: '展开 ▾'; color: var(--yellow); font-size: 12px; white-space: nowrap; flex-shrink: 0; }
+.gloss-drawer[open] summary::after { content: '收起 ▴'; }
+.gloss-grid {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.gloss-item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .025);
+  border: 1px solid var(--hair);
+}
+.gi-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.gi-top b { font-size: 13px; color: var(--yellow); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.gi-top span { font-size: 12px; color: var(--text); font-weight: 600; text-align: right; }
+.gi-full { font-size: 11.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--cyan); margin: 3px 0 4px; word-break: break-word; }
+.gloss-item p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--sub); }
 
 /* RoPE 旋转视图 */
 .rope-grid {
@@ -1370,7 +1454,7 @@ body[data-page="llm-lab"] .foot-bar {
   .pipe-arrow { transform: rotate(90deg); height: 14px; }
 }
 @media (max-width: 860px) {
-  .lab-split, .order-compare, .trade-visual, .drawer-grid, .attn-split, .rope-grid, .gqa-top-grid, .gqa-mem-body, .formula-strip, .formula-strip.cols-2, .nb-grid, .qz-grid { grid-template-columns: minmax(0, 1fr); }
+  .lab-split, .order-compare, .trade-visual, .drawer-grid, .attn-split, .rope-grid, .gqa-top-grid, .gqa-mem-body, .formula-strip, .formula-strip.cols-2, .nb-grid, .qz-grid, .gloss-grid { grid-template-columns: minmax(0, 1fr); }
   .trade-kpis, .rope-kpis { grid-template-columns: minmax(0, 1fr); }
   .clock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hub-top-right { align-items: flex-start; }

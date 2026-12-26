@@ -108,6 +108,7 @@
           <span>${esc(s.desc)}</span>
           ${ctaHtml}
         </div>`;
+      if (window.LLM_KIT && window.LLM_KIT.decorateTerms) window.LLM_KIT.decorateTerms(detail);
     }
   }
 
@@ -227,4 +228,12 @@
   });
 
   renderCourses('all');
+  if (window.LLM_KIT && window.LLM_KIT.initGlossary) {
+    window.LLM_KIT.initGlossary([
+      'Byte-Level BPE', 'UTF-8', 'Token', 'Embedding', 'Transformer',
+      'RMSNorm', 'RoPE', 'GQA', 'Attn', 'MLP', 'SwiGLU', 'LM Head', 'Softmax',
+      'Prefill', 'Decode', 'KV Cache', 'EOS', 'LoRA', 'INT8', 'INT4',
+      'mmap', 'GEMV', 'SIMD', 'SFT', 'DPO', 'GRPO', 'KL', 'Critic'
+    ], 'glossaryHost');
+  }
 })();

@@ -651,5 +651,11 @@
         }
       ]
     });
+    if (window.LLM_KIT.initGlossary) {
+      window.LLM_KIT.initGlossary([
+        'Byte-Level BPE', 'BPE', 'UTF-8', 'Token', 'UNK', 'ASCII',
+        'Rank', 'Embedding', 'Weight Tying', 'LM Head', 'BF16'
+      ], 'glossaryHost');
+    }
   }
 })();

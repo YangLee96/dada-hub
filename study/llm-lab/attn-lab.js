@@ -46,18 +46,25 @@
 
     $('normFormula').innerHTML =
       `<div class="f-step">
-        <span class="f-label">① 求均方根</span>
+        <span class="f-label">① 求均方根（Root Mean Square）</span>
         <div class="f-eq">${tex('\\operatorname{RMS}(\\mathbf{x}) = \\sqrt{\\frac{1}{D}\\sum_{i=1}^{D} x_i^2 + \\epsilon}', true)}</div>
         <div class="f-live">${tex(`= \\sqrt{${meanSq.toFixed(2)} + 10^{-6}} = \\textcolor{#30d158}{${rms.toFixed(2)}}`, true)}</div>
       </div>` +
       `<div class="f-step">
-        <span class="f-label">② 逐维缩放</span>
+        <span class="f-label">② 逐维缩放（RMSNorm）</span>
         <div class="f-eq">${tex('\\operatorname{RMSNorm}(\\mathbf{x}) = \\frac{\\mathbf{x}}{\\operatorname{RMS}(\\mathbf{x})} \\odot \\boldsymbol{\\gamma}', true)}</div>
         <div class="f-live">${tex(`y_0 = \\frac{${x[0].toFixed(2)}}{${rms.toFixed(2)}} \\times ${gamma.toFixed(1)} = \\textcolor{#30d158}{${y[0].toFixed(2)}}`, true)}</div>
       </div>` +
       `<div class="f-step">
-        <span class="f-label">③ 为何弃用 LayerNorm</span>
+        <span class="f-label">③ 对比 LayerNorm（层归一化）</span>
         <div class="f-desc">去掉均值中心化 ${tex('\\mu = \\frac{1}{D}\\sum_{i=1}^{D} x_i')} 与偏置项 ${tex('\\boldsymbol{\\beta}')}，仅做均方根缩放。GPU / NPU 实测提速 <b>15%~30%</b>，大模型精度几乎无损。</div>
+      </div>` +
+      `<div class="f-legend">
+        <span class="f-leg-item"><b>RMSNorm</b>：Root Mean Square Layer Normalization（均方根层归一化）</span>
+        <span class="f-leg-item">${tex('D')} <b>向量维度</b>（本例 6，Qwen2.5 为 896）</span>
+        <span class="f-leg-item">${tex('\\epsilon')} <b>Epsilon（希腊字母，不是自然常数 e）</b>：防除零保护极小数（${tex('10^{-6}')}）— 下一步要除以 ${tex('\\operatorname{RMS}(\\mathbf{x})')}，若输入全为 0 不加它就会触发 0/0 = NaN 崩盘；正常数据加上它几乎零影响</span>
+        <span class="f-leg-item">${tex('\\boldsymbol{\\gamma}')} <b>Gamma</b>：可学习缩放权重</span>
+        <span class="f-leg-item">${tex('\\odot')} <b>逐元素相乘</b>（Hadamard Product）</span>
       </div>`;
   }
 
@@ -154,6 +161,14 @@
           <span class="f-label">② 相对位置点积不变性</span>
           <div class="f-eq">${tex('(\\mathbf{R}_m \\mathbf{q})^\\top (\\mathbf{R}_n \\mathbf{k}) = \\mathbf{q}^\\top \\mathbf{R}_{n - m} \\mathbf{k}', true)}</div>
           <div class="f-live">${tex(`\\Delta = n - m = ${dSign} \\;\\Longrightarrow\\; \\text{dot} = \\textcolor{#30d158}{${dot.toFixed(4)}}`, true)}</div>
+        </div>` +
+        `<div class="f-legend">
+          <span class="f-leg-item"><b>RoPE</b>：Rotary Position Embedding（旋转位置编码）</span>
+          <span class="f-leg-item">${tex('m, n')} <b>词位置下标</b>（Position Index）</span>
+          <span class="f-leg-item">${tex('\\theta_k')} <b>Theta</b>：第 ${tex('k')} 组维度的旋转角速度</span>
+          <span class="f-leg-item">${tex('\\mathbf{R}_m')} <b>位置 m 的旋转矩阵</b></span>
+          <span class="f-leg-item">${tex('\\mathbf{q}, \\mathbf{k}')} <b>Query（查询）/ Key（键）向量</b>，${tex('^\\top')} 为矩阵转置（Transpose）</span>
+          <span class="f-leg-item">${tex('\\Delta')} <b>Delta</b>：相对距离 ${tex('n - m')}</span>
         </div>`;
     }
 
@@ -375,6 +390,13 @@
           <span class="f-label">② KV Cache 显存公式（BF16 · 4K）</span>
           <div class="f-eq">${tex('\\text{VRAM}_{\\text{KV}} = 2 \\cdot L \\cdot H_{\\text{kv}} \\cdot d_h \\cdot S \\cdot 2\\,\\text{B}', true)}</div>
           <div class="f-live">${tex(`= 2 \\times 24 \\times \\textcolor{#ffd60a}{${a.kv}} \\times 64 \\times 4096 \\times 2\\,\\text{B} = \\textcolor{#30d158}{${kvMB.toFixed(0)}\\,\\text{MB}}`, true)}</div>
+        </div>` +
+        `<div class="f-legend">
+          <span class="f-leg-item"><b>GQA / MHA / MQA</b>：Grouped-Query / Multi-Head / Multi-Query Attention（分组查询 / 多头 / 多查询注意力）</span>
+          <span class="f-leg-item">${tex('\\mathbf{Q},\\mathbf{K},\\mathbf{V}')} <b>Query / Key / Value</b>（查询 / 键 / 值矩阵）</span>
+          <span class="f-leg-item">${tex('d_h')} <b>Head Dimension</b>（单头维度 64）</span>
+          <span class="f-leg-item">${tex('\\mathbf{M}')} <b>Causal Mask</b>（因果掩码，未来词填 ${tex('-\\infty')}）</span>
+          <span class="f-leg-item"><b>VRAM</b>：Video RAM 显存（${tex('L')}=24 层，${tex('H_{\\text{kv}}')}=KV 头数，${tex('S')}=4096 序列长度，${tex('2\\,\\text{B}')}=BF16 脑浮点 16 位）</span>
         </div>`;
     }
   }
@@ -616,5 +638,12 @@
         }
       ]
     });
+    if (window.LLM_KIT.initGlossary) {
+      window.LLM_KIT.initGlossary([
+        'RMSNorm', 'RMS', 'LayerNorm', 'RoPE', 'GQA', 'MHA', 'MQA',
+        'Query', 'Key', 'Value', 'KV Cache', 'Softmax', 'VRAM', 'BF16',
+        'NaN', 'Padding', 'GPU', 'NPU', 'Transformer'
+      ], 'glossaryHost');
+    }
   }
 })();

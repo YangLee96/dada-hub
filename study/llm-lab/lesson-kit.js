@@ -300,6 +300,175 @@
     applyHash();
   }
 
+  // 全站共享术语全称字典（严格按英文全称 + 中文含义 + 一句工程大白话）
+  const GLOSSARY = {
+    'Byte-Level BPE': { full: 'Byte-Level Byte Pair Encoding', zh: '字节级字节对编码', desc: '先拆成 0~255 UTF-8 字节兜底（零未知词），再按高频逐轮合并成词元。' },
+    'BPE': { full: 'Byte Pair Encoding', zh: '字节对编码', desc: '反复把出现次数最多的相邻字节/词元对合并成新编号的压缩分词算法。' },
+    'UTF-8': { full: '8-bit Unicode Transformation Format', zh: '可变长 Unicode 字节编码', desc: '英文 1 字节、常用汉字 3 字节、Emoji 4 字节。' },
+    'ASCII': { full: 'American Standard Code for Information Interchange', zh: '美国信息交换标准代码', desc: '0~127 的英文字母、数字与常见标点单字节编码。' },
+    'Token': { full: 'Token', zh: '词元', desc: '大模型输入的最小切分单位，可对应半个字、一个词或一个英文子词。' },
+    'UNK': { full: 'Unknown Token', zh: '未知词占位符', desc: '传统整词切分遇到词典外生僻字时被迫替换成的报错符号。' },
+    'Weight Tying': { full: 'Weight Tying', zh: '权重绑定', desc: '输入 Embedding 与输出 LM Head 共享同一张大矩阵，小模型可省约一半显存。' },
+    'Embedding': { full: 'Token Embedding', zh: '词嵌入查表层', desc: '把整数 Token ID 映射成连续浮点向量（如 896 维）的查表矩阵。' },
+    'RMSNorm': { full: 'Root Mean Square Layer Normalization', zh: '均方根层归一化', desc: '只按向量均方根缩放幅度，省去减均值与偏置，提速 15%~30% 且精度几乎无损。' },
+    'RMS': { full: 'Root Mean Square', zh: '均方根', desc: '所有维度平方求均值再开根号，用来衡量整条向量的整体幅度大小。' },
+    'LayerNorm': { full: 'Layer Normalization', zh: '层归一化', desc: '先减均值再除以标准差并加偏置的传统归一化，比 RMSNorm 多两步访存。' },
+    'RoPE': { full: 'Rotary Position Embedding', zh: '旋转位置编码', desc: '按位置把 Q/K 向量两两成对旋转，使点积只依赖相对距离 n − m。' },
+    'GQA': { full: 'Grouped-Query Attention', zh: '分组查询注意力', desc: '多个 Q 头共享 1 组 KV 头（Qwen2.5 为 7:1），KV 显存直降 85.7%。' },
+    'MHA': { full: 'Multi-Head Attention', zh: '多头注意力', desc: '每个 Q 头独享 1 组 KV 头，表达力上限高但推理 KV 显存最重。' },
+    'MQA': { full: 'Multi-Query Attention', zh: '多查询注意力', desc: '全部 Q 头共用 1 组 KV 头，最省显存但长文精度略有折损。' },
+    'KV Cache': { full: 'Key-Value Cache', zh: '键值缓存', desc: '推理吐字时缓存历史词已算好的 K/V 向量，避免每吐 1 个字重算整段前文。' },
+    'VRAM': { full: 'Video Random Access Memory', zh: '显存', desc: 'GPU / NPU 存放模型权重、激活值与 KV Cache 的高速内存。' },
+    'BF16': { full: 'Brain Floating Point 16-bit', zh: '16 位脑浮点', desc: '每参数占 2 字节，指数范围同 FP32、显存减半，现代大模型训练推理标配。' },
+    'FP32': { full: 'Single-Precision Floating Point 32-bit', zh: '32 位单精度浮点', desc: '每参数占 4 字节，精度高但显存与带宽占用是 BF16 的 2 倍。' },
+    'INT8': { full: '8-bit Integer Quantization', zh: '8 位整型量化', desc: '把浮点权重压缩到 1 字节整数存储，模型体积直接减半。' },
+    'INT4': { full: '4-bit Integer Quantization', zh: '4 位整型量化', desc: '每参数仅占 0.5 字节，端侧手机/笔记本跑大模型的核心压缩手段。' },
+    'NaN': { full: 'Not a Number', zh: '非数字错误值', desc: '由 0/0 等非法运算产生，一旦出现会通过后续矩阵乘法瞬间传染整网。' },
+    'MLP': { full: 'Multi-Layer Perceptron', zh: '多层感知机（前馈网络）', desc: 'Transformer 层内对每个词独立做升维-门控-降维的特征变换模块。' },
+    'SwiGLU': { full: 'Swish-Gated Linear Unit', zh: 'Swish 门控线性单元', desc: '现代 LLM（Qwen / Llama）标配的带门控开关的前馈网络激活结构。' },
+    'LM Head': { full: 'Language Modeling Head', zh: '语言模型输出头', desc: '把最后一层隐藏向量投影到全词表维度（151,936），给每个候选词打分。' },
+    'Softmax': { full: 'Normalized Exponential Function', zh: '归一化指数函数', desc: '把任意实数打分压成总和严格为 1 的概率分布。' },
+    'EOS': { full: 'End of Sequence', zh: '序列结束符', desc: '模型生成到该特殊 Token 时停止继续输出。' },
+    'Prefill': { full: 'Prefill Phase', zh: '预填充阶段', desc: '一次并行算完用户输入整段 Prompt 的注意力并写入 KV Cache。' },
+    'Decode': { full: 'Decode Phase', zh: '解码生成阶段', desc: '逐个 Token 自回归吐字，每步受限于权重与 KV Cache 内存带宽。' },
+    'LoRA': { full: 'Low-Rank Adaptation', zh: '低秩自适应微调', desc: '冻结原权重，只训练一对瘦矩阵 A×B 旁路，部署前可无损加回原矩阵。' },
+    'mmap': { full: 'Memory-Mapped File', zh: '内存映射文件', desc: '让操作系统直接把磁盘权重文件映射到虚拟地址空间，实现零拷贝秒级加载。' },
+    'GEMV': { full: 'General Matrix-Vector Multiplication', zh: '通用矩阵-向量乘法', desc: 'Decode 单步生成时（batch=1）最核心的底层算子，受限于内存带宽。' },
+    'SIMD': { full: 'Single Instruction, Multiple Data', zh: '单指令多数据向量加速', desc: '一条 CPU 指令同时计算 8~16 个浮点数（如 AVX2 / NEON）。' },
+    'SFT': { full: 'Supervised Fine-Tuning', zh: '有监督指令微调', desc: '用问答对话样本训练模型学会按指令回复，仅对回答部分算 Loss。' },
+    'DPO': { full: 'Direct Preference Optimization', zh: '直接偏好优化', desc: '直接用「好回答 vs 差回答」对比数据拉大概率差，省去单独奖励模型。' },
+    'GRPO': { full: 'Group Relative Policy Optimization', zh: '群体相对策略优化', desc: '同一问题采样一组回答按组内相对得分做强化学习，无需 Critic 模型。' },
+    'KL': { full: 'Kullback-Leibler Divergence', zh: 'KL 散度', desc: '衡量微调后模型输出分布相对参考模型偏离程度的惩罚项。' },
+    'GPU': { full: 'Graphics Processing Unit', zh: '图形处理器', desc: '擅长大规模并行矩阵计算的加速芯片。' },
+    'NPU': { full: 'Neural Processing Unit', zh: '神经网络处理器', desc: '手机 / 端侧芯片里专为低功耗 AI 矩阵与量化算子设计的硬件单元。' },
+    'Attn': { full: 'Self-Attention', zh: '自注意力机制', desc: '让当前词按相关性动态回头融合前面所有历史词信息的模块。' },
+    'Transformer': { full: 'Transformer Architecture', zh: '变换器架构', desc: '由多组「归一化 → 注意力 → 归一化 → 前馈网络」串联堆叠的现代大模型主干。' },
+    'Query': { full: 'Query Vector (Q)', zh: '查询向量', desc: '当前词发出的「我在找什么信息」的检索向量。' },
+    'Key': { full: 'Key Vector (K)', zh: '键向量', desc: '历史词贴在自己身上的「我包含什么信息」的索引标签，供 Q 点积匹配。' },
+    'Value': { full: 'Value Vector (V)', zh: '值向量', desc: '历史词实际携带的语义内容，按注意力权重加权汇总给当前词。' },
+    'Rank': { full: 'Merge Rank', zh: '合并优先级编号', desc: 'BPE 训练时学到的先后次序（new_id 越小优先级越高）。' },
+    'Padding': { full: 'Sequence Padding', zh: '序列补齐填充', desc: '批量训练时给短句末尾补 0 对齐长度的占位位置。' },
+    'Critic': { full: 'Critic Value Network', zh: '价值评估网络', desc: '传统 PPO 强化学习中专门预测预期回报的独立神经网络，GRPO 省去了它。' }
+  };
+
+  let glossPopEl = null;
+  function ensurePop() {
+    if (glossPopEl) return glossPopEl;
+    glossPopEl = document.createElement('div');
+    glossPopEl.className = 'gloss-pop';
+    glossPopEl.setAttribute('role', 'tooltip');
+    glossPopEl.hidden = true;
+    document.body.appendChild(glossPopEl);
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.term') && !e.target.closest('.gloss-pop')) glossPopEl.hidden = true;
+    });
+    window.addEventListener('scroll', () => { if (glossPopEl) glossPopEl.hidden = true; }, { passive: true });
+    return glossPopEl;
+  }
+
+  function showTermPop(el) {
+    const key = el.dataset.term;
+    const item = GLOSSARY[key];
+    if (!item) return;
+    const pop = ensurePop();
+    pop.innerHTML = `<div class="gp-head"><b>${esc(key)}</b><span>${esc(item.zh)}</span></div>` +
+      `<div class="gp-full">${esc(item.full)}</div>` +
+      `<div class="gp-desc">${esc(item.desc)}</div>`;
+    pop.hidden = false;
+    const r = el.getBoundingClientRect();
+    const pw = Math.min(310, window.innerWidth - 24);
+    pop.style.width = pw + 'px';
+    const ph = pop.offsetHeight || 96;
+    const left = Math.max(12, Math.min(window.innerWidth - pw - 12, r.left + r.width / 2 - pw / 2));
+    const top = (r.top > ph + 16) ? (r.top - ph - 8) : (r.bottom + 8);
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+  }
+
+  /**
+   * 扫描指定容器内的说明文本，自动为术语简称加全称悬浮/点击提示（跳过代码/公式/链接/按钮）
+   */
+  function decorateTerms(root) {
+    if (!root) return;
+    const keys = Object.keys(GLOSSARY).sort((a, b) => b.length - a.length);
+    const re = new RegExp(`(?<![A-Za-z0-9_-])(${keys.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![A-Za-z0-9_-])`, 'g');
+    const skipSel = 'script,style,code,pre,.katex,svg,a,button,input,textarea,.term,.gloss-drawer,.gloss-pop,.f-legend';
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        const p = node.parentElement;
+        if (!p || p.closest(skipSel)) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      const txt = node.nodeValue;
+      re.lastIndex = 0;
+      if (!re.test(txt)) return;
+      re.lastIndex = 0;
+      const frag = document.createDocumentFragment();
+      let last = 0, m;
+      while ((m = re.exec(txt)) !== null) {
+        if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+        const abbr = document.createElement('abbr');
+        abbr.className = 'term';
+        abbr.dataset.term = m[1];
+        abbr.tabIndex = 0;
+        abbr.textContent = m[1];
+        frag.appendChild(abbr);
+        last = m.index + m[0].length;
+      }
+      if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+
+  let glossBound = false;
+  function bindTermEvents() {
+    if (glossBound) return;
+    glossBound = true;
+    document.addEventListener('mouseover', e => {
+      const t = e.target.closest('.term');
+      if (t) showTermPop(t);
+    });
+    document.addEventListener('mouseout', e => {
+      const t = e.target.closest('.term');
+      if (t && glossPopEl) glossPopEl.hidden = true;
+    });
+    document.addEventListener('click', e => {
+      const t = e.target.closest('.term');
+      if (t) { e.preventDefault(); e.stopPropagation(); showTermPop(t); }
+    });
+    document.addEventListener('focusin', e => {
+      const t = e.target.closest('.term');
+      if (t) showTermPop(t);
+    });
+  }
+
+  /**
+   * 初始化本页术语全称表（挂在 .gloss-host 上，默认折叠，点击展开）+ 正文自动悬停全称提示
+   */
+  function initGlossary(termKeys, hostId) {
+    bindTermEvents();
+    const main = document.querySelector('main');
+    if (main) decorateTerms(main);
+    const host = hostId ? document.getElementById(hostId) : document.getElementById('glossaryHost');
+    if (!host || !Array.isArray(termKeys) || !termKeys.length) return;
+    const list = termKeys.filter(k => GLOSSARY[k]);
+    host.innerHTML = `
+      <details class="gloss-drawer">
+        <summary>本页术语全称速查（共 ${list.length} 项 · 正文带虚线缩写也可点看）</summary>
+        <div class="gloss-grid">
+          ${list.map(k => {
+            const it = GLOSSARY[k];
+            return `<div class="gloss-item"><div class="gi-top"><b>${esc(k)}</b><span>${esc(it.zh)}</span></div><div class="gi-full">${esc(it.full)}</div><p>${esc(it.desc)}</p></div>`;
+          }).join('')}
+        </div>
+      </details>`;
+  }
+
   /**
    * 将含 $...$ 的短文本安全渲染为 HTML（支持行内 KaTeX，其余自动转义）
    */
@@ -328,5 +497,5 @@
     return `<code>${esc(expr)}</code>`;
   }
 
-  window.LLM_KIT = { initLesson, getLessonState, readStore, tex, rich };
+  window.LLM_KIT = { initLesson, getLessonState, readStore, tex, rich, initGlossary, decorateTerms, GLOSSARY };
 })();

@@ -20,7 +20,7 @@
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=6">
 <link rel="stylesheet" href="../../assets/katex/katex.min.css?v=1">
-<link rel="stylesheet" href="lab.css?v=10">
+<link rel="stylesheet" href="lab.css?v=11">
 </head>
 <body data-root="../../" data-page="llm-lab">
 <nav class="snav" aria-label="02 注意力与 RoPE 导航">
@@ -53,8 +53,8 @@
     <div class="lab-panel" data-sub-panel="norm">
       <header class="lab-head">
         <div class="lab-title-row">
-          <h1><span class="grad">RMSNorm</span> 归一化</h1>
-          <span class="lab-lesson-tag">Transformer 层 · 步骤 ①</span>
+          <h1><span class="grad">RMSNorm</span> 均方根层归一化</h1>
+          <span class="lab-lesson-tag">Root Mean Square Layer Normalization · 步骤 ①</span>
         </div>
         <div class="lab-presets" role="group" aria-label="信号幅度预设">
           <button type="button" class="lab-chip on" data-nmode="normal">正常 (1×)</button>
@@ -103,7 +103,7 @@
       <header class="lab-head">
         <div class="lab-title-row">
           <h1><span class="grad">RoPE</span> 旋转位置编码</h1>
-          <span class="lab-lesson-tag">点积只看相对距离 Δ = n − m</span>
+          <span class="lab-lesson-tag">Rotary Position Embedding · 点积只看相对距离 Δ = n − m</span>
         </div>
         <div class="lab-ctrl">
           <button type="button" class="lab-btn primary" id="ropeShiftBtn">同步右移 +1（验证不变性）</button>
@@ -151,8 +151,8 @@
     <div class="lab-panel" data-sub-panel="gqa" hidden>
       <header class="lab-head">
         <div class="lab-title-row">
-          <h1><span class="grad">因果 GQA</span> 注意力</h1>
-          <span class="lab-lesson-tag">点任意词看它回头关注谁</span>
+          <h1><span class="grad">GQA</span> 分组查询注意力</h1>
+          <span class="lab-lesson-tag">Grouped-Query Attention · 点任意词看它回头关注谁</span>
         </div>
         <div class="lab-presets" role="group" aria-label="示例句子">
           <button type="button" class="lab-chip on" data-sent="cat">小猫跳上桌子因为它饿了</button>
@@ -211,6 +211,8 @@
     <div id="quizStageHost"></div>
   </section>
 
+  <div id="glossaryHost"></div>
+
   <noscript>
     <section>
       <h2>02 · RMSNorm、RoPE 与 GQA</h2>
@@ -223,7 +225,7 @@
 <script src="../../assets/site.js?v=10"></script>
 <script src="../../assets/field.js"></script>
 <script src="../../assets/katex/katex.min.js?v=1"></script>
-<script src="lesson-kit.js?v=5"></script>
-<script src="attn-lab.js?v=5"></script>
+<script src="lesson-kit.js?v=6"></script>
+<script src="attn-lab.js?v=6"></script>
 </body>
 </html>
