@@ -951,6 +951,35 @@ body[data-page="llm-lab"] .foot-bar {
   color: var(--text);
   white-space: nowrap;
 }
+.qz-card .katex { font-size: 1.02em; }
+.qz-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.qz-key {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .08);
+  color: var(--sub);
+  font-size: 12px;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+.qz-opt.is-ok .qz-key { background: rgba(48, 209, 88, .22); color: var(--green); }
+.qz-opt.is-err .qz-key { background: rgba(255, 55, 95, .22); color: var(--pink); }
+.qz-txt { flex: 1; min-width: 0; }
+.qz-score-ok {
+  border-color: rgba(48, 209, 88, .45) !important;
+  background: rgba(48, 209, 88, .15) !important;
+  color: var(--green) !important;
+}
 .f-step b { color: var(--green); }
 
 /* RoPE 旋转视图 */

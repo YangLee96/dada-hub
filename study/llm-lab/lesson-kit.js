@@ -224,11 +224,12 @@
     }
 
     if (quizHost && Array.isArray(cfg.quizzes)) {
+      const letters = ['A', 'B', 'C', 'D'];
       quizHost.innerHTML = `
         <header class="lab-head">
           <div class="lab-title-row">
             <h1><span class="grad">Quiz</span></h1>
-            <span class="lab-lesson-tag">共 ${cfg.quizzes.length} 题</span>
+            <span class="lab-lesson-tag" id="quizScoreTag">0 / ${cfg.quizzes.length}</span>
           </div>
           <button type="button" class="lab-btn" data-goto-stage="lab">‹ Colab</button>
         </header>
@@ -236,12 +237,11 @@
           ${cfg.quizzes.map((q, qi) => `
             <article class="lab-card qz-card" data-qi="${qi}">
               <div class="card-head">
-                <h2>Q${qi + 1} · ${esc(q.q)}</h2>
-                <span class="card-sub">单选</span>
+                <h2>Q${qi + 1} · ${rich(q.q)}</h2>
               </div>
               <div class="qz-opts">
                 ${q.options.map((opt, oi) => `
-                  <button type="button" class="qz-opt" data-oi="${oi}">${esc(opt)}</button>
+                  <button type="button" class="qz-opt" data-oi="${oi}"><span class="qz-key">${letters[oi] || (oi + 1)}</span><span class="qz-txt">${rich(opt)}</span></button>
                 `).join('')}
               </div>
               <div class="qz-fb" aria-live="polite"></div>
@@ -271,9 +271,14 @@
         btn.classList.add(ok ? 'is-ok' : 'is-err');
         const fb = card.querySelector('.qz-fb');
         fb.className = 'qz-fb ' + (ok ? 'ok' : 'err');
-        fb.textContent = (ok ? '✅ 回答正确：' : '❌ 再想一下：') + q.explain;
+        fb.innerHTML = (ok ? '✅ 正确：' : '❌ 再想一下：') + rich(q.explain);
         if (ok) {
           answeredRight.add(qi);
+          const tag = document.getElementById('quizScoreTag');
+          if (tag) {
+            tag.textContent = `${answeredRight.size} / ${cfg.quizzes.length}`;
+            tag.classList.toggle('qz-score-ok', answeredRight.size === cfg.quizzes.length);
+          }
           if (answeredRight.size === cfg.quizzes.length) {
             st = patchLessonState(cfg.id, { quiz: true, done: true });
             renderCheckCard();
@@ -296,6 +301,20 @@
   }
 
   /**
+   * 将含 $...$ 的短文本安全渲染为 HTML（支持行内 KaTeX，其余自动转义）
+   */
+  function rich(str) {
+    return String(str).replace(/\$([^$]+)\$/g, (_, m) => `\x00TEX:${m}\x00`)
+      .split(/(\x00TEX:[^\x00]+\x00)/g)
+      .map(part => {
+        if (part.startsWith('\x00TEX:') && part.endsWith('\x00')) {
+          return tex(part.slice(5, -1), false);
+        }
+        return esc(part);
+      }).join('');
+  }
+
+  /**
    * 渲染 LaTeX 数学公式（基于本地自托管 KaTeX，未加载时安全降级）
    */
   function tex(expr, displayMode = false) {
@@ -309,5 +328,5 @@
     return `<code>${esc(expr)}</code>`;
   }
 
-  window.LLM_KIT = { initLesson, getLessonState, readStore, tex };
+  window.LLM_KIT = { initLesson, getLessonState, readStore, tex, rich };
 })();
