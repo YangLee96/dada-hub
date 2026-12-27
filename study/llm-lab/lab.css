@@ -696,110 +696,114 @@ body[data-page="llm-lab"] .foot-bar {
 }
 .pipe-title h2 { margin: 0; font-size: 16px; font-weight: 700; color: var(--text); }
 
-.pipe-track {
-  display: grid;
-  grid-template-columns: 1fr 16px 1fr 16px 2.15fr 16px 1fr 16px 1fr;
-  align-items: stretch;
-  gap: 6px;
-}
-.pipe-arrow {
-  display: grid;
-  place-items: center;
-  color: var(--mute);
-  font-size: 16px;
-  font-weight: 700;
-}
-.pipe-node {
-  text-align: left;
-  border-radius: 12px;
-  padding: 10px 11px;
-  background: var(--surface-2);
-  border: 1.5px solid var(--hair-2);
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
+/* 几何数据管线 SVG 画布 */
+.pipe-canvas {
+  border-radius: 14px;
+  background: radial-gradient(640px 240px at 56% 42%, rgba(191, 90, 242, .08), transparent 68%), #07080c;
+  border: 1px solid var(--hair-2);
+  padding: 10px 12px 8px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  transition: border-color .2s, transform .2s var(--ease), background .2s, box-shadow .2s;
+  gap: 8px;
 }
-.pipe-node:hover { border-color: rgba(255, 255, 255, .3); }
-.pipe-node.active {
-  border-color: var(--blue);
-  background: rgba(10, 132, 255, .13);
-  box-shadow: 0 0 0 2px rgba(10, 132, 255, .26);
-  transform: translateY(-2px);
+.pipe-svg-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
 }
-.p-step { font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--sub); }
-.pipe-node strong { font-size: 14px; font-weight: 700; line-height: 1.25; }
-.p-io { font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--cyan); }
-.p-tag {
-  margin-top: auto;
-  align-self: flex-start;
-  font-size: 12px;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .07);
-  color: var(--sub);
+.pipe-svg {
+  width: 100%;
+  min-width: 680px;
+  height: auto;
+  display: block;
 }
-.p-tag.live { color: var(--green); background: rgba(48, 209, 88, .14); font-weight: 600; }
+@keyframes pgFlowDash {
+  to { stroke-dashoffset: -28; }
+}
+.pg-flow {
+  stroke-dasharray: 5 9;
+  animation: pgFlowDash 1.2s linear infinite;
+}
+.pg-stack-title { font-size: 12px; font-weight: 600; fill: #a1a1a6; }
+.pg-layer-pill { font-size: 11.5px; font-weight: 700; fill: #ffd60a; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.pg-plus { font-size: 13px; font-weight: 700; fill: #30d158; }
+.pg-res-lbl { font-size: 11px; font-weight: 600; fill: #30d158; opacity: .9; }
+.pg-loop-txt { font-size: 11px; font-weight: 600; fill: #30d158; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
-.p-core-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.p-loop {
-  font-size: 12px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-weight: 700;
-  color: var(--yellow);
-  background: rgba(255, 214, 10, .14);
-  padding: 1px 7px;
-  border-radius: 999px;
+.pg-node {
+  cursor: pointer;
+  outline: none;
+  transition: opacity .22s var(--ease);
 }
-.p-subs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 5px;
-  margin-top: 3px;
+.pg-node .pg-box {
+  fill: #121319;
+  stroke: rgba(255, 255, 255, .18);
+  stroke-width: 1.4;
+  transition: stroke .2s, stroke-width .2s, filter .2s;
 }
-.p-sub {
-  font-size: 12px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  text-align: center;
-  padding: 3px 6px;
-  border-radius: 7px;
-  background: #0d0d10;
-  border: 1px solid var(--hair-2);
-  color: var(--sub);
-  white-space: nowrap;
-  transition: border-color .2s, background .2s, color .2s;
+.pg-node .pg-box-attn { fill: url(#pgAttn); stroke: rgba(100, 210, 255, .52); }
+.pg-node .pg-box-ffn { fill: url(#pgFfn); stroke: rgba(191, 90, 242, .62); stroke-linejoin: round; }
+.pg-valve-box {
+  fill: rgba(255, 159, 10, .18);
+  stroke: rgba(255, 159, 10, .65);
+  stroke-width: 1.5;
+  transition: stroke .2s, fill .2s, filter .2s;
 }
-.p-sub.lit {
-  border-color: var(--yellow);
-  background: rgba(255, 214, 10, .18);
-  color: var(--text);
-  font-weight: 700;
+.pg-node:hover .pg-box, .pg-node:focus-visible .pg-box { stroke: rgba(255, 255, 255, .55); }
+.pg-node:hover .pg-valve-box, .pg-node:focus-visible .pg-valve-box { stroke: #ffd60a; fill: rgba(255, 214, 10, .28); }
+
+/* 聚焦降噪：单节点高亮，其余柔和退后；全览模式全部 100% 展示 */
+.pipe-svg.is-focused .pg-node { opacity: .34; }
+.pipe-svg.is-focused .pg-res-arc,
+.pipe-svg.is-focused .pg-loop-arc { opacity: .26; transition: opacity .22s var(--ease); }
+.pipe-svg.is-focused .pg-node.is-active,
+.pipe-svg.is-focused .pg-res-arc.is-active,
+.pipe-svg.is-focused .pg-loop-arc.is-active { opacity: 1; }
+.pg-node.is-active .pg-box {
+  stroke: #64d2ff;
+  stroke-width: 2.3;
+  filter: drop-shadow(0 0 8px rgba(100, 210, 255, .36));
+}
+.pg-node.is-active .pg-box-ffn {
+  stroke: #d896ff;
+  filter: drop-shadow(0 0 10px rgba(191, 90, 242, .45));
+}
+.pg-node.is-active .pg-valve-box {
+  stroke: #ffd60a;
+  fill: rgba(255, 214, 10, .3);
+  stroke-width: 2.2;
+  filter: drop-shadow(0 0 8px rgba(255, 214, 10, .42));
 }
 
-.pipe-loop-bar {
+.pg-k { font-size: 11px; fill: #8e8e93; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.pg-t { font-size: 13px; font-weight: 700; fill: #f5f5f7; }
+.pg-io { font-size: 11.5px; font-weight: 600; fill: #64d2ff; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.pg-io-ok { fill: #30d158; }
+.pg-tag { font-size: 10.5px; font-weight: 600; fill: #30d158; }
+.pg-sub { font-size: 11px; fill: #a1a1a6; }
+.pg-micro { font-size: 10px; fill: #8e8e93; }
+.pg-valve-txt { font-size: 11px; font-weight: 700; fill: #ffd60a; }
+.pg-valve-sub { font-size: 10.5px; font-weight: 700; fill: #ff9f0a; }
+.pg-ffn-dim { font-size: 11.5px; font-weight: 700; fill: #e0aaff; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.pg-ffn-pill { font-size: 10.5px; font-weight: 600; fill: #e0aaff; }
+
+.pipe-legend {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 14px;
   flex-wrap: wrap;
-  padding: 7px 12px;
-  border-radius: 10px;
-  border: 1px dashed var(--hair-2);
-  font-size: 13px;
+  padding-top: 6px;
+  border-top: 1px solid var(--hair);
+  font-size: 12px;
   color: var(--sub);
 }
-.pipe-loop-bar b { color: var(--text); }
-.loop-gen {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-weight: 700;
-  color: var(--green);
-  background: rgba(48, 209, 88, .12);
-  padding: 2px 10px;
-  border-radius: 999px;
-}
+.pipe-legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.pl-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.pl-valve { background: var(--orange); }
+.pl-attn { background: var(--cyan); }
+.pl-ffn { background: var(--purple); }
+.pl-line-res { width: 16px; height: 0; border-top: 2px dashed var(--green); display: inline-block; }
 
 .pipe-detail {
   padding: 12px 14px;
@@ -848,8 +852,8 @@ body[data-page="llm-lab"] .foot-bar {
 .pipe-head-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .lc-box {
   border-radius: 14px;
-  background: rgba(10, 12, 18, .9);
-  border: 1px solid rgba(41, 151, 255, .28);
+  background: rgba(10, 12, 18, .92);
+  border: 1px solid var(--hair-2);
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
@@ -878,7 +882,7 @@ body[data-page="llm-lab"] .foot-bar {
 .lc-ctrl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .lc-range {
   width: 150px;
-  accent-color: var(--yellow);
+  accent-color: #64d2ff;
   cursor: pointer;
 }
 .lc-spark-wrap { display: flex; flex-direction: column; gap: 6px; }
@@ -1754,7 +1758,8 @@ body[data-page="llm-lab"] .foot-bar {
 
 /* 动效降级 */
 @media (prefers-reduced-motion: reduce) {
-  .tok-box, .compress-fill, .pair-fill, .order-step-row, .lesson-card, .pipe-node, .p-sub, .vbar-fill, .gqa-tok { transition: none; }
+  .tok-box, .compress-fill, .pair-fill, .order-step-row, .lesson-card, .pg-node, .vbar-fill, .gqa-tok { transition: none; }
+  .pg-flow { animation: none; }
 }
 
 /* ===== 认知盲区自测面板 ===== */
@@ -1788,8 +1793,6 @@ body[data-page="llm-lab"] .foot-bar {
 /* 移动端适配（390px 零横向溢出） */
 @media (max-width: 960px) {
   .lesson-grid, .nb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pipe-track { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-  .pipe-arrow { transform: rotate(90deg); height: 14px; }
 }
 @media (max-width: 860px) {
   .lab-split, .order-compare, .trade-visual, .drawer-grid, .attn-split, .rope-grid, .gqa-top-grid, .gqa-mem-body, .formula-strip, .formula-strip.cols-2, .nb-grid, .qz-grid, .gloss-grid, .lc-grid { grid-template-columns: minmax(0, 1fr); }

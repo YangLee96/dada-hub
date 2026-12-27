@@ -23,7 +23,8 @@
   const TRACES = window.QWEN_TRACE || {};
   let traceKey = TRACES.weather ? 'weather' : Object.keys(TRACES)[0];
   let curLayer = 24;   // 1..24
-  let pipeIdx = 5;     // 0..7
+  let pipeIdx = 5;     // 0..7（默认聚焦 ④ FFN (SwiGLU)）
+  let pipeOverview = false;
   let pipePlaying = false;
   let pipeTimer = null;
   let layerAnimTimer = null;
@@ -72,17 +73,17 @@
       },
       {
         node: 2, sub: 2, layerPill: `第 ${curLayer} / 24 层`, gen: tr.text,
-        title: `第 3 站 · Layer ${curLayer} ③ MLP 前 RMSNorm`,
+        title: `第 3 站 · Layer ${curLayer} ③ FFN 前 RMSNorm`,
         io: `RMS = ${lCur.midR.toFixed(2)} → 归一化并乘 γ₂ → RMS = ${lCur.n2R.toFixed(2)}`,
-        desc: '送进前馈网络前再稳一次幅度。点下方 ③ 右侧 ▶ 看逐拍算式。',
+        desc: '送进 FFN（前馈加工车间）前再稳一次幅度。点下方 ③ 右侧 ▶ 看逐拍算式。',
         cta: null
       },
       {
         node: 2, sub: 3, layerPill: `第 ${curLayer} / 24 层`, gen: tr.text,
-        title: `第 3 站 · Layer ${curLayer} ④ SwiGLU + Residual`,
+        title: `第 3 站 · Layer ${curLayer} ④ FFN (SwiGLU) + Residual`,
         io: `${fmtSigned(lCur.mid4[0])} + (${fmtSigned(lCur.dm4[0])}) = ${fmtSigned(lCur.out4[0])}`,
-        desc: '升维 4864 门控提取知识再降回 896，加回主干并直接送进下一层。点 ④ 右侧 ▶ 看算式。',
-        cta: { text: 'SwiGLU Demo ›', href: '03-pretrain.html#swiglu' }
+        desc: '即前馈层 FFN/MLP：将 896 维扩到 4864 维做门控知识提取再压回 896，走残差高速路加回主干。',
+        cta: { text: 'FFN (SwiGLU) Demo ›', href: '03-pretrain.html#swiglu' }
       },
       {
         node: 3, sub: -1, layerPill: '24 层完成', gen: tr.text,
@@ -131,7 +132,7 @@
     if (step === 3) {
       const unit0 = L.mid4[0] / L.midR;
       return {
-        title: `③ MLP 前 RMSNorm · Layer ${L.l} 第 0 维实算`,
+        title: `③ FFN 前 RMSNorm · Layer ${L.l} 第 0 维实算`,
         stages: [
           { lbl: '1. 求均方根', eq: `\\operatorname{RMS}(H_{\\text{mid}}) = \\sqrt{\\frac{1}{896}\\sum x_i^2 + \\epsilon} = \\textcolor{#ffd60a}{${L.midR.toFixed(3)}}` },
           { lbl: '2. 能量归一', eq: `\\frac{H_{\\text{mid}}[0]}{\\operatorname{RMS}} = \\frac{${fmtSigned(L.mid4[0], 3)}}{${L.midR.toFixed(3)}} = \\textcolor{#64d2ff}{${fmtSigned(unit0, 3)}}` },
@@ -139,10 +140,10 @@
         ]
       };
     }
-    // step === 4: SwiGLU + Residual
+    // step === 4: FFN (SwiGLU) + Residual
     const prod0 = L.gt[0] * L.up[0];
     return {
-      title: `④ SwiGLU (896→4864→896) + Residual · Layer ${L.l}`,
+      title: `④ FFN (SwiGLU · 896→4864→896) + Residual · Layer ${L.l}`,
       stages: [
         { lbl: '1. 升维门控 × 内容', eq: `\\operatorname{SiLU}(W_g\\tilde{H}_2)[0] = \\textcolor{#ffd60a}{${fmtSigned(L.gt[0], 3)}},\\; (W_u\\tilde{H}_2)[0] = \\textcolor{#64d2ff}{${fmtSigned(L.up[0], 3)}}` },
         { lbl: '2. 门控放行 + 降维', eq: `\\text{gate}\\odot\\text{up} = ${fmtSigned(prod0, 3)} \\xrightarrow{W_{\\text{down}}} \\Delta_{\\text{mlp}}[0] = \\textcolor{#ffd60a}{${fmtSigned(L.dm4[0], 3)}}` },
@@ -215,12 +216,12 @@
     const lastTok = tr.toks[tr.toks.length - 1];
     const activeSub = (pipeIdx >= 2 && pipeIdx <= 5) ? (pipeIdx - 2) : -1;
 
-    // 同步 5 站节点上的真实数字标签
+    // 同步 SVG 几何管线上的真实数字标签
     const io0 = document.getElementById('pIo0');
     const io1 = document.getElementById('pIo1');
     const io3 = document.getElementById('pIo3');
     const io4 = document.getElementById('pIo4');
-    if (io0) io0.textContent = '[' + tr.ids.join(', ') + ']';
+    if (io0) io0.textContent = tr.ids.length <= 2 ? '[' + tr.ids.join(', ') + ']' : `[${tr.ids[0]}, … ×${tr.ids.length}]`;
     if (io1) io1.textContent = `[${tr.ids.length}, 896]`;
     if (io3) io3.textContent = `"${tr.target}" ${tr.layers[23].tp.toFixed(1)}%`;
     if (io4) io4.textContent = `+ "${tr.target}" ↺`;
@@ -282,14 +283,14 @@
           ${renderStepAnimHtml(2, tr, L)}
         </div>
         <div class="lc-row${activeSub === 2 ? ' is-lit' : ''}">
-          <div class="lc-k"><span>③ MLP 前 Norm ${tex('\\tilde{H}_2')}</span><small>二次均方根归一化</small></div>
+          <div class="lc-k"><span>③ FFN 前 Norm ${tex('\\tilde{H}_2')}</span><small>二次均方根归一化</small></div>
           <div class="lc-v"><span class="lc-line">${fmtVec(L.n24)}</span></div>
           <div class="lc-rms">RMS ${L.n2R.toFixed(2)}</div>
           ${playBtn(3)}
           ${renderStepAnimHtml(3, tr, L)}
         </div>
         <div class="lc-row is-out${activeSub === 3 ? ' is-lit' : ''}">
-          <div class="lc-k"><span>④ SwiGLU ${tex('H_{\\text{out}}')}</span><small>${toLbl}</small></div>
+          <div class="lc-k"><span>④ FFN (SwiGLU) ${tex('H_{\\text{out}}')}</span><small>${toLbl}</small></div>
           <div class="lc-v">
             <span class="lc-line"><i class="lc-tag">Δ</i> <span class="lc-delta">${fmtVec(L.dm4)}</span></span>
             <span class="lc-line"><i class="lc-tag">=</i> <span class="lc-res">${fmtVec(L.out4)}</span></span>
@@ -334,17 +335,31 @@
     if (!tr) return;
     const steps = buildSteps(tr);
     const s = steps[pipeIdx];
-    document.querySelectorAll('[data-pnode]').forEach(el => {
-      el.classList.toggle('active', Number(el.dataset.pnode) === s.node);
-    });
-    for (let k = 0; k < 4; k++) {
-      const el = document.getElementById('psub' + k);
-      if (el) el.classList.toggle('lit', k === s.sub);
+    const svg = document.getElementById('pipeSvg');
+    if (svg) {
+      svg.classList.toggle('is-focused', !pipeOverview);
+      svg.querySelectorAll('[data-pstep]').forEach(el => {
+        el.classList.toggle('is-active', Number(el.dataset.pstep) === pipeIdx);
+      });
+      // 窄屏横滑时自动将当前聚焦节点居中到视野中央
+      const scroller = document.getElementById('pipeScroll');
+      if (scroller && !pipeOverview && scroller.scrollWidth > scroller.clientWidth) {
+        const centers = [65, 182, 283, 381, 507, 612, 830, 970];
+        const ratio = (centers[pipeIdx] || 520) / 1040;
+        const targetLeft = Math.max(0, ratio * scroller.scrollWidth - scroller.clientWidth / 2);
+        scroller.scrollLeft = targetLeft;
+      }
+    }
+    const ovBtn = document.getElementById('pipeOverviewBtn');
+    if (ovBtn) {
+      ovBtn.classList.toggle('on', pipeOverview);
+      ovBtn.setAttribute('aria-pressed', pipeOverview ? 'true' : 'false');
+      ovBtn.textContent = pipeOverview ? '聚焦当前' : '全览';
     }
     const lp = document.getElementById('pipeLayerPill');
-    if (lp) lp.textContent = s.layerPill;
+    if (lp) lp.textContent = `第 ${curLayer} / 24 层`;
     const gt = document.getElementById('pipeGenText');
-    if (gt) gt.textContent = s.gen;
+    if (gt) gt.textContent = `${tr.text} → ${tr.target}（拼回末尾再循环 · KV 缓存免重算）`;
 
     const detail = document.getElementById('pipeDetail');
     if (detail) {
@@ -476,6 +491,7 @@
     stopLayerAnim();
     stopPipe();
     stopStepAnim();
+    pipeOverview = false;
     openStep = null;
     pipeIdx = (pipeIdx + 1) % 8;
     if (pipeIdx === 2) curLayer = 1;
@@ -483,18 +499,24 @@
     renderPipe();
   });
 
-  document.querySelectorAll('[data-pnode]').forEach(el => {
-    el.addEventListener('click', () => {
+  const ovBtn = document.getElementById('pipeOverviewBtn');
+  if (ovBtn) ovBtn.addEventListener('click', () => {
+    pipeOverview = !pipeOverview;
+    renderPipe();
+  });
+
+  document.querySelectorAll('.pg-node[data-pstep]').forEach(el => {
+    const activate = () => {
       stopLayerAnim();
       stopPipe();
       stopStepAnim();
-      const targetNode = Number(el.dataset.pnode);
-      if (targetNode === 2 && pipeIdx >= 2 && pipeIdx <= 5) {
-        pipeIdx = pipeIdx < 5 ? pipeIdx + 1 : 2;
-      } else {
-        pipeIdx = targetNode === 0 ? 0 : (targetNode === 1 ? 1 : (targetNode === 2 ? 2 : (targetNode === 3 ? 6 : 7)));
-      }
+      pipeOverview = false;
+      pipeIdx = Number(el.dataset.pstep);
       renderPipe();
+    };
+    el.addEventListener('click', activate);
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
     });
   });
 
