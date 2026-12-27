@@ -1825,3 +1825,112 @@ body[data-page="llm-lab"] .foot-bar {
   .pair-row { grid-template-columns: minmax(0, 108px) minmax(0, 1fr) 36px; gap: 6px; font-size: 12px; }
   .lab-btn { padding: 5px 11px; font-size: 12.5px; }
 }
+
+/* ========== 第 3 课：SwiGLU、残差、错位 Loss 与训练收敛 ========== */
+.swi-grid { display: flex; flex-direction: column; gap: 8px; }
+.swi-row {
+  display: grid;
+  grid-template-columns: 76px 56px 92px minmax(0, 1fr) 52px;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .025);
+  border: 1px solid var(--hair);
+  font-size: 12px;
+  transition: opacity .18s, border-color .18s;
+}
+.swi-row.is-open { border-color: rgba(48, 209, 88, .32); }
+.swi-row.is-shut { opacity: .62; }
+.swi-name { font-weight: 600; color: var(--text); white-space: nowrap; }
+.swi-cell {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  color: var(--sub);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.swi-cell em { font-style: normal; color: var(--mute); font-size: 10.5px; }
+.swi-cell .c-ok { color: var(--green); }
+.swi-cell .c-mute { color: var(--sub); }
+.swi-mini { display: inline-block; width: 22px; height: 5px; border-radius: 99px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.swi-mini > i { display: block; height: 100%; background: var(--yellow); border-radius: 99px; }
+
+.pt-svg-wrap svg { width: 100%; height: auto; display: block; }
+.vbar-row-wide { grid-template-columns: 74px minmax(0, 1fr) 54px; }
+.vbar-row-wide .vbar-idx { white-space: nowrap; }
+#gatePassBadge { white-space: nowrap; flex-shrink: 0; }
+.pt-shift-card { margin-bottom: 12px; }
+.shift-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.shift-col {
+  border-radius: 10px;
+  padding: 8px 4px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--hair-2);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transition: border-color .15s, background .15s, transform .15s;
+}
+.shift-col:hover { border-color: rgba(255, 255, 255, .35); }
+.shift-col.is-seen { border-color: rgba(41, 151, 255, .35); }
+.shift-col.is-on { border-color: var(--yellow); background: rgba(255, 214, 10, .1); transform: translateY(-2px); }
+.sc-idx { font-size: 10.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--mute); }
+.sc-in { font-size: 15px; font-weight: 700; color: var(--cyan); }
+.sc-arr { font-size: 11px; color: var(--mute); line-height: 1; }
+.sc-tg { font-size: 15px; font-weight: 700; color: var(--green); }
+
+.pt-terminal {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #080a0f;
+  border: 1px solid var(--hair);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+.pt-term-prompt, .pt-term-out { display: flex; align-items: baseline; gap: 8px; line-height: 1.5; word-break: normal; overflow-wrap: break-word; }
+.pt-term-prompt { color: var(--sub); }
+.pt-term-out { color: var(--text); font-weight: 600; }
+.pt-tag-in, .pt-tag-out {
+  flex: none;
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-weight: 700;
+}
+.pt-tag-in { background: rgba(41, 151, 255, .18); color: var(--cyan); }
+.pt-tag-out { background: rgba(48, 209, 88, .18); color: var(--green); }
+.pt-term-note { font-family: inherit; font-size: 12px; color: var(--sub); padding-top: 6px; border-top: 1px dashed rgba(255, 255, 255, .08); line-height: 1.5; }
+.pt-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.pt-kpi {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--hair);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pt-kpi span { font-size: 11.5px; color: var(--sub); }
+.pt-kpi b { font-size: 15px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--yellow); }
+
+@media (max-width: 580px) {
+  .swi-row { grid-template-columns: 64px 50px 76px minmax(0, 1fr) 46px; gap: 5px; padding: 5px 6px; font-size: 11px; }
+  .swi-mini { display: none; }
+  .shift-grid { gap: 4px; }
+  .shift-col { padding: 6px 2px; }
+  .sc-in, .sc-tg { font-size: 13.5px; }
+}

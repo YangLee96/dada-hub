@@ -29,10 +29,10 @@ window.LLM_LAB = {
           no: '03',
           id: 'pretrain',
           title: 'Mini-Qwen 组装与预训练',
-          desc: 'SwiGLU 门控、残差高速路、错位预测下一词与 Loss 下降全过程。',
-          href: '',
-          status: 'planned',
-          views: ['结构拆解', '错位算 Loss', '学习率曲线']
+          desc: 'SwiGLU 门控、Pre-Norm 残差高速路、错位预测下一词与 Warmup + Cosine 收敛。',
+          href: '03-pretrain.html',
+          status: 'live',
+          views: ['SwiGLU & 残差', '错位算 Loss', '训练收敛']
         },
         {
           no: '04',

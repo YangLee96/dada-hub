@@ -416,7 +416,7 @@
       id: 'attention',
       subTabs: ['norm', 'rope', 'gqa'],
       colabUrl: colabBase + '02_attention_rope.ipynb',
-      nextLesson: null,
+      nextLesson: { href: '03-pretrain.html', label: '下一课：03 SwiGLU 与预训练 →' },
       cells: [
         {
           title: '用例 1 · RMSNorm 除零保护（eps=1e-6 vs eps=0）',

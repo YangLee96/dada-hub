@@ -351,7 +351,16 @@
     'Critic': { full: 'Critic Value Network', zh: '价值评估网络', desc: '传统 PPO 强化学习中专门预测预期回报的独立神经网络，GRPO 省去了它。' },
     'Logit Lens': { full: 'Logit Lens (Intermediate Layer Projection)', zh: '中间层透视猜词', desc: '把第 L 层的中间向量提前送进输出头 LM Head，观察模型跑到这一层时心里在猜什么词。' },
     'Residual': { full: 'Residual Connection (Skip Connection)', zh: '残差连接', desc: '把子模块增量直接加回原输入 h_out = h_in + Δ，让 24 层深网络梯度顺畅回传不消失。' },
-    'AGC': { full: 'Automatic Gain Control', zh: '自动增益控制', desc: '通信接收机里把输入信号功率稳在恒定水平的电路，类比 RMSNorm 对向量能量的稳压作用。' }
+    'AGC': { full: 'Automatic Gain Control', zh: '自动增益控制', desc: '通信接收机里把输入信号功率稳在恒定水平的电路，类比 RMSNorm 对向量能量的稳压作用。' },
+    'SiLU': { full: 'Sigmoid Linear Unit (Swish)', zh: '平滑门控激活函数', desc: '公式 z·σ(z)，负区平滑抑制、正区线性放行，是 SwiGLU 软阀门的核心激活函数。' },
+    'FFN': { full: 'Feed-Forward Network', zh: '前馈神经网络', desc: 'Transformer 层内紧接注意力之后的非线性知识变换模块（现代模型用 SwiGLU 实现）。' },
+    'Pre-Norm': { full: 'Pre-Layer Normalization', zh: '前置归一化架构', desc: '先归一化再进子模块，保留残差直通高速路 x + F(Norm(x))，深层网络极易稳定收敛。' },
+    'Post-Norm': { full: 'Post-Layer Normalization', zh: '后置归一化架构', desc: '老式 Transformer 写法 Norm(x + F(x))，梯度主干被归一化截断，深层难训。' },
+    'Cross-Entropy': { full: 'Cross-Entropy Loss', zh: '交叉熵损失', desc: '衡量预测概率与真实答案的偏差 −ln(p)，猜错越离谱扣分越呈指数飙升。' },
+    'Warmup': { full: 'Learning Rate Warmup', zh: '学习率线性预热', desc: '训练最初几步从小学习率缓慢升到峰值，避免随机初始阶段的剧烈梯度炸毁权重。' },
+    'Cosine Decay': { full: 'Cosine Annealing Decay', zh: '余弦退火学习率衰减', desc: '预热结束后按余弦曲线平滑降低学习率，让模型中后期稳步滑入低 Loss 谷底。' },
+    'Gradient Clipping': { full: 'Global Gradient Norm Clipping', zh: '全局梯度范数裁剪', desc: '当单步梯度模长超过阈值 τ（如 1.0）时等比缩小，像保险丝一样防脏数据炸网。' },
+    'PPL': { full: 'Perplexity', zh: '困惑度', desc: '等于 e^Loss，物理含义是模型平均在几个候选词之间犹豫不决（1.0 代表完全笃定）。' }
   };
 
   let glossPopEl = null;

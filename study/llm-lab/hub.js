@@ -82,7 +82,7 @@
         title: `第 3 站 · Layer ${curLayer} ④ SwiGLU + Residual`,
         io: `${fmtSigned(lCur.mid4[0])} + (${fmtSigned(lCur.dm4[0])}) = ${fmtSigned(lCur.out4[0])}`,
         desc: '升维 4864 门控提取知识再降回 896，加回主干并直接送进下一层。点 ④ 右侧 ▶ 看算式。',
-        cta: null
+        cta: { text: 'SwiGLU Demo ›', href: '03-pretrain.html#swiglu' }
       },
       {
         node: 3, sub: -1, layerPill: '24 层完成', gen: tr.text,

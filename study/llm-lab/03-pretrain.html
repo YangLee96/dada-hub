@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self' https://api.dada.you; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>03 · SwiGLU、残差与预训练 · 大模型基础 · DADA.YOU</title>
+<meta name="description" content="SwiGLU 门控前馈、Pre-Norm 残差高速路、错位预测下一词与交叉熵 Loss、Warmup + Cosine 收敛：Demo、Colab 与 Quiz。">
+<link rel="canonical" href="https://lab.dada.you/study/llm-lab/03-pretrain.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="03 · SwiGLU、残差与预训练 · 大模型基础 · DADA.YOU">
+<meta property="og:description" content="SwiGLU 门控前馈、Pre-Norm 残差高速路、错位预测下一词与预训练收敛：Demo、Colab 与 Quiz。">
+<meta property="og:url" content="https://lab.dada.you/study/llm-lab/03-pretrain.html">
+<meta property="og:image" content="https://lab.dada.you/assets/og/llm-lab.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=6">
+<link rel="stylesheet" href="../../assets/katex/katex.min.css?v=1">
+<link rel="stylesheet" href="lab.css?v=16">
+</head>
+<body data-root="../../" data-page="llm-lab">
+<nav class="snav" aria-label="03 预训练导航">
+  <div class="wrap">
+    <a class="snav-t snav-back" href="./" title="返回目录">‹ 目录</a>
+    <div class="snav-l" role="tablist" aria-label="视图切换">
+      <a href="#demo" class="on" data-stage-tab="demo" role="tab" aria-selected="true" aria-current="page">Demo</a>
+      <a href="#lab" data-stage-tab="lab" role="tab" aria-selected="false">Colab</a>
+      <a href="#quiz" data-stage-tab="quiz" role="tab" aria-selected="false">Quiz</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap c-yellow lab-main">
+  <!-- ========== Demo ========== -->
+  <section class="stage-panel" data-stage="demo" role="tabpanel" aria-label="Demo">
+    <div class="subbar">
+      <div class="subbar-left" role="group" aria-label="第 3 课 Demo 切换">
+        <button type="button" class="sub-tab on" data-sub-tab="swiglu" aria-pressed="true">SwiGLU & 残差</button>
+        <button type="button" class="sub-tab" data-sub-tab="loss" aria-pressed="false">错位算 Loss</button>
+        <button type="button" class="sub-tab" data-sub-tab="curve" aria-pressed="false">训练收敛</button>
+      </div>
+      <div class="subbar-right">
+        <a href="02-attention.html" class="sub-ext">‹ 02 Attention</a>
+        <button type="button" class="lab-btn primary sub-next" data-goto-stage="lab">Colab →</button>
+      </div>
+    </div>
+
+    <!-- 子视图 3a：SwiGLU 门控与 Pre-Norm 残差高速路 -->
+    <div class="lab-panel" data-sub-panel="swiglu">
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">SwiGLU</span> 门控前馈 + 残差</h1>
+          <span class="lab-lesson-tag">Swish-Gated Linear Unit · Pre-Norm Residual</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="门控场景预设">
+          <button type="button" class="lab-chip on" data-gmode="select">按上下文精准选通</button>
+          <button type="button" class="lab-chip" data-gmode="open">全部阀门大开</button>
+          <button type="button" class="lab-chip" data-gmode="shut">门控抑制无关通道</button>
+        </div>
+      </header>
+      <p class="phys-line"><b>物理意义 · 知识阀门 + 梯度高速路</b>：Attention 负责抄前文，SwiGLU 用软阀门按上下文提取知识；残差 x + Δ 让 24 层梯度直通底层不消失。</p>
+
+      <div class="lab-toolbar">
+        <div class="norm-slider-row">
+          <label for="gateBias">调节门控偏置（开关松紧）：<strong id="gateBiasVal">+0.0</strong></label>
+          <input id="gateBias" class="trade-range norm-range" type="range" min="-3.0" max="3.0" step="0.2" value="0">
+        </div>
+        <div class="lab-presets" role="group" aria-label="残差连接架构对比">
+          <button type="button" class="lab-chip on" data-resmode="prenorm">Pre-Norm (Qwen2.5)</button>
+          <button type="button" class="lab-chip" data-resmode="postnorm">Post-Norm (老式)</button>
+          <button type="button" class="lab-chip" data-resmode="nores">无残差连接</button>
+        </div>
+      </div>
+
+      <div class="attn-split">
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>6 个升维通道阀门演示（896 → 4864 切片）</h2>
+            <span class="card-sub" id="gatePassBadge">放行 3 / 6</span>
+          </div>
+          <div id="swiChannels" class="swi-grid"></div>
+        </div>
+
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>24 层反向传播梯度幅值</h2>
+            <span class="card-sub" id="resGradBadge">底层保留 ~1.00×</span>
+          </div>
+          <div id="resSvgWrap" class="pt-svg-wrap"></div>
+          <div class="norm-note" id="resNote"></div>
+        </div>
+      </div>
+
+      <div class="formula-strip cols-2" id="swiFormula"></div>
+    </div>
+
+    <!-- 子视图 3b：错位预测下一词与交叉熵 Loss -->
+    <div class="lab-panel" data-sub-panel="loss" hidden>
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">错位预测</span>与交叉熵 Loss</h1>
+          <span class="lab-lesson-tag">Shift-by-1 · Cross-Entropy Loss</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="例句选择">
+          <button type="button" class="lab-chip on" data-lsent="llm">大语言模型核心</button>
+          <button type="button" class="lab-chip" data-lsent="weather">今天天气真好啊</button>
+        </div>
+      </header>
+      <p class="phys-line"><b>物理意义 · 信息惊讶度扣分</b>：同一句话左移 1 格当题目、右移 1 格当答案；猜中正确词的概率 p 越低，−ln(p) 扣分越狠，逼着权重自我修正。</p>
+
+      <div class="lab-toolbar">
+        <div class="norm-slider-row">
+          <label for="probSlider">拖动模型猜中当前正确词的概率 p：<strong id="probSliderVal">50.0%</strong></label>
+          <input id="probSlider" class="trade-range norm-range" type="range" min="0.5" max="99" step="0.5" value="50">
+        </div>
+        <div class="lab-presets" role="group" aria-label="训练阶段概率快捷切换">
+          <button type="button" class="lab-chip" data-pstage="init">刚出生乱猜 (0.5%)</button>
+          <button type="button" class="lab-chip on" data-pstage="mid">训练中 (50%)</button>
+          <button type="button" class="lab-chip" data-pstage="done">已学会 (94%)</button>
+        </div>
+      </div>
+
+      <div class="lab-card pt-shift-card">
+        <div class="card-head">
+          <h2>点击任意考题位（一句 7 字同时构造 6 道并行完形填空）</h2>
+          <span class="card-sub" id="shiftSelInfo">当前考题</span>
+        </div>
+        <div id="shiftGrid" class="shift-grid"></div>
+      </div>
+
+      <div class="attn-split">
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>当前位置词表概率 Top-4</h2>
+            <span class="card-sub" id="lossCurBadge">Loss = 0.69</span>
+          </div>
+          <div id="lossProbs" class="vec-bars"></div>
+        </div>
+
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>交叉熵惩罚曲线 −ln(p)</h2>
+            <span class="card-sub" id="lossInitRef">V=198 随机基线 ln(V)=5.29</span>
+          </div>
+          <div id="ceSvgWrap" class="pt-svg-wrap"></div>
+        </div>
+      </div>
+
+      <div class="formula-strip cols-2" id="lossFormula"></div>
+    </div>
+
+    <!-- 子视图 3c：Warmup + Cosine 训练收敛曲线 -->
+    <div class="lab-panel" data-sub-panel="curve" hidden>
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">学习率调度</span>与真实收敛</h1>
+          <span class="lab-lesson-tag">Warmup + Cosine Decay · RTX 5080 实跑轨迹</span>
+        </div>
+        <div class="lab-ctrl">
+          <button type="button" class="lab-btn primary" id="trainPlayBtn">▶ 播放 240 步训练</button>
+          <button type="button" class="lab-btn" id="trainResetBtn">重置</button>
+        </div>
+      </header>
+      <p class="phys-line"><b>物理意义 · 先热身探路再精细落脚</b>：开局小步 Warmup 防陡梯度踹飞随机权重，中后段余弦平滑降温，让模型稳稳滑进低 Loss 谷底。</p>
+
+      <div class="lab-toolbar">
+        <div class="norm-slider-row">
+          <label for="stepSlider">当前训练步数 Step：<strong id="stepSliderVal">240 / 240</strong></label>
+          <input id="stepSlider" class="trade-range norm-range" type="range" min="0" max="240" step="12" value="240">
+        </div>
+        <div class="lab-presets" role="group" aria-label="学习率策略对比">
+          <button type="button" class="lab-chip on" data-lrmode="cosine">Warmup + Cosine (标配)</button>
+          <button type="button" class="lab-chip" data-lrmode="high">固定高 LR (震荡炸掉)</button>
+          <button type="button" class="lab-chip" data-lrmode="low">极小 LR (爬不动)</button>
+        </div>
+      </div>
+
+      <div class="attn-split">
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>Loss 与学习率曲线</h2>
+            <span class="card-sub" id="curveStatBadge">Loss 0.02 · LR 0.30e-3</span>
+          </div>
+          <div id="curveSvgWrap" class="pt-svg-wrap"></div>
+        </div>
+
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>实时续写进化（提示词：「大语言模型的核心」）</h2>
+            <span class="card-sub" id="genPhaseBadge">已收敛</span>
+          </div>
+          <div id="genTerminal" class="pt-terminal"></div>
+          <div id="curveKpis" class="pt-kpis"></div>
+        </div>
+      </div>
+
+      <div class="formula-strip cols-2" id="curveFormula"></div>
+    </div>
+  </section>
+
+  <!-- ========== Colab ========== -->
+  <section class="stage-panel" data-stage="lab" role="tabpanel" aria-label="Colab" hidden>
+    <div id="labCellsHost"></div>
+  </section>
+
+  <!-- ========== Quiz ========== -->
+  <section class="stage-panel" data-stage="quiz" role="tabpanel" aria-label="Quiz" hidden>
+    <div id="quizStageHost"></div>
+  </section>
+
+  <div id="glossaryHost"></div>
+
+  <noscript>
+    <section>
+      <h2>03 · SwiGLU、残差与预训练</h2>
+      <p>包含 Demo、Colab 与 Quiz。</p>
+    </section>
+  </noscript>
+</main>
+
+<script src="../../data/content.js?v=23"></script>
+<script src="../../assets/site.js?v=10"></script>
+<script src="../../assets/field.js"></script>
+<script src="../../assets/katex/katex.min.js?v=1"></script>
+<script src="lesson-kit.js?v=9"></script>
+<script src="pretrain-lab.js?v=1"></script>
+</body>
+</html>
