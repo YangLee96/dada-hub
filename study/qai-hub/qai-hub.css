@@ -1,4 +1,4 @@
-/* ===== 学习 · Qualcomm AI Hub（4K 动图 + 视觉图解主导） ===== */
+/* ===== 学习 · Qualcomm AI Hub（动图 + 视觉图解主导） ===== */
 
 .qh-main :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 .qh-main code {
@@ -20,7 +20,7 @@
 }
 .qh-btn-sec:hover { background: #222226; border-color: rgba(255, 255, 255, .28); }
 
-/* ① 4K 动图速看 */
+/* ① 动图速看 */
 .qh-gif-box {
   border-radius: 22px; overflow: hidden; background: var(--surface); border: 1px solid var(--hair-2);
 }
@@ -42,11 +42,6 @@
   padding: 13px 20px; border-top: 1px solid var(--hair); color: var(--sub); font-size: 14.5px;
 }
 .qh-gif-acts { display: flex; align-items: center; gap: 14px; flex: none; }
-.qh-4k-tag {
-  font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
-  background: rgba(255, 214, 10, .14); color: var(--yellow); border: 1px solid rgba(255, 214, 10, .3);
-  font-variant-numeric: tabular-nums;
-}
 
 /* ② 官方入口 */
 .qh-portal-groups { display: flex; flex-direction: column; gap: 16px; }
