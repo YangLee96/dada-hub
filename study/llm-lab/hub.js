@@ -76,7 +76,7 @@
         title: `第 3 站 · Layer ${curLayer} ③ FFN 前 RMSNorm`,
         io: `RMS = ${lCur.midR.toFixed(2)} → 归一化并乘 γ₂ → RMS = ${lCur.n2R.toFixed(2)}`,
         desc: '送进 FFN（前馈加工车间）前再稳一次幅度。点下方 ③ 右侧 ▶ 看逐拍算式。',
-        cta: null
+        cta: { text: '单层 19 算子解剖 ›', href: '#layer0' }
       },
       {
         node: 2, sub: 3, layerPill: `第 ${curLayer} / 24 层`, gen: tr.text,
@@ -577,6 +577,9 @@
 
   const navLinks = document.querySelectorAll('.snav-l [data-tab]');
   const blindPanel = document.getElementById('blindspotPanel');
+  const layerFlowPanel = document.getElementById('layerFlowPanel');
+  const hubLayerFlowHost = document.getElementById('hubLayerFlowHost');
+  let hubLayerFlowCtrl = null;
 
   // ==========================================================
   // 3. 个人认知盲区自测 Quiz（本地持久化已攻克状态，支持筛选未掌握重刷）
@@ -743,22 +746,38 @@
   }
 
   function switchTab(tab, pushHash) {
-    const valid = ['flow', 'part1', 'part2', 'part3', 'blindspots'].includes(tab) ? tab : 'flow';
+    const valid = ['flow', 'layer0', 'part1', 'part2', 'part3', 'blindspots'].includes(tab) ? tab : 'flow';
     navLinks.forEach(x => {
       const on = x.dataset.tab === valid;
       x.classList.toggle('on', on);
       if (on) x.setAttribute('aria-current', 'page');
       else x.removeAttribute('aria-current');
     });
+    if (valid !== 'layer0' && hubLayerFlowCtrl) hubLayerFlowCtrl.pause();
     if (valid === 'flow') {
       if (pipeSec) pipeSec.hidden = false;
+      if (layerFlowPanel) layerFlowPanel.hidden = true;
       host.hidden = true;
       if (blindPanel) blindPanel.hidden = true;
+    } else if (valid === 'layer0') {
+      stopPipe();
+      stopLayerAnim();
+      stopStepAnim();
+      if (pipeSec) pipeSec.hidden = true;
+      host.hidden = true;
+      if (blindPanel) blindPanel.hidden = true;
+      if (layerFlowPanel) layerFlowPanel.hidden = false;
+      if (!hubLayerFlowCtrl && hubLayerFlowHost && window.LLM_LAYER_FLOW) {
+        hubLayerFlowCtrl = window.LLM_LAYER_FLOW.mount(hubLayerFlowHost, { autoPlay: true });
+      } else if (hubLayerFlowCtrl) {
+        hubLayerFlowCtrl.resume();
+      }
     } else if (valid === 'blindspots') {
       stopPipe();
       stopLayerAnim();
       stopStepAnim();
       if (pipeSec) pipeSec.hidden = true;
+      if (layerFlowPanel) layerFlowPanel.hidden = true;
       host.hidden = true;
       if (blindPanel) {
         blindPanel.hidden = false;
@@ -769,6 +788,7 @@
       stopLayerAnim();
       stopStepAnim();
       if (pipeSec) pipeSec.hidden = true;
+      if (layerFlowPanel) layerFlowPanel.hidden = true;
       if (blindPanel) blindPanel.hidden = true;
       host.hidden = false;
       const list = data.PARTS.filter(p => p.id === valid);
@@ -795,8 +815,13 @@
     });
   });
 
+  const validTabs = ['flow', 'layer0', 'part1', 'part2', 'part3', 'blindspots'];
   const initHash = location.hash.replace('#', '');
-  switchTab(['flow', 'part1', 'part2', 'part3', 'blindspots'].includes(initHash) ? initHash : 'flow', false);
+  switchTab(validTabs.includes(initHash) ? initHash : 'flow', false);
+  window.addEventListener('hashchange', () => {
+    const h = location.hash.replace('#', '');
+    if (validTabs.includes(h)) switchTab(h, false);
+  });
 
   if (window.LLM_KIT && window.LLM_KIT.initGlossary) {
     window.LLM_KIT.initGlossary([

@@ -20,7 +20,7 @@
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=6">
 <link rel="stylesheet" href="../../assets/katex/katex.min.css?v=1">
-<link rel="stylesheet" href="lab.css?v=17">
+<link rel="stylesheet" href="lab.css?v=18">
 </head>
 <body data-root="../../" data-page="llm-lab">
 <nav class="snav" aria-label="02 注意力与 RoPE 导航">
@@ -42,6 +42,7 @@
         <button type="button" class="sub-tab on" data-sub-tab="norm" aria-pressed="true">RMSNorm</button>
         <button type="button" class="sub-tab" data-sub-tab="rope" aria-pressed="false">RoPE</button>
         <button type="button" class="sub-tab" data-sub-tab="gqa" aria-pressed="false">GQA</button>
+        <button type="button" class="sub-tab" data-sub-tab="flow" aria-pressed="false">单层流向</button>
       </div>
       <div class="subbar-right">
         <a href="01-bpe.html" class="sub-ext">‹ 01 BPE</a>
@@ -201,6 +202,18 @@
 
       <div class="formula-strip cols-2" id="gqaFormula"></div>
     </div>
+
+    <!-- 子视图 2d：单层 19 算子动态数据流 -->
+    <div class="lab-panel" data-sub-panel="flow" hidden>
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">单层流向</span> 19 算子动态顺序</h1>
+          <span class="lab-lesson-tag">Qwen2.5-0.5B Layer 0 · 点方块或 1~10 步切换</span>
+        </div>
+      </header>
+      <p class="phys-line"><b>串联全貌</b>：把 RMSNorm、QKV 三路并行、RoPE（V 不转）、GQA 7:1、SwiGLU 与两条残差高速路按真实执行顺序跑通。</p>
+      <div id="attnLayerFlowHost"></div>
+    </div>
   </section>
 
   <!-- ========== Colab ========== -->
@@ -227,7 +240,8 @@
 <script src="../../assets/site.js?v=10"></script>
 <script src="../../assets/field.js"></script>
 <script src="../../assets/katex/katex.min.js?v=1"></script>
-<script src="lesson-kit.js?v=9"></script>
-<script src="attn-lab.js?v=8"></script>
+<script src="lesson-kit.js?v=10"></script>
+<script src="layer-flow.js?v=1"></script>
+<script src="attn-lab.js?v=9"></script>
 </body>
 </html>

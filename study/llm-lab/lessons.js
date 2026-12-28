@@ -23,7 +23,7 @@ window.LLM_LAB = {
           desc: 'RMSNorm 幅度缩放、RoPE 二维旋转相对距离不变性、因果掩码与 GQA 分组显存对比。',
           href: '02-attention.html',
           status: 'live',
-          views: ['RMSNorm', 'RoPE', 'GQA']
+          views: ['RMSNorm', 'RoPE', 'GQA', '单层流向']
         },
         {
           no: '03',

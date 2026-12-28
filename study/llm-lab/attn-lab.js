@@ -411,10 +411,28 @@
 
   // 接入统一 3 步闭环引擎（① 直觉演示 → ② 类 Notebook 实验台 → ③ 自测打卡）
   if (window.LLM_KIT) {
+    let attnLayerFlowCtrl = null;
+    let curSubTab = 'norm';
+    let curStage = 'demo';
+    const syncLayerFlow = () => {
+      const visible = curStage === 'demo' && curSubTab === 'flow';
+      if (visible) {
+        const host = $('attnLayerFlowHost');
+        if (!attnLayerFlowCtrl && host && window.LLM_LAYER_FLOW) {
+          attnLayerFlowCtrl = window.LLM_LAYER_FLOW.mount(host, { autoPlay: true });
+        } else if (attnLayerFlowCtrl) {
+          attnLayerFlowCtrl.resume();
+        }
+      } else if (attnLayerFlowCtrl) {
+        attnLayerFlowCtrl.pause();
+      }
+    };
     const colabBase = 'https://colab.research.google.com/github/YangLee96/dada-hub/blob/main/study/llm-lab/notebooks/';
     window.LLM_KIT.initLesson({
       id: 'attention',
-      subTabs: ['norm', 'rope', 'gqa'],
+      subTabs: ['norm', 'rope', 'gqa', 'flow'],
+      onSubChange(sub) { curSubTab = sub; syncLayerFlow(); },
+      onStageChange(stage) { curStage = stage; syncLayerFlow(); },
       colabUrl: colabBase + '02_attention_rope.ipynb',
       nextLesson: { href: '03-pretrain.html', label: '下一课：03 SwiGLU 与预训练 →' },
       cells: [

@@ -49,6 +49,7 @@
         b.classList.toggle('on', on);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
+      if (typeof cfg.onSubChange === 'function') cfg.onSubChange(target);
     }
 
     function switchStage(stageKey, pushHash, subKey) {
