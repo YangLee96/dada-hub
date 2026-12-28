@@ -20,39 +20,35 @@
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=6">
 <link rel="stylesheet" href="../../assets/katex/katex.min.css?v=1">
-<link rel="stylesheet" href="lab.css?v=19">
+<link rel="stylesheet" href="lab.css?v=20">
 </head>
 <body data-root="../../" data-page="llm-lab">
-<nav class="snav" aria-label="大模型基础导航">
+<nav class="snav" aria-label="当前板块视图">
   <div class="wrap">
+    <button type="button" class="snav-menu-btn" id="courseMenuBtn" aria-label="打开课程目录" aria-expanded="false" aria-controls="courseDrawer">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>
+      <span>目录</span>
+    </button>
     <a class="snav-t" href="./">大模型基础</a>
-    <div class="snav-l" aria-label="板块切换">
-      <a href="#flow" class="on" data-tab="flow" aria-current="page">整体流程</a>
-      <a href="#layer0" data-tab="layer0">单层解剖</a>
-      <a href="#part1" data-tab="part1">架构</a>
-      <a href="#part2" data-tab="part2">推理</a>
-      <a href="#part3" data-tab="part3">后训练</a>
-      <a href="#blindspots" data-tab="blindspots">盲区自测</a>
-      <a href="../ai/" class="snav-ext">词元大全</a>
+    <span class="snav-sep" aria-hidden="true">/</span>
+    <span class="snav-cur" id="hubSectionTitle">整体流程</span>
+    <div class="snav-l" id="hubSubNav" aria-label="路线图分组筛选" hidden>
+      <a href="#syllabus" class="on" data-part="all" aria-current="page">全部</a>
+      <a href="#part1" data-part="part1">核心架构</a>
+      <a href="#part2" data-part="part2">端侧推理</a>
+      <a href="#part3" data-part="part3">后训练</a>
     </div>
   </div>
 </nav>
 
-<main class="wrap c-yellow lab-main">
+<div class="lab-shell">
+<aside class="lab-side" id="courseDrawer" aria-label="大模型基础课程目录"></aside>
+<main class="c-yellow lab-main">
   <!-- 紧凑页头 -->
   <section class="hub-top">
     <div class="hub-top-left">
       <div class="crumb"><a href="../../">首页</a> › <a href="../">学习</a> › 大模型基础</div>
       <h1>大模型<span class="grad">基础</span></h1>
-    </div>
-    <div class="hub-top-right">
-      <div class="hub-stats" id="courseStats"></div>
-      <div class="hub-quick">
-        <a href="#blindspots" class="lab-btn" id="quickBlindBtn">盲区 Quiz</a>
-        <a href="01-bpe.html" class="lab-btn">01 BPE</a>
-        <a href="02-attention.html" class="lab-btn">02 Attention</a>
-        <a href="03-pretrain.html" class="lab-btn primary">03 预训练 →</a>
-      </div>
     </div>
   </section>
 
@@ -292,15 +288,16 @@
     </section>
   </noscript>
 </main>
+</div>
 
 <script src="../../data/content.js?v=23"></script>
 <script src="../../assets/site.js?v=10"></script>
 <script src="../../assets/field.js"></script>
 <script src="../../assets/katex/katex.min.js?v=1"></script>
-<script src="lesson-kit.js?v=11"></script>
+<script src="lessons.js?v=6"></script>
+<script src="lesson-kit.js?v=12"></script>
 <script src="qwen-trace.js?v=2"></script>
 <script src="layer-flow.js?v=1"></script>
-<script src="lessons.js?v=6"></script>
-<script src="hub.js?v=13"></script>
+<script src="hub.js?v=14"></script>
 </body>
 </html>

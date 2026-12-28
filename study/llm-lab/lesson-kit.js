@@ -30,6 +30,293 @@
     return cur;
   }
 
+  const BS_SUMMARY_KEY = 'dada_llm_blindspots_summary_v1';
+
+  const ICON = {
+    flow: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="3" cy="8" r="1.8"/><circle cx="13" cy="8" r="1.8"/><rect x="6.2" y="5.5" width="3.6" height="5" rx="1"/><path d="M4.8 8h1.4M9.8 8h1.4"/></svg>',
+    layer0: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2 13.8 5.4 8 8.6 2.2 5.4 8 2.2Z"/><path d="M2.2 8.4 8 11.6l5.8-3.2M2.2 11.2 8 14.4l5.8-3.2"/></svg>',
+    syllabus: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.2" y="2.5" width="4.6" height="4.6" rx="1"/><rect x="9.2" y="2.5" width="4.6" height="4.6" rx="1"/><rect x="2.2" y="9" width="4.6" height="4.6" rx="1"/><rect x="9.2" y="9" width="4.6" height="4.6" rx="1"/></svg>',
+    blindspots: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M6.4 6.3a1.7 1.7 0 1 1 2.4 1.5c-.6.3-.8.6-.8 1.2"/><circle cx="8" cy="11.5" r=".5" fill="currentColor" stroke="none"/></svg>',
+    done: '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 5"/></svg>',
+    lock: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="7.2" width="9" height="6.3" rx="1.5"/><path d="M5.5 7.2V5.3a2.5 2.5 0 0 1 5 0v1.9"/></svg>',
+    close: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
+    ext: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6.5 5H11v4.5"/></svg>'
+  };
+
+  function readBlindSummary() {
+    try {
+      const raw = localStorage.getItem(BS_SUMMARY_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  /**
+   * 统一挂载左侧知识目录栏（桌面端 >=1024px 常驻吸顶；移动端 <1024px 自动切换为原生顶层可滑动抽屉）
+   */
+  function mountSidebar(opts) {
+    const cfg = opts || {};
+    const drawer = document.getElementById('courseDrawer');
+    if (!drawer) return null;
+
+    const parts = (window.LLM_LAB && Array.isArray(window.LLM_LAB.PARTS)) ? window.LLM_LAB.PARTS : [];
+    const allLessons = parts.flatMap(p => p.lessons || []);
+    const isHub = cfg.page === 'hub';
+    let currentActive = cfg.activeId || (isHub ? 'flow' : '');
+
+    const overviewItems = [
+      { id: 'flow', label: '整体流程', href: './#flow', icon: ICON.flow },
+      { id: 'layer0', label: '单层解剖', href: './#layer0', icon: ICON.layer0 },
+      { id: 'syllabus', label: '课程路线图', href: './#syllabus', icon: ICON.syllabus },
+      { id: 'blindspots', label: '盲区自测', href: './#blindspots', icon: ICON.blindspots, isBlind: true }
+    ];
+
+    function buildMarkup() {
+      const progress = readStore();
+      const liveLessons = allLessons.filter(l => l.status === 'live');
+      const doneLessons = liveLessons.filter(l => progress[l.id] && progress[l.id].done);
+      const total = Math.max(1, allLessons.length);
+      const livePct = Math.round((liveLessons.length / total) * 100);
+      const donePct = Math.round((doneLessons.length / total) * 100);
+      const bsSum = readBlindSummary();
+      const bsText = (bsSum && typeof bsSum.mastered === 'number' && bsSum.total)
+        ? `${bsSum.mastered}/${bsSum.total}`
+        : '6 题';
+      const bsAllDone = Boolean(bsSum && bsSum.total && bsSum.mastered === bsSum.total);
+
+      const ovHtml = overviewItems.map(it => {
+        const active = isHub && currentActive === it.id;
+        const badge = it.isBlind
+          ? `<span class="cs-badge${bsAllDone ? ' is-done' : ''}" id="csBlindBadge">${esc(bsText)}</span>`
+          : '';
+        return `<li><a class="cs-item cs-ov${active ? ' is-active' : ''}" href="${esc(it.href)}" data-cs-hub="${esc(it.id)}"${active ? ' aria-current="page"' : ''}><span class="cs-ico">${it.icon}</span><span class="cs-title">${esc(it.label)}</span>${badge}</a></li>`;
+      }).join('');
+
+      const partsHtml = parts.map(p => {
+        const itemsHtml = (p.lessons || []).map(l => {
+          const isLive = l.status === 'live' && l.href;
+          const isDone = isLive && Boolean(progress[l.id] && progress[l.id].done);
+          const active = !isHub && currentActive === l.id;
+          if (isLive) {
+            const stateMark = isDone
+              ? `<span class="cs-state is-done" title="已完成">${ICON.done}</span>`
+              : '<span class="cs-dot" aria-hidden="true"></span>';
+            return `<li><a class="cs-item is-live${active ? ' is-active' : ''}${isDone ? ' is-done' : ''}" href="${esc(l.href)}" data-cs-lesson="${esc(l.id)}"${active ? ' aria-current="page"' : ''}><span class="cs-no">${esc(l.no)}</span><span class="cs-title">${esc(l.title)}</span>${stateMark}</a></li>`;
+          }
+          return `<li><span class="cs-item is-plan" aria-disabled="true" title="规划中 · 尚未解锁"><span class="cs-no">${esc(l.no)}</span><span class="cs-title">${esc(l.title)}</span><span class="cs-state is-lock">${ICON.lock}</span></span></li>`;
+        }).join('');
+
+        return `<div class="cs-group">
+          <div class="cs-group-hd"><span class="cs-part-code">${esc(p.code)}</span><span>${esc(p.title)}</span></div>
+          <ul class="cs-list">${itemsHtml}</ul>
+        </div>`;
+      }).join('');
+
+      return `<div class="cs-scroller">
+        <div class="cs-sheet">
+          <div class="cs-head">
+            <a class="cs-brand" href="./">
+              <strong>大模型基础</strong>
+              <span class="cs-stat" id="csProgressStat">已解锁 ${liveLessons.length}/${allLessons.length} · 完成 ${doneLessons.length}</span>
+            </a>
+            <button type="button" class="cs-close" id="courseDrawerClose" aria-label="关闭课程目录" autofocus>${ICON.close}</button>
+          </div>
+          <div class="cs-prog" aria-hidden="true">
+            <div class="cs-prog-live" style="width:${livePct}%"></div>
+            <div class="cs-prog-done" style="width:${donePct}%"></div>
+          </div>
+          <nav class="cs-nav" aria-label="大模型基础目录">
+            <div class="cs-group">
+              <div class="cs-group-hd">全局视角</div>
+              <ul class="cs-list">${ovHtml}</ul>
+            </div>
+            ${partsHtml}
+          </nav>
+          <div class="cs-foot">
+            <a class="cs-ext" href="../ai/"><span>词元大全</span>${ICON.ext}</a>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    drawer.innerHTML = buildMarkup();
+
+    const openBtn = document.getElementById('courseMenuBtn');
+    const scroller = drawer.querySelector('.cs-scroller');
+    const sheet = drawer.querySelector('.cs-sheet');
+    const closeBtn = drawer.querySelector('#courseDrawerClose');
+    const mqDesktop = window.matchMedia('(min-width: 1024px)');
+    let drawerState = 'closed'; // 'closed' | 'opening' | 'open' | 'closing'
+    let closeFallbackTimer = null;
+
+    function setPageInert(flag) {
+      ['header.top', 'nav.snav', 'main.lab-main', 'footer.foot-bar'].forEach(sel => {
+        const el = document.querySelector(sel);
+        if (el) el.inert = flag;
+      });
+    }
+
+    function finalizeClose(restoreFocus) {
+      if (closeFallbackTimer) { clearTimeout(closeFallbackTimer); closeFallbackTimer = null; }
+      if (drawerState === 'closed') return;
+      drawerState = 'closed';
+      if (typeof drawer.hidePopover === 'function') {
+        try { drawer.hidePopover(); } catch (_e) {}
+      }
+      drawer.classList.remove('is-open-fallback');
+      setPageInert(false);
+      drawer.removeAttribute('aria-modal');
+      if (openBtn) {
+        openBtn.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) openBtn.focus();
+      }
+    }
+
+    async function openDrawer() {
+      if (mqDesktop.matches || drawerState === 'opening' || drawerState === 'open') return;
+      drawerState = 'opening';
+      if (typeof drawer.showPopover === 'function' && drawer.hasAttribute('popover')) {
+        try { drawer.showPopover(); } catch (_e) {}
+      } else {
+        drawer.classList.add('is-open-fallback');
+      }
+      setPageInert(true);
+      drawer.setAttribute('aria-modal', 'true');
+      if (openBtn) openBtn.setAttribute('aria-expanded', 'true');
+
+      if (!CSS.supports('scroll-initial-target', 'nearest')) {
+        scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'instant' });
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      }
+      if (drawerState !== 'opening') return;
+      scroller.scrollTo({ left: 0, behavior: 'auto' });
+      if (!CSS.supports('animation-timeline: scroll()')) {
+        drawer.style.setProperty('--drawer-backdrop', '1');
+      }
+      // 无平滑滚动或极端视口下兜底进入 open 状态
+      setTimeout(() => { if (drawerState === 'opening') drawerState = 'open'; }, 280);
+    }
+
+    function closeDrawer(restoreFocus = true) {
+      if (drawerState === 'closed') return;
+      drawerState = 'closing';
+      scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'auto' });
+      if (closeFallbackTimer) clearTimeout(closeFallbackTimer);
+      closeFallbackTimer = setTimeout(() => finalizeClose(restoreFocus), 420);
+    }
+
+    function syncLayoutMode() {
+      if (mqDesktop.matches) {
+        if (drawerState !== 'closed') finalizeClose(false);
+        drawer.removeAttribute('popover');
+        drawer.removeAttribute('role');
+        drawer.removeAttribute('aria-modal');
+        drawer.style.removeProperty('--drawer-backdrop');
+      } else {
+        if (typeof drawer.showPopover === 'function') drawer.setAttribute('popover', 'manual');
+        drawer.setAttribute('role', 'dialog');
+      }
+    }
+
+    syncLayoutMode();
+    if (mqDesktop.addEventListener) mqDesktop.addEventListener('change', syncLayoutMode);
+    else if (mqDesktop.addListener) mqDesktop.addListener(syncLayoutMode);
+
+    if (!CSS.supports('animation-timeline: scroll()')) {
+      scroller.addEventListener('scroll', () => {
+        if (mqDesktop.matches || !sheet.offsetWidth) return;
+        const ratio = Math.max(0, Math.min(1, 1 - scroller.scrollLeft / sheet.offsetWidth));
+        drawer.style.setProperty('--drawer-backdrop', ratio.toFixed(3));
+      }, { passive: true });
+    }
+
+    const visibleThreshold = 1 / Math.max(320, window.innerWidth);
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(entries => {
+        if (mqDesktop.matches) return;
+        const entry = entries[entries.length - 1];
+        if (!entry) return;
+        if (entry.intersectionRatio >= 0.98 && drawerState === 'opening') {
+          drawerState = 'open';
+        } else if (entry.intersectionRatio < visibleThreshold && (drawerState === 'open' || drawerState === 'closing')) {
+          finalizeClose(true);
+        }
+      }, { root: drawer, threshold: [visibleThreshold, 0.98] });
+      io.observe(sheet);
+    }
+
+    if (openBtn) openBtn.addEventListener('click', openDrawer);
+    if (closeBtn) closeBtn.addEventListener('click', () => closeDrawer(true));
+
+    drawer.addEventListener('click', e => {
+      if (!mqDesktop.matches && !sheet.contains(e.target)) {
+        closeDrawer(true);
+        return;
+      }
+      const hubLink = e.target.closest('a[data-cs-hub]');
+      if (hubLink && isHub && typeof cfg.onHubSelect === 'function') {
+        e.preventDefault();
+        const targetId = hubLink.dataset.csHub;
+        cfg.onHubSelect(targetId);
+        if (!mqDesktop.matches) closeDrawer(false);
+      }
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !mqDesktop.matches && drawerState !== 'closed') {
+        e.preventDefault();
+        closeDrawer(true);
+      }
+    });
+
+    function setActive(id) {
+      currentActive = id;
+      drawer.querySelectorAll('.cs-item.is-active').forEach(el => {
+        el.classList.remove('is-active');
+        el.removeAttribute('aria-current');
+      });
+      const sel = isHub ? `[data-cs-hub="${id}"]` : `[data-cs-lesson="${id}"]`;
+      const hit = drawer.querySelector(sel);
+      if (hit) {
+        hit.classList.add('is-active');
+        hit.setAttribute('aria-current', 'page');
+      }
+    }
+
+    function refreshProgress() {
+      const progress = readStore();
+      const liveLessons = allLessons.filter(l => l.status === 'live');
+      const doneLessons = liveLessons.filter(l => progress[l.id] && progress[l.id].done);
+      const total = Math.max(1, allLessons.length);
+      const statEl = drawer.querySelector('#csProgressStat');
+      if (statEl) statEl.textContent = `已解锁 ${liveLessons.length}/${allLessons.length} · 完成 ${doneLessons.length}`;
+      const doneBar = drawer.querySelector('.cs-prog-done');
+      if (doneBar) doneBar.style.width = `${Math.round((doneLessons.length / total) * 100)}%`;
+
+      drawer.querySelectorAll('a[data-cs-lesson]').forEach(a => {
+        const lid = a.dataset.csLesson;
+        const isDone = Boolean(progress[lid] && progress[lid].done);
+        a.classList.toggle('is-done', isDone);
+        const curMark = a.querySelector('.cs-state, .cs-dot');
+        if (curMark) {
+          curMark.outerHTML = isDone
+            ? `<span class="cs-state is-done" title="已完成">${ICON.done}</span>`
+            : '<span class="cs-dot" aria-hidden="true"></span>';
+        }
+      });
+
+      const bsBadge = drawer.querySelector('#csBlindBadge');
+      const bsSum = readBlindSummary();
+      if (bsBadge && bsSum && typeof bsSum.mastered === 'number' && bsSum.total) {
+        bsBadge.textContent = `${bsSum.mastered}/${bsSum.total}`;
+        bsBadge.classList.toggle('is-done', bsSum.mastered === bsSum.total);
+      }
+    }
+
+    return { setActive, refreshProgress, closeDrawer, openDrawer };
+  }
+
   function resolveLessonNav(lessonId, fallbackNext) {
     const parts = (window.LLM_LAB && Array.isArray(window.LLM_LAB.PARTS)) ? window.LLM_LAB.PARTS : [];
     const flat = parts.flatMap(p => (p.lessons || []).map(l => Object.assign({ partId: p.id }, l)));
@@ -48,49 +335,26 @@
     };
   }
 
-  function mountLessonNav(navInfo) {
+  function mountLessonPager(navInfo) {
     const prevLive = (navInfo.prev && navInfo.prev.status === 'live' && navInfo.prev.href) ? navInfo.prev : null;
     const nextLive = (navInfo.next && navInfo.next.status === 'live' && navInfo.next.href) ? navInfo.next : null;
 
-    // 1. 顶部吸顶栏（.snav）注入紧凑「上一课 / 下一课」快捷切换（Demo / Colab / Quiz 全阶段可见）
-    const snav = document.querySelector('.snav');
-    const snavWrap = snav && snav.querySelector('.wrap');
-    const snavBack = snavWrap && snavWrap.querySelector('.snav-back');
-    if (snav && snavWrap && snavBack && (prevLive || nextLive) && !snavWrap.querySelector('.snav-jump')) {
-      const jump = document.createElement('div');
-      jump.className = 'snav-jump';
-      jump.setAttribute('role', 'group');
-      jump.setAttribute('aria-label', '相邻课程');
-      const items = [];
-      if (prevLive) {
-        const name = prevLive.short || prevLive.title;
-        items.push(`<a class="snav-jbtn is-prev" href="${esc(prevLive.href)}" title="上一课：${esc(prevLive.no)} ${esc(prevLive.title)}"><span class="sr-only">上一课：</span><span aria-hidden="true">‹</span><span>${esc(prevLive.no)}</span><span class="snav-jname"> ${esc(name)}</span></a>`);
-      }
-      if (nextLive) {
-        const name = nextLive.short || nextLive.title;
-        items.push(`<a class="snav-jbtn is-next" href="${esc(nextLive.href)}" title="下一课：${esc(nextLive.no)} ${esc(nextLive.title)}"><span class="sr-only">下一课：</span><span>${esc(nextLive.no)}</span><span class="snav-jname"> ${esc(name)}</span><span aria-hidden="true">›</span></a>`);
-      }
-      jump.innerHTML = items.join('');
-      snavBack.insertAdjacentElement('afterend', jump);
-      snav.classList.add('snav-has-jump');
-    }
-
-    // 2. 正文底部持久翻页栏（位于 #glossaryHost 之前，跨 Demo / Colab / Quiz 始终可见）
+    // 正文底部持久翻页栏（位于 #glossaryHost 之前，跨 Demo / Colab / Quiz 始终可见）
     const main = document.querySelector('main');
     if (main && !main.querySelector('.lesson-pager') && (navInfo.cur || prevLive || nextLive)) {
       const prevHtml = prevLive
         ? `<a class="lp-card lp-prev" href="${esc(prevLive.href)}"><span class="lp-meta"><span aria-hidden="true">‹ </span>上一课 · ${esc(prevLive.no)}</span><strong class="lp-title">${esc(prevLive.title)}</strong></a>`
-        : `<a class="lp-card lp-prev lp-home" href="./"><span class="lp-meta"><span aria-hidden="true">‹ </span>返回目录</span><strong class="lp-title">大模型基础 · 全部课程</strong></a>`;
+        : `<a class="lp-card lp-prev lp-home" href="./#syllabus"><span class="lp-meta"><span aria-hidden="true">‹ </span>返回路线图</span><strong class="lp-title">大模型基础 · 全部课程</strong></a>`;
 
       let nextHtml;
       if (nextLive) {
         const labelMeta = nextLive.no ? `下一课 · ${esc(nextLive.no)}` : '下一课';
         nextHtml = `<a class="lp-card lp-next" href="${esc(nextLive.href)}"><span class="lp-meta">${labelMeta}<span aria-hidden="true"> ›</span></span><strong class="lp-title">${esc(nextLive.title)}</strong></a>`;
       } else if (navInfo.next) {
-        const partHash = navInfo.next.partId ? `#${esc(navInfo.next.partId)}` : '';
-        nextHtml = `<a class="lp-card lp-next is-plan" href="./${partHash}"><span class="lp-meta">下一课 · ${esc(navInfo.next.no)}（规划中）· 查看目录<span aria-hidden="true"> ›</span></span><strong class="lp-title">${esc(navInfo.next.title)}</strong></a>`;
+        const partHash = navInfo.next.partId ? `#${esc(navInfo.next.partId)}` : '#syllabus';
+        nextHtml = `<a class="lp-card lp-next is-plan" href="./${partHash}"><span class="lp-meta">下一课 · ${esc(navInfo.next.no)}（规划中）· 查看路线图<span aria-hidden="true"> ›</span></span><strong class="lp-title">${esc(navInfo.next.title)}</strong></a>`;
       } else {
-        nextHtml = `<a class="lp-card lp-next lp-home" href="./"><span class="lp-meta">已到最后一课 · 返回目录<span aria-hidden="true"> ›</span></span><strong class="lp-title">大模型基础 · 全部课程</strong></a>`;
+        nextHtml = `<a class="lp-card lp-next lp-home" href="./#syllabus"><span class="lp-meta">已到最后一课 · 返回路线图<span aria-hidden="true"> ›</span></span><strong class="lp-title">大模型基础 · 全部课程</strong></a>`;
       }
 
       const pager = document.createElement('nav');
@@ -117,8 +381,9 @@
     const subPanels = document.querySelectorAll('[data-sub-panel]');
     const subMap = new Set(cfg.subTabs || []);
 
+    const sidebarCtrl = mountSidebar({ page: 'lesson', activeId: cfg.id });
     const navInfo = resolveLessonNav(cfg.id, cfg.nextLesson);
-    const { nextLive } = mountLessonNav(navInfo);
+    const { nextLive } = mountLessonPager(navInfo);
 
     let st = patchLessonState(cfg.id, { demo: true });
 
@@ -307,8 +572,10 @@
         doneBtn.addEventListener('click', () => {
           st = patchLessonState(cfg.id, { done: !st.done });
           renderCheckCard();
+          if (sidebarCtrl) sidebarCtrl.refreshProgress();
         });
       }
+      if (sidebarCtrl) sidebarCtrl.refreshProgress();
     }
 
     if (quizHost && Array.isArray(cfg.quizzes)) {
@@ -597,5 +864,5 @@
     return `<code>${esc(expr)}</code>`;
   }
 
-  window.LLM_KIT = { initLesson, getLessonState, readStore, tex, rich, initGlossary, decorateTerms, GLOSSARY };
+  window.LLM_KIT = { initLesson, mountSidebar, getLessonState, readStore, tex, rich, initGlossary, decorateTerms, GLOSSARY };
 })();

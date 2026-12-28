@@ -20,13 +20,19 @@
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=6">
 <link rel="stylesheet" href="../../assets/katex/katex.min.css?v=1">
-<link rel="stylesheet" href="lab.css?v=19">
+<link rel="stylesheet" href="lab.css?v=20">
 </head>
 <body data-root="../../" data-page="llm-lab">
-<nav class="snav" aria-label="03 预训练导航">
+<nav class="snav" aria-label="03 预训练学习视图">
   <div class="wrap">
-    <a class="snav-t snav-back" href="./" title="返回目录">‹ 目录</a>
-    <div class="snav-l" role="tablist" aria-label="视图切换">
+    <button type="button" class="snav-menu-btn" id="courseMenuBtn" aria-label="打开课程目录" aria-expanded="false" aria-controls="courseDrawer">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>
+      <span>目录</span>
+    </button>
+    <a class="snav-t" href="./">大模型基础</a>
+    <span class="snav-sep" aria-hidden="true">/</span>
+    <span class="snav-cur">03 · Mini-Qwen 组装与预训练</span>
+    <div class="snav-l" role="tablist" aria-label="学习环节切换">
       <a href="#demo" class="on" data-stage-tab="demo" role="tab" aria-selected="true" aria-current="page">Demo</a>
       <a href="#lab" data-stage-tab="lab" role="tab" aria-selected="false">Colab</a>
       <a href="#quiz" data-stage-tab="quiz" role="tab" aria-selected="false">Quiz</a>
@@ -34,7 +40,9 @@
   </div>
 </nav>
 
-<main class="wrap c-yellow lab-main">
+<div class="lab-shell">
+<aside class="lab-side" id="courseDrawer" aria-label="大模型基础课程目录"></aside>
+<main class="c-yellow lab-main">
   <!-- ========== Demo ========== -->
   <section class="stage-panel" data-stage="demo" role="tabpanel" aria-label="Demo">
     <div class="subbar">
@@ -220,13 +228,14 @@
     </section>
   </noscript>
 </main>
+</div>
 
 <script src="../../data/content.js?v=23"></script>
 <script src="../../assets/site.js?v=10"></script>
 <script src="../../assets/field.js"></script>
 <script src="../../assets/katex/katex.min.js?v=1"></script>
 <script src="lessons.js?v=6"></script>
-<script src="lesson-kit.js?v=11"></script>
+<script src="lesson-kit.js?v=12"></script>
 <script src="pretrain-lab.js?v=1"></script>
 </body>
 </html>

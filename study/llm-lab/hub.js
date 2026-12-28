@@ -524,28 +524,24 @@
   stopPipe();
 
   // ==========================================================
-  // 2. 顶栏板块互斥切换：点谁只显示谁（整体流程 | 架构 | 推理 | 后训练）
+  // 2. 左侧知识目录联动主舞台（整体流程 / 单层解剖 / 课程路线图 / 盲区自测）
   // ==========================================================
   const data = window.LLM_LAB;
   const host = document.getElementById('courseParts');
   const pipeSec = document.getElementById('pipeSection');
   if (!data || !host) return;
 
-  let progress = {};
-  try {
-    const raw = localStorage.getItem('dada_llm_lab_progress_v1');
-    if (raw) progress = JSON.parse(raw);
-  } catch (_e) {}
-
-  const allLessons = data.PARTS.flatMap(p => p.lessons);
-  const liveCount = allLessons.filter(l => l.status === 'live').length;
-  const doneCount = allLessons.filter(l => l.status === 'live' && progress[l.id] && progress[l.id].done).length;
-  const statEl = document.getElementById('courseStats');
-  if (statEl) {
-    statEl.innerHTML = `<span>已上线 <b>${liveCount}</b> / ${allLessons.length}</span><span>已完成 <b>${doneCount}</b> / ${liveCount}</span>`;
+  function readProgress() {
+    try {
+      const raw = localStorage.getItem('dada_llm_lab_progress_v1');
+      return raw ? JSON.parse(raw) : {};
+    } catch (_e) {
+      return {};
+    }
   }
 
   function renderPart(part) {
+    const progress = readProgress();
     const cards = part.lessons.map(l => {
       const isLive = l.status === 'live';
       const isDone = isLive && progress[l.id] && progress[l.id].done;
@@ -575,11 +571,15 @@
     </section>`;
   }
 
-  const navLinks = document.querySelectorAll('.snav-l [data-tab]');
+  const hubSectionTitle = document.getElementById('hubSectionTitle');
+  const hubSubNav = document.getElementById('hubSubNav');
+  const partFilterLinks = hubSubNav ? hubSubNav.querySelectorAll('[data-part]') : [];
   const blindPanel = document.getElementById('blindspotPanel');
   const layerFlowPanel = document.getElementById('layerFlowPanel');
   const hubLayerFlowHost = document.getElementById('hubLayerFlowHost');
   let hubLayerFlowCtrl = null;
+  let sidebarCtrl = null;
+  let syllabusPart = 'all'; // 'all' | 'part1' | 'part2' | 'part3'
 
   // ==========================================================
   // 3. 个人认知盲区自测 Quiz（本地持久化已攻克状态，支持筛选未掌握重刷）
@@ -680,7 +680,12 @@
   } catch (_e) {}
 
   function saveBsState() {
-    try { localStorage.setItem(BS_STORE_KEY, JSON.stringify(bsState)); } catch (_e) {}
+    try {
+      localStorage.setItem(BS_STORE_KEY, JSON.stringify(bsState));
+      const mastered = BLINDSPOTS.filter(q => bsState[q.id] === q.answer).length;
+      localStorage.setItem('dada_llm_blindspots_summary_v1', JSON.stringify({ mastered, total: BLINDSPOTS.length }));
+    } catch (_e) {}
+    if (sidebarCtrl) sidebarCtrl.refreshProgress();
   }
 
   function renderBlindspots() {
@@ -745,21 +750,48 @@
     });
   }
 
-  function switchTab(tab, pushHash) {
-    const valid = ['flow', 'layer0', 'part1', 'part2', 'part3', 'blindspots'].includes(tab) ? tab : 'flow';
-    navLinks.forEach(x => {
-      const on = x.dataset.tab === valid;
-      x.classList.toggle('on', on);
-      if (on) x.setAttribute('aria-current', 'page');
-      else x.removeAttribute('aria-current');
+  const VIEW_TITLES = {
+    flow: '整体流程',
+    layer0: '单层解剖',
+    syllabus: '课程路线图',
+    blindspots: '盲区自测'
+  };
+
+  function renderSyllabus(partId) {
+    syllabusPart = ['all', 'part1', 'part2', 'part3'].includes(partId) ? partId : 'all';
+    const list = syllabusPart === 'all' ? data.PARTS : data.PARTS.filter(p => p.id === syllabusPart);
+    host.innerHTML = list.map(renderPart).join('');
+    if (window.LLM_KIT && window.LLM_KIT.decorateTerms) window.LLM_KIT.decorateTerms(host);
+    partFilterLinks.forEach(a => {
+      const on = a.dataset.part === syllabusPart;
+      a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
     });
-    if (valid !== 'layer0' && hubLayerFlowCtrl) hubLayerFlowCtrl.pause();
-    if (valid === 'flow') {
+  }
+
+  function switchView(rawTab, pushHash) {
+    let view = 'flow';
+    let partId = 'all';
+    if (rawTab === 'part1' || rawTab === 'part2' || rawTab === 'part3') {
+      view = 'syllabus';
+      partId = rawTab;
+    } else if (['flow', 'layer0', 'syllabus', 'blindspots'].includes(rawTab)) {
+      view = rawTab;
+      if (view === 'syllabus') partId = 'all';
+    }
+
+    if (hubSectionTitle) hubSectionTitle.textContent = VIEW_TITLES[view] || '整体流程';
+    if (hubSubNav) hubSubNav.hidden = (view !== 'syllabus');
+    if (sidebarCtrl) sidebarCtrl.setActive(view);
+
+    if (view !== 'layer0' && hubLayerFlowCtrl) hubLayerFlowCtrl.pause();
+    if (view === 'flow') {
       if (pipeSec) pipeSec.hidden = false;
       if (layerFlowPanel) layerFlowPanel.hidden = true;
       host.hidden = true;
       if (blindPanel) blindPanel.hidden = true;
-    } else if (valid === 'layer0') {
+    } else if (view === 'layer0') {
       stopPipe();
       stopLayerAnim();
       stopStepAnim();
@@ -772,7 +804,7 @@
       } else if (hubLayerFlowCtrl) {
         hubLayerFlowCtrl.resume();
       }
-    } else if (valid === 'blindspots') {
+    } else if (view === 'blindspots') {
       stopPipe();
       stopLayerAnim();
       stopStepAnim();
@@ -791,36 +823,48 @@
       if (layerFlowPanel) layerFlowPanel.hidden = true;
       if (blindPanel) blindPanel.hidden = true;
       host.hidden = false;
-      const list = data.PARTS.filter(p => p.id === valid);
-      host.innerHTML = list.map(renderPart).join('');
-      if (window.LLM_KIT && window.LLM_KIT.decorateTerms) window.LLM_KIT.decorateTerms(host);
+      renderSyllabus(partId);
     }
     if (pushHash && history.replaceState) {
-      history.replaceState(null, '', '#' + valid);
+      const nextHash = (view === 'syllabus' && partId !== 'all') ? partId : view;
+      history.replaceState(null, '', '#' + nextHash);
     }
   }
 
-  const quickBlindBtn = document.getElementById('quickBlindBtn');
-  if (quickBlindBtn) {
-    quickBlindBtn.addEventListener('click', e => {
-      e.preventDefault();
-      switchTab('blindspots', true);
-    });
-  }
-
-  navLinks.forEach(a => {
+  partFilterLinks.forEach(a => {
     a.addEventListener('click', e => {
       e.preventDefault();
-      switchTab(a.dataset.tab, true);
+      const pid = a.dataset.part || 'all';
+      renderSyllabus(pid);
+      if (history.replaceState) history.replaceState(null, '', '#' + (pid === 'all' ? 'syllabus' : pid));
     });
   });
 
-  const validTabs = ['flow', 'layer0', 'part1', 'part2', 'part3', 'blindspots'];
+  // 同步当前盲区进度到 summary，便于左侧目录实时展示
+  saveBsState();
+
   const initHash = location.hash.replace('#', '');
-  switchTab(validTabs.includes(initHash) ? initHash : 'flow', false);
+  const initView = ['part1', 'part2', 'part3'].includes(initHash)
+    ? 'syllabus'
+    : (['flow', 'layer0', 'syllabus', 'blindspots'].includes(initHash) ? initHash : 'flow');
+
+  if (window.LLM_KIT && window.LLM_KIT.mountSidebar) {
+    sidebarCtrl = window.LLM_KIT.mountSidebar({
+      page: 'hub',
+      activeId: initView,
+      onHubSelect(view) {
+        switchView(view, true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+  }
+
+  switchView(initHash || 'flow', false);
   window.addEventListener('hashchange', () => {
     const h = location.hash.replace('#', '');
-    if (validTabs.includes(h)) switchTab(h, false);
+    if (['flow', 'layer0', 'syllabus', 'part1', 'part2', 'part3', 'blindspots'].includes(h)) {
+      switchView(h, false);
+    }
   });
 
   if (window.LLM_KIT && window.LLM_KIT.initGlossary) {
