@@ -10,6 +10,7 @@ window.LLM_LAB = {
         {
           no: '01',
           id: 'bpe',
+          short: 'BPE',
           title: 'Byte-Level BPE 分词',
           desc: '看懂汉字如何从 3 个 UTF-8 字节逐轮合并成 1 个 Token，对照编码顺序坑与词表代价。',
           href: '01-bpe.html',
@@ -19,6 +20,7 @@ window.LLM_LAB = {
         {
           no: '02',
           id: 'attention',
+          short: 'Attention',
           title: 'RMSNorm、RoPE 与 GQA 注意力',
           desc: 'RMSNorm 幅度缩放、RoPE 二维旋转相对距离不变性、因果掩码与 GQA 分组显存对比。',
           href: '02-attention.html',
@@ -28,6 +30,7 @@ window.LLM_LAB = {
         {
           no: '03',
           id: 'pretrain',
+          short: '预训练',
           title: 'Mini-Qwen 组装与预训练',
           desc: 'SwiGLU 门控、Pre-Norm 残差高速路、错位预测下一词与 Warmup + Cosine 收敛。',
           href: '03-pretrain.html',
@@ -37,6 +40,7 @@ window.LLM_LAB = {
         {
           no: '04',
           id: 'kv-cache',
+          short: 'KV Cache',
           title: 'Prefill / Decode 与 KV Cache',
           desc: '左右双轨赛跑对比「每次重算」与「缓存复用」，互动调节 Temperature 与 Top-P 采样。',
           href: '',
@@ -46,6 +50,7 @@ window.LLM_LAB = {
         {
           no: '05',
           id: 'lora',
+          short: 'LoRA',
           title: 'LoRA 低秩微调与无损合并',
           desc: '直观拆解瘦矩阵 A×B 旁路、B=0 零扰动初始化以及部署前无损合并。',
           href: '',
@@ -55,6 +60,7 @@ window.LLM_LAB = {
         {
           no: '06',
           id: 'quant',
+          short: '量化',
           title: 'INT8 / INT4 分组量化',
           desc: '切换位宽看权重锯齿误差，注入单点异常值对比 Per-Tensor 与 Group-32 抗噪能力。',
           href: '',
@@ -72,6 +78,7 @@ window.LLM_LAB = {
         {
           no: '07',
           id: 'cpp-infer',
+          short: 'C++ 推理',
           title: 'mmap 零拷贝与 Roofline 带宽墙',
           desc: '对比融合反量化 GEMV、单核与多核 SIMD 吞吐曲线，看懂 Decode 为何卡在内存带宽。',
           href: '',
@@ -89,6 +96,7 @@ window.LLM_LAB = {
         {
           no: '08',
           id: 'sft',
+          short: 'SFT',
           title: 'SFT 指令微调与 Loss Mask',
           desc: '一键开关 -100 掩码，看哪些词亮起梯度，直观理解为何绝不能屏蔽 EOS 结束符。',
           href: '',
@@ -98,6 +106,7 @@ window.LLM_LAB = {
         {
           no: '09',
           id: 'dpo',
+          short: 'DPO',
           title: 'DPO 直接偏好优化',
           desc: '拖动好/坏回答概率条，实时看隐式奖励差与 Loss 如何从 ln(2) 向下拉开。',
           href: '',
@@ -107,6 +116,7 @@ window.LLM_LAB = {
         {
           no: '10',
           id: 'grpo',
+          short: 'GRPO',
           title: 'GRPO 群体相对策略优化',
           desc: '拖动同组 4 条回答得分条，实时看无 Critic 组内相对优势正负变色与 k3 KL 约束。',
           href: '',

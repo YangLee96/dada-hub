@@ -2096,3 +2096,129 @@ body[data-page="llm-lab"] .foot-bar {
   .lf-info { flex-direction: column; align-items: stretch; }
   .lf-real { font-size: 11.5px; white-space: normal; }
 }
+
+/* ========== 课程页顶栏快速上下课 + 底部持久翻页栏 ========== */
+.snav-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline-start: 14px;
+  border-inline-start: 1px solid var(--hair-2);
+  flex: none;
+}
+.snav-jbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-block-size: 28px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--hair-2);
+  background: var(--surface-2);
+  color: var(--sub);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: color .15s, background .15s, border-color .15s;
+}
+.snav-jbtn:hover {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, .3);
+  background: #222228;
+}
+.snav-jbtn.is-next {
+  color: var(--link);
+  border-color: rgba(41, 151, 255, .36);
+  background: rgba(41, 151, 255, .11);
+  font-weight: 600;
+}
+.snav-jbtn.is-next:hover {
+  color: #fff;
+  background: #0071e3;
+  border-color: #0071e3;
+}
+.snav-has-jump .snav-l {
+  mask-image: none;
+  -webkit-mask-image: none;
+  padding-inline-end: 0;
+}
+
+.lesson-pager {
+  margin-block-start: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.lp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-block-size: 64px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--hair-2);
+  transition: border-color .18s, background .18s, transform .2s var(--ease);
+}
+.lp-card:hover {
+  border-color: rgba(255, 255, 255, .32);
+  background: var(--surface-2);
+  transform: translateY(-2px);
+}
+.lp-card.lp-next {
+  align-items: flex-end;
+  text-align: right;
+  border-color: rgba(41, 151, 255, .34);
+  background: linear-gradient(150deg, var(--surface) 45%, rgba(41, 151, 255, .09));
+}
+.lp-card.lp-next:hover {
+  border-color: var(--link);
+  background: linear-gradient(150deg, var(--surface-2) 38%, rgba(41, 151, 255, .16));
+}
+.lp-card.lp-next.is-plan {
+  border-style: dashed;
+  border-color: var(--hair-2);
+  background: rgba(13, 13, 15, .68);
+}
+.lp-card.lp-next.is-plan:hover {
+  border-color: rgba(255, 255, 255, .28);
+  background: var(--surface);
+}
+.lp-meta {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sub);
+}
+.lp-card.lp-next:not(.is-plan) .lp-meta { color: var(--link); }
+.lp-card.is-plan .lp-meta { color: var(--mute); }
+.lp-title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text);
+}
+.lp-card.is-plan .lp-title { color: var(--sub); }
+
+@media (pointer: coarse) {
+  .snav-jbtn { min-block-size: 32px; padding: 5px 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snav-jbtn, .lp-card { transition: none; }
+  .lp-card:hover { transform: none; }
+}
+@media (forced-colors: active) {
+  .snav-jbtn, .lp-card { border: 1px solid ButtonText; }
+}
+@media (max-width: 680px) {
+  .snav-jump { padding-inline-start: 10px; gap: 4px; }
+  .snav-jname { display: none; }
+  .snav-jbtn { padding: 3px 9px; font-size: 12.5px; }
+}
+@media (max-width: 580px) {
+  .snav-has-jump .wrap { gap: 8px; }
+  .snav-has-jump .snav-back { font-size: 14.5px; }
+  .lesson-pager { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .lp-card.lp-next { align-items: flex-start; text-align: left; }
+}

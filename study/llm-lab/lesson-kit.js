@@ -30,6 +30,85 @@
     return cur;
   }
 
+  function resolveLessonNav(lessonId, fallbackNext) {
+    const parts = (window.LLM_LAB && Array.isArray(window.LLM_LAB.PARTS)) ? window.LLM_LAB.PARTS : [];
+    const flat = parts.flatMap(p => (p.lessons || []).map(l => Object.assign({ partId: p.id }, l)));
+    const idx = flat.findIndex(l => l.id === lessonId);
+    if (idx === -1) {
+      return {
+        cur: null,
+        prev: null,
+        next: fallbackNext ? { no: '', short: fallbackNext.label, title: fallbackNext.label, href: fallbackNext.href, status: 'live' } : null
+      };
+    }
+    return {
+      cur: flat[idx],
+      prev: idx > 0 ? flat[idx - 1] : null,
+      next: idx + 1 < flat.length ? flat[idx + 1] : null
+    };
+  }
+
+  function mountLessonNav(navInfo) {
+    const prevLive = (navInfo.prev && navInfo.prev.status === 'live' && navInfo.prev.href) ? navInfo.prev : null;
+    const nextLive = (navInfo.next && navInfo.next.status === 'live' && navInfo.next.href) ? navInfo.next : null;
+
+    // 1. 顶部吸顶栏（.snav）注入紧凑「上一课 / 下一课」快捷切换（Demo / Colab / Quiz 全阶段可见）
+    const snav = document.querySelector('.snav');
+    const snavWrap = snav && snav.querySelector('.wrap');
+    const snavBack = snavWrap && snavWrap.querySelector('.snav-back');
+    if (snav && snavWrap && snavBack && (prevLive || nextLive) && !snavWrap.querySelector('.snav-jump')) {
+      const jump = document.createElement('div');
+      jump.className = 'snav-jump';
+      jump.setAttribute('role', 'group');
+      jump.setAttribute('aria-label', '相邻课程');
+      const items = [];
+      if (prevLive) {
+        const name = prevLive.short || prevLive.title;
+        items.push(`<a class="snav-jbtn is-prev" href="${esc(prevLive.href)}" title="上一课：${esc(prevLive.no)} ${esc(prevLive.title)}"><span class="sr-only">上一课：</span><span aria-hidden="true">‹</span><span>${esc(prevLive.no)}</span><span class="snav-jname"> ${esc(name)}</span></a>`);
+      }
+      if (nextLive) {
+        const name = nextLive.short || nextLive.title;
+        items.push(`<a class="snav-jbtn is-next" href="${esc(nextLive.href)}" title="下一课：${esc(nextLive.no)} ${esc(nextLive.title)}"><span class="sr-only">下一课：</span><span>${esc(nextLive.no)}</span><span class="snav-jname"> ${esc(name)}</span><span aria-hidden="true">›</span></a>`);
+      }
+      jump.innerHTML = items.join('');
+      snavBack.insertAdjacentElement('afterend', jump);
+      snav.classList.add('snav-has-jump');
+    }
+
+    // 2. 正文底部持久翻页栏（位于 #glossaryHost 之前，跨 Demo / Colab / Quiz 始终可见）
+    const main = document.querySelector('main');
+    if (main && !main.querySelector('.lesson-pager') && (navInfo.cur || prevLive || nextLive)) {
+      const prevHtml = prevLive
+        ? `<a class="lp-card lp-prev" href="${esc(prevLive.href)}"><span class="lp-meta"><span aria-hidden="true">‹ </span>上一课 · ${esc(prevLive.no)}</span><strong class="lp-title">${esc(prevLive.title)}</strong></a>`
+        : `<a class="lp-card lp-prev lp-home" href="./"><span class="lp-meta"><span aria-hidden="true">‹ </span>返回目录</span><strong class="lp-title">大模型基础 · 全部课程</strong></a>`;
+
+      let nextHtml;
+      if (nextLive) {
+        const labelMeta = nextLive.no ? `下一课 · ${esc(nextLive.no)}` : '下一课';
+        nextHtml = `<a class="lp-card lp-next" href="${esc(nextLive.href)}"><span class="lp-meta">${labelMeta}<span aria-hidden="true"> ›</span></span><strong class="lp-title">${esc(nextLive.title)}</strong></a>`;
+      } else if (navInfo.next) {
+        const partHash = navInfo.next.partId ? `#${esc(navInfo.next.partId)}` : '';
+        nextHtml = `<a class="lp-card lp-next is-plan" href="./${partHash}"><span class="lp-meta">下一课 · ${esc(navInfo.next.no)}（规划中）· 查看目录<span aria-hidden="true"> ›</span></span><strong class="lp-title">${esc(navInfo.next.title)}</strong></a>`;
+      } else {
+        nextHtml = `<a class="lp-card lp-next lp-home" href="./"><span class="lp-meta">已到最后一课 · 返回目录<span aria-hidden="true"> ›</span></span><strong class="lp-title">大模型基础 · 全部课程</strong></a>`;
+      }
+
+      const pager = document.createElement('nav');
+      pager.className = 'lesson-pager';
+      pager.setAttribute('aria-label', '课程翻页');
+      pager.innerHTML = prevHtml + nextHtml;
+
+      const glossHost = document.getElementById('glossaryHost');
+      if (glossHost && glossHost.parentNode === main) {
+        main.insertBefore(pager, glossHost);
+      } else {
+        main.appendChild(pager);
+      }
+    }
+
+    return { prevLive, nextLive };
+  }
+
   function initLesson(cfg) {
     const stages = ['demo', 'lab', 'quiz'];
     const stagePanels = document.querySelectorAll('[data-stage]');
@@ -37,6 +116,9 @@
     const subTabs = document.querySelectorAll('[data-sub-tab]');
     const subPanels = document.querySelectorAll('[data-sub-panel]');
     const subMap = new Set(cfg.subTabs || []);
+
+    const navInfo = resolveLessonNav(cfg.id, cfg.nextLesson);
+    const { nextLive } = mountLessonNav(navInfo);
 
     let st = patchLessonState(cfg.id, { demo: true });
 
@@ -199,6 +281,11 @@
       const box = document.getElementById('checkCardBox');
       if (!box) return;
       const done = Boolean(st.done);
+      const nextBtnHtml = nextLive
+        ? `<a class="lab-btn" href="${esc(nextLive.href)}">下一课：${esc(nextLive.no ? `${nextLive.no} ${nextLive.short || nextLive.title}` : nextLive.title)} →</a>`
+        : (cfg.nextLesson
+          ? `<a class="lab-btn" href="${esc(cfg.nextLesson.href)}">${esc(cfg.nextLesson.label)}</a>`
+          : '<a class="lab-btn" href="./">返回目录 ‹</a>');
       box.innerHTML = `
         <div class="chk-left">
           <div class="chk-pills">
@@ -212,7 +299,7 @@
           <button type="button" class="lab-btn ${done ? 'btn-done' : 'primary'}" id="toggleDoneBtn">
             ${done ? '已完成（点击取消）' : '标记完成'}
           </button>
-          ${cfg.nextLesson ? `<a class="lab-btn" href="${esc(cfg.nextLesson.href)}">${esc(cfg.nextLesson.label)}</a>` : '<a class="lab-btn" href="./">返回目录 ‹</a>'}
+          ${nextBtnHtml}
         </div>`;
 
       const doneBtn = document.getElementById('toggleDoneBtn');
