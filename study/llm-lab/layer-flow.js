@@ -138,8 +138,9 @@
     container.innerHTML = `
       <div class="lf-card">
         <div class="lf-bar">
-          <div class="lf-pills" role="group" aria-label="单层 10 步切换">
-            ${STEPS.map(s => `<button type="button" class="lf-pill" data-lf-step="${s.n}">${s.n}</button>`).join('')}
+          <div class="lf-bar-step" aria-live="polite">
+            <span class="lf-badge">Step 1 / 10</span>
+            <strong class="lf-title"></strong>
           </div>
           <div class="lf-ctrl">
             <button type="button" class="lab-btn lf-prev">◀ 上步</button>
@@ -172,18 +173,11 @@
           </div>
         </div>
         <div class="lf-info" aria-live="polite">
-          <div class="lf-info-main">
-            <div class="lf-info-top">
-              <span class="lf-badge">Step 1 / 10</span>
-              <strong class="lf-title"></strong>
-            </div>
-            <div class="lf-route"></div>
-          </div>
+          <div class="lf-route"></div>
           <div class="lf-real"></div>
         </div>
       </div>`;
 
-    const pillsHost = container.querySelector('.lf-pills');
     const btnPrev = container.querySelector('.lf-prev');
     const btnPlay = container.querySelector('.lf-play');
     const btnNext = container.querySelector('.lf-next');
@@ -267,13 +261,6 @@
       curStep = ((step - 1 + STEPS.length) % STEPS.length) + 1;
       const st = STEPS[curStep - 1];
 
-      pillsHost.querySelectorAll('[data-lf-step]').forEach(btn => {
-        const n = Number(btn.dataset.lfStep);
-        btn.classList.toggle('is-cur', n === curStep);
-        btn.classList.toggle('is-done', n < curStep);
-        btn.setAttribute('aria-pressed', n === curStep ? 'true' : 'false');
-      });
-
       Object.values(nodeEls).forEach(({ g, cfg }) => {
         g.classList.remove('is-dim', 'is-done', 'is-active');
         if (cfg.step === curStep || (curStep === 1 && cfg.step === 0)) g.classList.add('is-active');
@@ -329,12 +316,6 @@
       autoTimer = setInterval(() => setStep(curStep + 1), 2400);
     }
 
-    pillsHost.addEventListener('click', e => {
-      const b = e.target.closest('[data-lf-step]');
-      if (!b) return;
-      stopAuto();
-      setStep(Number(b.dataset.lfStep));
-    });
     btnPrev.addEventListener('click', () => { stopAuto(); setStep(curStep - 1); });
     btnNext.addEventListener('click', () => { stopAuto(); setStep(curStep + 1); });
     btnPlay.addEventListener('click', () => (autoTimer ? stopAuto() : startAuto()));

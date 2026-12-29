@@ -1960,24 +1960,7 @@ body[data-page="llm-lab"] .foot-bar {
   padding-bottom: 10px;
   border-bottom: 1px solid var(--hair);
 }
-.lf-pills { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-.lf-pill {
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border-radius: 8px;
-  border: 1px solid var(--hair-2);
-  background: var(--surface-2);
-  color: var(--sub);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: color .15s, background .15s, border-color .15s;
-}
-.lf-pill:hover { color: var(--text); border-color: rgba(255, 255, 255, .32); }
-.lf-pill.is-done { color: var(--green); border-color: rgba(48, 209, 88, .55); background: rgba(48, 209, 88, .08); }
-.lf-pill.is-cur { background: var(--blue); border-color: var(--blue); color: #fff; }
+.lf-bar-step { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
 .lf-ctrl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
 .lf-stage {
@@ -2057,8 +2040,6 @@ body[data-page="llm-lab"] .foot-bar {
   padding-top: 10px;
   border-top: 1px solid var(--hair);
 }
-.lf-info-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.lf-info-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .lf-badge {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
@@ -2092,7 +2073,6 @@ body[data-page="llm-lab"] .foot-bar {
 .lf-panel-head-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 @media (max-width: 580px) {
   .lf-card { padding: 12px; gap: 10px; }
-  .lf-pill { width: 26px; height: 26px; font-size: 12px; }
   .lf-info { flex-direction: column; align-items: stretch; }
   .lf-real { font-size: 11.5px; white-space: normal; }
 }
