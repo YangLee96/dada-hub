@@ -43,8 +43,8 @@ window.LLM_LAB = {
           short: 'KV Cache',
           title: 'Prefill / Decode 与 KV Cache',
           desc: '左右双轨赛跑对比「每次重算」与「缓存复用」，互动调节 Temperature 与 Top-P 采样。',
-          href: '',
-          status: 'planned',
+          href: '04-kv-cache.html',
+          status: 'live',
           views: ['双轨赛跑', 'KV 缓存槽', '采样调节']
         },
         {
@@ -53,8 +53,8 @@ window.LLM_LAB = {
           short: 'LoRA',
           title: 'LoRA 低秩微调与无损合并',
           desc: '直观拆解瘦矩阵 A×B 旁路、B=0 零扰动初始化以及部署前无损合并。',
-          href: '',
-          status: 'planned',
+          href: '05-lora.html',
+          status: 'live',
           views: ['低秩拆解', 'B=0 意义', '合并对比']
         },
         {
@@ -63,8 +63,8 @@ window.LLM_LAB = {
           short: '量化',
           title: 'INT8 / INT4 分组量化',
           desc: '切换位宽看权重锯齿误差，注入单点异常值对比 Per-Tensor 与 Group-32 抗噪能力。',
-          href: '',
-          status: 'planned',
+          href: '06-quant.html',
+          status: 'live',
           views: ['位宽滑块', '异常值爆表', 'Group-32']
         }
       ]
@@ -81,9 +81,9 @@ window.LLM_LAB = {
           short: 'C++ 推理',
           title: 'mmap 零拷贝与 Roofline 带宽墙',
           desc: '对比融合反量化 GEMV、单核与多核 SIMD 吞吐曲线，看懂 Decode 为何卡在内存带宽。',
-          href: '',
-          status: 'planned',
-          views: ['mmap 映射', 'Q8/Q4 解包', '带宽天花板']
+          href: '07-cpp-infer.html',
+          status: 'live',
+          views: ['mmap 映射', 'Q4 融合 GEMV', '带宽天花板']
         }
       ]
     },

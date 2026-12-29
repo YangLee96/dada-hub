@@ -10,6 +10,10 @@
   <url><loc>https://lab.dada.you/study/llm-lab/01-bpe.html</loc><priority>0.9</priority></url>
   <url><loc>https://lab.dada.you/study/llm-lab/02-attention.html</loc><priority>0.9</priority></url>
   <url><loc>https://lab.dada.you/study/llm-lab/03-pretrain.html</loc><priority>0.9</priority></url>
+  <url><loc>https://lab.dada.you/study/llm-lab/04-kv-cache.html</loc><priority>0.9</priority></url>
+  <url><loc>https://lab.dada.you/study/llm-lab/05-lora.html</loc><priority>0.9</priority></url>
+  <url><loc>https://lab.dada.you/study/llm-lab/06-quant.html</loc><priority>0.9</priority></url>
+  <url><loc>https://lab.dada.you/study/llm-lab/07-cpp-infer.html</loc><priority>0.9</priority></url>
   <url><loc>https://lab.dada.you/study/llm-lab/08-sft.html</loc><priority>0.9</priority></url>
   <url><loc>https://lab.dada.you/study/llm-lab/09-dpo.html</loc><priority>0.9</priority></url>
   <url><loc>https://lab.dada.you/study/llm-lab/10-grpo.html</loc><priority>0.9</priority></url>

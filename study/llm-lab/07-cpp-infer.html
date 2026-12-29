@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self' https://api.dada.you; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>07 · mmap 零拷贝与 Roofline 带宽墙 · 大模型基础 · DADA.YOU</title>
+<meta name="description" content="纯 C++ 端侧推理：mmap 零拷贝内存映射、Q4 融合反量化 GEMV 与 SIMD 多核瓶颈、Roofline 内存带宽墙：Demo、Colab 与 Quiz。">
+<link rel="canonical" href="https://lab.dada.you/study/llm-lab/07-cpp-infer.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="07 · mmap 零拷贝与 Roofline 带宽墙 · 大模型基础 · DADA.YOU">
+<meta property="og:description" content="mmap 零拷贝、融合反量化 GEMV 与 Roofline 带宽墙：Demo、Colab 与 Quiz。">
+<meta property="og:url" content="https://lab.dada.you/study/llm-lab/07-cpp-infer.html">
+<meta property="og:image" content="https://lab.dada.you/assets/og/llm-lab.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=6">
+<link rel="stylesheet" href="../../assets/katex/katex.min.css?v=1">
+<link rel="stylesheet" href="lab.css?v=24">
+</head>
+<body data-root="../../" data-page="llm-lab">
+<nav class="snav" aria-label="07 C++ 端侧推理学习视图">
+  <div class="wrap">
+    <button type="button" class="snav-menu-btn" id="courseMenuBtn" aria-label="打开课程目录" aria-expanded="false" aria-controls="courseDrawer">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>
+      <span>目录</span>
+    </button>
+    <a class="snav-t" href="./">大模型基础</a>
+    <span class="snav-sep" aria-hidden="true">/</span>
+    <span class="snav-cur">07 · mmap 零拷贝与 Roofline 带宽墙</span>
+    <div class="snav-l" role="tablist" aria-label="学习环节切换">
+      <a href="#demo" class="on" data-stage-tab="demo" role="tab" aria-selected="true" aria-current="page">Demo</a>
+      <a href="#lab" data-stage-tab="lab" role="tab" aria-selected="false">Colab</a>
+      <a href="#quiz" data-stage-tab="quiz" role="tab" aria-selected="false">Quiz</a>
+    </div>
+  </div>
+</nav>
+
+<div class="lab-shell">
+<aside class="lab-side" id="courseDrawer" aria-label="大模型基础课程目录"></aside>
+<main class="c-yellow lab-main">
+  <!-- ========== Demo ========== -->
+  <section class="stage-panel" data-stage="demo" role="tabpanel" aria-label="Demo">
+    <div class="subbar">
+      <div class="subbar-left" role="group" aria-label="第 7 课 Demo 切换">
+        <button type="button" class="sub-tab on" data-sub-tab="mmap" aria-pressed="true">mmap 映射</button>
+        <button type="button" class="sub-tab" data-sub-tab="gemv" aria-pressed="false">Q4 融合 GEMV</button>
+        <button type="button" class="sub-tab" data-sub-tab="roofline" aria-pressed="false">带宽天花板</button>
+      </div>
+    </div>
+
+    <!-- 子视图 7a：mmap 零拷贝内存映射 -->
+    <div class="lab-panel" data-sub-panel="mmap">
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">mmap</span> 零拷贝秒级加载</h1>
+          <span class="lab-lesson-tag">Memory-Mapped File · llama.cpp 启动快 10 倍的秘密</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="加载方式对比">
+          <button type="button" class="lab-chip" data-lmode="fread">传统 fread + malloc（拷贝两次）</button>
+          <button type="button" class="lab-chip on" data-lmode="mmap">mmap 零拷贝（虚拟页表直连）</button>
+        </div>
+      </header>
+
+      <div class="attn-split">
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>C / POSIX 加载代码与内存路径</h2>
+            <span class="card-sub" id="mmapPathBadge">0 次用户态拷贝</span>
+          </div>
+          <pre class="pt-code-box" id="mmapCodeBox"></pre>
+        </div>
+
+        <div class="lab-card norm-out-card">
+          <div class="card-head">
+            <h2>7B-Q4 (4.0 GB) 端侧加载实测特征</h2>
+            <span class="card-sub norm-ok-badge" id="mmapTimeBadge">热启动 < 5 ms</span>
+          </div>
+          <div id="mmapKpis" class="pt-kpis"></div>
+          <div id="mmapList" class="arch-cmp" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <div class="formula-strip cols-2" id="mmapFormula"></div>
+    </div>
+
+    <!-- 子视图 7b：Q4 融合反量化 GEMV 与多核 SIMD 瓶颈 -->
+    <div class="lab-panel" data-sub-panel="gemv" hidden>
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">融合反量化</span> GEMV 与多核撞墙</h1>
+          <span class="lab-lesson-tag">寄存器内即解即乘 · 本机 Ultra 7 实测 6~8 核撞 DDR5 墙</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="算子实现切换">
+          <button type="button" class="lab-chip" data-gmode="naive">朴素：先解压整矩阵再乘</button>
+          <button type="button" class="lab-chip on" data-gmode="fused">融合：寄存器即解即乘 (SIMD)</button>
+        </div>
+      </header>
+
+      <div class="lab-toolbar">
+        <div class="norm-slider-row">
+          <label for="coreSlider">CPU 并行核数：<strong id="coreVal">8</strong> 核</label>
+          <input id="coreSlider" class="trade-range norm-range" type="range" min="1" max="16" step="1" value="8">
+        </div>
+      </div>
+
+      <div class="attn-split">
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>内存搬运量对比（7B-Q4 每吐 1 字）</h2>
+            <span class="card-sub norm-ok-badge" id="gemvMemBadge">省 7.5× 内存流量</span>
+          </div>
+          <div id="gemvBars" class="vec-bars"></div>
+          <div id="gemvNote" class="norm-note" style="margin-top:8px"></div>
+        </div>
+
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>多核吞吐 vs DDR5 带宽天花板 (63.6 GB/s)</h2>
+            <span class="card-sub" id="gemvTpsBadge">15.9 tok/s (已撞带宽墙)</span>
+          </div>
+          <div id="gemvKpis" class="pt-kpis"></div>
+          <div id="gemvList" class="arch-cmp" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <div class="formula-strip cols-2" id="gemvFormula"></div>
+    </div>
+
+    <!-- 子视图 7c：Roofline 屋顶线模型 -->
+    <div class="lab-panel" data-sub-panel="roofline" hidden>
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">Roofline</span> 带宽墙 vs 算力墙</h1>
+          <span class="lab-lesson-tag">看懂 Decode 为何卡在内存带宽而非 TFLOPS</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="硬件平台预设">
+          <button type="button" class="lab-chip on" data-hw="rtx5080">RTX 5080 (960 GB/s)</button>
+          <button type="button" class="lab-chip" data-hw="cpu">桌面 DDR5 (63.6 GB/s)</button>
+          <button type="button" class="lab-chip" data-hw="phone">旗舰手机 (68 GB/s)</button>
+        </div>
+      </header>
+
+      <div class="lab-toolbar">
+        <div class="norm-slider-row">
+          <label for="batchSlider">批量 / 序列并行度 B：<strong id="batchVal">1</strong>（1=Decode · 128=Prefill）</label>
+          <input id="batchSlider" class="trade-range norm-range" type="range" min="1" max="256" step="1" value="1">
+        </div>
+      </div>
+
+      <div class="attn-split">
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>Roofline 双对数屋顶线图</h2>
+            <span class="card-sub" id="roofZoneBadge">深陷内存带宽受限区</span>
+          </div>
+          <div id="roofSvgWrap" class="pt-svg-wrap"></div>
+        </div>
+
+        <div class="lab-card norm-out-card">
+          <div class="card-head">
+            <h2>当前硬件实算指标（7B-Q4 · 4.0 GB）</h2>
+            <span class="card-sub" id="roofPeakBadge">算力利用率 1.7%</span>
+          </div>
+          <div id="roofKpis" class="pt-kpis"></div>
+          <div class="norm-note" id="roofNote" style="margin-top:8px"></div>
+        </div>
+      </div>
+
+      <div class="formula-strip cols-2" id="roofFormula"></div>
+    </div>
+  </section>
+
+  <!-- ========== Colab ========== -->
+  <section class="stage-panel" data-stage="lab" role="tabpanel" aria-label="Colab" hidden>
+    <div id="labCellsHost"></div>
+  </section>
+
+  <!-- ========== Quiz ========== -->
+  <section class="stage-panel" data-stage="quiz" role="tabpanel" aria-label="Quiz" hidden>
+    <div id="quizStageHost"></div>
+  </section>
+
+  <div id="glossaryHost"></div>
+
+  <noscript>
+    <section>
+      <h2>07 · mmap 零拷贝与 Roofline 带宽墙</h2>
+      <p>包含 Demo、Colab 与 Quiz。</p>
+    </section>
+  </noscript>
+</main>
+</div>
+
+<script defer src="../../data/content.js?v=25"></script>
+<script defer src="../../assets/site.js?v=10"></script>
+<script defer src="../../assets/field.js"></script>
+<script defer src="../../assets/katex/katex.min.js?v=1"></script>
+<script defer src="lessons.js?v=8"></script>
+<script defer src="lesson-kit.js?v=15"></script>
+<script defer src="cpp-lab.js?v=1"></script>
+</body>
+</html>

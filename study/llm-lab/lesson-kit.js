@@ -746,7 +746,17 @@
     'PPO': { full: 'Proximal Policy Optimization', zh: '近端策略优化', desc: '经典强化学习算法，通过截断概率比防止单步更新过大；传统 RLHF 需同时驻留 4 个大模型。' },
     'Reward Model': { full: 'Reward Model (RM)', zh: '奖励打分模型', desc: '传统 RLHF 中专门训练出来给回答打分的独立大模型，DPO 与 GRPO 已可省去它。' },
     'Reward': { full: 'Scalar Reward Signal (r)', zh: '奖励分数', desc: '强化学习中环境或客观验证器（如数学/代码裁判）给模型单次作答打出的标量分数。' },
-    'Advantage': { full: 'Relative Advantage (A_i)', zh: '相对优势', desc: '衡量某次作答比平均水平好多少（正数鼓励放大、负数压低淘汰），GRPO 用同组均值直接算。' }
+    'Advantage': { full: 'Relative Advantage (A_i)', zh: '相对优势', desc: '衡量某次作答比平均水平好多少（正数鼓励放大、负数压低淘汰），GRPO 用同组均值直接算。' },
+    'TTFT': { full: 'Time To First Token', zh: '首字延迟', desc: '用户发出提问到屏幕上蹦出第 1 个字的等待时间，主要由 Prefill 计算耗时决定。' },
+    'Temperature': { full: 'Sampling Temperature (T)', zh: '采样温度', desc: '在 Softmax 前将打分除以 T：低温更确定死板，高温更发散随机。' },
+    'Top-P': { full: 'Nucleus Sampling (Top-P)', zh: '核采样阈值', desc: '按概率从高到低累加至 p（如 0.9），只从头部候选词里抽奖，动态过滤低分长尾词。' },
+    'Low-Rank': { full: 'Low-Rank Matrix Decomposition', zh: '低秩分解', desc: '用两块极窄的瘦矩阵 B×A 近似大矩阵改变量 ΔW，大幅削减微调参数量与显存。' },
+    'Absmax': { full: 'Absolute Maximum Quantization', zh: '绝对最大值对称量化', desc: '以张量最大绝对值除以整数上限 Qmax 作为缩放因子 s，将 0 精确映射到 0。' },
+    'Group Quantization': { full: 'Group-wise Quantization (e.g. Group-32)', zh: '分组量化', desc: '每 32~128 个相邻权重独享 1 个缩放因子，将单点异常值影响隔离在局部小组内。' },
+    'Outlier': { full: 'Weight / Activation Outlier', zh: '异常离群值', desc: '数值比周围大 10 倍以上的个别参数，在全局量化时会拉大尺子导致正常权重被四舍五入归零。' },
+    'Roofline': { full: 'Roofline Performance Model', zh: '屋顶线性能模型', desc: '按算术强度划分内存带宽受限斜坡与算力受限屋顶的经典硬件瓶颈分析图。' },
+    'Arithmetic Intensity': { full: 'Arithmetic Intensity (FLOPs / Byte)', zh: '算术强度', desc: '芯片每从内存搬运 1 字节数据所执行的浮点运算次数，决定程序卡在带宽还是算力。' },
+    'Bandwidth Wall': { full: 'Memory Bandwidth Wall', zh: '内存带宽墙', desc: '单路 Decode 阶段算力核心大部分时间在干等权重从显存/DDR 搬运，吞吐受限于内存带宽。' }
   };
 
   let glossPopEl = null;

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self' https://api.dada.you; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>05 · LoRA 低秩微调与无损合并 · 大模型基础 · DADA.YOU</title>
+<meta name="description" content="LoRA 低秩瘦矩阵 A×B 拆解、B=0 零扰动初始化原因以及部署前无损合并零额外延迟：Demo、Colab 与 Quiz。">
+<link rel="canonical" href="https://lab.dada.you/study/llm-lab/05-lora.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="05 · LoRA 低秩微调与无损合并 · 大模型基础 · DADA.YOU">
+<meta property="og:description" content="LoRA 低秩拆解、B=0 初始化与无损合并零延迟：Demo、Colab 与 Quiz。">
+<meta property="og:url" content="https://lab.dada.you/study/llm-lab/05-lora.html">
+<meta property="og:image" content="https://lab.dada.you/assets/og/llm-lab.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=6">
+<link rel="stylesheet" href="../../assets/katex/katex.min.css?v=1">
+<link rel="stylesheet" href="lab.css?v=24">
+</head>
+<body data-root="../../" data-page="llm-lab">
+<nav class="snav" aria-label="05 LoRA 学习视图">
+  <div class="wrap">
+    <button type="button" class="snav-menu-btn" id="courseMenuBtn" aria-label="打开课程目录" aria-expanded="false" aria-controls="courseDrawer">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>
+      <span>目录</span>
+    </button>
+    <a class="snav-t" href="./">大模型基础</a>
+    <span class="snav-sep" aria-hidden="true">/</span>
+    <span class="snav-cur">05 · LoRA 低秩微调与无损合并</span>
+    <div class="snav-l" role="tablist" aria-label="学习环节切换">
+      <a href="#demo" class="on" data-stage-tab="demo" role="tab" aria-selected="true" aria-current="page">Demo</a>
+      <a href="#lab" data-stage-tab="lab" role="tab" aria-selected="false">Colab</a>
+      <a href="#quiz" data-stage-tab="quiz" role="tab" aria-selected="false">Quiz</a>
+    </div>
+  </div>
+</nav>
+
+<div class="lab-shell">
+<aside class="lab-side" id="courseDrawer" aria-label="大模型基础课程目录"></aside>
+<main class="c-yellow lab-main">
+  <!-- ========== Demo ========== -->
+  <section class="stage-panel" data-stage="demo" role="tabpanel" aria-label="Demo">
+    <div class="subbar">
+      <div class="subbar-left" role="group" aria-label="第 5 课 Demo 切换">
+        <button type="button" class="sub-tab on" data-sub-tab="rank" aria-pressed="true">低秩拆解</button>
+        <button type="button" class="sub-tab" data-sub-tab="init" aria-pressed="false">B=0 意义</button>
+        <button type="button" class="sub-tab" data-sub-tab="merge" aria-pressed="false">合并对比</button>
+      </div>
+    </div>
+
+    <!-- 子视图 5a：低秩瘦矩阵拆解 -->
+    <div class="lab-panel" data-sub-panel="rank">
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">LoRA</span> 低秩旁路拆解</h1>
+          <span class="lab-lesson-tag">Low-Rank Adaptation · 冻结大矩阵，只训瘦矩阵 A×B</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="矩阵维度预设">
+          <button type="button" class="lab-chip" data-ldim="896">Qwen-0.5B (896)</button>
+          <button type="button" class="lab-chip on" data-ldim="3584">Qwen-7B (3584)</button>
+          <button type="button" class="lab-chip" data-ldim="8192">Llama-70B (8192)</button>
+        </div>
+      </header>
+
+      <div class="lab-toolbar">
+        <div class="norm-slider-row">
+          <label for="loraRankSlider">低秩维度 Rank r：<strong id="loraRankVal">16</strong></label>
+          <input id="loraRankSlider" class="trade-range norm-range" type="range" min="1" max="128" step="1" value="16">
+        </div>
+      </div>
+
+      <div class="attn-split">
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>冻结原矩阵 W + 可训练低秩旁路 B × A</h2>
+            <span class="card-sub norm-ok-badge" id="loraRatioBadge">仅训 0.89% 参数</span>
+          </div>
+          <div id="loraSvgWrap" class="pt-svg-wrap"></div>
+        </div>
+
+        <div class="lab-card norm-out-card">
+          <div class="card-head">
+            <h2>单层矩阵参数与训练显存账</h2>
+            <span class="card-sub" id="loraSaveBadge">省 99.1% 梯度状态</span>
+          </div>
+          <div id="loraKpis" class="pt-kpis"></div>
+          <div id="loraNote" class="norm-note" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <div class="formula-strip cols-2" id="loraFormula"></div>
+    </div>
+
+    <!-- 子视图 5b：B=0 零扰动初始化 -->
+    <div class="lab-panel" data-sub-panel="init" hidden>
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">B = 0</span> 零扰动初始化</h1>
+          <span class="lab-lesson-tag">A 随机高斯 · B 严格全零</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="初始化方案对比">
+          <button type="button" class="lab-chip on" data-imode="good">正确：A 随机、B = 0</button>
+          <button type="button" class="lab-chip" data-imode="both0">错 1：A = 0 且 B = 0</button>
+          <button type="button" class="lab-chip" data-imode="bothr">错 2：A、B 全随机</button>
+        </div>
+      </header>
+
+      <div class="attn-split">
+        <div class="lab-card" id="initStep0Card">
+          <div class="card-head">
+            <h2>第 0 步前向：旁路输出 Δy = (α/r)·B(Ax)</h2>
+            <span class="card-sub" id="initStep0Badge">Δy = 0（零破坏）</span>
+          </div>
+          <div id="initStep0Box" class="arch-cmp"></div>
+        </div>
+
+        <div class="lab-card" id="initStep1Card">
+          <div class="card-head">
+            <h2>第 1 步反向传播：梯度能不能启动？</h2>
+            <span class="card-sub" id="initStep1Badge">∂L/∂B ≠ 0（顺利起跑）</span>
+          </div>
+          <div id="initStep1Box" class="arch-cmp"></div>
+        </div>
+      </div>
+
+      <div class="lab-card">
+        <div class="card-head">
+          <h2>核心结论</h2>
+          <span class="card-sub">链式法则破局</span>
+        </div>
+        <div class="norm-note" id="initNote"></div>
+      </div>
+
+      <div class="formula-strip cols-2" id="initFormula"></div>
+    </div>
+
+    <!-- 子视图 5c：部署前无损合并（零额外延迟） -->
+    <div class="lab-panel" data-sub-panel="merge" hidden>
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">无损合并</span>：零延迟上线</h1>
+          <span class="lab-lesson-tag">W_merged = W + (α/r)·B·A · 数学完全等价</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="推理模式切换">
+          <button type="button" class="lab-chip on" data-mmode="split">训练期：双路分开算</button>
+          <button type="button" class="lab-chip" data-mmode="merged">上线期：合并回单矩阵</button>
+        </div>
+      </header>
+
+      <div class="attn-split">
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>2×2 实数矩阵对账（验证绝对无损）</h2>
+            <span class="card-sub norm-ok-badge">最大误差 = 0.000000</span>
+          </div>
+          <pre class="pt-code-box" id="mergeMathBox"></pre>
+        </div>
+
+        <div class="lab-card norm-out-card">
+          <div class="card-head">
+            <h2>线上推理开销对比</h2>
+            <span class="card-sub" id="mergePerfBadge">额外延迟 +18%</span>
+          </div>
+          <div id="mergeList" class="arch-cmp"></div>
+          <div class="norm-note" id="mergeNote"></div>
+        </div>
+      </div>
+
+      <div class="formula-strip cols-2" id="mergeFormula"></div>
+    </div>
+  </section>
+
+  <!-- ========== Colab ========== -->
+  <section class="stage-panel" data-stage="lab" role="tabpanel" aria-label="Colab" hidden>
+    <div id="labCellsHost"></div>
+  </section>
+
+  <!-- ========== Quiz ========== -->
+  <section class="stage-panel" data-stage="quiz" role="tabpanel" aria-label="Quiz" hidden>
+    <div id="quizStageHost"></div>
+  </section>
+
+  <div id="glossaryHost"></div>
+
+  <noscript>
+    <section>
+      <h2>05 · LoRA 低秩微调与无损合并</h2>
+      <p>包含 Demo、Colab 与 Quiz。</p>
+    </section>
+  </noscript>
+</main>
+</div>
+
+<script defer src="../../data/content.js?v=25"></script>
+<script defer src="../../assets/site.js?v=10"></script>
+<script defer src="../../assets/field.js"></script>
+<script defer src="../../assets/katex/katex.min.js?v=1"></script>
+<script defer src="lessons.js?v=8"></script>
+<script defer src="lesson-kit.js?v=15"></script>
+<script defer src="lora-lab.js?v=1"></script>
+</body>
+</html>

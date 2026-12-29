@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self' https://api.dada.you; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>04 · Prefill / Decode 与 KV Cache · 大模型基础 · DADA.YOU</title>
+<meta name="description" content="Prefill 与 Decode 双阶段、KV Cache 缓存复用提速与显存账、Temperature 与 Top-P 采样调节：Demo、Colab 与 Quiz。">
+<link rel="canonical" href="https://lab.dada.you/study/llm-lab/04-kv-cache.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="04 · Prefill / Decode 与 KV Cache · 大模型基础 · DADA.YOU">
+<meta property="og:description" content="KV Cache 双轨赛跑、显存槽账单与 Temperature / Top-P 采样：Demo、Colab 与 Quiz。">
+<meta property="og:url" content="https://lab.dada.you/study/llm-lab/04-kv-cache.html">
+<meta property="og:image" content="https://lab.dada.you/assets/og/llm-lab.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=6">
+<link rel="stylesheet" href="../../assets/katex/katex.min.css?v=1">
+<link rel="stylesheet" href="lab.css?v=24">
+</head>
+<body data-root="../../" data-page="llm-lab">
+<nav class="snav" aria-label="04 KV Cache 学习视图">
+  <div class="wrap">
+    <button type="button" class="snav-menu-btn" id="courseMenuBtn" aria-label="打开课程目录" aria-expanded="false" aria-controls="courseDrawer">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>
+      <span>目录</span>
+    </button>
+    <a class="snav-t" href="./">大模型基础</a>
+    <span class="snav-sep" aria-hidden="true">/</span>
+    <span class="snav-cur">04 · Prefill / Decode 与 KV Cache</span>
+    <div class="snav-l" role="tablist" aria-label="学习环节切换">
+      <a href="#demo" class="on" data-stage-tab="demo" role="tab" aria-selected="true" aria-current="page">Demo</a>
+      <a href="#lab" data-stage-tab="lab" role="tab" aria-selected="false">Colab</a>
+      <a href="#quiz" data-stage-tab="quiz" role="tab" aria-selected="false">Quiz</a>
+    </div>
+  </div>
+</nav>
+
+<div class="lab-shell">
+<aside class="lab-side" id="courseDrawer" aria-label="大模型基础课程目录"></aside>
+<main class="c-yellow lab-main">
+  <!-- ========== Demo ========== -->
+  <section class="stage-panel" data-stage="demo" role="tabpanel" aria-label="Demo">
+    <div class="subbar">
+      <div class="subbar-left" role="group" aria-label="第 4 课 Demo 切换">
+        <button type="button" class="sub-tab on" data-sub-tab="race" aria-pressed="true">双轨赛跑</button>
+        <button type="button" class="sub-tab" data-sub-tab="slots" aria-pressed="false">KV 缓存槽</button>
+        <button type="button" class="sub-tab" data-sub-tab="sample" aria-pressed="false">采样调节</button>
+      </div>
+    </div>
+
+    <!-- 子视图 4a：双轨赛跑（重算 vs KV Cache 复用） -->
+    <div class="lab-panel" data-sub-panel="race">
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">KV Cache</span> 双轨赛跑</h1>
+          <span class="lab-lesson-tag">O(T²) 全量重算 vs O(T) 缓存复用 · RTX 5080 实测 5.1×</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="长度预设">
+          <button type="button" class="lab-chip" data-rlen="128">短句 128</button>
+          <button type="button" class="lab-chip on" data-rlen="1536">长文 1536 (实测)</button>
+          <button type="button" class="lab-chip" data-rlen="4096">超长 4096</button>
+        </div>
+      </header>
+
+      <div class="lab-toolbar">
+        <div class="norm-slider-row">
+          <label for="kvLenSlider">上下文总长度 T：<strong id="kvLenVal">1536</strong> tokens</label>
+          <input id="kvLenSlider" class="trade-range norm-range" type="range" min="64" max="4096" step="64" value="1536">
+        </div>
+        <div class="lab-ctrl">
+          <button type="button" class="lab-btn primary" id="kvRaceBtn">▶ 模拟逐字生成</button>
+        </div>
+      </div>
+
+      <div class="attn-split">
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>无缓存 vs KV Cache 算力消耗对比</h2>
+            <span class="card-sub norm-ok-badge" id="kvSpeedBadge">理论省 768×</span>
+          </div>
+          <div id="kvRaceBars" class="vec-bars"></div>
+          <div id="kvRaceKpis" class="pt-kpis"></div>
+          <div class="norm-note" id="kvRaceNote"></div>
+        </div>
+
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>累计注意力计算量增长曲线</h2>
+            <span class="card-sub">红=无缓存 O(T²) · 绿=KV Cache O(T)</span>
+          </div>
+          <div id="kvCurveWrap" class="pt-svg-wrap"></div>
+        </div>
+      </div>
+
+      <div class="formula-strip cols-2" id="kvRaceFormula"></div>
+    </div>
+
+    <!-- 子视图 4b：KV 缓存槽与显存账单 -->
+    <div class="lab-panel" data-sub-panel="slots" hidden>
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">KV 缓存槽</span>与显存账</h1>
+          <span class="lab-lesson-tag">Prefill 并行写入 · Decode 逐格追加</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="模型架构预设">
+          <button type="button" class="lab-chip on" data-karch="qwen05">Qwen2.5-0.5B (2KV)</button>
+          <button type="button" class="lab-chip" data-karch="qwen7">Qwen2.5-7B (4KV)</button>
+          <button type="button" class="lab-chip" data-karch="mha7">传统 MHA-7B (32KV)</button>
+        </div>
+      </header>
+
+      <div class="lab-toolbar">
+        <div class="norm-slider-row">
+          <label for="slotCtxSlider">上下文窗口 L：<strong id="slotCtxVal">4096</strong> tokens</label>
+          <input id="slotCtxSlider" class="trade-range norm-range" type="range" min="512" max="32768" step="512" value="4096">
+        </div>
+      </div>
+
+      <div class="attn-split">
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>显存槽位排布（历史 K/V 只读 · 新词追加 1 格）</h2>
+            <span class="card-sub" id="slotStageBadge">Prefill → Decode</span>
+          </div>
+          <div id="slotVisual" class="pt-mask-strip"></div>
+          <div class="norm-note" id="slotNote"></div>
+        </div>
+
+        <div class="lab-card norm-out-card">
+          <div class="card-head">
+            <h2>单条请求 KV Cache 显存账单 (BF16)</h2>
+            <span class="card-sub norm-ok-badge" id="slotSaveBadge">比 MHA 省 87.5%</span>
+          </div>
+          <div id="slotKpis" class="pt-kpis"></div>
+          <div id="slotArchList" class="arch-cmp" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <div class="formula-strip cols-2" id="slotFormula"></div>
+    </div>
+
+    <!-- 子视图 4c：Temperature 与 Top-P 采样调节 -->
+    <div class="lab-panel" data-sub-panel="sample" hidden>
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">Temperature</span> 与 Top-P 采样</h1>
+          <span class="lab-lesson-tag">控制回答从“确定死板”到“发散随机”</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="采样策略预设">
+          <button type="button" class="lab-chip" data-spreset="greedy">确定代码 (T=0.1, P=0.5)</button>
+          <button type="button" class="lab-chip on" data-spreset="chat">常规聊天 (T=0.7, P=0.9)</button>
+          <button type="button" class="lab-chip" data-spreset="wild">发散发疯 (T=2.2, P=1.0)</button>
+        </div>
+      </header>
+
+      <div class="lab-toolbar">
+        <div class="norm-slider-row">
+          <label for="tempSlider">温度 Temperature：<strong id="tempVal">0.70</strong></label>
+          <input id="tempSlider" class="trade-range norm-range" type="range" min="0.10" max="2.50" step="0.05" value="0.70">
+        </div>
+        <div class="norm-slider-row">
+          <label for="toppSlider">核采样 Top-P：<strong id="toppVal">0.90</strong></label>
+          <input id="toppSlider" class="trade-range norm-range" type="range" min="0.30" max="1.00" step="0.05" value="0.90">
+        </div>
+      </div>
+
+      <div class="lab-card">
+        <div class="card-head">
+          <h2>输入「今天天气真」后，候选词概率与 Top-P 保留池</h2>
+          <span class="card-sub" id="sampPoolBadge">保留 2 / 6 词</span>
+        </div>
+        <div id="sampBars" class="vec-bars"></div>
+        <div class="norm-note" id="sampNote"></div>
+      </div>
+
+      <div class="formula-strip cols-2" id="sampFormula"></div>
+    </div>
+  </section>
+
+  <!-- ========== Colab ========== -->
+  <section class="stage-panel" data-stage="lab" role="tabpanel" aria-label="Colab" hidden>
+    <div id="labCellsHost"></div>
+  </section>
+
+  <!-- ========== Quiz ========== -->
+  <section class="stage-panel" data-stage="quiz" role="tabpanel" aria-label="Quiz" hidden>
+    <div id="quizStageHost"></div>
+  </section>
+
+  <div id="glossaryHost"></div>
+
+  <noscript>
+    <section>
+      <h2>04 · Prefill / Decode 与 KV Cache</h2>
+      <p>包含 Demo、Colab 与 Quiz。</p>
+    </section>
+  </noscript>
+</main>
+</div>
+
+<script defer src="../../data/content.js?v=25"></script>
+<script defer src="../../assets/site.js?v=10"></script>
+<script defer src="../../assets/field.js"></script>
+<script defer src="../../assets/katex/katex.min.js?v=1"></script>
+<script defer src="lessons.js?v=8"></script>
+<script defer src="lesson-kit.js?v=15"></script>
+<script defer src="kv-lab.js?v=1"></script>
+</body>
+</html>

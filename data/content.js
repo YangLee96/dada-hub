@@ -83,9 +83,9 @@ window.DADA = {
     },
     {
       id: 'llm-lab', cat: 'study', section: 'basics', status: 'live', date: '2026-12-29',
-      title: '大模型基础', sub: '已上线 6 课 · 架构预训练 01–03 + 后训练 SFT / DPO / GRPO',
-      desc: '单次前向 24 层实测、单层 19 算子解剖，以及 BPE、Attention、预训练与 SFT / DPO / GRPO 的网页 Demo、Colab 与 Quiz。',
-      tags: ['基础知识', 'Demo', 'Colab', 'Quiz', 'BPE', 'Attention', 'SFT', 'DPO', 'GRPO'],
+      title: '大模型基础', sub: '全套 10 课已全部上线 · 架构预训练 + 推理量化 + C++ 端侧 + 后训练',
+      desc: '单次前向 24 层实测、单层 19 算子解剖，以及 BPE、Attention、预训练、KV Cache、LoRA、量化、C++ 端侧推理与 SFT/DPO/GRPO 全套 10 课 Demo、Colab 与 Quiz。',
+      tags: ['基础知识', 'Demo', 'Colab', 'Quiz', 'BPE', 'KV Cache', 'LoRA', '量化', 'C++推理', 'GRPO'],
       cover: 'study/llm-lab/cover.svg',
       href: 'study/llm-lab/'
     },

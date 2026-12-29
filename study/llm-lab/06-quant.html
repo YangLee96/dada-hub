@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self' https://api.dada.you; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>06 · INT8 / INT4 分组量化 · 大模型基础 · DADA.YOU</title>
+<meta name="description" content="INT8 与 INT4 位宽阶梯量化误差、单点异常值摧毁全张量精度以及 Group-32 分组量化抗噪：Demo、Colab 与 Quiz。">
+<link rel="canonical" href="https://lab.dada.you/study/llm-lab/06-quant.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="06 · INT8 / INT4 分组量化 · 大模型基础 · DADA.YOU">
+<meta property="og:description" content="位宽阶梯误差、单点异常值爆表与 Group-32 分组抗噪：Demo、Colab 与 Quiz。">
+<meta property="og:url" content="https://lab.dada.you/study/llm-lab/06-quant.html">
+<meta property="og:image" content="https://lab.dada.you/assets/og/llm-lab.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=6">
+<link rel="stylesheet" href="../../assets/katex/katex.min.css?v=1">
+<link rel="stylesheet" href="lab.css?v=24">
+</head>
+<body data-root="../../" data-page="llm-lab">
+<nav class="snav" aria-label="06 量化学习视图">
+  <div class="wrap">
+    <button type="button" class="snav-menu-btn" id="courseMenuBtn" aria-label="打开课程目录" aria-expanded="false" aria-controls="courseDrawer">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>
+      <span>目录</span>
+    </button>
+    <a class="snav-t" href="./">大模型基础</a>
+    <span class="snav-sep" aria-hidden="true">/</span>
+    <span class="snav-cur">06 · INT8 / INT4 分组量化</span>
+    <div class="snav-l" role="tablist" aria-label="学习环节切换">
+      <a href="#demo" class="on" data-stage-tab="demo" role="tab" aria-selected="true" aria-current="page">Demo</a>
+      <a href="#lab" data-stage-tab="lab" role="tab" aria-selected="false">Colab</a>
+      <a href="#quiz" data-stage-tab="quiz" role="tab" aria-selected="false">Quiz</a>
+    </div>
+  </div>
+</nav>
+
+<div class="lab-shell">
+<aside class="lab-side" id="courseDrawer" aria-label="大模型基础课程目录"></aside>
+<main class="c-yellow lab-main">
+  <!-- ========== Demo ========== -->
+  <section class="stage-panel" data-stage="demo" role="tabpanel" aria-label="Demo">
+    <div class="subbar">
+      <div class="subbar-left" role="group" aria-label="第 6 课 Demo 切换">
+        <button type="button" class="sub-tab on" data-sub-tab="bits" aria-pressed="true">位宽滑块</button>
+        <button type="button" class="sub-tab" data-sub-tab="outlier" aria-pressed="false">异常值爆表</button>
+        <button type="button" class="sub-tab" data-sub-tab="group" aria-pressed="false">Group-32</button>
+      </div>
+    </div>
+
+    <!-- 子视图 6a：位宽与阶梯量化误差 -->
+    <div class="lab-panel" data-sub-panel="bits">
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">位宽压缩</span>与阶梯误差</h1>
+          <span class="lab-lesson-tag">FP16 → INT8 → INT4 → INT2 · 体积直砍 4 倍</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="位宽切换">
+          <button type="button" class="lab-chip" data-qbits="8">INT8 (255 格)</button>
+          <button type="button" class="lab-chip on" data-qbits="4">INT4 (15 格 · 端侧主流)</button>
+          <button type="button" class="lab-chip" data-qbits="3">INT3 (7 格)</button>
+          <button type="button" class="lab-chip" data-qbits="2">INT2 (3 格 · 锯齿失真)</button>
+        </div>
+      </header>
+
+      <div class="attn-split">
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>连续浮点权重 vs 量化反量化阶梯</h2>
+            <span class="card-sub" id="qBitBadge">INT4 · 15 级台阶</span>
+          </div>
+          <div id="qStepSvgWrap" class="pt-svg-wrap"></div>
+        </div>
+
+        <div class="lab-card norm-out-card">
+          <div class="card-head">
+            <h2>7B 模型内存体积与量化误差</h2>
+            <span class="card-sub norm-ok-badge" id="qVolBadge">省 75% 内存</span>
+          </div>
+          <div id="qBitKpis" class="pt-kpis"></div>
+          <div id="qBitList" class="arch-cmp" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <div class="formula-strip cols-2" id="qBitFormula"></div>
+    </div>
+
+    <!-- 子视图 6b：单点异常值爆表 -->
+    <div class="lab-panel" data-sub-panel="outlier" hidden>
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">单点异常值</span>如何毁掉整层权重</h1>
+          <span class="lab-lesson-tag">INT4 全局 Per-Tensor 量化 · 1 颗老鼠屎坏一锅粥</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="异常值预设">
+          <button type="button" class="lab-chip" data-outv="0.8">无异常 (0.8)</button>
+          <button type="button" class="lab-chip on" data-outv="10.0">注入异常 (10.0)</button>
+          <button type="button" class="lab-chip" data-outv="20.0">极端离群 (20.0)</button>
+        </div>
+      </header>
+
+      <div class="lab-toolbar">
+        <div class="norm-slider-row">
+          <label for="outSlider">第 8 格异常权重值：<strong id="outVal">10.0</strong></label>
+          <input id="outSlider" class="trade-range norm-range" type="range" min="0.8" max="20" step="0.4" value="10">
+        </div>
+      </div>
+
+      <div class="lab-card">
+        <div class="card-head">
+          <h2>8 个权重经 INT4 量化后的整数格 q 与还原值</h2>
+          <span class="card-sub badge-warn-txt" id="outZeroBadge">7 / 7 正常权重被压成 0！</span>
+        </div>
+        <div id="outTokens" class="pt-mask-strip"></div>
+        <div class="norm-note" id="outNote"></div>
+      </div>
+
+      <div class="formula-strip cols-2" id="outFormula"></div>
+    </div>
+
+    <!-- 子视图 6c：Per-Tensor vs Group-32 分组抗噪 -->
+    <div class="lab-panel" data-sub-panel="group" hidden>
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">Group-32</span> 分组量化抗噪</h1>
+          <span class="lab-lesson-tag">每 32 权重独享 1 个 Scale · 隔离异常值</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="分组粒度切换">
+          <button type="button" class="lab-chip" data-gsize="1024">Per-Tensor (整层 1 尺)</button>
+          <button type="button" class="lab-chip" data-gsize="128">Group-128 (Q4_K)</button>
+          <button type="button" class="lab-chip on" data-gsize="32">Group-32 (Q4_0 标准)</button>
+        </div>
+      </header>
+
+      <div class="attn-split">
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>分组隔离效果（A 组含异常值 12.0 · B 组正常权重）</h2>
+            <span class="card-sub norm-ok-badge" id="grpIsoBadge">B 组完全不受污染</span>
+          </div>
+          <div id="grpCompareBox" class="arch-cmp"></div>
+          <div class="norm-note" id="grpNote"></div>
+        </div>
+
+        <div class="lab-card norm-out-card">
+          <div class="card-head">
+            <h2>额外 Scale 开销与有效位宽</h2>
+            <span class="card-sub" id="grpBpwBadge">4.50 bit / 参数</span>
+          </div>
+          <div id="grpKpis" class="pt-kpis"></div>
+          <div id="grpBars" class="vec-bars" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <div class="formula-strip cols-2" id="grpFormula"></div>
+    </div>
+  </section>
+
+  <!-- ========== Colab ========== -->
+  <section class="stage-panel" data-stage="lab" role="tabpanel" aria-label="Colab" hidden>
+    <div id="labCellsHost"></div>
+  </section>
+
+  <!-- ========== Quiz ========== -->
+  <section class="stage-panel" data-stage="quiz" role="tabpanel" aria-label="Quiz" hidden>
+    <div id="quizStageHost"></div>
+  </section>
+
+  <div id="glossaryHost"></div>
+
+  <noscript>
+    <section>
+      <h2>06 · INT8 / INT4 分组量化</h2>
+      <p>包含 Demo、Colab 与 Quiz。</p>
+    </section>
+  </noscript>
+</main>
+</div>
+
+<script defer src="../../data/content.js?v=25"></script>
+<script defer src="../../assets/site.js?v=10"></script>
+<script defer src="../../assets/field.js"></script>
+<script defer src="../../assets/katex/katex.min.js?v=1"></script>
+<script defer src="lessons.js?v=8"></script>
+<script defer src="lesson-kit.js?v=15"></script>
+<script defer src="quant-lab.js?v=1"></script>
+</body>
+</html>
