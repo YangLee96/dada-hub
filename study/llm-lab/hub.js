@@ -561,7 +561,7 @@
         : `<div class="lesson-card is-plan" aria-disabled="true">${body}</div>`;
     }).join('');
 
-    return `<section class="part-sec" id="${esc(part.id)}">
+    return `<section class="part-sec" data-part="${esc(part.id)}">
       <div class="part-head">
         <span class="part-code">${esc(part.code)}</span>
         <h2>${esc(part.title)}</h2>

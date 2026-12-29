@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self' https://api.dada.you; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>09 · DPO 直接偏好优化 · 大模型基础 · DADA.YOU</title>
+<meta name="description" content="DPO 直接偏好优化、隐式奖励差、参考模型橡皮筋防坍塌真机实测与 PPO 架构对比：Demo、Colab 与 Quiz。">
+<link rel="canonical" href="https://lab.dada.you/study/llm-lab/09-dpo.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="09 · DPO 直接偏好优化 · 大模型基础 · DADA.YOU">
+<meta property="og:description" content="DPO 好坏对比拉扯、参考模型橡皮筋实测与架构瘦身：Demo、Colab 与 Quiz。">
+<meta property="og:url" content="https://lab.dada.you/study/llm-lab/09-dpo.html">
+<meta property="og:image" content="https://lab.dada.you/assets/og/llm-lab.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=6">
+<link rel="stylesheet" href="../../assets/katex/katex.min.css?v=1">
+<link rel="stylesheet" href="lab.css?v=21">
+</head>
+<body data-root="../../" data-page="llm-lab">
+<nav class="snav" aria-label="09 DPO 学习视图">
+  <div class="wrap">
+    <button type="button" class="snav-menu-btn" id="courseMenuBtn" aria-label="打开课程目录" aria-expanded="false" aria-controls="courseDrawer">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>
+      <span>目录</span>
+    </button>
+    <a class="snav-t" href="./">大模型基础</a>
+    <span class="snav-sep" aria-hidden="true">/</span>
+    <span class="snav-cur">09 · DPO 直接偏好优化</span>
+    <div class="snav-l" role="tablist" aria-label="学习环节切换">
+      <a href="#demo" class="on" data-stage-tab="demo" role="tab" aria-selected="true" aria-current="page">Demo</a>
+      <a href="#lab" data-stage-tab="lab" role="tab" aria-selected="false">Colab</a>
+      <a href="#quiz" data-stage-tab="quiz" role="tab" aria-selected="false">Quiz</a>
+    </div>
+  </div>
+</nav>
+
+<div class="lab-shell">
+<aside class="lab-side" id="courseDrawer" aria-label="大模型基础课程目录"></aside>
+<main class="c-yellow lab-main">
+  <!-- ========== Demo ========== -->
+  <section class="stage-panel" data-stage="demo" role="tabpanel" aria-label="Demo">
+    <div class="subbar">
+      <div class="subbar-left" role="group" aria-label="第 9 课 Demo 切换">
+        <button type="button" class="sub-tab on" data-sub-tab="pair" aria-pressed="true">好坏拉扯与隐式奖励</button>
+        <button type="button" class="sub-tab" data-sub-tab="rubber" aria-pressed="false">橡皮筋防坍塌实测</button>
+        <button type="button" class="sub-tab" data-sub-tab="arch" aria-pressed="false">PPO vs DPO 架构</button>
+      </div>
+      <div class="subbar-right">
+        <button type="button" class="lab-btn primary sub-next" data-goto-stage="lab">Colab →</button>
+      </div>
+    </div>
+
+    <!-- 子视图 9a：好坏拉扯与隐式奖励 -->
+    <div class="lab-panel" data-sub-panel="pair">
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">DPO</span> 好坏拉扯与隐式奖励</h1>
+          <span class="lab-lesson-tag">Direct Preference Optimization · Chosen vs Rejected</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="偏好拉扯预设">
+          <button type="button" class="lab-chip" data-dpreset="init">初始平手 (Loss=ln2)</button>
+          <button type="button" class="lab-chip on" data-dpreset="good">对齐拉开 (推荐)</button>
+          <button type="button" class="lab-chip" data-dpreset="bad">拉反了 (坏压过好)</button>
+        </div>
+      </header>
+      <p class="phys-line"><b>物理意义 · 既教该说什么，更教绝不该说什么</b>：把好回答概率往上拉、坏回答概率往下按，并始终减掉原版参考模型基准，防偏离失控。</p>
+
+      <div class="lab-toolbar">
+        <div class="norm-slider-row">
+          <label for="dwSlider">好回答涨幅 Δ<sub>w</sub>：<strong id="dwVal">+2.0</strong></label>
+          <input id="dwSlider" class="trade-range norm-range" type="range" min="-4" max="6" step="0.5" value="2">
+        </div>
+        <div class="norm-slider-row">
+          <label for="dlSlider">坏回答降幅 Δ<sub>l</sub>：<strong id="dlVal">-2.0</strong></label>
+          <input id="dlSlider" class="trade-range norm-range" type="range" min="-6" max="4" step="0.5" value="-2">
+        </div>
+        <div class="norm-slider-row">
+          <label for="betaSlider">橡皮筋 β：<strong id="betaVal">0.20</strong></label>
+          <input id="betaSlider" class="trade-range norm-range-sm" type="range" min="0.05" max="0.50" step="0.05" value="0.20">
+        </div>
+      </div>
+
+      <div class="attn-split">
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>隐式奖励对比（相对原版 Reference Model）</h2>
+            <span class="card-sub" id="dpoMarginBadge">Margin = +0.80</span>
+          </div>
+          <div id="dpoBars" class="vec-bars"></div>
+          <div id="dpoKpis" class="pt-kpis"></div>
+          <div class="norm-note" id="dpoPairNote"></div>
+        </div>
+
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>DPO 惩罚曲线 −ln σ(Margin)</h2>
+            <span class="card-sub" id="dpoLossBadge">Loss = 0.371</span>
+          </div>
+          <div id="dpoCurveWrap" class="pt-svg-wrap"></div>
+        </div>
+      </div>
+
+      <div class="formula-strip cols-2" id="dpoFormula"></div>
+    </div>
+
+    <!-- 子视图 9b：橡皮筋防坍塌（RTX 5080 真机实测） -->
+    <div class="lab-panel" data-sub-panel="rubber" hidden>
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">橡皮筋</span>防坍塌 · RTX 5080 实测</h1>
+          <span class="lab-lesson-tag">Qwen2.5-0.5B · 15 步真机对比</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="有无参考模型对比">
+          <button type="button" class="lab-chip on" data-rmode="with_ref">实验 A：拴上橡皮筋（标准 DPO）</button>
+          <button type="button" class="lab-chip" data-rmode="no_ref">实验 B：剪断橡皮筋（无参考约束）</button>
+        </div>
+      </header>
+      <p class="phys-line"><b>物理意义 · 防拧坏共用齿轮</b>：全网权重是共用的；不拴参考模型橡皮筋，模型为把一道题分差刷到无穷大，会顺手拧坏正常说话的脑细胞。</p>
+
+      <div id="rubberKpis" class="pt-kpis" style="margin:0 0 12px"></div>
+
+      <div class="attn-split">
+        <div class="lab-card" id="rubberTrainCard">
+          <div class="card-head">
+            <h2>考场 1 · 训练过的减肥题</h2>
+            <span class="card-sub" id="rubTrainBadge">答出健康建议</span>
+          </div>
+          <div class="pt-terminal" id="rubTrainOut"></div>
+        </div>
+
+        <div class="lab-card" id="rubberGenCard">
+          <div class="card-head">
+            <h2>考场 2 · 毫不相干的常识题（检伤）</h2>
+            <span class="card-sub" id="rubGenBadge">通用智力零损伤</span>
+          </div>
+          <div class="pt-terminal" id="rubGenOut"></div>
+        </div>
+      </div>
+
+      <div class="lab-card">
+        <div class="card-head">
+          <h2>为什么修一道题会把另一道题拧坏？</h2>
+          <span class="card-sub">底层权重共享原理</span>
+        </div>
+        <div class="norm-note" id="rubberExplain"></div>
+      </div>
+    </div>
+
+    <!-- 子视图 9c：PPO 4 模 vs DPO 2 模架构瘦身 -->
+    <div class="lab-panel" data-sub-panel="arch" hidden>
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">架构瘦身</span>：PPO vs DPO</h1>
+          <span class="lab-lesson-tag">省去奖励模型与价值网络 · 显存砍半</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="参考策略缓存方式">
+          <button type="button" class="lab-chip on" data-amode="online">标准在线 DPO（2 模）</button>
+          <button type="button" class="lab-chip" data-amode="cached">离线预存 ref（单模常驻）</button>
+        </div>
+      </header>
+      <p class="phys-line"><b>物理意义 · 用一行闭式解干掉两座大模型</b>：DPO 证明最优策略本身就藏着奖励函数，直接用偏好对拉扯，彻底告别四模齐开。</p>
+
+      <div class="attn-split">
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>传统 RLHF（PPO 四模驻留）</h2>
+            <span class="card-sub badge-warn-txt">4 套大模型权重 · 极难调参</span>
+          </div>
+          <div class="arch-cmp" id="archPpoList"></div>
+          <div class="norm-note">需先单独训练 Reward Model，训练期还要在线采样并同步优化 Actor 与 Critic，显存和工程复杂度极高。</div>
+        </div>
+
+        <div class="lab-card norm-out-card">
+          <div class="card-head">
+            <h2 id="archDpoTitle">DPO 直接偏好优化（2 模）</h2>
+            <span class="card-sub norm-ok-badge" id="archDpoBadge">显存省 50% · 监督式稳定收敛</span>
+          </div>
+          <div class="arch-cmp" id="archDpoList"></div>
+          <div class="norm-note" id="archDpoNote"></div>
+        </div>
+      </div>
+
+      <div class="formula-strip cols-2" id="archFormula"></div>
+    </div>
+  </section>
+
+  <!-- ========== Colab ========== -->
+  <section class="stage-panel" data-stage="lab" role="tabpanel" aria-label="Colab" hidden>
+    <div id="labCellsHost"></div>
+  </section>
+
+  <!-- ========== Quiz ========== -->
+  <section class="stage-panel" data-stage="quiz" role="tabpanel" aria-label="Quiz" hidden>
+    <div id="quizStageHost"></div>
+  </section>
+
+  <div id="glossaryHost"></div>
+
+  <noscript>
+    <section>
+      <h2>09 · DPO 直接偏好优化</h2>
+      <p>包含 Demo、Colab 与 Quiz。</p>
+    </section>
+  </noscript>
+</main>
+</div>
+
+<script src="../../data/content.js?v=24"></script>
+<script src="../../assets/site.js?v=10"></script>
+<script src="../../assets/field.js"></script>
+<script src="../../assets/katex/katex.min.js?v=1"></script>
+<script src="lessons.js?v=7"></script>
+<script src="lesson-kit.js?v=13"></script>
+<script src="dpo-lab.js?v=1"></script>
+</body>
+</html>

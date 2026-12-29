@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self' https://api.dada.you; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>10 · GRPO 群体相对策略优化 · 大模型基础 · DADA.YOU</title>
+<meta name="description" content="GRPO 4 分身组内相对优势、RTX 5080 从 0/6 到 6/6 自发打草稿涌现实测、PPO 截断与 k3 KL 非负约束：Demo、Colab 与 Quiz。">
+<link rel="canonical" href="https://lab.dada.you/study/llm-lab/10-grpo.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="10 · GRPO 群体相对策略优化 · 大模型基础 · DADA.YOU">
+<meta property="og:description" content="GRPO 组内归一化、推理涌现实测与 k3 KL 约束：Demo、Colab 与 Quiz。">
+<meta property="og:url" content="https://lab.dada.you/study/llm-lab/10-grpo.html">
+<meta property="og:image" content="https://lab.dada.you/assets/og/llm-lab.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=6">
+<link rel="stylesheet" href="../../assets/katex/katex.min.css?v=1">
+<link rel="stylesheet" href="lab.css?v=21">
+</head>
+<body data-root="../../" data-page="llm-lab">
+<nav class="snav" aria-label="10 GRPO 学习视图">
+  <div class="wrap">
+    <button type="button" class="snav-menu-btn" id="courseMenuBtn" aria-label="打开课程目录" aria-expanded="false" aria-controls="courseDrawer">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>
+      <span>目录</span>
+    </button>
+    <a class="snav-t" href="./">大模型基础</a>
+    <span class="snav-sep" aria-hidden="true">/</span>
+    <span class="snav-cur">10 · GRPO 群体相对策略优化</span>
+    <div class="snav-l" role="tablist" aria-label="学习环节切换">
+      <a href="#demo" class="on" data-stage-tab="demo" role="tab" aria-selected="true" aria-current="page">Demo</a>
+      <a href="#lab" data-stage-tab="lab" role="tab" aria-selected="false">Colab</a>
+      <a href="#quiz" data-stage-tab="quiz" role="tab" aria-selected="false">Quiz</a>
+    </div>
+  </div>
+</nav>
+
+<div class="lab-shell">
+<aside class="lab-side" id="courseDrawer" aria-label="大模型基础课程目录"></aside>
+<main class="c-yellow lab-main">
+  <!-- ========== Demo ========== -->
+  <section class="stage-panel" data-stage="demo" role="tabpanel" aria-label="Demo">
+    <div class="subbar">
+      <div class="subbar-left" role="group" aria-label="第 10 课 Demo 切换">
+        <button type="button" class="sub-tab on" data-sub-tab="group" aria-pressed="true">4 分身组内归一化</button>
+        <button type="button" class="sub-tab" data-sub-tab="emerge" aria-pressed="false">RTX 5080 涌现实测</button>
+        <button type="button" class="sub-tab" data-sub-tab="clip" aria-pressed="false">PPO 截断与 k3 KL</button>
+      </div>
+      <div class="subbar-right">
+        <button type="button" class="lab-btn primary sub-next" data-goto-stage="lab">Colab →</button>
+      </div>
+    </div>
+
+    <!-- 子视图 10a：4 分身组内相对优势 -->
+    <div class="lab-panel" data-sub-panel="group">
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">GRPO</span> 4 分身组内归一化</h1>
+          <span class="lab-lesson-tag">Group Relative Policy Optimization · 无 Critic</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="4 分身得分预设">
+          <button type="button" class="lab-chip on" data-gpreset="step3">实测 Step 3 (1 胜 3 败)</button>
+          <button type="button" class="lab-chip" data-gpreset="step5">实测 Step 5 (2 胜 2 败)</button>
+          <button type="button" class="lab-chip" data-gpreset="flat">零方差边界 (全同分)</button>
+          <button type="button" class="lab-chip" data-gpreset="early">初期摸索 (仅沾格式)</button>
+        </div>
+      </header>
+      <p class="phys-line"><b>物理意义 · 同组赛马、按平均分奖优罚劣</b>：一道题让 4 个分身各自作答，客观裁判打分后高出均值就奖励、低于均值就压低，彻底省去 Critic 价值网络。</p>
+
+      <div class="attn-split">
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>拖动 4 个分身的裁判得分（0 ~ 1 分）</h2>
+            <span class="card-sub" id="grpoStatBadge">均值 0.55 · 标准差 0.26</span>
+          </div>
+          <div class="grpo-sliders">
+            <div class="norm-slider-row"><label for="r0">分身 1：<strong id="r0v">0.40</strong></label><input id="r0" class="trade-range norm-range" type="range" min="0" max="1" step="0.05" value="0.40"></div>
+            <div class="norm-slider-row"><label for="r1">分身 2：<strong id="r1v">0.40</strong></label><input id="r1" class="trade-range norm-range" type="range" min="0" max="1" step="0.05" value="0.40"></div>
+            <div class="norm-slider-row"><label for="r2">分身 3：<strong id="r2v">1.00</strong></label><input id="r2" class="trade-range norm-range" type="range" min="0" max="1" step="0.05" value="1.00"></div>
+            <div class="norm-slider-row"><label for="r3">分身 4：<strong id="r3v">0.40</strong></label><input id="r3" class="trade-range norm-range" type="range" min="0" max="1" step="0.05" value="0.40"></div>
+          </div>
+        </div>
+
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>组内相对优势 A<sub>i</sub>（绿=鼓励 · 红=淘汰）</h2>
+            <span class="card-sub" id="grpoActBadge">有效梯度更新</span>
+          </div>
+          <div id="grpoAdvBars" class="adv-list"></div>
+          <div class="norm-note" id="grpoGroupNote"></div>
+        </div>
+      </div>
+
+      <div class="formula-strip cols-2" id="grpoFormula"></div>
+    </div>
+
+    <!-- 子视图 10b：RTX 5080 涌现实测（0/6 → 6/6 自发打草稿） -->
+    <div class="lab-panel" data-sub-panel="emerge" hidden>
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">推理涌现</span>：RTX 5080 实测 0/6 → 6/6</h1>
+          <span class="lab-lesson-tag">Qwen2.5-0.5B · 10 行裁判 · 零人工范文</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="隔离考场新题切换">
+          <button type="button" class="lab-chip on" data-qcase="0">新题 1: (13+6)×4</button>
+          <button type="button" class="lab-chip" data-qcase="1">新题 2: (11+7)×3</button>
+          <button type="button" class="lab-chip" data-qcase="2">新题 3: (15+8)×4</button>
+        </div>
+      </header>
+      <p class="phys-line"><b>物理意义 · 打草稿 = 白嫖多轮 24 层算力</b>：模型单次前向只给 24 层深度，硬心算两步会算错；靠刷题试出「先吐中间和再相乘」，把难题拆成了两轮简单前向。</p>
+
+      <div class="pt-kpis" style="margin:0 0 12px">
+        <div class="pt-kpi"><span>训前隔离考场正确率</span><b style="color:#ff6b86">0 / 6 (0%)</b></div>
+        <div class="pt-kpi"><span>GRPO 14 步后正确率</span><b style="color:#30d158">6 / 6 (100%)</b></div>
+        <div class="pt-kpi"><span>自发规范草稿率</span><b style="color:#ffd60a">0/6 → 6/6</b></div>
+      </div>
+
+      <div class="attn-split">
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>训前原版 Qwen2.5-0.5B（硬心算瞎蒙）</h2>
+            <span class="card-sub badge-warn-txt" id="emBeforeBadge">答错 · 0.15 分</span>
+          </div>
+          <div class="pt-terminal" id="emBeforeOut"></div>
+        </div>
+
+        <div class="lab-card norm-out-card">
+          <div class="card-head">
+            <h2>GRPO 刷题 14 步后（自发学会打草稿）</h2>
+            <span class="card-sub norm-ok-badge" id="emAfterBadge">全对 · 1.00 分</span>
+          </div>
+          <div class="pt-terminal" id="emAfterOut"></div>
+        </div>
+      </div>
+
+      <div class="lab-card">
+        <div class="card-head">
+          <h2>裁判只给了 10 行 Python，它怎么自己悟出步骤的？</h2>
+          <span class="card-sub">无监督步骤的涌现机制</span>
+        </div>
+        <div class="norm-note">全程没有给过任何一道人工解题范文，裁判只冷酷地按「格式规范 0.4 分 + 最终数字算对 0.6 分」给总分。第 3 步 4 个分身里偶然有 1 个先算括号再相乘拿了 1.0 满分（优势 +1.73），其余 3 个乱蒙拿 0.4 分（优势 −0.58）；连续十几步滚雪球后，全模型就把「先拆步骤再写答案」刻进了肌肉记忆。</div>
+      </div>
+    </div>
+
+    <!-- 子视图 10c：PPO 截断与 k3 KL 非负约束 -->
+    <div class="lab-panel" data-sub-panel="clip" hidden>
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">PPO 截断</span>与 k3 KL 橡皮筋</h1>
+          <span class="lab-lesson-tag">Clip [0.8, 1.2] · 非负无偏 KL 估计</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="优势方向切换">
+          <button type="button" class="lab-chip on" data-asign="1">好答案 (A = +1.0)</button>
+          <button type="button" class="lab-chip" data-asign="-1">坏答案 (A = -1.0)</button>
+        </div>
+      </header>
+      <p class="phys-line"><b>物理意义 · 双重保险防步子迈太大扯碎权重</b>：PPO 截断把单步概率变动锁在 ±20% 内，k3 KL 保证参考橡皮筋惩罚永远 ≥ 0 且无偏。</p>
+
+      <div class="lab-toolbar">
+        <div class="norm-slider-row">
+          <label for="ratioSlider">新旧策略概率比 r = πθ / πold：<strong id="ratioVal">1.35</strong></label>
+          <input id="ratioSlider" class="trade-range norm-range" type="range" min="0.40" max="1.80" step="0.05" value="1.35">
+        </div>
+      </div>
+
+      <div class="attn-split">
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>PPO-Clip 目标平台（ε = 0.2）</h2>
+            <span class="card-sub" id="clipStatBadge">已触发 1.2 截断！</span>
+          </div>
+          <div id="clipSvgWrap" class="pt-svg-wrap"></div>
+        </div>
+
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>为什么选 k3 KL 而不是朴素 k1？</h2>
+            <span class="card-sub norm-ok-badge" id="klStatBadge">k3 恒 ≥ 0</span>
+          </div>
+          <div id="klCompareBox" class="arch-cmp"></div>
+          <div class="norm-note" id="klNote"></div>
+        </div>
+      </div>
+
+      <div class="formula-strip cols-2" id="clipFormula"></div>
+    </div>
+  </section>
+
+  <!-- ========== Colab ========== -->
+  <section class="stage-panel" data-stage="lab" role="tabpanel" aria-label="Colab" hidden>
+    <div id="labCellsHost"></div>
+  </section>
+
+  <!-- ========== Quiz ========== -->
+  <section class="stage-panel" data-stage="quiz" role="tabpanel" aria-label="Quiz" hidden>
+    <div id="quizStageHost"></div>
+  </section>
+
+  <div id="glossaryHost"></div>
+
+  <noscript>
+    <section>
+      <h2>10 · GRPO 群体相对策略优化</h2>
+      <p>包含 Demo、Colab 与 Quiz。</p>
+    </section>
+  </noscript>
+</main>
+</div>
+
+<script src="../../data/content.js?v=24"></script>
+<script src="../../assets/site.js?v=10"></script>
+<script src="../../assets/field.js"></script>
+<script src="../../assets/katex/katex.min.js?v=1"></script>
+<script src="lessons.js?v=7"></script>
+<script src="lesson-kit.js?v=13"></script>
+<script src="grpo-lab.js?v=2"></script>
+</body>
+</html>

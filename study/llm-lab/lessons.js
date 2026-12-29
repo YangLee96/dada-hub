@@ -98,30 +98,30 @@ window.LLM_LAB = {
           id: 'sft',
           short: 'SFT',
           title: 'SFT 指令微调与 Loss Mask',
-          desc: '一键开关 -100 掩码，看哪些词亮起梯度，直观理解为何绝不能屏蔽 EOS 结束符。',
-          href: '',
-          status: 'planned',
-          views: ['模板展开', '梯度亮灭', 'EOS 陷阱']
+          desc: '对比裸喂与聊天暗号外壳，切换 -100 掩码开关，亲看误屏蔽 EOS 闭嘴符的失控现场。',
+          href: '08-sft.html',
+          status: 'live',
+          views: ['聊天暗号', 'Loss Mask', 'EOS 陷阱']
         },
         {
           no: '09',
           id: 'dpo',
           short: 'DPO',
           title: 'DPO 直接偏好优化',
-          desc: '拖动好/坏回答概率条，实时看隐式奖励差与 Loss 如何从 ln(2) 向下拉开。',
-          href: '',
-          status: 'planned',
-          views: ['偏好拉扯', '隐式奖励', '单模省显存']
+          desc: '拖动好/坏回答涨幅与 β 橡皮筋，对照 RTX 5080 有无参考约束的真实坍塌实验与显存瘦身。',
+          href: '09-dpo.html',
+          status: 'live',
+          views: ['偏好拉扯', '橡皮筋实测', 'PPO vs DPO']
         },
         {
           no: '10',
           id: 'grpo',
           short: 'GRPO',
           title: 'GRPO 群体相对策略优化',
-          desc: '拖动同组 4 条回答得分条，实时看无 Critic 组内相对优势正负变色与 k3 KL 约束。',
-          href: '',
-          status: 'planned',
-          views: ['组内归一化', '零方差边界', 'k3 KL 约束']
+          desc: '拖动 4 分身得分看组内正负优势，回看 RTX 5080 从 0/6 到 6/6 自发打草稿涌现与 k3 KL。',
+          href: '10-grpo.html',
+          status: 'live',
+          views: ['4 分身归一', '涌现实测', '截断与 k3 KL']
         }
       ]
     }

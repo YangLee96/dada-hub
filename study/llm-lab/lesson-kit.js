@@ -715,7 +715,16 @@
     'Warmup': { full: 'Learning Rate Warmup', zh: '学习率线性预热', desc: '训练最初几步从小学习率缓慢升到峰值，避免随机初始阶段的剧烈梯度炸毁权重。' },
     'Cosine Decay': { full: 'Cosine Annealing Decay', zh: '余弦退火学习率衰减', desc: '预热结束后按余弦曲线平滑降低学习率，让模型中后期稳步滑入低 Loss 谷底。' },
     'Gradient Clipping': { full: 'Global Gradient Norm Clipping', zh: '全局梯度范数裁剪', desc: '当单步梯度模长超过阈值 τ（如 1.0）时等比缩小，像保险丝一样防脏数据炸网。' },
-    'PPL': { full: 'Perplexity', zh: '困惑度', desc: '等于 e^Loss，物理含义是模型平均在几个候选词之间犹豫不决（1.0 代表完全笃定）。' }
+    'PPL': { full: 'Perplexity', zh: '困惑度', desc: '等于 e^Loss，物理含义是模型平均在几个候选词之间犹豫不决（1.0 代表完全笃定）。' },
+    'Chat Template': { full: 'Chat Conversation Template', zh: '聊天对话模板', desc: '后台给用户输入自动包裹的角色暗号（如 <|im_start|>user…assistant），用来触发问答模式。' },
+    'Loss Mask': { full: 'Loss Masking (ignore_index = -100)', zh: '损失掩码', desc: 'SFT 训练时把提问区标签设为 -100，让模型完整看题但只对回答与 EOS 算分更新权重。' },
+    'Reference Model': { full: 'Frozen Reference Policy Model', zh: '冻结参考模型', desc: '后训练中权重锁定不动的原版模型副本，像橡皮筋一样防止微调偏离过头导致语言坍塌。' },
+    'Chosen': { full: 'Preferred / Chosen Response (y_w)', zh: '好回答（正样本）', desc: '偏好对比数据集中人类或裁判更认可的优质回答，DPO 训练时拉高其相对概率。' },
+    'Rejected': { full: 'Dispreferred / Rejected Response (y_l)', zh: '坏回答（负样本）', desc: '偏好对比数据集中应避免的低质或有害回答，DPO 训练时压低其相对概率。' },
+    'PPO': { full: 'Proximal Policy Optimization', zh: '近端策略优化', desc: '经典强化学习算法，通过截断概率比防止单步更新过大；传统 RLHF 需同时驻留 4 个大模型。' },
+    'Reward Model': { full: 'Reward Model (RM)', zh: '奖励打分模型', desc: '传统 RLHF 中专门训练出来给回答打分的独立大模型，DPO 与 GRPO 已可省去它。' },
+    'Reward': { full: 'Scalar Reward Signal (r)', zh: '奖励分数', desc: '强化学习中环境或客观验证器（如数学/代码裁判）给模型单次作答打出的标量分数。' },
+    'Advantage': { full: 'Relative Advantage (A_i)', zh: '相对优势', desc: '衡量某次作答比平均水平好多少（正数鼓励放大、负数压低淘汰），GRPO 用同组均值直接算。' }
   };
 
   let glossPopEl = null;

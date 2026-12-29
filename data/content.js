@@ -82,10 +82,10 @@ window.DADA = {
       href: 'finance/google/'
     },
     {
-      id: 'llm-lab', cat: 'study', section: 'basics', status: 'live', date: '2026-12-26',
-      title: '大模型基础', sub: 'Demo · Colab · Quiz（01 BPE / 02 Attention / 03 预训练）',
-      desc: '单次前向流程拆解，以及 BPE、RMSNorm、RoPE、GQA、SwiGLU 与预训练的网页 Demo、Colab 与 Quiz。',
-      tags: ['基础知识', 'Demo', 'Colab', 'Quiz', 'BPE', 'Attention', '预训练'],
+      id: 'llm-lab', cat: 'study', section: 'basics', status: 'live', date: '2026-12-29',
+      title: '大模型基础', sub: '已上线 6 课 · 架构预训练 01–03 + 后训练 SFT / DPO / GRPO',
+      desc: '单次前向 24 层实测、单层 19 算子解剖，以及 BPE、Attention、预训练与 SFT / DPO / GRPO 的网页 Demo、Colab 与 Quiz。',
+      tags: ['基础知识', 'Demo', 'Colab', 'Quiz', 'BPE', 'Attention', 'SFT', 'DPO', 'GRPO'],
       cover: 'study/llm-lab/cover.svg',
       href: 'study/llm-lab/'
     },

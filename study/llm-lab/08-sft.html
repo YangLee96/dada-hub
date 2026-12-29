@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'self'; connect-src 'self' https://api.dada.you; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>08 · SFT 指令微调与 Loss Mask · 大模型基础 · DADA.YOU</title>
+<meta name="description" content="SFT 指令微调、聊天模板接头暗号、-100 Loss Mask 掩码与 EOS 闭嘴符陷阱：Demo、Colab 与 Quiz。">
+<link rel="canonical" href="https://lab.dada.you/study/llm-lab/08-sft.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="08 · SFT 指令微调与 Loss Mask · 大模型基础 · DADA.YOU">
+<meta property="og:description" content="SFT 指令微调、聊天模板暗号、-100 掩码与 EOS 陷阱：Demo、Colab 与 Quiz。">
+<meta property="og:url" content="https://lab.dada.you/study/llm-lab/08-sft.html">
+<meta property="og:image" content="https://lab.dada.you/assets/og/llm-lab.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/site.css?v=6">
+<link rel="stylesheet" href="../../assets/katex/katex.min.css?v=1">
+<link rel="stylesheet" href="lab.css?v=21">
+</head>
+<body data-root="../../" data-page="llm-lab">
+<nav class="snav" aria-label="08 SFT 学习视图">
+  <div class="wrap">
+    <button type="button" class="snav-menu-btn" id="courseMenuBtn" aria-label="打开课程目录" aria-expanded="false" aria-controls="courseDrawer">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg>
+      <span>目录</span>
+    </button>
+    <a class="snav-t" href="./">大模型基础</a>
+    <span class="snav-sep" aria-hidden="true">/</span>
+    <span class="snav-cur">08 · SFT 指令微调与 Loss Mask</span>
+    <div class="snav-l" role="tablist" aria-label="学习环节切换">
+      <a href="#demo" class="on" data-stage-tab="demo" role="tab" aria-selected="true" aria-current="page">Demo</a>
+      <a href="#lab" data-stage-tab="lab" role="tab" aria-selected="false">Colab</a>
+      <a href="#quiz" data-stage-tab="quiz" role="tab" aria-selected="false">Quiz</a>
+    </div>
+  </div>
+</nav>
+
+<div class="lab-shell">
+<aside class="lab-side" id="courseDrawer" aria-label="大模型基础课程目录"></aside>
+<main class="c-yellow lab-main">
+  <!-- ========== Demo ========== -->
+  <section class="stage-panel" data-stage="demo" role="tabpanel" aria-label="Demo">
+    <div class="subbar">
+      <div class="subbar-left" role="group" aria-label="第 8 课 Demo 切换">
+        <button type="button" class="sub-tab on" data-sub-tab="tpl" aria-pressed="true">聊天暗号外壳</button>
+        <button type="button" class="sub-tab" data-sub-tab="mask" aria-pressed="false">Loss Mask (-100)</button>
+        <button type="button" class="sub-tab" data-sub-tab="eos" aria-pressed="false">EOS 闭嘴陷阱</button>
+      </div>
+      <div class="subbar-right">
+        <button type="button" class="lab-btn primary sub-next" data-goto-stage="lab">Colab →</button>
+      </div>
+    </div>
+
+    <!-- 子视图 8a：聊天模板暗号外壳（Qwen2.5-0.5B 真机实测对比） -->
+    <div class="lab-panel" data-sub-panel="tpl">
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">SFT</span> 聊天暗号外壳</h1>
+          <span class="lab-lesson-tag">Supervised Fine-Tuning · Chat Template</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="输入对比模式">
+          <button type="button" class="lab-chip on" data-tmode="bare">不包外壳（直接裸喂）</button>
+          <button type="button" class="lab-chip" data-tmode="chat">包上暗号外壳（正常聊天）</button>
+        </div>
+      </header>
+      <p class="phys-line"><b>物理意义 · 给接龙机器装上暗号条件反射</b>：模型本质只会续写接龙；后台包上 <code>&lt;|im_start|&gt;user…assistant</code> 暗号，触发它乖乖答题并吐 <code>&lt;|im_end|&gt;</code> 闭嘴。</p>
+
+      <div class="attn-split">
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>实际塞进模型的完整输入</h2>
+            <span class="card-sub" id="tplInBadge">7 字裸文本</span>
+          </div>
+          <pre class="pt-code-box" id="tplInBox"></pre>
+        </div>
+
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>Qwen2.5-0.5B 本机实测输出</h2>
+            <span class="card-sub" id="tplOutBadge">跑偏续写考卷</span>
+          </div>
+          <pre class="pt-code-box" id="tplOutBox"></pre>
+          <div class="norm-note" id="tplNote"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 子视图 8b：Loss Mask (-100) 梯度亮灭开关 -->
+    <div class="lab-panel" data-sub-panel="mask" hidden>
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">Loss Mask</span> (-100) 评分表</h1>
+          <span class="lab-lesson-tag">题目全看得见 · 只给答案区与 EOS 打分</span>
+        </div>
+        <div class="lab-presets" role="group" aria-label="掩码方案切换">
+          <button type="button" class="lab-chip on" data-mmode="good">正确：屏蔽提问 + 保留 EOS</button>
+          <button type="button" class="lab-chip" data-mmode="nomask">错 1：全算分（连提问也考）</button>
+          <button type="button" class="lab-chip" data-mmode="noeos">错 2：误把 EOS 涂成 -100</button>
+        </div>
+      </header>
+      <p class="phys-line"><b>物理意义 · 只改答题区，不改题目区</b>：<code>-100</code> 不是把问题删掉不让模型看，而是告诉老师“只对助手回答和闭嘴符扣分调权重”。</p>
+
+      <div class="lab-card">
+        <div class="card-head">
+          <h2>整条样本逐词对照（上排=模型看到的输入 · 下排=老师评分表）</h2>
+          <span class="card-sub" id="maskStatBadge">计分：3 / 10 词</span>
+        </div>
+        <div id="maskTokens" class="pt-mask-strip"></div>
+        <div class="norm-note" id="maskNote"></div>
+      </div>
+
+      <div class="formula-strip cols-2" id="sftFormula"></div>
+    </div>
+
+    <!-- 子视图 8c：EOS 闭嘴符陷阱模拟 -->
+    <div class="lab-panel" data-sub-panel="eos" hidden>
+      <header class="lab-head">
+        <div class="lab-title-row">
+          <h1><span class="grad">EOS</span> 闭嘴符陷阱</h1>
+          <span class="lab-lesson-tag">End of Sequence · ID 151645</span>
+        </div>
+        <div class="lab-ctrl">
+          <button type="button" class="lab-btn primary" id="eosPlayBtn">▶ 对比生成过程</button>
+          <button type="button" class="lab-btn" id="eosResetBtn">重置</button>
+        </div>
+      </header>
+      <p class="phys-line"><b>物理意义 · 停止开关也要训练</b>：聊天软件收到 <code>&lt;|im_end|&gt;</code> 才会停止生成；若训练时误屏蔽 EOS，模型永远收不到“说完要闭嘴”的梯度。</p>
+
+      <div class="attn-split">
+        <div class="lab-card norm-out-card">
+          <div class="card-head">
+            <h2>正确 SFT（保留 &lt;|im_end|&gt; 算分）</h2>
+            <span class="card-sub norm-ok-badge" id="eosGoodSt">正常停止</span>
+          </div>
+          <div class="pt-terminal" id="eosGoodOut"></div>
+        </div>
+
+        <div class="lab-card">
+          <div class="card-head">
+            <h2>踩坑 SFT（误把 &lt;|im_end|&gt; 标成 -100）</h2>
+            <span class="card-sub badge-warn-txt" id="eosBadSt">停不下来</span>
+          </div>
+          <div class="pt-terminal" id="eosBadOut"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== Colab ========== -->
+  <section class="stage-panel" data-stage="lab" role="tabpanel" aria-label="Colab" hidden>
+    <div id="labCellsHost"></div>
+  </section>
+
+  <!-- ========== Quiz ========== -->
+  <section class="stage-panel" data-stage="quiz" role="tabpanel" aria-label="Quiz" hidden>
+    <div id="quizStageHost"></div>
+  </section>
+
+  <div id="glossaryHost"></div>
+
+  <noscript>
+    <section>
+      <h2>08 · SFT 指令微调与 Loss Mask</h2>
+      <p>包含 Demo、Colab 与 Quiz。</p>
+    </section>
+  </noscript>
+</main>
+</div>
+
+<script src="../../data/content.js?v=24"></script>
+<script src="../../assets/site.js?v=10"></script>
+<script src="../../assets/field.js"></script>
+<script src="../../assets/katex/katex.min.js?v=1"></script>
+<script src="lessons.js?v=7"></script>
+<script src="lesson-kit.js?v=13"></script>
+<script src="sft-lab.js?v=2"></script>
+</body>
+</html>
