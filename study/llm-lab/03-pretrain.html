@@ -20,7 +20,7 @@
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=6">
 <link rel="stylesheet" href="../../assets/katex/katex.min.css?v=1">
-<link rel="stylesheet" href="lab.css?v=22">
+<link rel="stylesheet" href="lab.css?v=23">
 </head>
 <body data-root="../../" data-page="llm-lab">
 <nav class="snav" aria-label="03 预训练学习视图">
@@ -51,9 +51,6 @@
         <button type="button" class="sub-tab" data-sub-tab="loss" aria-pressed="false">错位算 Loss</button>
         <button type="button" class="sub-tab" data-sub-tab="curve" aria-pressed="false">训练收敛</button>
       </div>
-      <div class="subbar-right">
-        <button type="button" class="lab-btn primary sub-next" data-goto-stage="lab">Colab →</button>
-      </div>
     </div>
 
     <!-- 子视图 3a：SwiGLU 门控与 Pre-Norm 残差高速路 -->
@@ -69,7 +66,6 @@
           <button type="button" class="lab-chip" data-gmode="shut">门控抑制无关通道</button>
         </div>
       </header>
-      <p class="phys-line"><b>物理意义 · 知识阀门 + 梯度高速路</b>：Attention 负责抄前文，SwiGLU 用软阀门按上下文提取知识；残差 x + Δ 让 24 层梯度直通底层不消失。</p>
 
       <div class="lab-toolbar">
         <div class="norm-slider-row">
@@ -117,11 +113,10 @@
           <button type="button" class="lab-chip" data-lsent="weather">今天天气真好啊</button>
         </div>
       </header>
-      <p class="phys-line"><b>物理意义 · 信息惊讶度扣分</b>：同一句话左移 1 格当题目、右移 1 格当答案；猜中正确词的概率 p 越低，−ln(p) 扣分越狠，逼着权重自我修正。</p>
 
       <div class="lab-toolbar">
         <div class="norm-slider-row">
-          <label for="probSlider">拖动模型猜中当前正确词的概率 p：<strong id="probSliderVal">50.0%</strong></label>
+          <label for="probSlider">模型猜中当前正确词的概率 p：<strong id="probSliderVal">50.0%</strong></label>
           <input id="probSlider" class="trade-range norm-range" type="range" min="0.5" max="99" step="0.5" value="50">
         </div>
         <div class="lab-presets" role="group" aria-label="训练阶段概率快捷切换">
@@ -133,7 +128,7 @@
 
       <div class="lab-card pt-shift-card">
         <div class="card-head">
-          <h2>点击任意考题位（一句 7 字同时构造 6 道并行完形填空）</h2>
+          <h2>错位并行考题（7 字 → 6 题）</h2>
           <span class="card-sub" id="shiftSelInfo">当前考题</span>
         </div>
         <div id="shiftGrid" class="shift-grid"></div>
@@ -172,7 +167,6 @@
           <button type="button" class="lab-btn" id="trainResetBtn">重置</button>
         </div>
       </header>
-      <p class="phys-line"><b>物理意义 · 先热身探路再精细落脚</b>：开局小步 Warmup 防陡梯度踹飞随机权重，中后段余弦平滑降温，让模型稳稳滑进低 Loss 谷底。</p>
 
       <div class="lab-toolbar">
         <div class="norm-slider-row">
@@ -230,12 +224,12 @@
 </main>
 </div>
 
-<script src="../../data/content.js?v=24"></script>
-<script src="../../assets/site.js?v=10"></script>
-<script src="../../assets/field.js"></script>
-<script src="../../assets/katex/katex.min.js?v=1"></script>
-<script src="lessons.js?v=7"></script>
-<script src="lesson-kit.js?v=13"></script>
-<script src="pretrain-lab.js?v=1"></script>
+<script defer src="../../data/content.js?v=24"></script>
+<script defer src="../../assets/site.js?v=10"></script>
+<script defer src="../../assets/field.js"></script>
+<script defer src="../../assets/katex/katex.min.js?v=1"></script>
+<script defer src="lessons.js?v=7"></script>
+<script defer src="lesson-kit.js?v=14"></script>
+<script defer src="pretrain-lab.js?v=1"></script>
 </body>
 </html>

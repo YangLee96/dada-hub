@@ -61,16 +61,6 @@ body[data-page="llm-lab"] .foot-bar {
   padding: 2px 10px;
   border-radius: 999px;
 }
-.phys-line {
-  margin: -2px 0 10px;
-  padding: 4px 12px;
-  border-left: 2px solid var(--yellow);
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--sub);
-}
-.phys-line b { color: var(--text); font-weight: 600; }
-
 .lab-presets {
   display: flex;
   align-items: center;
@@ -880,11 +870,6 @@ body[data-page="llm-lab"] .foot-bar {
   border-radius: 999px;
 }
 .lc-ctrl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.lc-range {
-  width: 150px;
-  accent-color: #64d2ff;
-  cursor: pointer;
-}
 .lc-spark-wrap { display: flex; flex-direction: column; gap: 6px; }
 .lc-spark-cap {
   display: flex;
@@ -1581,7 +1566,6 @@ body[data-page="llm-lab"] .foot-bar {
 .subbar-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .sub-ext { font-size: 13px; color: var(--link); white-space: nowrap; }
 .sub-ext:hover { text-decoration: underline; }
-.sub-next { padding: 5px 13px; font-size: 13px; }
 
 /* Step 2：类 Notebook 改参实验台 */
 .nb-grid {
@@ -1666,11 +1650,10 @@ body[data-page="llm-lab"] .foot-bar {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  min-height: 108px;
 }
+.nb-out[hidden] { display: none; }
 .nb-out.is-pass { border-style: solid; border-color: rgba(48, 209, 88, .42); background: rgba(48, 209, 88, .06); }
 .nb-out.is-fail { border-style: solid; border-color: rgba(255, 55, 95, .48); background: rgba(255, 55, 95, .07); }
-.nb-placeholder { font-size: 12.5px; color: var(--mute); margin: auto 0; }
 .nb-out-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-size: 12px; }
 .nb-badge.ok { color: var(--green); font-weight: 700; }
 .nb-badge.err { color: #ff7a93; font-weight: 700; }
@@ -1738,7 +1721,6 @@ body[data-page="llm-lab"] .foot-bar {
   color: var(--mute);
 }
 .chk-pill.on { color: var(--green); background: rgba(48, 209, 88, .12); border-color: rgba(48, 209, 88, .34); font-weight: 600; }
-.chk-note { font-size: 12.5px; color: var(--mute); }
 .chk-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .btn-done { background: rgba(48, 209, 88, .18); border-color: var(--green); color: var(--green); font-weight: 600; }
 .btn-done:hover { background: rgba(48, 209, 88, .26); }
@@ -1811,7 +1793,6 @@ body[data-page="llm-lab"] .foot-bar {
   .f-eq .katex { font-size: .92em; }
   .f-live .katex { font-size: .88em; }
   .lc-box { padding: 11px 12px; }
-  .lc-range { width: 110px; }
   .lc-row { grid-template-columns: minmax(0, 1fr) auto 28px; gap: 4px 8px; }
   .lc-v { grid-column: 1 / -1; font-size: 11px; }
   .lc-bar-lbl { display: none; }

@@ -179,8 +179,8 @@
       }).join('');
     }
 
-    // 合并规则列表（支持点击任意规则跳到对应轮次）
-    $('rulesCount').textContent = `${s.rules.length} 条规则 · 点击可跳回该轮`;
+    // 合并规则列表（点击规则可跳回该轮）
+    $('rulesCount').textContent = `${s.rules.length} 条规则`;
     if (!s.rules.length) {
       $('rulesList').innerHTML = '<div class="empty-hint">尚未合并，全部为 0~255 基础 UTF-8 字节。</div>';
     } else {

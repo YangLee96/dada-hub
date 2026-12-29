@@ -20,7 +20,7 @@
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=6">
 <link rel="stylesheet" href="../../assets/katex/katex.min.css?v=1">
-<link rel="stylesheet" href="lab.css?v=22">
+<link rel="stylesheet" href="lab.css?v=23">
 </head>
 <body data-root="../../" data-page="llm-lab">
 <nav class="snav" aria-label="当前板块视图">
@@ -230,7 +230,6 @@
         </div>
         <div class="lc-ctrl">
           <button type="button" class="lab-btn" id="lcPrev" aria-label="上一层">◀</button>
-          <input type="range" id="lcSlider" class="lc-range" min="1" max="24" step="1" value="24" aria-label="选择第 1 到 24 层">
           <button type="button" class="lab-btn" id="lcNext" aria-label="下一层">▶</button>
           <button type="button" class="lab-btn primary" id="lcRunAll">▶ 跑完 24 层</button>
         </div>
@@ -239,7 +238,7 @@
       <!-- 24 层目标词概率迷你柱状图（点击直达任意一层） -->
       <div class="lc-spark-wrap">
         <div class="lc-spark-cap">
-          <span>点柱或拖滑块切换层 · 点每行右侧 ▶ 看该步动态算式</span>
+          <span>24 层目标词概率分布</span>
           <span class="lc-tp" id="lcTargetProb">目标词概率：87.6%</span>
         </div>
         <div class="lc-spark" id="lcSpark" role="group" aria-label="第 1 到 24 层快速切换"></div>
@@ -293,14 +292,14 @@
 </main>
 </div>
 
-<script src="../../data/content.js?v=24"></script>
-<script src="../../assets/site.js?v=10"></script>
-<script src="../../assets/field.js"></script>
-<script src="../../assets/katex/katex.min.js?v=1"></script>
-<script src="lessons.js?v=7"></script>
-<script src="lesson-kit.js?v=13"></script>
-<script src="qwen-trace.js?v=2"></script>
-<script src="layer-flow.js?v=2"></script>
-<script src="hub.js?v=15"></script>
+<script defer src="../../data/content.js?v=24"></script>
+<script defer src="../../assets/site.js?v=10"></script>
+<script defer src="../../assets/field.js"></script>
+<script defer src="../../assets/katex/katex.min.js?v=1"></script>
+<script defer src="lessons.js?v=7"></script>
+<script defer src="lesson-kit.js?v=14"></script>
+<script defer src="qwen-trace.js?v=2"></script>
+<script defer src="layer-flow.js?v=2"></script>
+<script defer src="hub.js?v=16"></script>
 </body>
 </html>

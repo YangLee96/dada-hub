@@ -20,7 +20,7 @@
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=6">
 <link rel="stylesheet" href="../../assets/katex/katex.min.css?v=1">
-<link rel="stylesheet" href="lab.css?v=22">
+<link rel="stylesheet" href="lab.css?v=23">
 </head>
 <body data-root="../../" data-page="llm-lab">
 <nav class="snav" aria-label="02 注意力与 RoPE 学习视图">
@@ -52,9 +52,6 @@
         <button type="button" class="sub-tab" data-sub-tab="gqa" aria-pressed="false">GQA</button>
         <button type="button" class="sub-tab" data-sub-tab="flow" aria-pressed="false">单层流向</button>
       </div>
-      <div class="subbar-right">
-        <button type="button" class="lab-btn primary sub-next" data-goto-stage="lab">Colab →</button>
-      </div>
     </div>
 
     <!-- 子视图 2a：RMSNorm -->
@@ -71,7 +68,6 @@
           <button type="button" class="lab-chip" data-nmode="spike">单维尖峰</button>
         </div>
       </header>
-      <p class="phys-line"><b>物理意义 · AGC 功率稳压器</b>：只保向量方向（语义），把总能量锁死在 γ，防止 24 层连乘爆炸或衰减。</p>
 
       <div class="lab-toolbar">
         <div class="norm-slider-row">
@@ -119,7 +115,6 @@
           <button type="button" class="lab-btn" id="ropeResetBtn">重置</button>
         </div>
       </header>
-      <p class="phys-line"><b>物理意义 · 多频载波相位差</b>：按位置 m 旋转相位且保能量，点积解调只剩相对距 n−m（高频看近邻、低频看远距）。</p>
 
       <div class="lab-toolbar">
         <div class="norm-slider-row">
@@ -169,12 +164,11 @@
           <button type="button" class="lab-chip" data-sent="phone">手机芯片发烫于是主动降频</button>
         </div>
       </header>
-      <p class="phys-line"><b>物理意义 · 多视角软寻址 + 带宽压缩</b>：Q 匹配历史 K 汇总语义 V；多 Q 共享 KV 缓存，将推理内存带宽压成 1/7。</p>
 
       <div class="gqa-top-grid">
         <div class="lab-card">
           <div class="card-head">
-            <h2>点击词元选 Query</h2>
+            <h2>Query 词元</h2>
             <span class="card-sub" id="gqaQueryInfo">Query：它</span>
           </div>
           <div id="gqaArcs" class="gqa-arcs-wrap"></div>
@@ -243,13 +237,13 @@
 </main>
 </div>
 
-<script src="../../data/content.js?v=24"></script>
-<script src="../../assets/site.js?v=10"></script>
-<script src="../../assets/field.js"></script>
-<script src="../../assets/katex/katex.min.js?v=1"></script>
-<script src="lessons.js?v=7"></script>
-<script src="lesson-kit.js?v=13"></script>
-<script src="layer-flow.js?v=2"></script>
-<script src="attn-lab.js?v=9"></script>
+<script defer src="../../data/content.js?v=24"></script>
+<script defer src="../../assets/site.js?v=10"></script>
+<script defer src="../../assets/field.js"></script>
+<script defer src="../../assets/katex/katex.min.js?v=1"></script>
+<script defer src="lessons.js?v=7"></script>
+<script defer src="lesson-kit.js?v=14"></script>
+<script defer src="layer-flow.js?v=2"></script>
+<script defer src="attn-lab.js?v=9"></script>
 </body>
 </html>

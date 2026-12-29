@@ -20,7 +20,7 @@
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=6">
 <link rel="stylesheet" href="../../assets/katex/katex.min.css?v=1">
-<link rel="stylesheet" href="lab.css?v=22">
+<link rel="stylesheet" href="lab.css?v=23">
 </head>
 <body data-root="../../" data-page="llm-lab">
 <nav class="snav" aria-label="10 GRPO 学习视图">
@@ -51,9 +51,6 @@
         <button type="button" class="sub-tab" data-sub-tab="emerge" aria-pressed="false">RTX 5080 涌现实测</button>
         <button type="button" class="sub-tab" data-sub-tab="clip" aria-pressed="false">PPO 截断与 k3 KL</button>
       </div>
-      <div class="subbar-right">
-        <button type="button" class="lab-btn primary sub-next" data-goto-stage="lab">Colab →</button>
-      </div>
     </div>
 
     <!-- 子视图 10a：4 分身组内相对优势 -->
@@ -70,12 +67,11 @@
           <button type="button" class="lab-chip" data-gpreset="early">初期摸索 (仅沾格式)</button>
         </div>
       </header>
-      <p class="phys-line"><b>物理意义 · 同组赛马、按平均分奖优罚劣</b>：一道题让 4 个分身各自作答，客观裁判打分后高出均值就奖励、低于均值就压低，彻底省去 Critic 价值网络。</p>
 
       <div class="attn-split">
         <div class="lab-card">
           <div class="card-head">
-            <h2>拖动 4 个分身的裁判得分（0 ~ 1 分）</h2>
+            <h2>4 个分身的裁判得分（0 ~ 1）</h2>
             <span class="card-sub" id="grpoStatBadge">均值 0.55 · 标准差 0.26</span>
           </div>
           <div class="grpo-sliders">
@@ -112,7 +108,6 @@
           <button type="button" class="lab-chip" data-qcase="2">新题 3: (15+8)×4</button>
         </div>
       </header>
-      <p class="phys-line"><b>物理意义 · 打草稿 = 白嫖多轮 24 层算力</b>：模型单次前向只给 24 层深度，硬心算两步会算错；靠刷题试出「先吐中间和再相乘」，把难题拆成了两轮简单前向。</p>
 
       <div class="pt-kpis" style="margin:0 0 12px">
         <div class="pt-kpi"><span>训前隔离考场正确率</span><b style="color:#ff6b86">0 / 6 (0%)</b></div>
@@ -159,7 +154,6 @@
           <button type="button" class="lab-chip" data-asign="-1">坏答案 (A = -1.0)</button>
         </div>
       </header>
-      <p class="phys-line"><b>物理意义 · 双重保险防步子迈太大扯碎权重</b>：PPO 截断把单步概率变动锁在 ±20% 内，k3 KL 保证参考橡皮筋惩罚永远 ≥ 0 且无偏。</p>
 
       <div class="lab-toolbar">
         <div class="norm-slider-row">
@@ -212,12 +206,12 @@
 </main>
 </div>
 
-<script src="../../data/content.js?v=24"></script>
-<script src="../../assets/site.js?v=10"></script>
-<script src="../../assets/field.js"></script>
-<script src="../../assets/katex/katex.min.js?v=1"></script>
-<script src="lessons.js?v=7"></script>
-<script src="lesson-kit.js?v=13"></script>
-<script src="grpo-lab.js?v=2"></script>
+<script defer src="../../data/content.js?v=24"></script>
+<script defer src="../../assets/site.js?v=10"></script>
+<script defer src="../../assets/field.js"></script>
+<script defer src="../../assets/katex/katex.min.js?v=1"></script>
+<script defer src="lessons.js?v=7"></script>
+<script defer src="lesson-kit.js?v=14"></script>
+<script defer src="grpo-lab.js?v=2"></script>
 </body>
 </html>

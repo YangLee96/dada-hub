@@ -230,8 +230,6 @@
     if (badge) badge.textContent = `Layer ${curLayer} / 24`;
     const sub = document.getElementById('lcTokSub');
     if (sub) sub.textContent = `末词 "${lastTok}" 前 4 维真实数值（Qwen2.5-0.5B）`;
-    const slider = document.getElementById('lcSlider');
-    if (slider && Number(slider.value) !== curLayer) slider.value = String(curLayer);
     const tpEl = document.getElementById('lcTargetProb');
     if (tpEl) tpEl.textContent = `L${curLayer} 猜 "${tr.target}"：${L.tp.toFixed(1)}%`;
 
@@ -453,8 +451,6 @@
     });
   }
 
-  const lcSlider = document.getElementById('lcSlider');
-  if (lcSlider) lcSlider.addEventListener('input', () => { stopLayerAnim(); jumpToLayer(lcSlider.value); });
   const lcPrev = document.getElementById('lcPrev');
   if (lcPrev) lcPrev.addEventListener('click', () => { stopLayerAnim(); jumpToLayer(curLayer > 1 ? curLayer - 1 : 24); });
   const lcNext = document.getElementById('lcNext');

@@ -20,7 +20,7 @@
 <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../assets/site.css?v=6">
 <link rel="stylesheet" href="../../assets/katex/katex.min.css?v=1">
-<link rel="stylesheet" href="lab.css?v=22">
+<link rel="stylesheet" href="lab.css?v=23">
 </head>
 <body data-root="../../" data-page="llm-lab">
 <nav class="snav" aria-label="09 DPO 学习视图">
@@ -51,9 +51,6 @@
         <button type="button" class="sub-tab" data-sub-tab="rubber" aria-pressed="false">橡皮筋防坍塌实测</button>
         <button type="button" class="sub-tab" data-sub-tab="arch" aria-pressed="false">PPO vs DPO 架构</button>
       </div>
-      <div class="subbar-right">
-        <button type="button" class="lab-btn primary sub-next" data-goto-stage="lab">Colab →</button>
-      </div>
     </div>
 
     <!-- 子视图 9a：好坏拉扯与隐式奖励 -->
@@ -69,7 +66,6 @@
           <button type="button" class="lab-chip" data-dpreset="bad">拉反了 (坏压过好)</button>
         </div>
       </header>
-      <p class="phys-line"><b>物理意义 · 既教该说什么，更教绝不该说什么</b>：把好回答概率往上拉、坏回答概率往下按，并始终减掉原版参考模型基准，防偏离失控。</p>
 
       <div class="lab-toolbar">
         <div class="norm-slider-row">
@@ -121,7 +117,6 @@
           <button type="button" class="lab-chip" data-rmode="no_ref">实验 B：剪断橡皮筋（无参考约束）</button>
         </div>
       </header>
-      <p class="phys-line"><b>物理意义 · 防拧坏共用齿轮</b>：全网权重是共用的；不拴参考模型橡皮筋，模型为把一道题分差刷到无穷大，会顺手拧坏正常说话的脑细胞。</p>
 
       <div id="rubberKpis" class="pt-kpis" style="margin:0 0 12px"></div>
 
@@ -164,7 +159,6 @@
           <button type="button" class="lab-chip" data-amode="cached">离线预存 ref（单模常驻）</button>
         </div>
       </header>
-      <p class="phys-line"><b>物理意义 · 用一行闭式解干掉两座大模型</b>：DPO 证明最优策略本身就藏着奖励函数，直接用偏好对拉扯，彻底告别四模齐开。</p>
 
       <div class="attn-split">
         <div class="lab-card">
@@ -211,12 +205,12 @@
 </main>
 </div>
 
-<script src="../../data/content.js?v=24"></script>
-<script src="../../assets/site.js?v=10"></script>
-<script src="../../assets/field.js"></script>
-<script src="../../assets/katex/katex.min.js?v=1"></script>
-<script src="lessons.js?v=7"></script>
-<script src="lesson-kit.js?v=13"></script>
-<script src="dpo-lab.js?v=1"></script>
+<script defer src="../../data/content.js?v=24"></script>
+<script defer src="../../assets/site.js?v=10"></script>
+<script defer src="../../assets/field.js"></script>
+<script defer src="../../assets/katex/katex.min.js?v=1"></script>
+<script defer src="lessons.js?v=7"></script>
+<script defer src="lesson-kit.js?v=14"></script>
+<script defer src="dpo-lab.js?v=1"></script>
 </body>
 </html>

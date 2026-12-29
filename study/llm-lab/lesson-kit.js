@@ -43,6 +43,57 @@
     ext: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11 5M6.5 5H11v4.5"/></svg>'
   };
 
+  const LESSON_SCRIPTS = {
+    '01-bpe.html': ['bpe-lab.js?v=9'],
+    '02-attention.html': ['layer-flow.js?v=2', 'attn-lab.js?v=9'],
+    '03-pretrain.html': ['pretrain-lab.js?v=1'],
+    '08-sft.html': ['sft-lab.js?v=2'],
+    '09-dpo.html': ['dpo-lab.js?v=1'],
+    '10-grpo.html': ['grpo-lab.js?v=2'],
+    './': ['qwen-trace.js?v=2', 'layer-flow.js?v=2', 'hub.js?v=16']
+  };
+  const prefetched = new Set();
+
+  function addPrefetch(url, asType) {
+    if (!url || prefetched.has(url)) return;
+    prefetched.add(url);
+    const link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.href = url;
+    if (asType) link.as = asType;
+    document.head.appendChild(link);
+  }
+
+  function prefetchLesson(href) {
+    if (!href) return;
+    const clean = href.split('#')[0].split('?')[0];
+    if (!clean || clean.startsWith('..') || /^https?:\/\//.test(clean)) return;
+    addPrefetch(clean, 'document');
+    (LESSON_SCRIPTS[clean] || []).forEach(s => addPrefetch(s, 'script'));
+  }
+
+  let prefetchHoverBound = false;
+  function bindLinkPrefetch() {
+    if (prefetchHoverBound) return;
+    prefetchHoverBound = true;
+    const trigger = e => {
+      const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      const href = a.getAttribute('href');
+      if (href && (href.endsWith('.html') || href.includes('.html#') || href === './' || href.startsWith('./#'))) {
+        prefetchLesson(href);
+      }
+    };
+    document.addEventListener('pointerenter', trigger, true);
+    document.addEventListener('pointerdown', trigger, { passive: true, capture: true });
+  }
+
+  function scheduleIdlePrefetch(urls) {
+    const run = () => urls.forEach(u => prefetchLesson(u));
+    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(run, { timeout: 1500 });
+    else setTimeout(run, 600);
+  }
+
   function readBlindSummary() {
     try {
       const raw = localStorage.getItem(BS_SUMMARY_KEY);
@@ -141,6 +192,10 @@
     }
 
     drawer.innerHTML = buildMarkup();
+    bindLinkPrefetch();
+    if (isHub) {
+      scheduleIdlePrefetch(allLessons.filter(l => l.status === 'live' && l.href).slice(0, 2).map(l => l.href));
+    }
 
     const openBtn = document.getElementById('courseMenuBtn');
     const scroller = drawer.querySelector('.cs-scroller');
@@ -383,7 +438,8 @@
 
     const sidebarCtrl = mountSidebar({ page: 'lesson', activeId: cfg.id });
     const navInfo = resolveLessonNav(cfg.id, cfg.nextLesson);
-    const { nextLive } = mountLessonPager(navInfo);
+    const { prevLive, nextLive } = mountLessonPager(navInfo);
+    scheduleIdlePrefetch([nextLive && nextLive.href, prevLive && prevLive.href].filter(Boolean));
 
     let st = patchLessonState(cfg.id, { demo: true });
 
@@ -432,14 +488,6 @@
       });
     });
 
-    // 底部步骤跳转按钮
-    document.querySelectorAll('[data-goto-stage]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        switchStage(btn.dataset.gotoStage, true);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-    });
-
     // ---------- Step 2：类 Notebook 轻实验台 ----------
     const labHost = document.getElementById('labCellsHost');
     if (labHost && Array.isArray(cfg.cells)) {
@@ -451,12 +499,8 @@
         <header class="lab-head">
           <div class="lab-title-row">
             <h1><span class="grad">Colab</span></h1>
-            <span class="lab-lesson-tag">下方 Cell 可在浏览器直接试跑</span>
           </div>
-          <div class="lab-ctrl">
-            ${colabHtml}
-            <button type="button" class="lab-btn" data-goto-stage="quiz">Quiz →</button>
-          </div>
+          ${colabHtml ? `<div class="lab-ctrl">${colabHtml}</div>` : ''}
         </header>
         <div class="nb-grid">
           ${cfg.cells.map((cell, ci) => `
@@ -477,18 +521,10 @@
                 <span class="nb-hint">${esc(cell.hint)}</span>
                 <button type="button" class="lab-btn primary nb-run-btn" data-run="${ci}">▶ Run</button>
               </div>
-              <div class="nb-out" aria-live="polite"><span class="nb-placeholder">点击「▶ Run」查看输出与断言结果</span></div>
+              <div class="nb-out" aria-live="polite" hidden></div>
             </article>
           `).join('')}
         </div>`;
-
-      // 绑定新渲染的「去自测」按钮
-      labHost.querySelectorAll('[data-goto-stage]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          switchStage(btn.dataset.gotoStage, true);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-      });
 
       const selectedMode = cfg.cells.map(() => 0);
 
@@ -510,6 +546,7 @@
         const res = mode.run();
         const ms = Math.max(0.1, performance.now() - t0).toFixed(1);
         const outEl = el.querySelector('.nb-out');
+        outEl.hidden = false;
         outEl.className = 'nb-out ' + (res.pass ? 'is-pass' : 'is-fail');
         outEl.innerHTML = `
           <div class="nb-out-meta">
@@ -546,11 +583,6 @@
       const box = document.getElementById('checkCardBox');
       if (!box) return;
       const done = Boolean(st.done);
-      const nextBtnHtml = nextLive
-        ? `<a class="lab-btn" href="${esc(nextLive.href)}">下一课：${esc(nextLive.no ? `${nextLive.no} ${nextLive.short || nextLive.title}` : nextLive.title)} →</a>`
-        : (cfg.nextLesson
-          ? `<a class="lab-btn" href="${esc(cfg.nextLesson.href)}">${esc(cfg.nextLesson.label)}</a>`
-          : '<a class="lab-btn" href="./">返回目录 ‹</a>');
       box.innerHTML = `
         <div class="chk-left">
           <div class="chk-pills">
@@ -558,13 +590,11 @@
             <span class="chk-pill${st.lab ? ' on' : ''}">${st.lab ? '✓' : '○'} Colab</span>
             <span class="chk-pill${st.quiz ? ' on' : ''}">${st.quiz ? '✓' : '○'} Quiz</span>
           </div>
-          <span class="chk-note">完成记录保存在当前浏览器本地。</span>
         </div>
         <div class="chk-actions">
           <button type="button" class="lab-btn ${done ? 'btn-done' : 'primary'}" id="toggleDoneBtn">
             ${done ? '已完成（点击取消）' : '标记完成'}
           </button>
-          ${nextBtnHtml}
         </div>`;
 
       const doneBtn = document.getElementById('toggleDoneBtn');
@@ -586,7 +616,6 @@
             <h1><span class="grad">Quiz</span></h1>
             <span class="lab-lesson-tag" id="quizScoreTag">0 / ${cfg.quizzes.length}</span>
           </div>
-          <button type="button" class="lab-btn" data-goto-stage="lab">‹ Colab</button>
         </header>
         <div class="qz-grid">
           ${cfg.quizzes.map((q, qi) => `
@@ -604,13 +633,6 @@
           `).join('')}
         </div>
         <div class="chk-card" id="checkCardBox"></div>`;
-
-      quizHost.querySelectorAll('[data-goto-stage]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          switchStage(btn.dataset.gotoStage, true);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-      });
 
       quizHost.addEventListener('click', e => {
         const btn = e.target.closest('.qz-opt');
